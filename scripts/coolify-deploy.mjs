@@ -75,19 +75,27 @@ export function toDockerEnvFile(envs, omittedKeys = []) {
 
   for (const env of envs) {
     if (env.is_preview || omittedKeys.includes(env.key)) continue
-    if (typeof env.value !== 'string') {
+    // Coolify stores an empty value as null. A withheld value has no property at all.
+    const value = env.value === null ? '' : env.value
+    if (typeof value !== 'string') {
       throw new Error(
         `Coolify returned no value for ${env.key}. The API token needs the read:sensitive ability.`,
       )
     }
-    if (/[\r\n]/u.test(env.value)) {
+    if (/[\r\n]/u.test(value)) {
       throw new Error(`${env.key} is multiline and cannot be passed to docker run.`)
     }
-    lines.push(`${env.key}=${env.value}`)
-    if (env.value.length >= MIN_MASKED_LENGTH) maskedValues.push(env.value)
+    lines.push(`${env.key}=${value}`)
+    if (value.length >= MIN_MASKED_LENGTH) maskedValues.push(value)
   }
 
   return { content: lines.length ? `${lines.join('\n')}\n` : '', maskedValues }
+}
+
+// The runner decodes `%25`, `%0D` and `%0A` in command data, so `%` must be escaped
+// for the mask to match the real value.
+export function toMaskCommand(value) {
+  return `::add-mask::${value.replaceAll('%', '%25')}`
 }
 
 export function deploymentOutcome(status) {
@@ -204,7 +212,7 @@ async function exportEnv(client, [appUuid, envFilePath, ...omittedKeys]) {
     omittedKeys,
   )
   // GitHub Actions hides these values in every later line of the job log.
-  for (const value of maskedValues) console.log(`::add-mask::${value}`)
+  for (const value of maskedValues) console.log(toMaskCommand(value))
   await writeFile(envFilePath, content, { encoding: 'utf8', mode: 0o600 })
   console.log(`Exported the Coolify env vars of ${appUuid}.`)
 }

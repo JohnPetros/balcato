@@ -7,6 +7,7 @@ import {
   parseDotenv,
   toDockerEnvFile,
   toEnvPayload,
+  toMaskCommand,
 } from '../coolify-deploy.mjs'
 
 test('parseDotenv reads plain, quoted and exported assignments', () => {
@@ -181,6 +182,17 @@ test('toDockerEnvFile writes app variables and masks only the long values', () =
       'SCOOPS_SERVER_APP_MODE=stg\nBETTER_AUTH_SECRET=a-long-secret=$value\nSENTRY_DSN=\n',
     maskedValues: ['a-long-secret=$value'],
   })
+})
+
+test('toDockerEnvFile writes a null value as empty', () => {
+  assert.deepEqual(
+    toDockerEnvFile([{ key: 'SENTRY_DSN', value: null, is_preview: false }]),
+    { content: 'SENTRY_DSN=\n', maskedValues: [] },
+  )
+})
+
+test('toMaskCommand escapes percent signs for the runner', () => {
+  assert.equal(toMaskCommand('secret%25value'), '::add-mask::secret%2525value')
 })
 
 test('toDockerEnvFile writes an empty file when nothing remains', () => {

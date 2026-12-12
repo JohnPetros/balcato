@@ -197,6 +197,11 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
         run: |
+          # A manual run can check out a ref from before the reseed existed.
+          if ! grep -q "'export-env'" scripts/coolify-deploy.mjs; then
+            echo '::warning::This ref cannot reseed staging. Its data was kept.'
+            exit 0
+          fi
           env_file="$RUNNER_TEMP/seed.env"
           trap 'rm -f "$env_file"' EXIT
           node scripts/coolify-deploy.mjs export-env "$COOLIFY_APP_UUID" "$env_file" DATABASE_URL

@@ -72,7 +72,10 @@ database to the seed data: it reads the staging app's variables from Coolify wit
 A failed seed fails the job, but the release before it stays live. This read
 needs a Coolify API token with the `read:sensitive` ability, so the `staging`
 environment holds its own `COOLIFY_API_TOKEN` with it, and production keeps a
-token without it. Production never runs the seed, and the seed itself refuses
+token without it. That staging token must also be limited to the staging
+application or environment in Coolify. A team-wide token could read production's
+secrets too. If the Coolify version cannot limit tokens, keep staging in its own
+Coolify team. Production never runs the seed, and the seed itself refuses
 any mode other than `dev` and `stg`.
 
 `SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET` has two extra rules. It must already
@@ -97,7 +100,8 @@ and the secret `DATABASE_URL`, the only app secret stored in GitHub, because
 migrations and the staging seed run on the runner. It may also hold its own `COOLIFY_API_TOKEN` secret, which
 overrides the repository one. Both
 workflows can also be started by hand for either environment, with an optional
-ref such as a release tag, to redeploy or roll back.
+ref such as a release tag, to redeploy or roll back. A ref from before the
+staging reseed existed is released with a warning and keeps the staging data.
 
 ### Releases
 
