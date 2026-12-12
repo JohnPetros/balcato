@@ -3,7 +3,11 @@ import type {
   BillingAccess,
   SubscriptionSummary,
 } from '@scoops/core/billing/domain/structures'
-import type { BillingService as IBillingService } from '@scoops/core/billing/interfaces'
+import type {
+  FiscalEarlyAccessRequestSummary,
+  BillingService as IBillingService,
+} from '@scoops/core/billing/interfaces'
+import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
 import type { RestClient } from '@scoops/core/shared/interfaces'
 import { RestResponse } from '@scoops/core/shared/responses/rest-response'
 
@@ -11,8 +15,11 @@ import {
   billingAccessMapper,
   billingCheckoutMapper,
   billingProfileMapper,
+  fiscalEarlyAccessRequestMapper,
   subscriptionSummaryMapper,
 } from '@/rest/mappers/billing'
+
+const FISCAL_EARLY_ACCESS_REQUEST_PATH = '/subscriptions/fiscal-early-access-request'
 
 function mapSubscriptionSummaryResponse(response: RestResponse<unknown>) {
   if (!response.isSuccessful) {
@@ -76,5 +83,37 @@ export const BillingService = (restClient: RestClient): IBillingService => ({
   async resumeSubscription() {
     const response = await restClient.delete<unknown>('/subscriptions/cancellation')
     return mapSubscriptionSummaryResponse(response)
+  },
+  async getFiscalEarlyAccessRequest() {
+    const response = await restClient.get<unknown>(FISCAL_EARLY_ACCESS_REQUEST_PATH)
+    if (!response.isSuccessful) {
+      return response as unknown as RestResponse<FiscalEarlyAccessRequestSummary>
+    }
+    return new RestResponse({
+      body: fiscalEarlyAccessRequestMapper(response.body),
+      statusCode: response.statusCode,
+      headers: response.headers,
+    })
+  },
+  async requestFiscalEarlyAccess(input) {
+    const response = await restClient.post<unknown>(
+      FISCAL_EARLY_ACCESS_REQUEST_PATH,
+      input,
+    )
+    if (!response.isSuccessful) {
+      return response as unknown as RestResponse<{
+        request: FiscalEarlyAccessRequestSummary
+        created: boolean
+      }>
+    }
+    return new RestResponse({
+      body: {
+        request: fiscalEarlyAccessRequestMapper(response.body),
+        // 200 answers with the request the shop had already sent.
+        created: response.statusCode === HTTP_STATUS_CODE.created,
+      },
+      statusCode: response.statusCode,
+      headers: response.headers,
+    })
   },
 })

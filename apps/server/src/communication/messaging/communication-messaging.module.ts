@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 
 import {
   CreateInProductNotificationsJob,
+  SendFiscalEarlyAccessAlertEmailJob,
   SendInvitationEmailJob,
   SendOnboardingConfirmationEmailJob,
   SendPasswordRecoveryEmailJob,
@@ -25,12 +26,14 @@ import { SharedMessagingModule } from '@/shared/messaging/shared-messaging.modul
     SendInvitationEmailJob,
     SendOnboardingConfirmationEmailJob,
     SendPasswordRecoveryEmailJob,
+    SendFiscalEarlyAccessAlertEmailJob,
   ],
   exports: [
     CreateInProductNotificationsJob,
     SendInvitationEmailJob,
     SendOnboardingConfirmationEmailJob,
     SendPasswordRecoveryEmailJob,
+    SendFiscalEarlyAccessAlertEmailJob,
   ],
 })
 export class CommunicationMessagingModule {}

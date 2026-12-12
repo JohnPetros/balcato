@@ -14,6 +14,7 @@ import {
   type BillingModuleFixture,
   CANCELLATION,
   CARD_PAYMENT_METHOD,
+  FISCAL_EARLY_ACCESS_REQUEST,
   openCheckoutAttempt,
   PAID_PERIOD,
 } from '../../fixtures/billing-module-fixture'
@@ -3323,6 +3324,169 @@ test.describe('Subscription route', () => {
 
       expect(otherBox.x + otherBox.width).toBeLessThanOrEqual(keepBox.x + 0.5)
       expect(Math.abs(keepBox.y - otherBox.y)).toBeLessThan(2)
+    })
+  })
+
+  test.describe('Scoops Fiscal early access', () => {
+    const SERVICE_UNAVAILABLE = { status: 503, message: 'Serviço indisponível.' }
+    const SEND_FAILED =
+      'Não foi possível enviar agora. Suas respostas foram mantidas. Tente de novo em instantes.'
+
+    function fiscalCard(page: Page) {
+      return main(page).getByRole('region', { name: 'Plano Scoops Fiscal' })
+    }
+
+    function requestButton(page: Page) {
+      return fiscalCard(page).getByRole('button', { name: 'Solicitar acesso antecipado' })
+    }
+
+    function fiscalDialog(page: Page) {
+      return page.getByRole('dialog', {
+        name: 'Solicitar acesso antecipado ao Scoops Fiscal',
+      })
+    }
+
+    async function answerAndSend(dialog: Locator) {
+      await dialog.getByRole('radio', { name: 'Ainda não, mas preciso' }).click()
+      await dialog.getByRole('radio', { name: '501 a 1.000' }).click()
+      await dialog.getByRole('textbox', { name: /WhatsApp/ }).fill('11987654321')
+      await dialog.getByRole('button', { name: 'Enviar solicitação' }).click()
+    }
+
+    test.beforeEach(async ({ page, identityFixture, billingFixture }) => {
+      await signInManager(identityFixture)
+      await mockShopSettings(page)
+      await billingFixture.mockActive()
+    })
+
+    test('checks, offers and sends a request', async ({ page, billingFixture }) => {
+      const { release } = billingFixture.mockFiscalEarlyAccessSend({ isHeld: true })
+      await page.goto(ROUTES.subscription)
+
+      await expect(fiscalCard(page)).toContainText('Em breve')
+      await expect(fiscalCard(page)).toContainText('R$\u00a0199,90/mês')
+      await requestButton(page).click()
+      const dialog = fiscalDialog(page)
+      await dialog.getByRole('button', { name: 'Enviar solicitação' }).click()
+      await expect(dialog.getByRole('alert')).toHaveText([
+        'Escolha uma resposta para enviar.',
+        'Escolha uma faixa para enviar.',
+      ])
+      await expect(dialog.getByRole('radio').first()).toBeFocused()
+
+      await answerAndSend(dialog)
+      await expect(dialog.getByRole('button', { name: 'Enviando…' })).toBeVisible()
+      await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeDisabled()
+      await expectStillOpenAfterEscape(page, dialog)
+      release()
+
+      const sent = page.getByRole('dialog', { name: 'Solicitação enviada' })
+      await expect(sent).toContainText('20 de junho de 2026, por Carlo')
+      await expect(sent).toContainText('(11) 98765-4321')
+      await sent.getByRole('button', { name: 'Fechar' }).last().click()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(fiscalCard(page)).toContainText('Em 20 de junho de 2026 por Carlo')
+      await expect(fiscalCard(page)).toBeFocused()
+      await expect(requestButton(page)).toHaveCount(0)
+      expect(billingFixture.fiscalRequestSends.map((send) => send.body)).toEqual([
+        {
+          nfceIssuance: 'not-yet-needed',
+          monthlySalesRange: '501-to-1000',
+          whatsapp: '11987654321',
+        },
+      ])
+    })
+
+    test('keeps the card quiet while checking fails and checks again', async ({
+      page,
+      billingFixture,
+    }) => {
+      billingFixture.mockFiscalEarlyAccessReadFailure(SERVICE_UNAVAILABLE)
+      await page.goto(ROUTES.subscription)
+
+      await expect(fiscalCard(page)).toContainText(
+        'Não foi possível verificar sua solicitação.',
+      )
+      await expect(main(page).getByRole('alert')).toHaveCount(0)
+      billingFixture.mockFiscalEarlyAccessReadFailure(undefined)
+      billingFixture.mockFiscalEarlyAccessRequest(FISCAL_EARLY_ACCESS_REQUEST)
+      await fiscalCard(page)
+        .getByRole('button', { name: 'Tentar novamente' })
+        .press('Enter')
+      await expect(fiscalCard(page)).toBeFocused()
+
+      await expect(fiscalCard(page)).toContainText('Solicitação enviada')
+      await expect(fiscalCard(page)).toContainText('Em 20 de junho de 2026 por Carlo')
+      await expect(fiscalCard(page)).not.toContainText('Em breve')
+    })
+
+    test('tells that another Manager had already sent', async ({
+      page,
+      billingFixture,
+    }) => {
+      billingFixture.mockFiscalEarlyAccessSend({
+        existing: { ...FISCAL_EARLY_ACCESS_REQUEST, requestedByName: 'Ana Souza' },
+      })
+      await page.goto(ROUTES.subscription)
+      await requestButton(page).click()
+      await answerAndSend(fiscalDialog(page))
+
+      const already = page.getByRole('dialog', {
+        name: 'Sua loja já enviou uma solicitação',
+      })
+      await expect(already).toContainText('Enviada em 20 de junho de 2026 por Ana.')
+      await already.getByRole('button', { name: 'Fechar' }).last().click()
+      await expect(fiscalCard(page)).toContainText('Em 20 de junho de 2026 por Ana')
+    })
+
+    for (const [name, failure] of [
+      ['an unavailable server', SERVICE_UNAVAILABLE],
+      ['a lost connection', 'aborted'],
+    ] as const) {
+      test(`keeps the answers after ${name} and sends them again`, async ({
+        page,
+        billingFixture,
+      }) => {
+        billingFixture.mockFiscalEarlyAccessSend({ failure })
+        await page.goto(ROUTES.subscription)
+        await requestButton(page).click()
+        const dialog = fiscalDialog(page)
+        await answerAndSend(dialog)
+
+        await expect(dialog.getByRole('alert')).toHaveText(SEND_FAILED)
+        await expect(dialog.getByRole('radio', { name: '501 a 1.000' })).toBeChecked()
+        await expect(dialog.getByRole('textbox', { name: /WhatsApp/ })).toHaveValue(
+          '(11) 98765-4321',
+        )
+        billingFixture.mockFiscalEarlyAccessSend()
+        await dialog.getByRole('button', { name: 'Tentar de novo' }).click()
+
+        await expect(
+          page.getByRole('dialog', { name: 'Solicitação enviada' }),
+        ).toBeVisible()
+        const [first, second] = billingFixture.fiscalRequestSends
+        expect(second.body).toEqual(first.body)
+      })
+    }
+
+    test('fits a phone screen and works by keyboard', async ({ page }) => {
+      await page.setViewportSize(PHONE_VIEWPORT)
+      await page.goto(ROUTES.subscription)
+      await expectNoHorizontalScroll(page)
+      await requestButton(page).press('Enter')
+      const dialog = fiscalDialog(page)
+      await expect(dialog).toBeVisible()
+      await settleAnimations(dialog)
+
+      const dialogBox = await box(dialog)
+      expect(dialogBox.width).toBe(PHONE_VIEWPORT.width)
+      expect(dialogBox.height).toBe(PHONE_VIEWPORT.height)
+      const firstOption = dialog.getByRole('radio', { name: 'Sim, com outro sistema' })
+      expect((await box(firstOption)).height).toBeGreaterThanOrEqual(44)
+      await expectNoHorizontalScroll(page)
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(requestButton(page)).toBeFocused()
     })
   })
 })

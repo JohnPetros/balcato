@@ -13,6 +13,7 @@ import type { ReactNode } from 'react'
 export type EmailLayoutProps = {
   preview: string
   children: ReactNode
+  footer?: string
 }
 
 const bodyStyle = {
@@ -22,6 +23,9 @@ const bodyStyle = {
   margin: 0,
   padding: '32px 12px',
 }
+
+const defaultFooter =
+  'Esta é uma mensagem automática do Scoops. Se você não solicitou esta ação, pode ignorar este e-mail.'
 
 const containerStyle = {
   backgroundColor: '#ffffff',
@@ -59,7 +63,11 @@ const footerStyle = {
   margin: '20px 0 0',
 }
 
-export const EmailLayout = ({ preview, children }: EmailLayoutProps) => {
+export const EmailLayout = ({
+  preview,
+  children,
+  footer = defaultFooter,
+}: EmailLayoutProps) => {
   return (
     <Html lang='pt-BR' dir='ltr'>
       <Head />
@@ -80,10 +88,7 @@ export const EmailLayout = ({ preview, children }: EmailLayoutProps) => {
 
           <Section style={{ padding: '0 32px 28px' }}>
             <Hr style={{ borderColor: '#F3F4F6', margin: 0 }} />
-            <Text style={footerStyle}>
-              Esta é uma mensagem automática do Scoops. Se você não solicitou esta ação,
-              pode ignorar este e-mail.
-            </Text>
+            <Text style={footerStyle}>{footer}</Text>
           </Section>
         </Container>
       </Body>

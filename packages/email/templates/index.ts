@@ -15,3 +15,8 @@ export {
   renderUserInvitationEmail,
 } from './identity/user-invitation-email.js'
 export type { UserInvitationEmailProps } from './identity/user-invitation-email.js'
+export {
+  FiscalEarlyAccessRequestAlertEmail,
+  renderFiscalEarlyAccessRequestAlertEmail,
+} from './billing/fiscal-early-access-request-alert-email.js'
+export type { FiscalEarlyAccessRequestAlertEmailProps } from './billing/fiscal-early-access-request-alert-email.js'

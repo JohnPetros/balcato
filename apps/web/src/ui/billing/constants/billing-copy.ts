@@ -1,5 +1,8 @@
 import {
   type BillingHolderType,
+  FiscalMonthlySalesRange,
+  FiscalNfceIssuance,
+  ScoopsFiscalPlannedOffer,
   SubscriptionCancellationReason,
 } from '@scoops/core/billing/domain/structures'
 
@@ -221,6 +224,105 @@ export const CHECKOUT_RETURN_MESSAGES = {
 } as const
 
 export const RETURN_MESSAGE_DISMISS_LABEL = 'Dispensar mensagem'
+
+export const FISCAL_EARLY_ACCESS_CARD_COPY = {
+  regionLabel: `Plano ${ScoopsFiscalPlannedOffer.name}`,
+  title: ScoopsFiscalPlannedOffer.name,
+  badgeLabel: 'Em breve',
+  description:
+    'Tudo do Scoops Completo, mais a emissão de NFC-e das suas vendas no balcão e por entrega.',
+  priceLabel: 'Preço previsto',
+  priceSuffix: '/mês',
+  requestLabel: 'Solicitar acesso antecipado',
+  requestHint: 'É uma solicitação, não uma compra.',
+  checkingLabel: 'Verificando sua solicitação…',
+  checkFailedMessage: 'Não foi possível verificar sua solicitação.',
+  retryCheckLabel: 'Tentar novamente',
+  sentLabel: 'Solicitação enviada',
+  contactMessage: 'Vamos entrar em contato em breve.',
+} as const
+
+export const FISCAL_EARLY_ACCESS_DIALOG_COPY = {
+  title: `Solicitar acesso antecipado ao ${ScoopsFiscalPlannedOffer.name}`,
+  closeIconLabel: 'Fechar',
+  nfceIssuanceQuestion: 'Sua loja emite NFC-e hoje?',
+  monthlySalesRangeQuestion: 'Quantas vendas a loja faz por mês?',
+  whatsappLabel: 'WhatsApp para contato',
+  whatsappPlaceholder: '(00) 00000-0000',
+  whatsappHint: 'Usamos este número só para falar sobre o Scoops Fiscal.',
+  commentLabel: 'Comentário',
+  commentPlaceholder: 'Conte o que você espera da emissão de notas',
+  optionalSuffix: '(opcional)',
+  cancelLabel: 'Cancelar',
+  submitLabel: 'Enviar solicitação',
+  submittingLabel: 'Enviando…',
+  retryLabel: 'Tentar de novo',
+  failureTitle: 'Não foi possível enviar agora.',
+  failureDescription: 'Suas respostas foram mantidas. Tente de novo em instantes.',
+} as const
+
+export const FISCAL_EARLY_ACCESS_RESULT_COPY = {
+  sentTitle: 'Solicitação enviada',
+  sentDescription:
+    'Vamos entrar em contato em breve. Nada muda na sua assinatura até lá.',
+  alreadySentTitle: 'Sua loja já enviou uma solicitação',
+  sentAtLabel: 'Enviada em',
+  nfceIssuanceLabel: 'Emite NFC-e hoje',
+  monthlySalesRangeLabel: 'Vendas por mês',
+  whatsappLabel: 'WhatsApp',
+  closeLabel: 'Fechar',
+} as const
+
+export const FISCAL_NFCE_ISSUANCE_LABELS: Record<FiscalNfceIssuance, string> = {
+  [FiscalNfceIssuance.OtherSystem]: 'Sim, com outro sistema',
+  [FiscalNfceIssuance.Manual]: 'Sim, à mão',
+  [FiscalNfceIssuance.NotYetNeeded]: 'Ainda não, mas preciso',
+  [FiscalNfceIssuance.Unsure]: 'Não sei',
+}
+
+export const FISCAL_NFCE_ISSUANCE_OPTIONS = Object.values(FiscalNfceIssuance)
+
+export const FISCAL_MONTHLY_SALES_RANGE_LABELS: Record<FiscalMonthlySalesRange, string> =
+  {
+    [FiscalMonthlySalesRange.UpTo500]: 'Até 500',
+    [FiscalMonthlySalesRange.From501To1000]: '501 a 1.000',
+    [FiscalMonthlySalesRange.From1001To3000]: '1.001 a 3.000',
+    [FiscalMonthlySalesRange.Over3000]: 'Mais de 3.000',
+  }
+
+export const FISCAL_MONTHLY_SALES_RANGE_OPTIONS = Object.values(FiscalMonthlySalesRange)
+
+export function describeFiscalOfferFacts(
+  invoicesPerCycle: string,
+  extraInvoicePrice: string,
+) {
+  return `${invoicesPerCycle} notas por ciclo · ${extraInvoicePrice} por nota extra · ainda não disponível para contratação`
+}
+
+export function describeFiscalDialogDescription(plannedMonthlyPrice: string) {
+  return `Isto é uma solicitação, não uma compra. Nada é cobrado e seu plano continua o mesmo. O preço previsto de ${plannedMonthlyPrice}/mês pode mudar até o lançamento.`
+}
+
+export function describeFiscalRequestOrigin(requestDay: string, requestedByName: string) {
+  const [firstName] = requestedByName.trim().split(/\s+/)
+
+  return `Em ${requestDay} por ${firstName}`
+}
+
+export function describeFiscalRequestSentAt(requestDay: string, requestedByName: string) {
+  const [firstName] = requestedByName.trim().split(/\s+/)
+
+  return `${requestDay}, por ${firstName}`
+}
+
+export function describeFiscalRequestAlreadySent(
+  requestDay: string,
+  requestedByName: string,
+) {
+  const [firstName] = requestedByName.trim().split(/\s+/)
+
+  return `Enviada em ${requestDay} por ${firstName}. Não é preciso enviar de novo: vamos entrar em contato em breve.`
+}
 
 export function describeTrialRemaining(remainingDays: number) {
   const dayLabel = remainingDays === 1 ? '1 dia' : `${remainingDays} dias`

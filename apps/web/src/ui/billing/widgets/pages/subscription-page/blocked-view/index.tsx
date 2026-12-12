@@ -1,6 +1,7 @@
 import type { Ref } from 'react'
 
 import { BLOCKED_FEATURES_LABEL } from '@/ui/billing/constants/billing-copy'
+import { FiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card'
 import { Alert, AlertDescription, AlertTitle } from '@/ui/shadcn/alert'
 import { Icon, type IconName } from '@/ui/shared/widgets/components/icon'
 
@@ -89,6 +90,7 @@ export const BlockedView = ({
       <p className='text-xs font-semibold text-muted-foreground'>
         Continuam disponíveis: Minha conta.
       </p>
+      <FiscalEarlyAccessCard />
     </>
   )
 }

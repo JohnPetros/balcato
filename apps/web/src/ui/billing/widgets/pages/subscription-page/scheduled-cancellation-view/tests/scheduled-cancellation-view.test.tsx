@@ -14,6 +14,10 @@ vi.mock('../use-scheduled-cancellation-view', () => ({
   useScheduledCancellationView: vi.fn(),
 }))
 
+vi.mock('@/ui/billing/widgets/components/fiscal-early-access-card', () => ({
+  FiscalEarlyAccessCard: () => <section aria-label='Plano Scoops Fiscal' />,
+}))
+
 const useScheduledCancellationViewMock = vi.mocked(useScheduledCancellationView)
 const handleResumeMock = vi.fn()
 
@@ -127,6 +131,19 @@ describe('ScheduledCancellationView', () => {
     const region = screen.getByRole('region', { name: 'O que acontece em 15 de julho' })
     expect(region.textContent).toContain(
       'Pedidos, Nova venda, Produtos, Canais de venda, Descontos e Dashboard ficam bloqueados.',
+    )
+  })
+
+  it('places the Scoops Fiscal card after the consequences', () => {
+    renderView()
+
+    const consequences = screen.getByRole('region', {
+      name: 'O que acontece em 15 de julho',
+    })
+    const card = screen.getByRole('region', { name: 'Plano Scoops Fiscal' })
+
+    expect(consequences.compareDocumentPosition(card)).toBe(
+      Node.DOCUMENT_POSITION_FOLLOWING,
     )
   })
 

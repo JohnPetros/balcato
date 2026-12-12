@@ -10,6 +10,7 @@ import type {
   BillingCheckoutsRepository,
   BillingProfilesRepository,
   BillingProviderEventsRepository,
+  FiscalEarlyAccessRequestsRepository,
   SubscriptionCancellationsRepository,
   SubscriptionChangeLock,
   SubscriptionsRepository,
@@ -28,6 +29,8 @@ export class BillingSeeder {
     private readonly acceptancesRepository: BillingAcceptancesRepository,
     @Inject(BILLING_REPOSITORIES.checkouts)
     private readonly checkoutsRepository: BillingCheckoutsRepository,
+    @Inject(BILLING_REPOSITORIES.fiscalEarlyAccessRequests)
+    private readonly fiscalEarlyAccessRequestsRepository: FiscalEarlyAccessRequestsRepository,
     @Inject(BILLING_REPOSITORIES.profiles)
     private readonly profilesRepository: BillingProfilesRepository,
     @Inject(BILLING_REPOSITORIES.providerEvents)
@@ -44,6 +47,7 @@ export class BillingSeeder {
 
   async clear(): Promise<void> {
     await this.providerEventsRepository.removeAll()
+    await this.fiscalEarlyAccessRequestsRepository.removeAll()
     await this.checkoutsRepository.removeAll()
     await this.acceptancesRepository.removeAll()
     await this.profilesRepository.removeAll()

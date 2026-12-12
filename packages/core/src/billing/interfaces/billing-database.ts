@@ -4,6 +4,7 @@ import type { BillingProviderEventsRepository } from '#billing/interfaces/billin
 import type { BillingProfilesRepository } from '#billing/interfaces/billing-profiles-repository.ts'
 import type { ChargesRepository } from '#billing/interfaces/charges-repository.ts'
 import type { FiscalDocumentsRepository } from '#billing/interfaces/fiscal-documents-repository.ts'
+import type { FiscalEarlyAccessRequestsRepository } from '#billing/interfaces/fiscal-early-access-requests-repository.ts'
 import type { SubscriptionCancellationsRepository } from '#billing/interfaces/subscription-cancellations-repository.ts'
 import type { SubscriptionsRepository } from '#billing/interfaces/subscriptions-repository.ts'
 import type { TrialEligibilitiesRepository } from '#billing/interfaces/trial-eligibilities-repository.ts'
@@ -15,6 +16,7 @@ export type BillingDatabaseRepositories = {
   subscriptionCancellationsRepository: SubscriptionCancellationsRepository
   chargesRepository: ChargesRepository
   fiscalDocumentsRepository: FiscalDocumentsRepository
+  fiscalEarlyAccessRequestsRepository: FiscalEarlyAccessRequestsRepository
   billingAcceptancesRepository: BillingAcceptancesRepository
   billingCheckoutsRepository: BillingCheckoutsRepository
   trialEligibilitiesRepository: TrialEligibilitiesRepository

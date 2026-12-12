@@ -10,6 +10,7 @@ import { ROUTES } from '@/constants/routes'
 import type { BillingDetailsDialogProps } from '@/ui/billing/widgets/components/billing-details-dialog'
 import type { CancelSubscriptionDialogProps } from '@/ui/billing/widgets/components/cancel-subscription-dialog'
 import type { CheckoutSummaryDialogProps } from '@/ui/billing/widgets/components/checkout-summary-dialog'
+import { useFiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card/use-fiscal-early-access-card'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 
 import { SubscriptionPage } from '..'
@@ -26,6 +27,13 @@ import { useSubscriptionPage } from '../use-subscription-page'
 vi.mock('../use-subscription-page', () => ({ useSubscriptionPage: vi.fn() }))
 vi.mock('../scheduled-cancellation-view/use-scheduled-cancellation-view', () => ({
   useScheduledCancellationView: vi.fn(),
+}))
+vi.mock(
+  '@/ui/billing/widgets/components/fiscal-early-access-card/use-fiscal-early-access-card',
+  () => ({ useFiscalEarlyAccessCard: vi.fn() }),
+)
+vi.mock('@/ui/billing/widgets/components/fiscal-early-access-dialog', () => ({
+  FiscalEarlyAccessDialog: () => null,
 }))
 vi.mock('@/ui/billing/widgets/components/cancel-subscription-dialog', () => ({
   CancelSubscriptionDialog: ({ open, onClose }: CancelSubscriptionDialogProps) =>
@@ -130,6 +138,7 @@ const cancelSubscriptionMock = vi.fn()
 const cancelDialogCloseMock = vi.fn()
 const resumeMock = vi.fn()
 const useScheduledCancellationViewMock = vi.mocked(useScheduledCancellationView)
+const useFiscalEarlyAccessCardMock = vi.mocked(useFiscalEarlyAccessCard)
 
 type SubscriptionPageResult = ReturnType<typeof useSubscriptionPage>
 
@@ -332,6 +341,20 @@ describe('SubscriptionPage', () => {
       alertMessage: '',
       isResuming: false,
       handleResume: resumeMock,
+    })
+    useFiscalEarlyAccessCardMock.mockReturnValue({
+      state: 'available',
+      facts: '1.000 notas por ciclo',
+      plannedPrice: 'R$ 199,90',
+      sentOrigin: '',
+      timeZone: 'America/Sao_Paulo',
+      isDialogOpen: false,
+      regionRef: { current: null },
+      requestButtonRef: { current: null },
+      handleOpenDialog: vi.fn(),
+      handleCloseDialog: vi.fn(),
+      handleRetry: vi.fn(),
+      resolveFinalFocus: () => null,
     })
   })
 
@@ -941,6 +964,79 @@ describe('SubscriptionPage', () => {
     expect(summaryEditMock).toHaveBeenCalledWith(PaymentMethodType.AutomaticPix)
     expect(summaryCloseMock).toHaveBeenCalledOnce()
   })
+
+  // Each case names what the card follows and precedes in that view.
+  it.each([
+    [
+      'trial',
+      () => fakeSubscriptionPage(),
+      () => screen.getByRole('heading', { name: 'Scoops Completo' }),
+      undefined,
+    ],
+    [
+      'pending initial payment',
+      () => fakePendingPage(),
+      () => screen.getByRole('heading', { name: 'Scoops Completo' }),
+      () => screen.getByRole('region', { name: 'Forma de pagamento' }),
+    ],
+    [
+      'active',
+      () =>
+        fakeActivePage(
+          { type: PaymentMethodType.Card, status: PaymentMethodStatus.Active },
+          'R$ 99,90 no cartão',
+        ),
+      () => screen.getByRole('heading', { name: 'Scoops Completo' }),
+      () => screen.getByRole('region', { name: 'Forma de pagamento' }),
+    ],
+    [
+      'scheduled cancellation',
+      () => fakeScheduledPage(),
+      () => screen.getByRole('region', { name: 'O que acontece em 15 de julho' }),
+      undefined,
+    ],
+    [
+      'blocked',
+      () => fakeBlockedPage('O teste terminou sem pagamento confirmado'),
+      () => screen.getByText('Continuam disponíveis: Minha conta.'),
+      undefined,
+    ],
+  ])(
+    'places the Scoops Fiscal card in the %s view',
+    (_view, fakePage, getPrevious, getNext) => {
+      useSubscriptionPageMock.mockReturnValue(fakePage())
+
+      render(<SubscriptionPage />)
+      const card = screen.getByRole('region', { name: 'Plano Scoops Fiscal' })
+
+      expect(getPrevious().compareDocumentPosition(card)).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      )
+      if (getNext) {
+        expect(card.compareDocumentPosition(getNext())).toBe(
+          Node.DOCUMENT_POSITION_FOLLOWING,
+        )
+      }
+      expect(within(card).getByText('Em breve')).toBeDefined()
+      expect(card.textContent).toContain('R$ 199,90/mês')
+      expect(
+        within(card).getByRole('button', { name: 'Solicitar acesso antecipado' }),
+      ).toBeDefined()
+    },
+  )
+
+  it.each(['loading', 'error', 'preparing'] as const)(
+    'shows no Scoops Fiscal card in the %s view',
+    (view) => {
+      useSubscriptionPageMock.mockReturnValue(
+        fakeSubscriptionPage({ view, statusPill: undefined, trialView: undefined }),
+      )
+
+      render(<SubscriptionPage />)
+
+      expect(screen.queryByRole('region', { name: 'Plano Scoops Fiscal' })).toBeNull()
+    },
+  )
 
   it('keeps both dialogs closed by default', () => {
     render(<SubscriptionPage />)

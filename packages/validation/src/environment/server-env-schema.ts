@@ -69,6 +69,7 @@ const serverEnvObjectSchema = z.object({
   SMTP_PORT: z.coerce.number().int().positive().default(54325),
   RESEND_API_KEY: z.string().optional(),
   SCOOPS_EMAIL_SENDER: z.string().email(),
+  SCOOPS_TEAM_ALERT_EMAIL: z.string().email().default('scoops.app.team@gmail.com'),
 })
 
 type ServerEnvironment = z.infer<typeof serverEnvObjectSchema>

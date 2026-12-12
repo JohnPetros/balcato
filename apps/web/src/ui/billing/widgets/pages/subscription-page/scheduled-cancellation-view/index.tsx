@@ -1,6 +1,7 @@
 import type { BillingProfile } from '@scoops/core/billing/domain/entities'
 
 import { SCHEDULED_CANCELLATION_COPY } from '@/ui/billing/constants/billing-copy'
+import { FiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
 import { BillingSummaryCards } from '../billing-summary-cards'
@@ -69,6 +70,7 @@ export const ScheduledCancellationView = (props: ScheduledCancellationViewProps)
           {SCHEDULED_CANCELLATION_COPY.consequenceDescription}
         </p>
       </section>
+      <FiscalEarlyAccessCard />
     </>
   )
 }

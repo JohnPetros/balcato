@@ -81,6 +81,7 @@ export class CommunicationModuleFixture {
       host: string | undefined
       port: string | undefined
       from: string | undefined
+      teamAlertEmail: string | undefined
     }>,
   ) {}
 
@@ -141,12 +142,14 @@ export class CommunicationModuleFixture {
       host: process.env.SMTP_HOST,
       port: process.env.SMTP_PORT,
       from: process.env.SCOOPS_EMAIL_SENDER,
+      teamAlertEmail: process.env.SCOOPS_TEAM_ALERT_EMAIL,
     }
     process.env.SCOOPS_SERVER_APP_MODE = 'test'
     process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
     process.env.SMTP_HOST = '127.0.0.1'
     process.env.SMTP_PORT = '54325'
     process.env.SCOOPS_EMAIL_SENDER = 'no-reply@scoops.local'
+    process.env.SCOOPS_TEAM_ALERT_EMAIL = `team-alert-${randomUUID()}@example.com`
 
     let restFixture: RestFixture | undefined
     const inngestFixture = new InngestFixture({
@@ -296,6 +299,22 @@ export class CommunicationModuleFixture {
     return this.inngestFixture.run(event)
   }
 
+  sendInngest(event: EventPayload) {
+    if (!this.inngestFixture)
+      throw new Error('O fixture de Comunicação não possui um job do Inngest.')
+    return this.inngestFixture.send(event)
+  }
+
+  async countEmails(to: EmailMessage['to']): Promise<number> {
+    const response = await fetch(`${this.mailpitBaseUrl}/api/v1/messages`)
+    if (!response.ok) throw new Error('Mailpit is unavailable.')
+
+    const body = (await response.json()) as MailpitListResponse
+    return body.messages.filter((message) =>
+      message.To.some((recipient) => recipient.Address === to),
+    ).length
+  }
+
   async waitForEmail(to: EmailMessage['to']): Promise<MailpitMessage> {
     const deadline = Date.now() + 60_000
 
@@ -359,6 +378,7 @@ export class CommunicationModuleFixture {
     readonly host: string | undefined
     readonly port: string | undefined
     readonly from: string | undefined
+    readonly teamAlertEmail: string | undefined
   }) {
     CommunicationModuleFixture.restoreEnvironmentVariable(
       'SCOOPS_SERVER_APP_MODE',
@@ -373,6 +393,10 @@ export class CommunicationModuleFixture {
     CommunicationModuleFixture.restoreEnvironmentVariable(
       'SCOOPS_EMAIL_SENDER',
       environment.from,
+    )
+    CommunicationModuleFixture.restoreEnvironmentVariable(
+      'SCOOPS_TEAM_ALERT_EMAIL',
+      environment.teamAlertEmail,
     )
   }
 
