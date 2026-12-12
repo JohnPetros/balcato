@@ -26,7 +26,11 @@ export class GetFiscalEarlyAccessRequestController {
     description: "The Scoops Fiscal early-access request of the Manager's shop.",
     type: FiscalEarlyAccessRequestResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, type: ErrorResponseDto })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'There is no authenticated session.',
+    type: ErrorResponseDto,
+  })
   @ApiResponse({
     status: HttpStatus.FORBIDDEN,
     description: 'The authenticated account is not a Manager.',
@@ -37,7 +41,11 @@ export class GetFiscalEarlyAccessRequestController {
     description: 'The shop has no request.',
     type: ErrorResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, type: ErrorResponseDto })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'The server failed to handle the request.',
+    type: ErrorResponseDto,
+  })
   async handle(
     @CurrentAccount() account: Account,
   ): Promise<FiscalEarlyAccessRequestResponseDto> {

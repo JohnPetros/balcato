@@ -1,4 +1,4 @@
-import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/interfaces'
+import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/domain/structures'
 import { AppError } from '@scoops/core/shared/domain/errors'
 import { fiscalEarlyAccessRequestResponseSchema } from '@scoops/validation'
 

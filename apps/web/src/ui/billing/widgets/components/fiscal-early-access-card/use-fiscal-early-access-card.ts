@@ -15,7 +15,8 @@ export type FiscalEarlyAccessCardState = 'loading' | 'available' | 'sent' | 'fai
 type FiscalRequestQuery = ReturnType<typeof useFiscalEarlyAccessRequestQuery>
 
 function describeState(
-  { fiscalEarlyAccessRequest, fiscalEarlyAccessRequestError }: FiscalRequestQuery,
+  fiscalEarlyAccessRequest: FiscalRequestQuery['fiscalEarlyAccessRequest'],
+  fiscalEarlyAccessRequestError: FiscalRequestQuery['fiscalEarlyAccessRequestError'],
   isLoading: boolean,
 ): FiscalEarlyAccessCardState {
   if (isLoading) return 'loading'
@@ -49,9 +50,14 @@ function useSentRequest(request: FiscalRequestQuery['fiscalEarlyAccessRequest'])
 }
 
 export function useFiscalEarlyAccessCard() {
-  const query = useFiscalEarlyAccessRequestQuery()
+  const {
+    fiscalEarlyAccessRequest,
+    fiscalEarlyAccessRequestError,
+    isLoadingFiscalEarlyAccessRequest,
+    refetchFiscalEarlyAccessRequest,
+  } = useFiscalEarlyAccessRequestQuery()
   const { sentOrigin, timeZone, isLoadingTimeZone } = useSentRequest(
-    query.fiscalEarlyAccessRequest,
+    fiscalEarlyAccessRequest,
   )
   const formatCurrency = useFormatCurrency()
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -69,7 +75,7 @@ export function useFiscalEarlyAccessCard() {
   function handleRetry() {
     // The retry button leaves while checking, so the card keeps the focus.
     regionRef.current?.focus()
-    void query.refetchFiscalEarlyAccessRequest()
+    void refetchFiscalEarlyAccessRequest()
   }
 
   // The button leaves the card once the request is sent, so the card takes the focus.
@@ -79,8 +85,9 @@ export function useFiscalEarlyAccessCard() {
 
   return {
     state: describeState(
-      query,
-      query.isLoadingFiscalEarlyAccessRequest || isLoadingTimeZone,
+      fiscalEarlyAccessRequest,
+      fiscalEarlyAccessRequestError,
+      isLoadingFiscalEarlyAccessRequest || isLoadingTimeZone,
     ),
     facts: describeFiscalOfferFacts(
       ScoopsFiscalPlannedOffer.invoicesPerCycle.toLocaleString('pt-BR'),

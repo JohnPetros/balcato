@@ -418,6 +418,7 @@ the response schema.
 | `packages/core/src/billing/domain/structures/fiscal-nfce-issuance.ts` | Create | FR-03, FR-06, AC-05 | NFC-e answer values |
 | `packages/core/src/billing/domain/structures/fiscal-monthly-sales-range.ts` | Create | FR-03, FR-06, AC-05 | Sales range values |
 | `packages/core/src/billing/domain/structures/scoops-fiscal-planned-offer.ts` | Create | FR-01, AC-01 | Planned Fiscal offer, outside the plan codes |
+| `packages/core/src/billing/domain/structures/fiscal-early-access-request-summary.ts` | Create | FR-06, AC-07 | Summary type, one per file |
 | `packages/core/src/billing/domain/structures/index.ts` | Modify | FR-01, FR-06 | Export the structures |
 | `packages/core/src/billing/domain/entities/fiscal-early-access-request.ts` | Create | FR-06, AC-07 | Request entity |
 | `packages/core/src/billing/domain/entities/fiscal-early-access-request-create.ts` | Create | FR-06, AC-07 | Creation type |
@@ -520,6 +521,8 @@ the response schema.
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-card/fiscal-offer-summary/index.tsx` | Create | FR-01, AC-01 | Offer copy and price |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-card/fiscal-request-status/index.tsx` | Create | FR-02, AC-02 | Card action area states |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-request-form/index.tsx` | Create | FR-03, AC-03 | Dialog form body |
+| `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-request-form/tests/use-fiscal-request-form.test.ts` | Create | FR-09, AC-13 | Its hook test |
+| `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-request-form/use-fiscal-request-form.ts` | Create | FR-09, AC-13 | Failure reveal handler |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-dialog-footer/index.tsx` | Create | FR-05, FR-09, AC-06, AC-13 | Dialog actions |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-field-error/index.tsx` | Create | FR-04, AC-04 | Field error message |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/tests/fiscal-early-access-dialog.test.tsx` | Create | AC-03, AC-04, AC-06, AC-11, AC-12, AC-13 | Dialog tests |

@@ -13,6 +13,7 @@ import {
   FiscalContactFields,
   type FiscalContactFieldsProps,
 } from '../fiscal-contact-fields'
+import { useFiscalRequestForm } from './use-fiscal-request-form'
 
 type ChoiceAnswer = Pick<
   FiscalChoiceFieldProps,
@@ -37,11 +38,6 @@ const SALES_RANGE_OPTIONS = FISCAL_MONTHLY_SALES_RANGE_OPTIONS.map((value) => ({
   label: FISCAL_MONTHLY_SALES_RANGE_LABELS[value],
 }))
 
-// Stable across renders, so it runs only when the failure appears.
-function revealFailure(element: HTMLDivElement | null) {
-  element?.scrollIntoView?.({ block: 'nearest' })
-}
-
 export const FiscalRequestForm = ({
   comment,
   hasFailed,
@@ -50,6 +46,8 @@ export const FiscalRequestForm = ({
   nfceIssuance,
   whatsapp,
 }: FiscalRequestFormProps) => {
+  const { revealFailure } = useFiscalRequestForm()
+
   return (
     <>
       {hasFailed ? (

@@ -43,7 +43,11 @@ export class RequestFiscalEarlyAccessController {
     description: 'The shop already had a request, which is returned unchanged.',
     type: FiscalEarlyAccessRequestResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.UNAUTHORIZED, type: ErrorResponseDto })
+  @ApiResponse({
+    status: HttpStatus.UNAUTHORIZED,
+    description: 'There is no authenticated session.',
+    type: ErrorResponseDto,
+  })
   @ApiResponse({
     status: HttpStatus.FORBIDDEN,
     description: 'The authenticated account is not a Manager.',
@@ -54,7 +58,11 @@ export class RequestFiscalEarlyAccessController {
     description: 'The request is invalid.',
     type: ErrorResponseDto,
   })
-  @ApiResponse({ status: HttpStatus.INTERNAL_SERVER_ERROR, type: ErrorResponseDto })
+  @ApiResponse({
+    status: HttpStatus.INTERNAL_SERVER_ERROR,
+    description: 'The server failed to handle the request.',
+    type: ErrorResponseDto,
+  })
   async handle(
     @Body(new ZodValidationPipe(requestFiscalEarlyAccessSchema)) body: RequestBody,
     @CurrentAccount() account: Account,

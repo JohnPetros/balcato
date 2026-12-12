@@ -1,6 +1,8 @@
+import { RetryAfterError } from 'inngest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { FiscalEarlyAccessRequestedEvent } from '@scoops/core/billing/domain/events'
+import type { EmailProvider } from '@scoops/core/communication/interfaces'
 import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
 
 import { CommunicationModuleFixture } from '@/communication/fixtures/communication-module-fixture'
@@ -56,10 +58,11 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
     const telemetry = fixture.get<TelemetryProvider>(TELEMETRY)
     const recordJobRun = vi.spyOn(telemetry, 'recordJobRun')
     const teamEmail = fixture.get<EnvProvider>(EnvProvider).get('SCOOPS_TEAM_ALERT_EMAIL')
+    const requested = new FiscalEarlyAccessRequestedEvent(payload())
     const event = {
       id: fixture.idProvider.generate(),
-      name: FiscalEarlyAccessRequestedEvent._NAME,
-      data: payload(),
+      name: requested.name,
+      data: requested.payload,
     }
 
     const run = await fixture.runInngest(event)
@@ -97,10 +100,15 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
     const { whatsapp: _whatsapp, comment: _comment, ...data } = payload()
     const before = await fixture.countEmails(teamEmail)
 
+    const requested = new FiscalEarlyAccessRequestedEvent({
+      ...data,
+      establishmentName: 'Sorveteria Sem Contato',
+    })
+
     const run = await fixture.runInngest({
       id: fixture.idProvider.generate(),
-      name: FiscalEarlyAccessRequestedEvent._NAME,
-      data: { ...data, establishmentName: 'Sorveteria Sem Contato' },
+      name: requested.name,
+      data: requested.payload,
     })
 
     expect(run.status.toLowerCase()).toBe('completed')
@@ -124,4 +132,70 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
     expect(run.status.toLowerCase()).toBe('failed')
     expect(await fixture.countEmails(teamEmail)).toBe(before)
   })
+
+  it('retries a failed send with the same idempotency key', async () => {
+    const send = vi
+      .fn<EmailProvider['send']>()
+      .mockRejectedValueOnce(new RetryAfterError('Unavailable', 10))
+      .mockResolvedValue({ id: 'message-id' })
+    const retryFixture = await CommunicationModuleFixture.register({
+      inngestJob: SendFiscalEarlyAccessAlertEmailJob,
+      emailProvider: { send },
+      timeoutMs: 90_000,
+    })
+
+    try {
+      const requested = new FiscalEarlyAccessRequestedEvent(payload())
+      const id = retryFixture.idProvider.generate()
+
+      const run = await retryFixture.runInngest({
+        id,
+        name: requested.name,
+        data: requested.payload,
+      })
+
+      expect(run.status.toLowerCase()).toBe('completed')
+      expect(send).toHaveBeenCalledTimes(2)
+      expect(send.mock.calls.map(([message]) => message.idempotencyKey)).toEqual([id, id])
+    } finally {
+      await retryFixture.close()
+    }
+  }, 120_000)
+
+  it('records one terminal failure after every retry without event data', async () => {
+    const send = vi
+      .fn<EmailProvider['send']>()
+      .mockRejectedValue(new RetryAfterError('Private provider detail', 10))
+    const failureFixture = await CommunicationModuleFixture.register({
+      inngestJob: SendFiscalEarlyAccessAlertEmailJob,
+      emailProvider: { send },
+      timeoutMs: 90_000,
+    })
+
+    try {
+      const telemetry = failureFixture.get<TelemetryProvider>(TELEMETRY)
+      const recordJobRun = vi.spyOn(telemetry, 'recordJobRun')
+      const requested = new FiscalEarlyAccessRequestedEvent(payload())
+
+      const run = await failureFixture.runInngest({
+        id: failureFixture.idProvider.generate(),
+        name: requested.name,
+        data: requested.payload,
+      })
+
+      expect(run.status.toLowerCase()).toBe('failed')
+      expect(send).toHaveBeenCalledTimes(6)
+      await vi.waitFor(() => expect(recordJobRun).toHaveBeenCalledTimes(1))
+      expect(recordJobRun).toHaveBeenCalledWith({
+        functionId: SendFiscalEarlyAccessAlertEmailJob.ID,
+        outcome: 'failure',
+        durationMs: expect.any(Number),
+      })
+      const telemetryCalls = JSON.stringify(recordJobRun.mock.calls)
+      expect(telemetryCalls).not.toContain('11987654321')
+      expect(telemetryCalls).not.toContain('carlo@gelatodobairro.com.br')
+    } finally {
+      await failureFixture.close()
+    }
+  }, 120_000)
 })

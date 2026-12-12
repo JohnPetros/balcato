@@ -1,12 +1,10 @@
 import type { BillingProfile } from '@scoops/core/billing/domain/entities'
 import type {
   BillingAccess,
+  FiscalEarlyAccessRequestSummary,
   SubscriptionSummary,
 } from '@scoops/core/billing/domain/structures'
-import type {
-  FiscalEarlyAccessRequestSummary,
-  BillingService as IBillingService,
-} from '@scoops/core/billing/interfaces'
+import type { BillingService as IBillingService } from '@scoops/core/billing/interfaces'
 import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
 import type { RestClient } from '@scoops/core/shared/interfaces'
 import { RestResponse } from '@scoops/core/shared/responses/rest-response'

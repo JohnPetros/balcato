@@ -39,6 +39,7 @@ unassigned or a kebab-case <responsibility>-builder name. -->
 | `packages/core/src/billing/domain/structures/fiscal-nfce-issuance.ts` | Create | T1 | FR-03, FR-06, AC-05 | completed | none |
 | `packages/core/src/billing/domain/structures/fiscal-monthly-sales-range.ts` | Create | T1 | FR-03, FR-06, AC-05 | completed | none |
 | `packages/core/src/billing/domain/structures/scoops-fiscal-planned-offer.ts` | Create | T1 | FR-01, AC-01 | completed | none |
+| `packages/core/src/billing/domain/structures/fiscal-early-access-request-summary.ts` | Create | T1 | FR-06, AC-07 | completed | Path map correction |
 | `packages/core/src/billing/domain/structures/index.ts` | Modify | T1 | FR-01, FR-06 | completed | none |
 | `packages/core/src/billing/domain/entities/fiscal-early-access-request.ts` | Create | T1 | FR-06, AC-07 | completed | none |
 | `packages/core/src/billing/domain/entities/fiscal-early-access-request-create.ts` | Create | T1 | FR-06, AC-07 | completed | none |
@@ -141,6 +142,8 @@ unassigned or a kebab-case <responsibility>-builder name. -->
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-card/fiscal-offer-summary/index.tsx` | Create | T8 | FR-01, AC-01 | completed | Path map correction |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-card/fiscal-request-status/index.tsx` | Create | T8 | FR-02, AC-02 | completed | Path map correction |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-request-form/index.tsx` | Create | T8 | FR-03, AC-03 | completed | Path map correction |
+| `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-request-form/tests/use-fiscal-request-form.test.ts` | Create | T8 | FR-09, AC-13 | completed | Path map correction |
+| `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-request-form/use-fiscal-request-form.ts` | Create | T8 | FR-09, AC-13 | completed | Path map correction |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-dialog-footer/index.tsx` | Create | T8 | FR-05, FR-09, AC-06, AC-13 | completed | Path map correction |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/fiscal-field-error/index.tsx` | Create | T8 | FR-04, AC-04 | completed | Path map correction |
 | `apps/web/src/ui/billing/widgets/components/fiscal-early-access-dialog/tests/fiscal-early-access-dialog.test.tsx` | Create | T8 | AC-03, AC-04, AC-06, AC-11, AC-12, AC-13 | completed | none |

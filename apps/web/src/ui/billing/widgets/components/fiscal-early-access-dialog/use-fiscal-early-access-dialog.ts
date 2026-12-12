@@ -7,7 +7,7 @@ import {
   useForm,
 } from 'react-hook-form'
 import { ScoopsFiscalPlannedOffer } from '@scoops/core/billing/domain/structures'
-import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/interfaces'
+import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/domain/structures'
 import { fiscalEarlyAccessFormSchema } from '@scoops/validation'
 import type { z } from 'zod'
 

@@ -102,6 +102,18 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`. Captures: `apps/we
 
 - Server job fixtures hardcode Mailpit ports 54325/54324, so local port changes need a temporary Mailpit. No documentation change made.
 
+## Review cycle 1 (PR 94)
+
+| ID | Comment | Resolution |
+| --- | --- | --- |
+| FND-11 | Branch carried the staging reseed commit (discussion_r4899773066) | resolved: commit removed, it ships through PR 93 |
+| FND-12 | Send failure and retry untested; job test built events by hand | resolved: two job tests added, events built from the domain event |
+| FND-13 | Summary type inside the service interface; helper in a `.tsx`; aggregate query variable; missing Swagger descriptions | resolved |
+| FND-14 | Catch block with only a comment (discussion_r4899773879) | open: the Rule asks for a toast, which the frames and FR-09 do not show; awaits the user |
+
+Checks after the fixes: Core, Server and Web types; 25 job and controller tests; 381 Web billing tests;
+lint and architecture. Mutation targets are unchanged.
+
 ## Delivery disposition
 
 | Requirement | Disposition | Criteria | Deferred |
