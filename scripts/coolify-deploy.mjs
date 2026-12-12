@@ -2,15 +2,19 @@
 // Usage:
 //   node scripts/coolify-deploy.mjs sync-env <env-file> <app-uuid> [github-env-file]
 //   node scripts/coolify-deploy.mjs deploy <app-uuid> <image-tag>
-// Both commands read COOLIFY_URL and COOLIFY_API_TOKEN from the environment.
+//   node scripts/coolify-deploy.mjs export-env <app-uuid> <env-file> [omitted-key...]
+// Every command reads COOLIFY_URL and COOLIFY_API_TOKEN from the environment.
 import { randomUUID } from 'node:crypto'
-import { appendFile, readFile } from 'node:fs/promises'
+import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { setTimeout as sleep } from 'node:timers/promises'
 
 const POLL_INTERVAL_MS = 5000
 const DEPLOY_TIMEOUT_MS = 20 * 60 * 1000
 const FAILED_STATUSES = new Set(['failed', 'cancelled-by-user', 'cancelled'])
+// Shorter values, such as modes, ports and flags, are not secrets, and masking them
+// would hide every matching character sequence in the job log.
+const MIN_MASKED_LENGTH = 8
 
 export function parseDotenv(source) {
   const entries = {}
@@ -62,6 +66,30 @@ export function toEnvPayload(config) {
   }
 }
 
+// Builds a `docker run --env-file` from an application's Coolify variables, leaving
+// out preview variables and the omitted keys. Docker reads each value literally to
+// the end of its line, so a multiline value cannot pass through this file.
+export function toDockerEnvFile(envs, omittedKeys = []) {
+  const lines = []
+  const maskedValues = []
+
+  for (const env of envs) {
+    if (env.is_preview || omittedKeys.includes(env.key)) continue
+    if (typeof env.value !== 'string') {
+      throw new Error(
+        `Coolify returned no value for ${env.key}. The API token needs the read:sensitive ability.`,
+      )
+    }
+    if (/[\r\n]/u.test(env.value)) {
+      throw new Error(`${env.key} is multiline and cannot be passed to docker run.`)
+    }
+    lines.push(`${env.key}=${env.value}`)
+    if (env.value.length >= MIN_MASKED_LENGTH) maskedValues.push(env.value)
+  }
+
+  return { content: lines.length ? `${lines.join('\n')}\n` : '', maskedValues }
+}
+
 export function deploymentOutcome(status) {
   if (status === 'finished') return 'succeeded'
   if (FAILED_STATUSES.has(status)) return 'failed'
@@ -101,6 +129,8 @@ export function createCoolifyClient({ baseUrl, token, request = fetch }) {
       }),
     startDeploy: (appUuid) =>
       call('POST', `/deploy?uuid=${encodeURIComponent(appUuid)}&cancel_previous=queued`),
+    getEnvs: (appUuid) =>
+      call('GET', `/applications/${encodeURIComponent(appUuid)}/envs`),
     getDeployment: (deploymentUuid) =>
       call('GET', `/deployments/${encodeURIComponent(deploymentUuid)}`),
   }
@@ -163,6 +193,22 @@ async function deploy(client, [appUuid, tag]) {
   console.log(`Coolify deployment ${deploymentUuid} finished with image tag ${tag}.`)
 }
 
+async function exportEnv(client, [appUuid, envFilePath, ...omittedKeys]) {
+  if (!appUuid || !envFilePath) {
+    throw new Error(
+      'Usage: coolify-deploy.mjs export-env <app-uuid> <env-file> [omitted-key...]',
+    )
+  }
+  const { content, maskedValues } = toDockerEnvFile(
+    await client.getEnvs(appUuid),
+    omittedKeys,
+  )
+  // GitHub Actions hides these values in every later line of the job log.
+  for (const value of maskedValues) console.log(`::add-mask::${value}`)
+  await writeFile(envFilePath, content, { encoding: 'utf8', mode: 0o600 })
+  console.log(`Exported the Coolify env vars of ${appUuid}.`)
+}
+
 async function main([command, ...args]) {
   const client = createCoolifyClient({
     baseUrl: process.env.COOLIFY_URL,
@@ -170,6 +216,7 @@ async function main([command, ...args]) {
   })
   if (command === 'sync-env') return syncEnv(client, args)
   if (command === 'deploy') return deploy(client, args)
+  if (command === 'export-env') return exportEnv(client, args)
   throw new Error(`Unknown command: ${command ?? '(none)'}`)
 }
 

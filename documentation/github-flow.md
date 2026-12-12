@@ -182,7 +182,8 @@ A push to `main` that touches the Server or its packages runs
 `web-app-cd.yml`, both against the `staging` GitHub environment. Each run builds
 the image, pushes `stg-<sha>` to GHCR, validates and syncs the runtime settings
 to Coolify, and deploys. The Server run applies the Drizzle migrations first.
-The staging database is never reseeded by CD.
+After each Server release, the run resets the staging database to the seed
+data, so anything created in staging lasts only until the next Server deploy.
 
 Validate the change in staging (`web-staging.scoops.com.br`) before it goes into
 a release.
