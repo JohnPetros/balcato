@@ -119,11 +119,6 @@ Record the branch and PR URL in Evaluation when needed. Do not invent approvals 
 
 ## Final PR CI gate
 
-**Always wait for CI.** After every push, do not end the turn, report the delivery as published
-or ask the user to check later while any applicable check is pending. If the app is monitoring
-the Pull Request, rely on its events. Otherwise run `gh pr checks <number> --watch` as a
-background command and continue from its result.
-
 Publish the implementation candidate and wait for all applicable checked-in GitHub Actions
 workflows on its actual PR head SHA. Do not push a standalone documentation commit solely to
 publish Evaluation's `ready` transition. Determine applicability from real path filters,
