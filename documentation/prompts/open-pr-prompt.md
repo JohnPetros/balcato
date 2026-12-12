@@ -253,6 +253,11 @@ When a command or tool proposes a title with a prefix, override it with this rul
 
 ## Publish and return
 
+**Always wait for CI.** After every push, wait until all checks on the head SHA reach a final
+result before returning. Never end the turn with checks pending or ask the user to check later.
+If the app is monitoring the Pull Request, rely on its events. Otherwise run
+`gh pr checks <number> --watch` as a background command and continue from its result.
+
 Push the prepared branch and create or update the PR with a title that follows `## PR title`.
 Then obtain the actual delivery metadata:
 
