@@ -1,9 +1,9 @@
 ---
 feature: "shared/feature-usage-analytics"
 spec: ./spec.md
-spec_revision: 6
+spec_revision: 7
 plan: none
-status: completed
+status: ready
 updated_at: 2026-12-13
 ---
 
@@ -11,27 +11,27 @@ updated_at: 2026-12-13
 
 Evaluation of Spec revision `6` against the current implementation.
 
-Current result: `completed`. Delivery closed through [PR #98](https://github.com/JohnPetros/scoops/pull/98), and candidate Web CI passed (CI-01). All 15 criteria have current evidence. The indirectly proven clauses are listed in FND-10. FND-09 is a pre-existing, out-of-scope finding.
+Current result: `ready` for re-conclusion under Spec revision 7. FND-11 to FND-18 are resolved. The implementation reviewer re-checked the correction and found no blocker (EV-25). Establishment change without signing in again is now named among the indirectly proven clauses. A navigation that fails and settles on a listed destination path is untested and noted as a limit.
 
 ## Acceptance matrix
 
 | Criterion | Evidence | Status |
 | --- | --- | --- |
-| AC-01 | EV-08, EV-18, EV-20 | passed |
+| AC-01 | EV-08, EV-18, EV-22 | passed |
 | AC-02 | EV-03, EV-08, EV-18 | passed |
 | AC-03 | EV-15, EV-16, EV-17 | passed |
-| AC-04 | EV-17, EV-20; limits in FND-10 | passed |
-| AC-05 | EV-20 | passed |
+| AC-04 | EV-17, EV-23 | passed |
+| AC-05 | EV-22, EV-23 | passed |
 | AC-06 | EV-15, EV-16 | passed |
 | AC-07 | EV-15, EV-16, EV-17 | passed |
 | AC-08 | EV-15, EV-16 | passed |
 | AC-09 | EV-15, EV-16 | passed |
-| AC-10 | EV-15, EV-17; limits in FND-10 | passed |
+| AC-10 | EV-15, EV-17; indirect clauses per Spec revision 7 | passed |
 | AC-11 | EV-16, EV-17 | passed |
 | AC-12 | EV-09 | passed |
 | AC-13 | EV-15, EV-17 | passed |
-| AC-14 | EV-17, EV-20; limits in FND-10 | passed |
-| AC-15 | EV-15, EV-17; limits in FND-10 | passed |
+| AC-14 | EV-17, EV-22, EV-23; indirect clauses per Spec revision 7 | passed |
+| AC-15 | EV-15, EV-17, EV-23 | passed |
 
 ## Automated and runtime evidence
 
@@ -56,7 +56,12 @@ Current result: `completed`. Delivery closed through [PR #98](https://github.com
 | EV-17 | Enabled SDK browser integration (2026-12-13) | `SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE=1 pnpm exec playwright test --grep analytics` | Failed first: the web server could not start (FND-08). After the fix, 11/11 passed. These are the 3 enabled-SDK cases plus 8 unrelated Dashboard cases that match the title filter. The SDK cases cover sanitized transport, malformed consumer rejection, `$identify` linkage, retried completion without a repeated business request, and peer-tab suspension. The earlier EV-07 "8/8" count also included title matches; the delivered SDK case set is unchanged. | passed |
 | EV-18 | Web build/configuration and static checks (2026-12-13) | `pnpm build` with absent `dev` configuration; `pnpm build` in `stg` with enabled analytics and a malformed `VITE_POSTHOG_API_HOST`; `check:types`, `check:lint`, `check:architecture`, `check:complexity`; `biome check apps/web/vite.config.ts`; `git diff --check` | The absent `dev` build passed. The enabled-invalid `stg` build failed before bundling with `Invalid browser build configuration: VITE_POSTHOG_API_HOST.` (setting name only). Types passed. Lint: 0 errors, 19 pre-existing warnings. Architecture: no violations (1314 modules). Complexity: PASS. The changed config file is clean. | passed |
 | EV-19 | Repository integrity (2026-12-13) | `pnpm check:test-integrity` | Failed with one error, on `apps/server/src/shared/database/tests/seed-env.test.ts` (FND-09). No analytics test is flagged. | failed |
-| EV-20 | Added analytics browser cases (2026-12-13) | `SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE=1 pnpm exec playwright test tests/mrp/pages/products.page.test.ts tests/mrp/pages/new-product.page.test.ts --grep analytics`; `pnpm exec playwright test tests/mrp/pages/products.page.test.ts` | Enabled SDK: 6/6 passed, including three new Products page cases. (1) A hash change emits no second `products` visit, a reload emits exactly one more (AC-05). (2) An Operator redirected away from `/users` gets an identified session but no `users` visit (AC-05 denied redirect). (3) After sign-out from Account and an Operator sign-in, no later event carries the Manager ID as `distinct_id` or `$anon_distinct_id` or carries the `manager` role. The next `$identify` and visit use the Operator ID and role (AC-04). Normal mode: 8/8 passed, including a new case that records every outgoing request on the Products page and asserts that none goes to a PostHog host. With no configured host the SDK would default to a PostHog domain, so this case would catch broken isolation (AC-01). The first version only counted the fixture's fake host and was vacuous; the reviewer re-check caught it and it was replaced. Added after the Implementation Reviewer found AC-01, AC-04 and AC-05 were not directly asserted. |
+| EV-20 | Added analytics browser cases (2026-12-13) | `SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE=1 pnpm exec playwright test tests/mrp/pages/products.page.test.ts tests/mrp/pages/new-product.page.test.ts --grep analytics`; `pnpm exec playwright test tests/mrp/pages/products.page.test.ts` | Enabled SDK: 6/6 passed, including three new Products page cases. (1) A hash change emits no second `products` visit, a reload emits exactly one more (AC-05). (2) An Operator redirected away from `/users` gets an identified session but no `users` visit (AC-05 denied redirect). (3) After sign-out from Account and an Operator sign-in, no later event carries the Manager ID as `distinct_id` or `$anon_distinct_id` or carries the `manager` role. The next `$identify` and visit use the Operator ID and role (AC-04). Normal mode: 8/8 passed, including a new case that records every outgoing request on the Products page and asserts that none goes to a PostHog host. With no configured host the SDK would default to a PostHog domain, so this case would catch broken isolation (AC-01). The first version only counted the fixture's fake host and was vacuous; the reviewer re-check caught it and it was replaced. Added after the Implementation Reviewer found AC-01, AC-04 and AC-05 were not directly asserted. | stale |
+| EV-21 | Independent Implementation Review (2026-12-13) | Read-only review of the resumed revision-6 candidate (`main` at `70e60f7a` plus the FND-08 fix), then a re-check of the EV-20 cases | The first pass found AC-04 and AC-05 marked passed without direct proof and AC-01 only indirectly proven. The re-check found the first no-export case vacuous; it was replaced. No production defect and no contract drift found. | passed |
+| EV-22 | Normal-mode route suites (Spec revision 7) | `PLAYWRIGHT_PORT=4011 pnpm exec playwright test` on the onboarding, onboarding-confirmation, login, account, products, new-product, product-stock, product-recipe and `tests/shared` suites | 96/96 passed. The normal web server now receives enabled fake PostHog settings in `dev` mode. The no-export case records every outgoing request, proves requests occurred, and asserts none reached `posthog.invalid` or any `posthog` host, so a broken dev/test guard would fail it (FND-13). | passed |
+| EV-23 | Enabled-SDK suites (Spec revision 7) | `SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE=1 PLAYWRIGHT_PORT=4011 pnpm exec playwright test` on the account, products and new-product suites | 46/46 passed after the FND-18 fix. New or rewritten cases: an in-app sign-out followed by an Operator form sign-in, with a different `$anon_distinct_id` and no Manager ID or role (FND-11); failed remote sign-out; session expiry; role refresh through the account name save with the same user; filter and search updates with no new visit; and an in-app revisit counted once. Establishment change without signing in again is not reachable through an in-app path; only the role refresh is proven. | passed |
+| EV-24 | Static checks (Spec revision 7) | `tsc --noEmit`, dependency-cruiser, `check:complexity`, `biome check` on the changed files, `pnpm check:test-integrity` | Types pass. No dependency violations (1314 modules). Complexity: PASS. The changed files are lint-clean; unrelated pre-existing format errors in other test files are outside this scope. Test integrity reports only FND-09. | passed |
+| EV-25 | Independent Implementation Review (Spec revision 7) | Read-only review of the review-cycle diff: the FND-18 fix, the normal-mode configuration, new and rewritten tests, and the Evaluation | No blocker. The fix handles first load, hash and search changes, revisits, auth that resolves after the route, and guarded redirects. The new tests are non-vacuous. Two low notes: a navigation that fails but settles `idle` on a listed path might count as a visit (inference, untested, accepted); and establishment change without signing in again was added to the Spec's list of indirect clauses. | passed |
 
 ## Manual evidence
 
@@ -92,8 +97,8 @@ No visible UI change or design reference is in scope. Fresh implementation scree
 | FND-06 | evidence lifecycle | Independent Implementation Reviewer | Evaluation, EV-02–EV-10 | resolved | Reconciled the kickoff-only Evaluation with the current implementation, checks, failures, stale proofs, and handoff. |
 | FND-07 | unrelated integration failure | Route-transition-feedback browser cases | EV-06 | resolved | Restored the route-status card and 96×96 artwork in the owning shared UI. The focused route suite passed 11/11 and the full Web integration suite passed 243/243, including both viewports and reduced motion. |
 | FND-08 | browser fixture behavior | Opt-in analytics Vite consumer transform | EV-07, EV-17 | resolved | The test-only transform matched `root-layout/index.tsx`, but the Toaster now lives in `root-document/root-body/index.tsx`, so the dev server failed with "The opt-in analytics test consumer import could not be added." The transform now targets the root body, with the corrected relative fixture import. EV-07 is superseded by EV-17. No production code changed. |
-| FND-09 | pre-existing, unrelated | `pnpm check:test-integrity` | EV-19 | open (not blocking this Spec) | `seed-env.test.ts` is a direct test of an unlisted server boundary. It was introduced in `8407bd2e` (2026-12-12) and is outside this delivery's scope. It may fail repository CI until its owner resolves it. |
-| FND-10 | evidence coverage | Independent Implementation Reviewer | AC-01, AC-04, AC-05, AC-10, AC-14, AC-15 | resolved with stated limits | AC-01, AC-04 and AC-05 lacked direct proof and are now covered by EV-20. Some clauses remain proven only indirectly, because the analytics context and provider are indirect test boundaries under test integrity: failed remote sign-out and session expiry (AC-04); dropping a late response from an obsolete identity, StrictMode replay and unmount cleanup (AC-10, AC-14); the cross-tab resumption detail beyond EV-17's peer suspension and fresh-auth resumption (AC-15); role or establishment refresh without signing in again (AC-04); an in-app revisit, preload and filter or search updates (AC-05, which proves revisit through reload and no-visit through a hash change); and deployed settings mistakenly supplied in dev or test mode (AC-01, which rests on the provider's mode guard). The code paths exist in the provider; no defect was found. |
+| FND-09 | pre-existing, unrelated | `pnpm check:test-integrity` | EV-19 | accepted_non_blocking | `seed-env.test.ts` is a direct test of an unlisted server boundary. It was introduced in `8407bd2e` (2026-12-12) and is outside this delivery's scope. It may fail repository CI until its owner resolves it. |
+| FND-10 | evidence coverage | Independent Implementation Reviewer | AC-01, AC-04, AC-05, AC-10, AC-14, AC-15 | superseded | AC-01, AC-04 and AC-05 lacked direct proof and are now covered by EV-20. Some clauses remain proven only indirectly, because the analytics context and provider are indirect test boundaries under test integrity: failed remote sign-out and session expiry (AC-04); dropping a late response from an obsolete identity, StrictMode replay and unmount cleanup (AC-10, AC-14); the cross-tab resumption detail beyond EV-17's peer suspension and fresh-auth resumption (AC-15); role or establishment refresh without signing in again (AC-04); an in-app revisit, preload and filter or search updates (AC-05, which proves revisit through reload and no-visit through a hash change); and deployed settings mistakenly supplied in dev or test mode (AC-01, which rests on the provider's mode guard). The code paths exist in the provider; no defect was found. Superseded by Spec revision 7 (FND-12) and the added browser cases. |
 
 ## Delivery disposition
 
@@ -106,6 +111,14 @@ Recorded at local closure preflight on 2026-12-13. Each requirement is mapped th
 | MRP PRQ-01, PRQ-03, PRQ-04, PRQ-07 | FR-03, FR-05–FR-08; AC-05, AC-07–AC-09 | Partially delivered: observation of the existing workflows only. PRD checkboxes are unchanged. |
 
 Structural check: `pnpm check:spec-implementation` is not applicable. The Spec has no Path map and the Evaluation declares `plan: none`.
+| FND-11 | test defect | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905346040) | EV-20 | resolved | The sign-out case reloads the page, and memory-only SDK persistence drops the Manager identity on its own, so it cannot detect a missing anonymous-ID rotation. Sign in as the Operator in-app and compare `$anon_distinct_id`. |
+| FND-12 | evidence coverage | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905346272) | AC-04, AC-05, AC-10, AC-14, AC-15 | resolved | Several contracted clauses lacked direct proof. Q3 A: add browser cases for failed sign-out, expiry, role refresh, filter updates and an in-app revisit; Spec revision 7 accepts indirect proof for obsolete-generation drop, StrictMode replay and unmount cleanup. |
+| FND-13 | test defect | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905346479) | EV-20 | resolved | Normal mode set no PostHog settings, so the no-export case could not catch a broken dev/test guard. Supply enabled fake settings in normal mode and assert that nothing reaches the host. |
+| FND-14 | evidence format | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905346765) | EV-20 | resolved | The EV-20 row had no Status cell; it now has one. |
+| FND-15 | evidence format | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905347135) | FND-09, FND-10 | resolved | Statuses now use template values: FND-09 `accepted_non_blocking`, FND-10 `superseded`. |
+| FND-16 | evidence traceability | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905347480) | EV-21 | resolved | The independent review and re-check are now recorded as EV-21. |
+| FND-17 | code convention | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905347836) | EV-20 | resolved | The two new test helpers are arrow constants; Code Conventions require `function` declarations. |
+| FND-18 | product defect (in contract) | EV-23 session-expiry case | AC-04, AC-05 | resolved | Visits were recorded from the requested router location, which advances before `beforeLoad` route guards run. After session expiry, a sidebar click recorded a `products` visit under the Manager's identity before the redirect to login. The analytics context now records visits only from the router's `resolvedLocation` while its status is `idle`. Verified by EV-22 and EV-23. |
 
 ## Lessons learned
 
@@ -136,3 +149,6 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | 2026-12-13 | Resumed with `plan: none`; fixed the opt-in fixture transform (FND-08); refreshed consumer, route, enabled-SDK, build and static evidence on current `main`. |
 | 2026-12-13 | Added EV-20 browser cases after the Implementation Review. The re-check found the first no-export case vacuous; it was replaced. Evaluation set to `ready`. |
 | 2026-12-13 | Candidate Web CI passed on PR #98 (`4df214b8`). Delivery closed. |
+| 2026-12-13 | Reopened for the PR #98 review cycle (FND-11 to FND-17) and Spec revision 7. |
+| 2026-12-13 | Fixed FND-11 to FND-18 and recorded EV-22 to EV-24 under Spec revision 7. |
+| 2026-12-13 | Implementation review of the review cycle passed (EV-25). Evaluation set to `ready`. |
