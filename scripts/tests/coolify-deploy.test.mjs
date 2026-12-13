@@ -5,7 +5,9 @@ import {
   deployImage,
   deploymentOutcome,
   parseDotenv,
+  toDockerEnvFile,
   toEnvPayload,
+  toMaskCommand,
 } from '../coolify-deploy.mjs'
 
 test('parseDotenv reads plain, quoted and exported assignments', () => {
@@ -89,6 +91,7 @@ test('createCoolifyClient sends authenticated requests to the v1 API', async () 
   await client.updateEnvs('app', { A: '1' })
   await client.setImageTag('app', 'abc')
   await client.startDeploy('app')
+  await client.getEnvs('app')
 
   assert.deepEqual(
     calls.map(({ url, init }) => `${init.method} ${url}`),
@@ -96,6 +99,7 @@ test('createCoolifyClient sends authenticated requests to the v1 API', async () 
       'PATCH https://coolify.test/api/v1/applications/app/envs/bulk',
       'PATCH https://coolify.test/api/v1/applications/app',
       'POST https://coolify.test/api/v1/deploy?uuid=app&cancel_previous=queued',
+      'GET https://coolify.test/api/v1/applications/app/envs',
     ],
   )
   assert.equal(calls[0].init.headers.Authorization, 'Bearer secret')
@@ -161,5 +165,52 @@ test('deployImage times out when the deployment never settles', async () => {
   await assert.rejects(
     deployImage(client, 'app', 'sha', noWait),
     /did not finish in time/u,
+  )
+})
+
+test('toDockerEnvFile writes app variables and masks only the long values', () => {
+  const envs = [
+    { key: 'SCOOPS_SERVER_APP_MODE', value: 'stg', is_preview: false },
+    { key: 'BETTER_AUTH_SECRET', value: 'a-long-secret=$value', is_preview: false },
+    { key: 'BETTER_AUTH_SECRET', value: 'preview-secret-value', is_preview: true },
+    { key: 'DATABASE_URL', value: 'postgres://internal/db', is_preview: false },
+    { key: 'SENTRY_DSN', value: '', is_preview: false },
+  ]
+
+  assert.deepEqual(toDockerEnvFile(envs, ['DATABASE_URL']), {
+    content:
+      'SCOOPS_SERVER_APP_MODE=stg\nBETTER_AUTH_SECRET=a-long-secret=$value\nSENTRY_DSN=\n',
+    maskedValues: ['a-long-secret=$value'],
+  })
+})
+
+test('toDockerEnvFile writes a null value as empty', () => {
+  assert.deepEqual(
+    toDockerEnvFile([{ key: 'SENTRY_DSN', value: null, is_preview: false }]),
+    { content: 'SENTRY_DSN=\n', maskedValues: [] },
+  )
+})
+
+test('toMaskCommand escapes percent signs for the runner', () => {
+  assert.equal(toMaskCommand('secret%25value'), '::add-mask::secret%2525value')
+})
+
+test('toDockerEnvFile writes an empty file when nothing remains', () => {
+  assert.deepEqual(toDockerEnvFile([]), { content: '', maskedValues: [] })
+})
+
+test('toDockerEnvFile fails when Coolify withholds a value', () => {
+  assert.throws(
+    () => toDockerEnvFile([{ key: 'ASAAS_API_KEY', is_preview: false }]),
+    /no value for ASAAS_API_KEY\. The API token needs the read:sensitive ability/u,
+  )
+})
+
+test('toDockerEnvFile rejects multiline values without printing them', () => {
+  assert.throws(
+    () =>
+      toDockerEnvFile([{ key: 'KEY', value: 'line one\nline two', is_preview: false }]),
+    (error) =>
+      /^KEY is multiline/u.test(error.message) && !error.message.includes('line one'),
   )
 })

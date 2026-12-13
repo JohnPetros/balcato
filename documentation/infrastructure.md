@@ -64,6 +64,20 @@ Coolify restart rather than a deploy. The server checks its environment at
 startup, so a missing secret fails the health check and Coolify keeps the
 running version. The web app has no runtime secrets.
 
+Staging also keeps `SCOOPS_SEED_USER_PASSWORD` in Coolify, the private password of
+the seed accounts. After each staging release, the workflow resets the staging
+database to the seed data: it reads the staging app's variables from Coolify with
+`scripts/coolify-deploy.mjs export-env`, masks them in the job log, and runs
+`db:seed` in the new server image on the runner, with the GitHub `DATABASE_URL`.
+A failed seed fails the job, but the release before it stays live. This read
+needs a Coolify API token with the `read:sensitive` ability, so the `staging`
+environment holds its own `COOLIFY_API_TOKEN` with it, and production keeps a
+token without it. That staging token must also be limited to the staging
+application or environment in Coolify. A team-wide token could read production's
+secrets too. If the Coolify version cannot limit tokens, keep staging in its own
+Coolify team. Production never runs the seed, and the seed itself refuses
+any mode other than `dev` and `stg`.
+
 `SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET` has two extra rules. It must already
 exist in Coolify for staging before a change that requires it merges into
 `main`, because that push deploys staging, and for production before the
@@ -82,11 +96,12 @@ of those emails eligible for another trial.
 Each GitHub environment (`staging`, `production`) holds the variables
 `COOLIFY_URL`, `COOLIFY_SERVER_APP_UUID` and `COOLIFY_WEB_APP_UUID`, optionally
 `VITE_POSTHOG_ENABLED`, `VITE_POSTHOG_PROJECT_TOKEN` and `VITE_POSTHOG_API_HOST`,
-and the secret `DATABASE_URL`, the only app secret CD uses, because migrations
-run on the runner. It may also hold its own `COOLIFY_API_TOKEN` secret, which
+and the secret `DATABASE_URL`, the only app secret stored in GitHub, because
+migrations and the staging seed run on the runner. It may also hold its own `COOLIFY_API_TOKEN` secret, which
 overrides the repository one. Both
 workflows can also be started by hand for either environment, with an optional
-ref such as a release tag, to redeploy or roll back.
+ref such as a release tag, to redeploy or roll back. A ref from before the
+staging reseed existed is released with a warning and keeps the staging data.
 
 ### Releases
 

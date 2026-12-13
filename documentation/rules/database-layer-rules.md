@@ -338,8 +338,9 @@ Seeders must also follow these rules:
   be that public password, because the repository is public and staging is
   reachable from the internet. Never log or print the password;
 - expose the operation through the server's `db:seed` command. Running seeds
-  must never be part of application bootstrap or any deployment. The staging
-  database is reseeded only when someone runs `db:seed` against it by hand.
+  must never be part of application bootstrap or production deployment. The
+  staging deployment runs the seed after every release, so the staging database
+  is reset and repopulated on every server deployment.
 
 ## Server imports use aliases
 
