@@ -1,28 +1,14 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '../../playwright'
-import { AnalyticsTransportFixture } from '../../fixtures/analytics-transport-fixture'
+import {
+  AnalyticsTransportFixture,
+  countFeatureVisits,
+  hideBrowserAutomationSignals,
+  readIdentifyAnonymousId,
+} from '../../fixtures/analytics-transport-fixture'
 import { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import { MrpFixture } from '../../fixtures/mrp-module-fixture'
-
-const ANALYTICS_BROWSER_INIT = () => {
-  Object.defineProperties(Navigator.prototype, {
-    webdriver: { configurable: true, get: () => false },
-    userAgentData: { configurable: true, get: () => undefined },
-  })
-}
-
-const countFeatureVisits = (
-  fixture: AnalyticsTransportFixture,
-  feature: string,
-): number =>
-  fixture
-    .events()
-    .filter(
-      ({ event, properties }) =>
-        event === 'feature_visited' &&
-        (properties as Record<string, unknown> | undefined)?.feature === feature,
-    ).length
 
 const PRODUCT = {
   id: 'product-1',
@@ -341,6 +327,7 @@ test.describe('ProductsPage', () => {
       await page.waitForTimeout(500)
 
       expect(outgoingHosts.length).toBeGreaterThan(0)
+      expect(outgoingHosts).not.toContain('posthog.invalid')
       expect(outgoingHosts.filter((hostname) => /posthog/i.test(hostname))).toEqual([])
     })
   }
@@ -361,12 +348,7 @@ test.describe('ProductsPage', () => {
         await identityFixture.mockManagerSession()
         await identityFixture.mockManagerAccount()
         await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
-        await page.addInitScript(() => {
-          Object.defineProperties(Navigator.prototype, {
-            webdriver: { configurable: true, get: () => false },
-            userAgentData: { configurable: true, get: () => undefined },
-          })
-        })
+        await page.addInitScript(hideBrowserAutomationSignals)
         await page.goto('/products')
 
         await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
@@ -484,7 +466,7 @@ test.describe('ProductsPage', () => {
         await identityFixture.mockManagerSession()
         await identityFixture.mockManagerAccount()
         await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
-        await page.addInitScript(ANALYTICS_BROWSER_INIT)
+        await page.addInitScript(hideBrowserAutomationSignals)
         await page.goto('/products')
         await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
         await expect
@@ -513,7 +495,7 @@ test.describe('ProductsPage', () => {
       }) => {
         await identityFixture.mockOperatorSession()
         await identityFixture.mockOperatorAccount()
-        await page.addInitScript(ANALYTICS_BROWSER_INIT)
+        await page.addInitScript(hideBrowserAutomationSignals)
         await page.goto('/users')
         await expect(page).not.toHaveURL(/\/users$/)
         await expect
@@ -533,7 +515,7 @@ test.describe('ProductsPage', () => {
         await identityFixture.mockManagerSession()
         await identityFixture.mockManagerAccount()
         await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
-        await page.addInitScript(ANALYTICS_BROWSER_INIT)
+        await page.addInitScript(hideBrowserAutomationSignals)
         await page.goto('/account')
         await expect
           .poll(() => countFeatureVisits(analyticsTransportFixture, 'account'))
@@ -545,14 +527,22 @@ test.describe('ProductsPage', () => {
           distinct_id: 'browser-manager-id',
           role: 'manager',
         })
+        const managerAnonymousId = readIdentifyAnonymousId(
+          analyticsTransportFixture,
+          'browser-manager-id',
+        )
+        expect(managerAnonymousId).toEqual(expect.any(String))
 
         await page.getByRole('button', { name: 'Sair deste dispositivo' }).click()
         await expect(page).toHaveURL(/\/login/)
         const eventsAtSignOut = analyticsTransportFixture.events().length
 
-        await identityFixture.mockOperatorSession()
-        await identityFixture.mockOperatorAccount()
-        await page.goto('/products')
+        await identityFixture.mockOperatorSignIn()
+        await page.getByRole('textbox', { name: 'E-mail' }).fill('operator@example.com')
+        await page.getByRole('textbox', { name: 'Senha' }).fill('password123')
+        await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+        await expect(page).not.toHaveURL(/\/login/)
+        await page.getByRole('link', { name: 'Produtos' }).click()
         await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
         await expect
           .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
@@ -573,12 +563,64 @@ test.describe('ProductsPage', () => {
               properties.role === 'manager',
           ),
         ).toBe(false)
-        expect(
-          eventsAfterSignOut.find(({ event }) => event === '$identify')?.properties,
-        ).toMatchObject({ distinct_id: 'browser-operator-id' })
+        const operatorIdentify = eventsAfterSignOut.find(
+          ({ event }) => event === '$identify',
+        )?.properties
+        expect(operatorIdentify).toMatchObject({ distinct_id: 'browser-operator-id' })
+        expect(operatorIdentify?.$anon_distinct_id).toEqual(expect.any(String))
+        expect(operatorIdentify?.$anon_distinct_id).not.toBe(managerAnonymousId)
         expect(
           eventsAfterSignOut.find(({ event }) => event === 'feature_visited')?.properties,
         ).toMatchObject({ distinct_id: 'browser-operator-id', role: 'operator' })
+      })
+
+      test('counts no new visit for filter and search updates but one per in-app revisit', async ({
+        page,
+        identityFixture,
+        mrpFixture,
+        pdvFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockManagerSession()
+        await identityFixture.mockManagerAccount()
+        const productsMock = await mrpFixture.mockProducts({
+          getResponse: { body: PRODUCT_PAGE },
+        })
+        await pdvFixture.mockSalesChannels()
+        await page.addInitScript(hideBrowserAutomationSignals)
+        await page.setViewportSize({ width: 1440, height: 900 })
+        await page.goto('/products')
+        await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(1)
+
+        await page.getByRole('textbox', { name: 'Buscar produtos' }).fill('tea')
+        await expect
+          .poll(() => productsMock.requests.at(-1)?.searchParams.get('search'))
+          .toBe('tea')
+        await page.getByRole('button', { name: 'Filtros' }).click()
+        const filters = page.getByRole('dialog', { name: 'Filtrar produtos' })
+        await filters.getByRole('button', { name: 'Ingrediente' }).click()
+        await filters.getByRole('button', { name: 'Aplicar filtros' }).click()
+        await expect
+          .poll(() => productsMock.requests.at(-1)?.searchParams.get('category'))
+          .toBe('ingredient')
+        await page.waitForTimeout(500)
+        expect(countFeatureVisits(analyticsTransportFixture, 'products')).toBe(1)
+
+        await page.getByRole('link', { name: 'Canais de venda' }).click()
+        await expect(page).toHaveURL(/\/sales-channels/)
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'sales_channels'))
+          .toBe(1)
+        await page.getByRole('link', { name: 'Produtos' }).click()
+        await expect(page).toHaveURL(/\/products/)
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(2)
+        await page.waitForTimeout(500)
+        expect(countFeatureVisits(analyticsTransportFixture, 'products')).toBe(2)
       })
 
       test('suspends a peer tab until its next auth resolution', async ({
@@ -590,12 +632,7 @@ test.describe('ProductsPage', () => {
         await identityFixture.mockManagerSession()
         await identityFixture.mockManagerAccount()
         await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
-        await page.addInitScript(() => {
-          Object.defineProperties(Navigator.prototype, {
-            webdriver: { configurable: true, get: () => false },
-            userAgentData: { configurable: true, get: () => undefined },
-          })
-        })
+        await page.addInitScript(hideBrowserAutomationSignals)
         await page.goto('/products')
         await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
         await expect

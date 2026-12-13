@@ -1,4 +1,12 @@
+import type { Page, Route } from '@playwright/test'
+
 import { expect, test } from '../../playwright'
+import {
+  type AnalyticsTransportFixture,
+  countFeatureVisits,
+  hideBrowserAutomationSignals,
+  readIdentifyAnonymousId,
+} from '../../fixtures/analytics-transport-fixture'
 import { accountResponse } from '../../fixtures/identity-data-fixtures'
 
 const GLOBAL_SEARCH_RESULTS = {
@@ -30,6 +38,57 @@ const GLOBAL_SEARCH_RESULTS = {
     },
   ],
   discounts: [],
+}
+
+const EMPTY_PRODUCT_PAGE = {
+  items: [],
+  page: 1,
+  pageSize: 10,
+  totalItems: 0,
+  totalPages: 0,
+  kpis: { products: 0, brands: 0, lowStock: 0 },
+}
+
+type CapturedEvent = { event: unknown; properties: Record<string, unknown> }
+
+function readEventsSince(
+  fixture: AnalyticsTransportFixture,
+  startIndex: number,
+): CapturedEvent[] {
+  return fixture
+    .events()
+    .slice(startIndex)
+    .map(({ event, properties }) => ({
+      event,
+      properties: properties as Record<string, unknown>,
+    }))
+}
+
+function hasManagerIdentity({ properties }: CapturedEvent): boolean {
+  return (
+    properties.distinct_id === 'browser-manager-id' ||
+    properties.$anon_distinct_id === 'browser-manager-id' ||
+    properties.role === 'manager'
+  )
+}
+
+async function openManagerAccount(page: Page, fixture: AnalyticsTransportFixture) {
+  await page.addInitScript(hideBrowserAutomationSignals)
+  await page.goto('/account')
+  await expect(page.getByRole('heading', { name: 'Minha conta' })).toBeVisible()
+  await expect.poll(() => countFeatureVisits(fixture, 'account')).toBe(1)
+  const managerAnonymousId = readIdentifyAnonymousId(fixture, 'browser-manager-id')
+  expect(managerAnonymousId).toEqual(expect.any(String))
+  return managerAnonymousId
+}
+
+async function signInOperatorAndOpenProducts(page: Page) {
+  await page.getByRole('textbox', { name: 'E-mail' }).fill('operator@example.com')
+  await page.getByRole('textbox', { name: 'Senha' }).fill('password123')
+  await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+  await expect(page).not.toHaveURL(/\/login/)
+  await page.getByRole('link', { name: 'Produtos' }).click()
+  await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -319,4 +378,172 @@ test.describe('AccountPage', () => {
     await page.getByRole('button', { name: 'Sair deste dispositivo' }).click()
     await expect(page).toHaveURL(/\/login/)
   })
+  if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+    test.describe('analytics', () => {
+      test.use({
+        userAgent:
+          'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+      })
+
+      test('ends the session after a failed remote sign-out without merging the next user', async ({
+        page,
+        identityFixture,
+        mrpFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockManagerSession()
+        await identityFixture.mockManagerAccount()
+        await mrpFixture.mockProducts({ getResponse: { body: EMPTY_PRODUCT_PAGE } })
+        const managerAnonymousId = await openManagerAccount(
+          page,
+          analyticsTransportFixture,
+        )
+        await page.route('**/api/auth/sign-out*', async (route) => {
+          await route.fulfill({ status: 500, body: 'synthetic sign-out failure' })
+        })
+
+        await page.getByRole('button', { name: 'Sair deste dispositivo' }).click()
+        await expect(page).toHaveURL(/\/login/)
+        const eventsAtSignOut = analyticsTransportFixture.events().length
+
+        await identityFixture.mockOperatorSignIn()
+        await signInOperatorAndOpenProducts(page)
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(1)
+
+        const eventsAfterSignOut = readEventsSince(
+          analyticsTransportFixture,
+          eventsAtSignOut,
+        )
+        expect(eventsAfterSignOut.some(hasManagerIdentity)).toBe(false)
+        const operatorIdentify = eventsAfterSignOut.find(
+          ({ event }) => event === '$identify',
+        )?.properties
+        expect(operatorIdentify).toMatchObject({ distinct_id: 'browser-operator-id' })
+        expect(operatorIdentify?.$anon_distinct_id).toEqual(expect.any(String))
+        expect(operatorIdentify?.$anon_distinct_id).not.toBe(managerAnonymousId)
+        expect(
+          eventsAfterSignOut.find(({ event }) => event === 'feature_visited')?.properties,
+        ).toMatchObject({ distinct_id: 'browser-operator-id', role: 'operator' })
+      })
+
+      test('attributes later events to the refreshed role without a new sign-in', async ({
+        page,
+        identityFixture,
+        mrpFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockManagerSession()
+        await identityFixture.mockManagerAccount()
+        await mrpFixture.mockProducts({ getResponse: { body: EMPTY_PRODUCT_PAGE } })
+        await openManagerAccount(page, analyticsTransportFixture)
+        expect(
+          analyticsTransportFixture.eventAttempts('feature_visited').at(-1)?.properties,
+        ).toMatchObject({ distinct_id: 'browser-manager-id', role: 'manager' })
+
+        const refreshedAccount = accountResponse({
+          name: 'Updated Browser',
+          profile: 'operator',
+        })
+        await page.route('**/auth/session', async (route) => {
+          await route.fulfill({
+            contentType: 'application/json',
+            status: 200,
+            body: JSON.stringify(refreshedAccount),
+          })
+        })
+        await page.route('**/auth/session/name', async (route) => {
+          await route.fulfill({
+            contentType: 'application/json',
+            status: 200,
+            body: JSON.stringify(refreshedAccount),
+          })
+        })
+        await page.getByRole('button', { name: 'Corrigir meu nome' }).click()
+        await page
+          .getByRole('dialog')
+          .getByRole('textbox', { name: 'Nome completo' })
+          .fill('Updated Browser')
+        await page
+          .getByRole('dialog')
+          .getByRole('button', { name: 'Salvar alteração' })
+          .click()
+        await expect(page.getByRole('dialog')).toHaveCount(0)
+        const eventsAtRefresh = analyticsTransportFixture.events().length
+
+        await page.getByRole('link', { name: 'Produtos' }).click()
+        await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(1)
+
+        const eventsAfterRefresh = readEventsSince(
+          analyticsTransportFixture,
+          eventsAtRefresh,
+        )
+        expect(
+          eventsAfterRefresh.find(({ event }) => event === 'feature_visited')?.properties,
+        ).toMatchObject({
+          distinct_id: 'browser-manager-id',
+          establishment_id: 'browser-establishment-id',
+          role: 'operator',
+        })
+        expect(
+          eventsAfterRefresh.some(({ properties }) => properties.role === 'manager'),
+        ).toBe(false)
+      })
+
+      test('stops attributing events to the Manager after the session expires', async ({
+        page,
+        identityFixture,
+        mrpFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockManagerSession()
+        await identityFixture.mockManagerAccount()
+        await mrpFixture.mockProducts({ getResponse: { body: EMPTY_PRODUCT_PAGE } })
+        await openManagerAccount(page, analyticsTransportFixture)
+        const eventsAtExpiry = analyticsTransportFixture.events().length
+
+        await identityFixture.mockAnonymousProvider()
+        const rejectExpiredAccount = async (route: Route) => {
+          await route.fulfill({
+            contentType: 'application/json',
+            status: 401,
+            body: JSON.stringify({ message: 'Unauthorized' }),
+          })
+        }
+        const resolveMissingSession = async (route: Route) => {
+          await route.fulfill({
+            contentType: 'application/json',
+            status: 200,
+            body: 'null',
+          })
+        }
+        await page.route('**/auth/session*', rejectExpiredAccount)
+        await page.route('**/api/auth/get-session*', resolveMissingSession)
+        await page.getByRole('link', { name: 'Produtos' }).click()
+        await expect(page).toHaveURL(/\/login/)
+
+        await identityFixture.mockOperatorSignIn()
+        await page.unroute('**/auth/session*', rejectExpiredAccount)
+        await page.unroute('**/api/auth/get-session*', resolveMissingSession)
+        await page.getByRole('textbox', { name: 'E-mail' }).fill('operator@example.com')
+        await page.getByRole('textbox', { name: 'Senha' }).fill('password123')
+        await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+        await expect(page).not.toHaveURL(/\/login/)
+        await expect
+          .poll(() => analyticsTransportFixture.eventAttempts('$identify').length)
+          .toBe(2)
+
+        const eventsAfterExpiry = readEventsSince(
+          analyticsTransportFixture,
+          eventsAtExpiry,
+        )
+        expect(eventsAfterExpiry.length).toBeGreaterThan(0)
+        expect(eventsAfterExpiry.some(hasManagerIdentity)).toBe(false)
+      })
+    })
+  }
 })
