@@ -5,6 +5,25 @@ import { AnalyticsTransportFixture } from '../../fixtures/analytics-transport-fi
 import { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import { MrpFixture } from '../../fixtures/mrp-module-fixture'
 
+const ANALYTICS_BROWSER_INIT = () => {
+  Object.defineProperties(Navigator.prototype, {
+    webdriver: { configurable: true, get: () => false },
+    userAgentData: { configurable: true, get: () => undefined },
+  })
+}
+
+const countFeatureVisits = (
+  fixture: AnalyticsTransportFixture,
+  feature: string,
+): number =>
+  fixture
+    .events()
+    .filter(
+      ({ event, properties }) =>
+        event === 'feature_visited' &&
+        (properties as Record<string, unknown> | undefined)?.feature === feature,
+    ).length
+
 const PRODUCT = {
   id: 'product-1',
   establishmentId: 'establishment-1',
@@ -304,6 +323,28 @@ test.describe('ProductsPage', () => {
     )
   })
 
+  if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE !== '1') {
+    test('sends no product analytics outside deployed analytics mode', async ({
+      page,
+      identityFixture,
+      mrpFixture,
+    }) => {
+      const outgoingHosts: string[] = []
+      page.on('request', (request) => {
+        outgoingHosts.push(new URL(request.url()).hostname)
+      })
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
+      await page.goto('/products')
+      await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
+      await page.waitForTimeout(500)
+
+      expect(outgoingHosts.length).toBeGreaterThan(0)
+      expect(outgoingHosts.filter((hostname) => /posthog/i.test(hostname))).toEqual([])
+    })
+  }
+
   if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
     test.describe('analytics', () => {
       test.use({
@@ -395,8 +436,8 @@ test.describe('ProductsPage', () => {
               .slice(completedAttemptsBefore)
               .some(
                 (event) =>
-                  (event.properties as Record<string, unknown> | undefined)
-                    ?.attempt === 2,
+                  (event.properties as Record<string, unknown> | undefined)?.attempt ===
+                  2,
               ),
           )
           .toBe(true)
@@ -432,6 +473,112 @@ test.describe('ProductsPage', () => {
         expect(storedValues).not.toContain('PRIVATE_SENTINEL')
         expect(storedValues).not.toContain('manager@example.com')
         expect(storedValues).not.toContain('browser-manager-session')
+      })
+
+      test('counts one visit per genuine destination entry', async ({
+        page,
+        identityFixture,
+        mrpFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockManagerSession()
+        await identityFixture.mockManagerAccount()
+        await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
+        await page.addInitScript(ANALYTICS_BROWSER_INIT)
+        await page.goto('/products')
+        await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(1)
+
+        await page.evaluate(() => {
+          window.location.hash = 'filtros'
+        })
+        await page.waitForTimeout(500)
+        expect(countFeatureVisits(analyticsTransportFixture, 'products')).toBe(1)
+
+        await page.reload()
+        await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(2)
+        await page.waitForTimeout(500)
+        expect(countFeatureVisits(analyticsTransportFixture, 'products')).toBe(2)
+      })
+
+      test('records no visit for a destination the Operator cannot open', async ({
+        page,
+        identityFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockOperatorSession()
+        await identityFixture.mockOperatorAccount()
+        await page.addInitScript(ANALYTICS_BROWSER_INIT)
+        await page.goto('/users')
+        await expect(page).not.toHaveURL(/\/users$/)
+        await expect
+          .poll(() => analyticsTransportFixture.eventAttempts('$identify').length)
+          .toBeGreaterThan(0)
+        await page.waitForTimeout(500)
+
+        expect(countFeatureVisits(analyticsTransportFixture, 'users')).toBe(0)
+      })
+
+      test('clears the identity on sign-out and never merges the next user', async ({
+        page,
+        identityFixture,
+        mrpFixture,
+        analyticsTransportFixture,
+      }) => {
+        await identityFixture.mockManagerSession()
+        await identityFixture.mockManagerAccount()
+        await mrpFixture.mockProducts({ getResponse: { body: PRODUCT_PAGE } })
+        await page.addInitScript(ANALYTICS_BROWSER_INIT)
+        await page.goto('/account')
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'account'))
+          .toBe(1)
+        const managerVisit = analyticsTransportFixture
+          .eventAttempts('feature_visited')
+          .at(-1)?.properties as Record<string, unknown> | undefined
+        expect(managerVisit).toMatchObject({
+          distinct_id: 'browser-manager-id',
+          role: 'manager',
+        })
+
+        await page.getByRole('button', { name: 'Sair deste dispositivo' }).click()
+        await expect(page).toHaveURL(/\/login/)
+        const eventsAtSignOut = analyticsTransportFixture.events().length
+
+        await identityFixture.mockOperatorSession()
+        await identityFixture.mockOperatorAccount()
+        await page.goto('/products')
+        await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
+        await expect
+          .poll(() => countFeatureVisits(analyticsTransportFixture, 'products'))
+          .toBe(1)
+
+        const eventsAfterSignOut = analyticsTransportFixture
+          .events()
+          .slice(eventsAtSignOut)
+          .map(({ event, properties }) => ({
+            event,
+            properties: properties as Record<string, unknown>,
+          }))
+        expect(
+          eventsAfterSignOut.some(
+            ({ properties }) =>
+              properties.distinct_id === 'browser-manager-id' ||
+              properties.$anon_distinct_id === 'browser-manager-id' ||
+              properties.role === 'manager',
+          ),
+        ).toBe(false)
+        expect(
+          eventsAfterSignOut.find(({ event }) => event === '$identify')?.properties,
+        ).toMatchObject({ distinct_id: 'browser-operator-id' })
+        expect(
+          eventsAfterSignOut.find(({ event }) => event === 'feature_visited')?.properties,
+        ).toMatchObject({ distinct_id: 'browser-operator-id', role: 'operator' })
       })
 
       test('suspends a peer tab until its next auth resolution', async ({
