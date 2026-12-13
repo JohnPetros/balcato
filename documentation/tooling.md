@@ -824,8 +824,11 @@ the maintained summary:
   for Email template inputs;
 - `.github/workflows/server-app-ci.yml` (`Server CI`) runs Server code, architecture,
   type, controller test, job test and build checks as parallel jobs for Server,
-  Validation or Core inputs. A coverage job then merges both test reports, failing if
-  either is missing, and enforces the Server floors;
+  Validation or Core inputs. The job tests run in three groups balanced by measured
+  duration, because each one waits on a real Inngest run; the last group runs every
+  job test the others leave out, so a new file is never skipped. A coverage job then
+  merges the controller report and the three job reports, failing if any is missing,
+  and enforces the Server floors;
 - `.github/workflows/web-app-ci.yml` (`Web CI`) runs route generation with Web code,
   architecture, type, widget test with coverage, route test (mocked Playwright, in four
   shards) and build checks in parallel jobs for Web, Validation or Core inputs.
