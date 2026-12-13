@@ -189,9 +189,9 @@ jobs:
             report: jobs-other
             files: ""
             exclude: >-
-              --exclude=**/apply-billing-provider-event-job.test.ts
-              --exclude=**/start-trial-job.test.ts
-              --exclude=**/expire-billing-checkout-job.test.ts
+              --exclude=src/billing/messaging/inngest/jobs/tests/apply-billing-provider-event-job.test.ts
+              --exclude=src/billing/messaging/inngest/jobs/tests/start-trial-job.test.ts
+              --exclude=src/billing/messaging/inngest/jobs/tests/expire-billing-checkout-job.test.ts
     services:
       mailpit:
         image: axllent/mailpit:v1.21
