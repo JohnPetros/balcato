@@ -106,7 +106,9 @@ const config = defineConfig(({ command, mode }) => {
         ? [
             nitro({
               sourcemap: isSentryBuild,
-              rollupConfig: { external: [/^@sentry\//] },
+              // Sentry stays unbundled, and tracing copies it into `.output`, which
+              // is all the production image ships.
+              traceDeps: ['@sentry/tanstackstart-react'],
               ...(serverAppUrl
                 ? {
                     routeRules: {
