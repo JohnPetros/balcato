@@ -1,6 +1,6 @@
 ---
 title: Scoops Fiscal early-access request
-status: in_progress
+status: completed
 revision: 2
 source:
   type: issue
@@ -12,8 +12,12 @@ scope:
   - apps/server (Billing REST and database, Communication messaging)
   - apps/web (Subscription page card and dialog, REST client)
   - Doop canvas `Scoops`, page `💳 Billing` (read only for implementation)
-last_updated_at: 2026-12-12
+last_updated_at: 2026-12-13
 ---
+
+# Completed outcome
+
+Revision 2 delivered the Scoops Fiscal early-access request across Core, Validation, Email, Server and Web: a Manager in any access state asks for early access from the Subscription page, Scoops keeps one request per shop and emails the team, and the plan, charges and access never change. All 19 acceptance criteria passed and all 41 checks passed on `3d4b2318`. Launch follow-up stays deferred until Fiscal is sold; see the [Evaluation](./evaluation.md).
 
 # Scoops Fiscal early-access request
 

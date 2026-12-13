@@ -3,8 +3,8 @@ feature: "billing/scoops-fiscal-early-access"
 spec: ./spec.md
 spec_revision: 2
 plan: ./plan.md
-status: ready
-updated_at: 2026-12-12
+status: completed
+updated_at: 2026-12-13
 ---
 
 # Evaluation
@@ -12,7 +12,7 @@ updated_at: 2026-12-12
 Evaluation of Spec revision `2` against the current implementation.
 Revision 2 only corrects the mobile dialog row to match its frame, so all revision 1 evidence stays valid.
 
-Current result: ready. AC-01 to AC-19 passed and no blocking finding remains.
+Current result: completed. AC-01 to AC-19 passed, CI passed on `3d4b2318` and no blocking finding remains.
 
 ## Acceptance matrix
 
@@ -109,7 +109,7 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`. Captures: `apps/we
 | FND-11 | Branch carried the staging reseed commit (discussion_r4899773066) | resolved: commit removed, it ships through PR 93 |
 | FND-12 | Send failure and retry untested; job test built events by hand | resolved: two job tests added, events built from the domain event |
 | FND-13 | Summary type inside the service interface; helper in a `.tsx`; aggregate query variable; missing Swagger descriptions | resolved |
-| FND-14 | Catch block with only a comment (discussion_r4899773879) | open: the Rule asks for a toast, which the frames and FR-09 do not show; awaits the user |
+| FND-14 | Catch block with only a comment (discussion_r4899773879) | resolved: the user chose to keep the inline alert only (FR-09 and the frames); `ui-layer-rules.md` now allows it |
 
 Checks after the fixes: Core, Server and Web types; 25 job and controller tests; 381 Web billing tests;
 lint and architecture. Mutation targets are unchanged.
@@ -124,12 +124,24 @@ lint and architecture. Mutation targets are unchanged.
 | Billing PRQ-17 Navigation and accessibility | partially delivered | AC-19 | Only this card and dialog |
 | Communication PRQ-01, PRQ-03, PRQ-08 | partially delivered | AC-16, AC-17 | Only the early-access team alert |
 
-Lesson disposition: no Rule change. The global `* { border-color }` override (FND-09) is existing
+Lesson disposition: `documentation/rules/ui-layer-rules.md` updated (FND-14), because a failure already shown on the surface needs no toast. No Rule change for FND-09: the global `* { border-color }` override (FND-09) is existing
 behavior that the code base already works around with `!`.
+
+## Pull Request CI
+
+[PR 94](https://github.com/JohnPetros/scoops/pull/94), candidate `3d4b231862ba1cc47a8a13f9627bfe9233b4d0fa`: all 41 checks passed.
+
+| Workflow | Result | Run |
+| --- | --- | --- |
+| Core CI | passed | https://github.com/JohnPetros/scoops/actions/runs/49028433422 |
+| Server CI | passed | https://github.com/JohnPetros/scoops/actions/runs/49028433387 |
+| Web CI | passed | https://github.com/JohnPetros/scoops/actions/runs/49028433402 |
+| Validation CI | passed | https://github.com/JohnPetros/scoops/actions/runs/49028433406 |
+| Email CI | passed | https://github.com/JohnPetros/scoops/actions/runs/49028433376 |
+
+Changed-line coverage (lines / branches): Core 95.65% / 100%, Server 94.55% / 88.89%, Web 100% / 96.43%.
+All coverage floors passed. Mutation score gate passed; Billing is temporarily excluded and rose from 95.68% to 95.83%.
 
 ## Continuation handoff
 
-- Branch `feat/billing-fiscal-early-access` from `main` 6ab4f5aa. Nothing committed.
-- All Plan rows are completed. `--require-plan` passed on the final candidate with 100 paths.
-- No open blocker. Next step is `conclude-spec`.
-- Local env files now use ports 5442, 1045, 8045 and 8488. Local data was restored. Server and web app are stopped.
+Delivery completed. Nothing is pending beyond merging the Pull Request.

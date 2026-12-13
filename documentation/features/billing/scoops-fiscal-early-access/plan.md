@@ -3,8 +3,8 @@ title: Scoops Fiscal early-access request — plan
 spec: ./spec.md
 spec_revision: 2
 evaluation: ./evaluation.md
-status: in_progress
-updated_at: 2026-12-12
+status: completed
+updated_at: 2026-12-13
 ---
 
 # Plan — Scoops Fiscal early-access request
