@@ -3,7 +3,7 @@ feature: "shared/feature-usage-analytics"
 spec: ./spec.md
 spec_revision: 6
 plan: none
-status: ready
+status: completed
 updated_at: 2026-12-13
 ---
 
@@ -11,7 +11,7 @@ updated_at: 2026-12-13
 
 Evaluation of Spec revision `6` against the current implementation.
 
-Current result: `ready` for conclusion. The delivery was resumed on 2026-12-13 with `plan: none`, and the revision-6 implementation is on `main` since `0f108cb1`. Two fixes were made, both test-only: the opt-in fixture transform (FND-08), and new browser cases for criteria that lacked direct proof (FND-10, EV-20). All 15 criteria have current evidence. The clauses proven only indirectly are listed in FND-10. The independent review and its re-check found no remaining blocker. One pre-existing test-integrity error outside this scope may fail repository CI (FND-09). The complete Web Playwright suite runs in PR CI.
+Current result: `completed`. Delivery closed through [PR #98](https://github.com/JohnPetros/scoops/pull/98), and candidate Web CI passed (CI-01). All 15 criteria have current evidence. The indirectly proven clauses are listed in FND-10. FND-09 is a pre-existing, out-of-scope finding.
 
 ## Acceptance matrix
 
@@ -115,6 +115,7 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 
 | ID | Workflow | Head SHA | Result | Run |
 | --- | --- | --- | --- | --- |
+| CI-01 | Web CI (Web, code, architecture, types, widget tests, route tests 1–4, build, Complexity) | `4df214b8` | All 11 checks passed. This includes the complete Web route suite and the coverage floors. Core and Server CI do not apply: no Core or Server files changed. | [run 49142056536](https://github.com/JohnPetros/scoops/actions/runs/49142056536) |
 
 ## Continuation handoff
 
@@ -134,3 +135,4 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | 2026-10-06 | Resolved FND-07 after the route-status card/artwork regression was fixed; the focused route suite passed 11/11 and the full serial Web integration suite passed 243/243. |
 | 2026-12-13 | Resumed with `plan: none`; fixed the opt-in fixture transform (FND-08); refreshed consumer, route, enabled-SDK, build and static evidence on current `main`. |
 | 2026-12-13 | Added EV-20 browser cases after the Implementation Review. The re-check found the first no-export case vacuous; it was replaced. Evaluation set to `ready`. |
+| 2026-12-13 | Candidate Web CI passed on PR #98 (`4df214b8`). Delivery closed. |

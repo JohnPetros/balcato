@@ -1,6 +1,6 @@
 ---
 title: Feature usage and workflow analytics
-status: in_progress
+status: completed
 revision: 6
 source:
   type: issue
@@ -11,10 +11,12 @@ scope:
   - packages/validation browser configuration and workflow telemetry schemas
   - web staging build configuration
   - documentation/architecture.md
-last_updated_at: 2026-10-06
+last_updated_at: 2026-12-13
 ---
 
 # Feature usage and workflow analytics
+
+**Outcome:** Delivered and closed on 2026-12-13 through [PR #98](https://github.com/JohnPetros/scoops/pull/98). All 15 acceptance criteria have current evidence; see the [Evaluation](./evaluation.md).
 
 ## 1. Context and scope
 
