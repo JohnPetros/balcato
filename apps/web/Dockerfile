@@ -73,4 +73,5 @@ USER node
 
 EXPOSE 8080
 
-CMD ["node", ".output/server/index.mjs"]
+# Sentry has to start before the server loads. The file does nothing outside prod.
+CMD ["node", "--import", "./.output/server/instrument.server.mjs", ".output/server/index.mjs"]
