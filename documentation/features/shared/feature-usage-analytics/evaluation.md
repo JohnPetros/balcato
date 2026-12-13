@@ -3,7 +3,7 @@ feature: "shared/feature-usage-analytics"
 spec: ./spec.md
 spec_revision: 7
 plan: none
-status: ready
+status: completed
 updated_at: 2026-12-13
 ---
 
@@ -11,7 +11,7 @@ updated_at: 2026-12-13
 
 Evaluation of Spec revision `6` against the current implementation.
 
-Current result: `ready` for re-conclusion under Spec revision 7. FND-11 to FND-18 are resolved. The implementation reviewer re-checked the correction and found no blocker (EV-25). Establishment change without signing in again is now named among the indirectly proven clauses. A navigation that fails and settles on a listed destination path is untested and noted as a limit.
+Current result: `completed` under Spec revision 7. The PR #98 review cycle fixed FND-11 to FND-19, including the visit-before-guard defect (FND-18). The corrected candidate `f290253b` passed all Web CI checks (CI-03).
 
 ## Acceptance matrix
 
@@ -121,6 +121,7 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | FND-17 | code convention | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905347836) | EV-20 | resolved | The two new test helpers are arrow constants; Code Conventions require `function` declarations. |
 | FND-18 | product defect (in contract) | EV-23 session-expiry case | AC-04, AC-05 | resolved | Visits were recorded from the requested router location, which advances before `beforeLoad` route guards run. After session expiry, a sidebar click recorded a `products` visit under the Manager's identity before the redirect to login. The analytics context now records visits only from the router's `resolvedLocation` while its status is `idle`. Verified by EV-22 and EV-23. |
 | FND-19 | CI coverage gate | CI-02 | EV-26 | resolved | The FND-18 lines had no Vitest coverage. Added a permitted widget-boundary test under the root layout's `ApplicationProviders`; no test policy change. |
+| CI-03 | Web CI (all 11 checks, including Web widget tests and changed-lines coverage) | `f290253b` | Passed. | [run 49150032015](https://github.com/JohnPetros/balcato/actions/runs/49150032015) |
 
 ## Lessons learned
 
@@ -156,3 +157,4 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | 2026-12-13 | Fixed FND-11 to FND-18 and recorded EV-22 to EV-24 under Spec revision 7. |
 | 2026-12-13 | Implementation review of the review cycle passed (EV-25). Evaluation set to `ready`. |
 | 2026-12-13 | CI-02 failed the changed-lines coverage gate; covered through a widget-boundary test (FND-19, EV-26). |
+| 2026-12-13 | CI-03 passed on `f290253b`. Evaluation and Spec set to `completed`. |

@@ -1,6 +1,6 @@
 ---
 title: Feature usage and workflow analytics
-status: in_progress
+status: completed
 revision: 7
 source:
   type: issue
