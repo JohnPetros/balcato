@@ -8,6 +8,7 @@ import {
   DrizzleBillingCheckoutsRepository,
   DrizzleBillingProfilesRepository,
   DrizzleBillingProviderEventsRepository,
+  DrizzleFiscalEarlyAccessRequestsRepository,
   DrizzleSubscriptionCancellationsRepository,
   DrizzleSubscriptionsRepository,
   DrizzleTrialEligibilitiesRepository,
@@ -23,6 +24,7 @@ import { BillingSeeder } from '@/billing/database/billing-seeder'
     DrizzleBillingCheckoutsRepository,
     DrizzleBillingProfilesRepository,
     DrizzleBillingProviderEventsRepository,
+    DrizzleFiscalEarlyAccessRequestsRepository,
     DrizzleSubscriptionCancellationsRepository,
     DrizzleSubscriptionChangeLock,
     DrizzleSubscriptionsRepository,
@@ -39,6 +41,10 @@ import { BillingSeeder } from '@/billing/database/billing-seeder'
     {
       provide: BILLING_REPOSITORIES.checkouts,
       useExisting: DrizzleBillingCheckoutsRepository,
+    },
+    {
+      provide: BILLING_REPOSITORIES.fiscalEarlyAccessRequests,
+      useExisting: DrizzleFiscalEarlyAccessRequestsRepository,
     },
     {
       provide: BILLING_REPOSITORIES.profiles,
@@ -69,6 +75,7 @@ import { BillingSeeder } from '@/billing/database/billing-seeder'
     BILLING_REPOSITORIES.database,
     BILLING_REPOSITORIES.acceptances,
     BILLING_REPOSITORIES.checkouts,
+    BILLING_REPOSITORIES.fiscalEarlyAccessRequests,
     BILLING_REPOSITORIES.profiles,
     BILLING_REPOSITORIES.providerEvents,
     BILLING_REPOSITORIES.subscriptionCancellations,

@@ -4,6 +4,7 @@ import {
   PENDING_PAYMENT_COPY,
   REFRESH_STATUS_LABEL,
 } from '@/ui/billing/constants/billing-copy'
+import { FiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card'
 import { Button } from '@/ui/shadcn/button'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
@@ -86,6 +87,7 @@ export const PendingPaymentView = ({
       >
         {trialProgress ? <TrialProgress {...trialProgress} /> : null}
       </PlanCard>
+      <FiscalEarlyAccessCard />
       <BillingSummaryCards
         billingProfile={billingProfile}
         isLoadingBillingProfile={isLoadingBillingProfile}

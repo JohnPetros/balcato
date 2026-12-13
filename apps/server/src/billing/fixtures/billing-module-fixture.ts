@@ -3,10 +3,12 @@ import { randomUUID } from 'node:crypto'
 import type { INestApplication, Type } from '@nestjs/common'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 import type {
+  FiscalEarlyAccessRequest,
   Subscription,
   SubscriptionCancellation,
 } from '@scoops/core/billing/domain/entities'
 import {
+  FiscalEarlyAccessRequestFaker,
   SubscriptionCancellationFaker,
   SubscriptionFaker,
 } from '@scoops/core/billing/domain/entities/fakers'
@@ -16,6 +18,7 @@ import {
   SubscriptionStatus,
 } from '@scoops/core/billing/domain/structures'
 import type {
+  FiscalEarlyAccessRequestsRepository,
   SubscriptionCancellationsRepository,
   SubscriptionChangeLock,
   SubscriptionsRepository,
@@ -32,6 +35,7 @@ import type { EventPayload, InngestFunction } from 'inngest'
 
 import { BillingModule } from '@/billing/billing.module'
 import { BILLING_PROVIDERS, BILLING_REPOSITORIES } from '@/billing/constants'
+import { fiscalEarlyAccessRequestModel } from '@/billing/database/drizzle/models/fiscal-early-access-request-model'
 import { subscriptionCancellationModel } from '@/billing/database/drizzle/models/subscription-cancellation-model'
 import { trialEligibilityModel } from '@/billing/database/drizzle/models/trial-eligibility-model'
 import { AsaasStubServer } from '@/billing/fixtures/asaas-stub-server'
@@ -228,6 +232,10 @@ export class BillingModuleFixture {
     return this.restFixture.get<TelemetryProvider>(TELEMETRY)
   }
 
+  get fiscalEarlyAccessRequests(): FiscalEarlyAccessRequestsRepository {
+    return this.restFixture.get(BILLING_REPOSITORIES.fiscalEarlyAccessRequests)
+  }
+
   get subscriptions(): SubscriptionsRepository {
     return this.restFixture.get(BILLING_REPOSITORIES.subscriptions)
   }
@@ -393,6 +401,51 @@ export class BillingModuleFixture {
     )
     await database.execute(sql`DROP FUNCTION IF EXISTS fail_trial_write()`)
     await database.execute(sql`DROP SEQUENCE IF EXISTS trial_write_attempts`)
+  }
+
+  seedFiscalEarlyAccessRequest(
+    overrides: Partial<FiscalEarlyAccessRequest> = {},
+  ): Promise<FiscalEarlyAccessRequest> {
+    return this.fiscalEarlyAccessRequests.add(
+      FiscalEarlyAccessRequestFaker.fake({
+        establishmentId: BillingModuleFixture.accounts.establishmentId,
+        requestedByUserId: BillingModuleFixture.accounts.managerId,
+        ...overrides,
+      }),
+    )
+  }
+
+  // Raw rows, so a test can prove which columns and values are persisted.
+  findFiscalEarlyAccessRequestRows() {
+    return this.restFixture
+      .get(DrizzleClient)
+      .requireDatabase()
+      .select()
+      .from(fiscalEarlyAccessRequestModel)
+  }
+
+  // Fault injection: every outbox insert fails until `restoreEventWrites` runs.
+  async failEventWrites(): Promise<void> {
+    const database = this.restFixture.get(DrizzleClient).requireDatabase()
+
+    await this.restoreEventWrites()
+    await database.execute(sql`
+      CREATE FUNCTION fail_event_write() RETURNS trigger AS $$
+      BEGIN
+        RAISE EXCEPTION 'injected write failure';
+      END $$ LANGUAGE plpgsql
+    `)
+    await database.execute(sql`
+      CREATE TRIGGER fail_event_write BEFORE INSERT ON events
+      FOR EACH ROW EXECUTE FUNCTION fail_event_write()
+    `)
+  }
+
+  async restoreEventWrites(): Promise<void> {
+    const database = this.restFixture.get(DrizzleClient).requireDatabase()
+
+    await database.execute(sql`DROP TRIGGER IF EXISTS fail_event_write ON events`)
+    await database.execute(sql`DROP FUNCTION IF EXISTS fail_event_write()`)
   }
 
   findOutboxEvents(eventName: string) {

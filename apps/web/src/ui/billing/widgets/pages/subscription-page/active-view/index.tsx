@@ -2,6 +2,7 @@ import type { Ref } from 'react'
 import type { BillingProfile } from '@scoops/core/billing/domain/entities'
 
 import { ACTIVE_SUBSCRIPTION_COPY } from '@/ui/billing/constants/billing-copy'
+import { FiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
 import type { ActiveSubscriptionModel } from '../describe-subscription'
@@ -86,6 +87,7 @@ export const ActiveView = ({
           startLabel={`Pago em ${paidOn}`}
         />
       </PlanCard>
+      <FiscalEarlyAccessCard />
       <BillingSummaryCards
         billingProfile={billingProfile}
         isLoadingBillingProfile={isLoadingBillingProfile}

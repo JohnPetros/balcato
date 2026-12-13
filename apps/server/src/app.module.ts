@@ -18,6 +18,7 @@ import { InngestModule } from '@/shared/messaging/inngest/inngest.module'
 import { ProvisionModule } from '@/shared/provision/provision.module'
 import { SharedModule } from '@/shared/shared.module'
 import {
+  SendFiscalEarlyAccessAlertEmailJob,
   SendInvitationEmailJob,
   SendOnboardingConfirmationEmailJob,
   SendPasswordRecoveryEmailJob,
@@ -47,6 +48,7 @@ serverEnvSchema.shape.SCOOPS_SERVER_APP_MODE.parse(process.env.SCOOPS_SERVER_APP
         SendInvitationEmailJob,
         SendOnboardingConfirmationEmailJob,
         SendPasswordRecoveryEmailJob,
+        SendFiscalEarlyAccessAlertEmailJob,
         CreateInProductNotificationsJob,
         ExpireIceCreamShopOnboardingsJob,
         RevalidateCombosForProductJob,

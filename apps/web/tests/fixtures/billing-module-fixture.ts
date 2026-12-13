@@ -22,11 +22,18 @@ const SUBSCRIPTION_READ_URL = /\/subscriptions\/(access|current)(\?.*)?$/
 const BILLING_PROFILE_URL = /\/billing-profile(\?.*)?$/
 const START_CHECKOUT_URL = /\/subscriptions\/checkout(\?.*)?$/
 const CANCELLATION_URL = /\/subscriptions\/cancellation(\?.*)?$/
+const FISCAL_EARLY_ACCESS_URL = /\/subscriptions\/fiscal-early-access-request(\?.*)?$/
 const ASAAS_PAGE_URL = /^https:\/\/sandbox\.asaas\.test\//
 const DAY_IN_MS = 24 * 60 * 60 * 1000
 const TRIAL_DURATION_IN_MS = 14 * DAY_IN_MS
 const HTTP_NOT_FOUND = 404
 const HTTP_CREATED = 201
+// The server stores this request for the shop and returns it to every Manager.
+export const FISCAL_EARLY_ACCESS_REQUEST = {
+  id: '7c9e6679-7425-40de-944b-e07fc1f90ae7',
+  requestedAt: '2026-06-20T17:32:00.000Z',
+  requestedByName: 'Carlo Mendes',
+}
 
 // The Spec's example cycle: paid on 15 June, cancelled on 2 July, access through 15 July.
 export const PAID_PERIOD = {
@@ -230,7 +237,22 @@ export type BillingStartCheckoutResponse =
 
 type BillingHeldResponse = { release: () => void }
 
+export type FiscalEarlyAccessRequestJson = typeof FISCAL_EARLY_ACCESS_REQUEST
+
+// An aborted send is a request that never gets an answer.
+export type FiscalEarlyAccessSendFailure = BillingFailureResponse | 'aborted'
+
 export type BillingModuleFixture = {
+  fiscalRequestReads: URL[]
+  fiscalRequestSends: BillingRequestRecord[]
+  mockFiscalEarlyAccessRequest: (request: FiscalEarlyAccessRequestJson | null) => void
+  mockFiscalEarlyAccessReadFailure: (failure: BillingFailureResponse | undefined) => void
+  mockFiscalEarlyAccessSend: (options?: {
+    failure?: FiscalEarlyAccessSendFailure
+    // Another Manager of the shop sent first.
+    existing?: FiscalEarlyAccessRequestJson
+    isHeld?: boolean
+  }) => { release: () => void }
   accessRequests: URL[]
   summaryRequests: URL[]
   profileReads: URL[]
@@ -459,6 +481,13 @@ export const BillingModuleFixture = (page: Page): BillingModuleFixture => {
   const checkoutRequests: BillingRequestRecord[] = []
   const cancelRequests: BillingRequestRecord[] = []
   const resumeRequests: BillingRequestRecord[] = []
+  let fiscalRequest: FiscalEarlyAccessRequestJson | null = null
+  let fiscalReadFailure: BillingFailureResponse | undefined
+  let fiscalSendFailure: FiscalEarlyAccessSendFailure | undefined
+  let fiscalSendExisting: FiscalEarlyAccessRequestJson | undefined
+  let fiscalSendGate: Promise<void> | undefined
+  const fiscalRequestReads: URL[] = []
+  const fiscalRequestSends: BillingRequestRecord[] = []
 
   // Page headers win over the context headers that the identity fixture replaces.
   async function apply(nextState: BillingMockState) {
@@ -656,6 +685,60 @@ export const BillingModuleFixture = (page: Page): BillingModuleFixture => {
     })
   }
 
+  async function fulfillFiscalRequest(route: Route, status: number) {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(fiscalRequest),
+      status,
+    })
+  }
+
+  async function handleFiscalEarlyAccess(route: Route) {
+    if (!isApiRequest(route)) {
+      await route.fallback()
+      return
+    }
+
+    const record = recordRequest(route)
+    if (record.method === 'GET') {
+      fiscalRequestReads.push(record.url)
+      const failure =
+        fiscalReadFailure ??
+        (fiscalRequest
+          ? undefined
+          : { status: HTTP_NOT_FOUND, message: 'Solicitação não encontrada.' })
+      if (!failure) {
+        await fulfillFiscalRequest(route, 200)
+        return
+      }
+      await route.fulfill({
+        contentType: 'application/json',
+        body: failureBody(failure),
+        status: failure.status,
+      })
+      return
+    }
+
+    fiscalRequestSends.push(record)
+    await fiscalSendGate
+    if (fiscalSendFailure === 'aborted') {
+      await route.abort('failed')
+      return
+    }
+    if (fiscalSendFailure) {
+      await route.fulfill({
+        contentType: 'application/json',
+        body: failureBody(fiscalSendFailure),
+        status: fiscalSendFailure.status,
+      })
+      return
+    }
+
+    const isCreated = !fiscalSendExisting && !fiscalRequest
+    fiscalRequest = fiscalSendExisting ?? fiscalRequest ?? FISCAL_EARLY_ACCESS_REQUEST
+    await fulfillFiscalRequest(route, isCreated ? HTTP_CREATED : 200)
+  }
+
   async function handleAsaasPage(route: Route) {
     await route.fulfill({
       contentType: 'text/html',
@@ -672,6 +755,25 @@ export const BillingModuleFixture = (page: Page): BillingModuleFixture => {
     checkoutRequests,
     cancelRequests,
     resumeRequests,
+    fiscalRequestReads,
+    fiscalRequestSends,
+
+    mockFiscalEarlyAccessRequest(request) {
+      fiscalRequest = request
+    },
+
+    mockFiscalEarlyAccessReadFailure(failure) {
+      fiscalReadFailure = failure
+    },
+
+    mockFiscalEarlyAccessSend({ failure, existing, isHeld } = {}) {
+      const { gate, release } = holdResponse(isHeld)
+      fiscalSendFailure = failure
+      fiscalSendExisting = existing
+      fiscalSendGate = gate
+
+      return { release }
+    },
 
     async install() {
       await apply(state)
@@ -679,6 +781,7 @@ export const BillingModuleFixture = (page: Page): BillingModuleFixture => {
       await page.route(BILLING_PROFILE_URL, handleBillingProfile)
       await page.route(START_CHECKOUT_URL, handleStartCheckout)
       await page.route(CANCELLATION_URL, handleCancellation)
+      await page.route(FISCAL_EARLY_ACCESS_URL, handleFiscalEarlyAccess)
       await page.route(ASAAS_PAGE_URL, handleAsaasPage)
     },
 

@@ -9,6 +9,7 @@ import { DrizzleBillingAcceptancesRepository } from '@/billing/database/drizzle/
 import { DrizzleBillingCheckoutsRepository } from '@/billing/database/drizzle/repositories/drizzle-billing-checkouts-repository'
 import { DrizzleBillingProfilesRepository } from '@/billing/database/drizzle/repositories/drizzle-billing-profiles-repository'
 import { DrizzleBillingProviderEventsRepository } from '@/billing/database/drizzle/repositories/drizzle-billing-provider-events-repository'
+import { DrizzleFiscalEarlyAccessRequestsRepository } from '@/billing/database/drizzle/repositories/drizzle-fiscal-early-access-requests-repository'
 import { DrizzleSubscriptionCancellationsRepository } from '@/billing/database/drizzle/repositories/drizzle-subscription-cancellations-repository'
 import { DrizzleSubscriptionsRepository } from '@/billing/database/drizzle/repositories/drizzle-subscriptions-repository'
 import { DrizzleTrialEligibilitiesRepository } from '@/billing/database/drizzle/repositories/drizzle-trial-eligibilities-repository'
@@ -82,6 +83,10 @@ export class DrizzleBillingDatabase implements BillingDatabase {
       ),
       eventsRepository: new DrizzleEventsRepository(this.drizzleClient, transaction),
       chargesRepository: new UnavailableChargesRepository(),
+      fiscalEarlyAccessRequestsRepository: new DrizzleFiscalEarlyAccessRequestsRepository(
+        this.drizzleClient,
+        transaction,
+      ),
       billingProfilesRepository: new DrizzleBillingProfilesRepository(
         this.drizzleClient,
         transaction,

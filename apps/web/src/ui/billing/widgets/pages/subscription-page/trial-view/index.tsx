@@ -1,5 +1,6 @@
 import type { Ref } from 'react'
 
+import { FiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card'
 import { cn } from '@/ui/shared/lib/utils'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
@@ -69,6 +70,7 @@ export const TrialView = ({
       >
         <TrialProgress {...progress} />
       </PlanCard>
+      <FiscalEarlyAccessCard />
     </>
   )
 }

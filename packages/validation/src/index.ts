@@ -190,3 +190,10 @@ export {
   blockedModuleSearchSchema,
   type BlockedModuleSearch,
 } from './web/blocked-module-search-schema.ts'
+export { fiscalNfceIssuanceSchema } from './billing/fiscal-nfce-issuance-schema.ts'
+export { fiscalMonthlySalesRangeSchema } from './billing/fiscal-monthly-sales-range-schema.ts'
+export { optionalBrazilianPhoneSchema } from './billing/optional-brazilian-phone-schema.ts'
+export { requestFiscalEarlyAccessSchema } from './billing/request-fiscal-early-access-schema.ts'
+export { fiscalEarlyAccessRequestResponseSchema } from './billing/fiscal-early-access-request-response-schema.ts'
+export { fiscalEarlyAccessRequestedEventSchema } from './communication/fiscal-early-access-requested-event-schema.ts'
+export { fiscalEarlyAccessFormSchema } from './web/fiscal-early-access-form-schema.ts'
