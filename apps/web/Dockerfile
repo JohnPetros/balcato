@@ -65,7 +65,8 @@ ARG VITE_SCOOPS_SERVER_APP_URL
 ENV NODE_ENV=production
 ENV VITE_SCOOPS_SERVER_APP_URL=$VITE_SCOOPS_SERVER_APP_URL
 
-COPY --from=build /app /app
+# Nitro's output carries the packages it needs, so the workspace stays behind.
+COPY --from=build /app/apps/web/.output /app/apps/web/.output
 
 WORKDIR /app/apps/web
 USER node
