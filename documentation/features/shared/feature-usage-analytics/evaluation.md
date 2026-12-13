@@ -62,6 +62,7 @@ Current result: `ready` for re-conclusion under Spec revision 7. FND-11 to FND-1
 | EV-23 | Enabled-SDK suites (Spec revision 7) | `SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE=1 PLAYWRIGHT_PORT=4011 pnpm exec playwright test` on the account, products and new-product suites | 46/46 passed after the FND-18 fix. New or rewritten cases: an in-app sign-out followed by an Operator form sign-in, with a different `$anon_distinct_id` and no Manager ID or role (FND-11); failed remote sign-out; session expiry; role refresh through the account name save with the same user; filter and search updates with no new visit; and an in-app revisit counted once. Establishment change without signing in again is not reachable through an in-app path; only the role refresh is proven. | passed |
 | EV-24 | Static checks (Spec revision 7) | `tsc --noEmit`, dependency-cruiser, `check:complexity`, `biome check` on the changed files, `pnpm check:test-integrity` | Types pass. No dependency violations (1314 modules). Complexity: PASS. The changed files are lint-clean; unrelated pre-existing format errors in other test files are outside this scope. Test integrity reports only FND-09. | passed |
 | EV-25 | Independent Implementation Review (Spec revision 7) | Read-only review of the review-cycle diff: the FND-18 fix, the normal-mode configuration, new and rewritten tests, and the Evaluation | No blocker. The fix handles first load, hash and search changes, revisits, auth that resolves after the route, and guarded redirects. The new tests are non-vacuous. Two low notes: a navigation that fails but settles `idle` on a listed path might count as a visit (inference, untested, accepted); and establishment change without signing in again was added to the Spec's list of indirect clauses. | passed |
+| EV-26 | Widget-boundary coverage of the FND-18 fix | `vitest run src/ui/shared/widgets/layouts/root-layout/application-providers/tests/application-providers.test.tsx --coverage` | 4/4 passed. The test renders the real `ApplicationProviders`, auth and analytics contexts with a real TanStack memory router. A guard-pending navigation records no visit until it resolves; a resolved destination records exactly one visit, with none on search change or invalidation; a non-feature route or anonymous visitor records none. Changed lines and both new branches are covered (file: lines 97.56%, branches 90%). This answers CI-02. | passed |
 
 ## Manual evidence
 
@@ -119,6 +120,7 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | FND-16 | evidence traceability | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905347480) | EV-21 | resolved | The independent review and re-check are now recorded as EV-21. |
 | FND-17 | code convention | [PR #98 review](https://github.com/JohnPetros/scoops/pull/98#discussion_r4905347836) | EV-20 | resolved | The two new test helpers are arrow constants; Code Conventions require `function` declarations. |
 | FND-18 | product defect (in contract) | EV-23 session-expiry case | AC-04, AC-05 | resolved | Visits were recorded from the requested router location, which advances before `beforeLoad` route guards run. After session expiry, a sidebar click recorded a `products` visit under the Manager's identity before the redirect to login. The analytics context now records visits only from the router's `resolvedLocation` while its status is `idle`. Verified by EV-22 and EV-23. |
+| FND-19 | CI coverage gate | CI-02 | EV-26 | resolved | The FND-18 lines had no Vitest coverage. Added a permitted widget-boundary test under the root layout's `ApplicationProviders`; no test policy change. |
 
 ## Lessons learned
 
@@ -129,6 +131,7 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | ID | Workflow | Head SHA | Result | Run |
 | --- | --- | --- | --- | --- |
 | CI-01 | Web CI (Web, code, architecture, types, widget tests, route tests 1–4, build, Complexity) | `4df214b8` | All 11 checks passed. This includes the complete Web route suite and the coverage floors. Core and Server CI do not apply: no Core or Server files changed. | [run 49142056536](https://github.com/JohnPetros/scoops/actions/runs/49142056536) |
+| CI-02 | Web CI | `f2bf252d` | Failed: Web widget tests changed-lines coverage was 0/4 lines and 0/4 branches for the FND-18 change, because only browser tests exercised it. Corrected by EV-26. | [run 49148296567](https://github.com/JohnPetros/balcato/actions/runs/49148296567) |
 
 ## Continuation handoff
 
@@ -152,3 +155,4 @@ Structural check: `pnpm check:spec-implementation` is not applicable. The Spec h
 | 2026-12-13 | Reopened for the PR #98 review cycle (FND-11 to FND-17) and Spec revision 7. |
 | 2026-12-13 | Fixed FND-11 to FND-18 and recorded EV-22 to EV-24 under Spec revision 7. |
 | 2026-12-13 | Implementation review of the review cycle passed (EV-25). Evaluation set to `ready`. |
+| 2026-12-13 | CI-02 failed the changed-lines coverage gate; covered through a widget-boundary test (FND-19, EV-26). |
