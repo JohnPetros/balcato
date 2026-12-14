@@ -129,15 +129,16 @@ const config = defineConfig(({ command, mode }) => {
 export default config
 
 function analyticsConsumerFixturePlugin() {
-  const rootLayoutPath = '/src/ui/shared/widgets/layouts/root-layout/index.tsx'
+  const rootBodyPath =
+    '/src/ui/shared/widgets/layouts/root-layout/root-document/root-body/index.tsx'
   const fixtureImport =
-    "import { AnalyticsConsumerFixture } from '../../../../../../tests/fixtures/analytics-consumer-fixture'"
+    "import { AnalyticsConsumerFixture } from '../../../../../../../../tests/fixtures/analytics-consumer-fixture'"
 
   return {
     name: 'balcato-playwright-analytics-consumer-fixture',
     enforce: 'pre' as const,
     transform(source: string, id: string) {
-      if (!id.split('?')[0]?.endsWith(rootLayoutPath)) return undefined
+      if (!id.split('?')[0]?.endsWith(rootBodyPath)) return undefined
 
       const withFixtureImport = source.replace(
         "import { Toaster } from 'sonner'",
@@ -145,7 +146,7 @@ function analyticsConsumerFixturePlugin() {
       )
       const withFixtureConsumer = withFixtureImport.replace(
         '<Toaster',
-        '<AnalyticsConsumerFixture />\n                <Toaster',
+        '<AnalyticsConsumerFixture />\n      <Toaster',
       )
 
       if (!withFixtureImport.includes('AnalyticsConsumerFixture')) {

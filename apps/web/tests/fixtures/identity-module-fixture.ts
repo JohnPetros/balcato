@@ -13,6 +13,7 @@ export type IdentityModuleFixture = {
   mockSessionWithoutAccount: () => Promise<void>
   mockOperatorSession: () => Promise<void>
   mockOperatorAccount: () => Promise<void>
+  mockOperatorSignIn: () => Promise<void>
 }
 
 export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
@@ -145,6 +146,25 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
           sameSite: 'Lax',
         },
       ])
+    },
+
+    // The in-app login form signs the Operator in without a reload or navigation.
+    async mockOperatorSignIn() {
+      await page.route('**/api/auth/sign-in/email*', async (route) => {
+        sessionMode = 'operator'
+        await setSsrAuth(200, sessionResponse())
+        await route.fulfill({
+          contentType: 'application/json',
+          status: 200,
+          headers: {
+            'set-cookie': `${SESSION_COOKIE}=browser-operator-session; Path=/; HttpOnly; SameSite=Lax`,
+          },
+          body: JSON.stringify({
+            user: { id: 'browser-operator-id', email: 'operator@example.com' },
+            session: { id: 'better-auth-operator-session-id' },
+          }),
+        })
+      })
     },
 
     async mockOperatorAccount() {
