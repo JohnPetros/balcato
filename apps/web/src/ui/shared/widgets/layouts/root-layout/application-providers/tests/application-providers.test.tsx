@@ -9,9 +9,9 @@ import {
 } from '@tanstack/react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
-import type { AuthSession } from '@scoops/core/identity/domain/structures'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
+import type { AuthSession } from '@balcato/core/identity/domain/structures'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { ROUTES } from '@/constants/routes'
 import { AUTH_IDENTITY_SERVICE, AUTH_PROVIDER } from '@/provision/auth/auth-composition'

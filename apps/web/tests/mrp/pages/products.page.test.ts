@@ -309,7 +309,7 @@ test.describe('ProductsPage', () => {
     )
   })
 
-  if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE !== '1') {
+  if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE !== '1') {
     test('sends no product analytics outside deployed analytics mode', async ({
       page,
       identityFixture,
@@ -332,7 +332,7 @@ test.describe('ProductsPage', () => {
     })
   }
 
-  if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+  if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
     test.describe('analytics', () => {
       test.use({
         userAgent:
@@ -540,7 +540,7 @@ test.describe('ProductsPage', () => {
         await identityFixture.mockOperatorSignIn()
         await page.getByRole('textbox', { name: 'E-mail' }).fill('operator@example.com')
         await page.getByRole('textbox', { name: 'Senha' }).fill('password123')
-        await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+        await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
         await expect(page).not.toHaveURL(/\/login/)
         await page.getByRole('link', { name: 'Produtos' }).click()
         await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()

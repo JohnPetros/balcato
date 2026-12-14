@@ -19,7 +19,7 @@ const analyticsServerEnvironment = isAnalyticsFixtureEnabled
   : // Dev mode must keep analytics off even when PostHog settings are present.
     [
       'VITE_POSTHOG_ENABLED=true',
-      'VITE_POSTHOG_PROJECT_TOKEN=phc_scoops_playwright_fixture',
+      'VITE_POSTHOG_PROJECT_TOKEN=phc_balcato_playwright_fixture',
       'VITE_POSTHOG_API_HOST=https://posthog.invalid',
     ].join(' ')
 
