@@ -80,9 +80,9 @@ jobs:
 
       - name: Validate deployment configuration
         env:
-          SENTRY_ORG: ${{ inputs.environment == 'staging' && secrets.SENTRY_ORG || '' }}
-          SENTRY_PROJECT: ${{ inputs.environment == 'staging' && secrets.SENTRY_SERVER_STAGING_PROJECT || '' }}
-          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_ORG || '' }}
+          SENTRY_PROJECT: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_SERVER_STAGING_PROJECT || '' }}
+          SENTRY_AUTH_TOKEN: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
         run: |
           case "$TARGET_ENVIRONMENT" in
             staging|production) ;;
@@ -122,7 +122,7 @@ jobs:
       - name: Sync server environment
         env:
           # Only staging reports to Sentry.
-          SENTRY_DSN: ${{ inputs.environment == 'staging' && secrets.SENTRY_SERVER_STAGING_DSN || '' }}
+          SENTRY_DSN: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_SERVER_STAGING_DSN || '' }}
           RUNTIME_SETTINGS: >-
             BALCATO_SERVER_APP_MODE BALCATO_SERVER_APP_URL BALCATO_WEB_APP_URL
             BALCATO_EMAIL_PROVIDER BALCATO_EMAIL_SENDER ASAAS_API_URL INNGEST_DEV PORT SENTRY_DSN
@@ -149,9 +149,9 @@ jobs:
 
       - name: Build and push server images
         env:
-          SENTRY_ORG: ${{ inputs.environment == 'staging' && secrets.SENTRY_ORG || '' }}
-          SENTRY_PROJECT: ${{ inputs.environment == 'staging' && secrets.SENTRY_SERVER_STAGING_PROJECT || '' }}
-          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_ORG || '' }}
+          SENTRY_PROJECT: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_SERVER_STAGING_PROJECT || '' }}
+          SENTRY_AUTH_TOKEN: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
         run: |
           sentry_args=()
           if [ "$TARGET_ENVIRONMENT" = staging ]; then
