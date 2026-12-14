@@ -19,8 +19,8 @@ const VALID_WEB_ENV = {
   BALCATO_SERVER_APP_URL: 'https://server-staging.balcato.test',
   BALCATO_RELEASE_SHA: RELEASE_SHA,
   VITE_BALCATO_RELEASE_SHA: RELEASE_SHA,
-  SENTRY_DSN: '',
-  VITE_SENTRY_DSN: '',
+  SENTRY_DSN: 'https://public@sentry.test/1',
+  VITE_SENTRY_DSN: 'https://public@sentry.test/1',
   PORT: '8080',
 }
 
@@ -37,7 +37,7 @@ const VALID_SERVER_ENV = {
   BALCATO_EMAIL_SENDER: 'no-reply@balcato.test',
   ASAAS_API_URL: ASAAS_SANDBOX_URL,
   INNGEST_DEV: '0',
-  SENTRY_DSN: '',
+  SENTRY_DSN: 'https://public@sentry.test/1',
   PORT: '8080',
 }
 
@@ -47,7 +47,7 @@ const VALID_PRODUCTION_SERVER_ENV = {
   BALCATO_SERVER_APP_URL: 'https://balcato.test',
   BALCATO_WEB_APP_URL: 'https://balcato.test',
   ASAAS_API_URL: ASAAS_PRODUCTION_URL,
-  SENTRY_DSN: 'https://public@sentry.test/1',
+  SENTRY_DSN: '',
 }
 
 async function validate(app, env, mode = 'stg') {
@@ -113,15 +113,27 @@ test('rejects a web env file built for another mode', async () => {
   assert.match(result.output, /VITE_BALCATO_WEB_APP_MODE must be prod/u)
 })
 
-test('requires a Sentry DSN for production web builds', async () => {
+test('requires a Sentry DSN for staging web builds', async () => {
+  const result = await validate('web', { ...VALID_WEB_ENV, VITE_SENTRY_DSN: '' })
+
+  assert.equal(result.ok, false)
+  assert.match(result.output, /VITE_SENTRY_DSN: Sentry DSN is required in staging/u)
+})
+
+test('accepts a production web env file without a Sentry DSN', async () => {
   const result = await validate(
     'web',
-    { ...VALID_WEB_ENV, BALCATO_WEB_APP_MODE: 'prod', VITE_BALCATO_WEB_APP_MODE: 'prod' },
+    {
+      ...VALID_WEB_ENV,
+      BALCATO_WEB_APP_MODE: 'prod',
+      VITE_BALCATO_WEB_APP_MODE: 'prod',
+      SENTRY_DSN: '',
+      VITE_SENTRY_DSN: '',
+    },
     'prod',
   )
 
-  assert.equal(result.ok, false)
-  assert.match(result.output, /VITE_SENTRY_DSN: Sentry DSN is required in production/u)
+  assert.equal(result.ok, true, result.output)
 })
 
 test('accepts a staging server env file without the Coolify-held secrets', async () => {
