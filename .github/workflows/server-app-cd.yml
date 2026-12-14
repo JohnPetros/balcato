@@ -187,7 +187,7 @@ jobs:
           docker run --rm -e DATABASE_URL "$IMAGE_NAME:$IMAGE_TAG-release"
 
       - name: Release server
-        run: node scripts/coolify-deploy.mjs deploy "$COOLIFY_APP_UUID" "$IMAGE_TAG"
+        run: node scripts/coolify-deploy.mjs deploy "$COOLIFY_APP_UUID" "$IMAGE_NAME" "$IMAGE_TAG"
 
       # Every staging release resets staging to the seed data. The seed starts the
       # whole server, so it reads the app secrets from Coolify, where they live, and

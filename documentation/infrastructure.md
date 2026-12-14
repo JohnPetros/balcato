@@ -42,8 +42,10 @@ side effects.
 environments. Each run builds a Docker image, pushes it to GitHub Container
 Registry as `ghcr.io/johnpetros/balcato-{server,web}:<mode>-<sha>` (`stg` or
 `prod`), syncs the app's runtime settings to the Coolify application, and
-deploys that image tag through the Coolify API with
-[`scripts/coolify-deploy.mjs`](../scripts/coolify-deploy.mjs). The server
+deploys that image through the Coolify API with
+[`scripts/coolify-deploy.mjs`](../scripts/coolify-deploy.mjs). Each deploy sets
+both the image name and the tag on the Coolify application, so the app always
+pulls from the repository the workflow pushed to. The server
 workflow first runs the image's `release` target, which applies Drizzle
 migrations, so the schema is current before the new version starts.
 Settings that are not secret, such as modes, domains, the API prefix and the
