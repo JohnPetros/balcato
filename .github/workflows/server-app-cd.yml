@@ -64,10 +64,10 @@ jobs:
       # Runtime settings that are not secrets. Better Auth runs behind the web
       # proxy, so the server's public URL is the web origin.
       BALCATO_SERVER_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
-      BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
-      BALCATO_WEB_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
+      BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://balcato.com.br' || 'https://web-staging.scoops.com.br' }}
+      BALCATO_WEB_APP_URL: ${{ inputs.environment == 'production' && 'https://balcato.com.br' || 'https://web-staging.scoops.com.br' }}
       BALCATO_EMAIL_PROVIDER: resend
-      BALCATO_EMAIL_SENDER: contato@scoops.com.br
+      BALCATO_EMAIL_SENDER: contato@balcato.com.br
       ASAAS_API_URL: ${{ inputs.environment == 'production' && 'https://api.asaas.com/v3' || 'https://api-sandbox.asaas.com/v3' }}
       INNGEST_DEV: "0"
       PORT: "8080"
