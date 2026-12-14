@@ -1,8 +1,8 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { IdentityModuleFixture } from '@/identity/fixtures/identity-module-fixture'
@@ -48,15 +48,15 @@ describe('Change Own User Name Controller [PATCH /auth/session/name]', () => {
     const response = await request(fixture.app.getHttpServer())
       .patch('/auth/session/name')
       .set('Cookie', betterAuthFixture.cookieFor())
-      .send({ name: '  Maria Scoops  ' })
+      .send({ name: '  Maria Balcato  ' })
 
     expect(response.status).toBe(200)
-    expect(response.body).toMatchObject({ id: managerId, name: 'Maria Scoops' })
+    expect(response.body).toMatchObject({ id: managerId, name: 'Maria Balcato' })
 
     const session = await request(fixture.app.getHttpServer())
       .get('/auth/session')
       .set('Cookie', betterAuthFixture.cookieFor())
-    expect(session.body.name).toBe('Maria Scoops')
+    expect(session.body.name).toBe('Maria Balcato')
   })
 
   it('rejects unknown fields and blank names', async () => {

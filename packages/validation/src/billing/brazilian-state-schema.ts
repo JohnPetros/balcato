@@ -1,4 +1,4 @@
-import { BrazilianState } from '@scoops/core/billing/domain/structures'
+import { BrazilianState } from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 export const brazilianStateSchema = z.enum(BrazilianState, {

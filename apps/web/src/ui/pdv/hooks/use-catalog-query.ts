@@ -5,7 +5,7 @@ import {
   type QueryKey,
 } from '@tanstack/react-query'
 
-import type { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 type UseCatalogQueryProps<Page> = {
   queryKey: QueryKey

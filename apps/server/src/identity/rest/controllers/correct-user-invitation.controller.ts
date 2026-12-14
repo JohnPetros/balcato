@@ -1,14 +1,14 @@
 import { Body, HttpStatus, Inject, Param, ParseUUIDPipe, Patch } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import { CorrectUserInvitationUseCase } from '@scoops/core/identity/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import { CorrectUserInvitationUseCase } from '@balcato/core/identity/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
 import type {
   IdentityDatabase,
   OnboardingIdentifierProvider,
   OnboardingTokenProvider,
   UserAccessIdentityProvider,
-} from '@scoops/core/identity/interfaces'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/interfaces'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { CurrentAccount, RequiredProfiles, UsersController } from '@/identity/decorators'
@@ -46,7 +46,7 @@ export class CorrectUserInvitationController {
       tokenProvider,
       provider,
     )
-    this.invitationRedirectBaseUrl = `${envProvider.get('SCOOPS_WEB_APP_URL')}/invitation/accept`
+    this.invitationRedirectBaseUrl = `${envProvider.get('BALCATO_WEB_APP_URL')}/invitation/accept`
   }
 
   @Patch(':userId/invitation')

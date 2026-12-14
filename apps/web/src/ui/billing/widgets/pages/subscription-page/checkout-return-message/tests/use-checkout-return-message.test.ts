@@ -3,10 +3,10 @@ import {
   BillingCheckoutStatus,
   PaymentMethodStatus,
   PaymentMethodType,
-  ScoopsCompletePlan,
+  BalcatoCompletePlan,
   type SubscriptionSummary,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSubscriptionSummaryQuery } from '@/ui/billing/hooks/use-subscription-summary-query'
@@ -35,9 +35,9 @@ describe('useCheckoutReturnMessage', () => {
   ): SubscriptionSummary {
     return {
       status: SubscriptionStatus.Trial,
-      planCode: ScoopsCompletePlan.code,
-      planName: ScoopsCompletePlan.name,
-      monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+      planCode: BalcatoCompletePlan.code,
+      planName: BalcatoCompletePlan.name,
+      monthlyPrice: BalcatoCompletePlan.monthlyPrice,
       trialStartedAt: new Date('2026-06-01T10:00:00.000Z'),
       trialEndsAt: new Date('2026-06-15T10:00:00.000Z'),
       trialUsedByEmail: false,
@@ -147,17 +147,17 @@ describe('useCheckoutReturnMessage', () => {
         status: PaymentMethodStatus.Active,
         lastFourDigits: '4242',
       },
-      'Sua assinatura do Scoops Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no cartão •••• 4242.',
+      'Sua assinatura do Balcato Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no cartão •••• 4242.',
     ],
     [
       'an automatic Pix',
       { type: PaymentMethodType.AutomaticPix, status: PaymentMethodStatus.Pending },
-      'Sua assinatura do Scoops Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no Pix Automático.',
+      'Sua assinatura do Balcato Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no Pix Automático.',
     ],
     [
       'a Pix with a cancelled authorization',
       { type: PaymentMethodType.AutomaticPix, status: PaymentMethodStatus.Cancelled },
-      'Sua assinatura do Scoops Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no Pix, sem débito automático.',
+      'Sua assinatura do Balcato Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no Pix, sem débito automático.',
     ],
   ])(
     'confirms the payment for %s once the subscription is active',

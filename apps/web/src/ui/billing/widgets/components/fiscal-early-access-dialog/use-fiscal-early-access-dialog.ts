@@ -6,9 +6,9 @@ import {
   useController,
   useForm,
 } from 'react-hook-form'
-import { ScoopsFiscalPlannedOffer } from '@scoops/core/billing/domain/structures'
-import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/domain/structures'
-import { fiscalEarlyAccessFormSchema } from '@scoops/validation'
+import { BalcatoFiscalPlannedOffer } from '@balcato/core/billing/domain/structures'
+import type { FiscalEarlyAccessRequestSummary } from '@balcato/core/billing/domain/structures'
+import { fiscalEarlyAccessFormSchema } from '@balcato/validation'
 import type { z } from 'zod'
 
 import {
@@ -122,7 +122,7 @@ function useResultPresentation(
     : ''
   const presentation = describePresentation(
     result,
-    formatCurrency(ScoopsFiscalPlannedOffer.plannedMonthlyPrice),
+    formatCurrency(BalcatoFiscalPlannedOffer.plannedMonthlyPrice),
     requestDay,
   )
   const [announcement, setAnnouncement] = useState('')

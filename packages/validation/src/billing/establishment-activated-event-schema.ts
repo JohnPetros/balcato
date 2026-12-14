@@ -1,4 +1,4 @@
-import { EstablishmentStatus } from '@scoops/core/identity/domain/structures'
+import { EstablishmentStatus } from '@balcato/core/identity/domain/structures'
 import { z } from 'zod'
 
 import { emailSchema } from '../identity/email-schema.ts'

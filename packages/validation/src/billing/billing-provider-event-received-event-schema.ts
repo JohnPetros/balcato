@@ -1,4 +1,4 @@
-import { BillingProviderEventType } from '@scoops/core/billing/domain/structures'
+import { BillingProviderEventType } from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 export const billingProviderEventReceivedEventSchema = z.strictObject({

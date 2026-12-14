@@ -1,4 +1,4 @@
-import type { RecipeIngredient } from '@scoops/core/mrp/domain/entities'
+import type { RecipeIngredient } from '@balcato/core/mrp/domain/entities'
 
 import type { DrizzleRecipeIngredient } from '../types'
 

@@ -6,7 +6,7 @@ import { BillingAccessStrategy } from '#billing/domain/strategies/billing-access
 import type { BillingCheckoutRequest } from '#billing/domain/structures/billing-checkout-request.ts'
 import { BillingCheckoutStatus } from '#billing/domain/structures/billing-checkout-status.ts'
 import { BillingLegalDocumentVersions } from '#billing/domain/structures/billing-legal-document-versions.ts'
-import { ScoopsCompletePlan } from '#billing/domain/structures/billing-plan.ts'
+import { BalcatoCompletePlan } from '#billing/domain/structures/billing-plan.ts'
 import type { BillingProviderCustomer } from '#billing/domain/structures/billing-provider-customer.ts'
 import type { CheckoutSession } from '#billing/domain/structures/checkout-session.ts'
 import type { PaymentMethodType } from '#billing/domain/structures/payment-method-type.ts'
@@ -243,7 +243,7 @@ export class StartBillingCheckoutUseCase implements UseCase<Request, Response> {
         checkoutId: checkout.id,
         paymentMethod: request.paymentMethod,
         providerCustomerId,
-        amount: ScoopsCompletePlan.monthlyPrice,
+        amount: BalcatoCompletePlan.monthlyPrice,
         firstDueDate: now,
         minutesToExpire: CHECKOUT_DURATION_IN_MINUTES,
         returnUrls: request.returnUrls,

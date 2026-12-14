@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, type FieldErrors } from 'react-hook-form'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
-import { BadRequestError } from '@scoops/core/shared/domain/errors'
-import { billingDetailsFormSchema } from '@scoops/validation'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
+import { BadRequestError } from '@balcato/core/shared/domain/errors'
+import { billingDetailsFormSchema } from '@balcato/validation'
 
 import {
   ASAAS_REJECTED_DATA_MESSAGE,

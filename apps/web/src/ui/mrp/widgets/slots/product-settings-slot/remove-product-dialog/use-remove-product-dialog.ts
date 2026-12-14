@@ -1,4 +1,4 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 
 import { useProductRemovalImpactQuery } from '@/ui/mrp/hooks/use-product-removal-impact-query'
 import { useRemoveProductAction } from '@/ui/mrp/hooks/use-remove-product-action'

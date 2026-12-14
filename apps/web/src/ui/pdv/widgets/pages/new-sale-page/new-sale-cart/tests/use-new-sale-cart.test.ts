@@ -1,4 +1,4 @@
-import { OrderPaymentMethod } from '@scoops/core/pdv/domain/structures'
+import { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 

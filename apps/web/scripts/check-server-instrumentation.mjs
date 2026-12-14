@@ -1,8 +1,8 @@
 // Starts the built web server as its image does, from a copy of `.output` alone,
 // with the Dockerfile's command. Sentry adds its trace header to the server's API
-// calls, so the header shows whether Sentry started: in production mode only.
+// calls, so the header shows whether Sentry started: in staging mode only.
 //
-// Build first. The build and this check read the same VITE_SCOOPS_SERVER_APP_URL,
+// Build first. The build and this check read the same VITE_BALCATO_SERVER_APP_URL,
 // which must be a loopback address: the check serves a fake API there.
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
@@ -14,7 +14,9 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const APP_DIRECTORY = fileURLToPath(new URL('..', import.meta.url))
-const API_URL = new URL(process.env.VITE_SCOOPS_SERVER_APP_URL ?? 'http://127.0.0.1:4444')
+const API_URL = new URL(
+  process.env.VITE_BALCATO_SERVER_APP_URL ?? 'http://127.0.0.1:4444',
+)
 const WEB_URL = 'http://127.0.0.1:18090'
 const START_ATTEMPTS = 100
 
@@ -24,7 +26,7 @@ const api = createServer((request, response) => {
   response.writeHead(401, { 'content-type': 'application/json' }).end('null')
 })
 
-const imageDirectory = mkdtempSync(join(tmpdir(), 'scoops-web-image-'))
+const imageDirectory = mkdtempSync(join(tmpdir(), 'balcato-web-image-'))
 
 try {
   cpSync(join(APP_DIRECTORY, '.output'), join(imageDirectory, '.output'), {
@@ -33,16 +35,16 @@ try {
   api.listen(Number(API_URL.port), API_URL.hostname)
   await once(api, 'listening')
 
-  const productionHeaders = await collectTraceHeaders('prod')
+  const stagingHeaders = await collectTraceHeaders('stg')
   assert.ok(
-    productionHeaders.every(Boolean),
-    'Sentry did not start in prod mode: API calls carry no sentry-trace header.',
+    stagingHeaders.every(Boolean),
+    'Sentry did not start in stg mode: API calls carry no sentry-trace header.',
   )
 
-  const stagingHeaders = await collectTraceHeaders('stg')
-  assert.ok(!stagingHeaders.some(Boolean), 'Sentry must stay silent in stg mode.')
+  const productionHeaders = await collectTraceHeaders('prod')
+  assert.ok(!productionHeaders.some(Boolean), 'Sentry must stay silent in prod mode.')
 
-  console.log('Server instrumentation: on in prod mode, off in stg mode.')
+  console.log('Server instrumentation: on in stg mode, off in prod mode.')
 } finally {
   api.close()
   rmSync(imageDirectory, { recursive: true, force: true })
@@ -83,11 +85,11 @@ function startServer(mode) {
       HOST: hostname,
       PORT: port,
       NODE_ENV: 'production',
-      SCOOPS_WEB_APP_MODE: mode,
-      VITE_SCOOPS_SERVER_APP_URL: API_URL.origin,
+      BALCATO_WEB_APP_MODE: mode,
+      VITE_BALCATO_SERVER_APP_URL: API_URL.origin,
       // A fake project on a closed port: nothing leaves the machine.
       SENTRY_DSN: 'https://public@127.0.0.1:9/1',
-      SCOOPS_RELEASE_SHA: '0'.repeat(40),
+      BALCATO_RELEASE_SHA: '0'.repeat(40),
     },
   })
 }

@@ -1,4 +1,4 @@
-import type { StockAttention } from '@scoops/core/analytics/domain/structures'
+import type { StockAttention } from '@balcato/core/analytics/domain/structures'
 import { StockAttentionItemResponseDto } from './stock-attention-item-response.dto'
 
 export class StockAttentionResponseDto {

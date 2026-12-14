@@ -5,8 +5,8 @@ import {
   BillingAccessPendingStatus,
   SubscriptionStatus,
   type SubscriptionSummary,
-} from '@scoops/core/billing/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/billing/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { type BlockedModule, MODULE_ENTRY_ROUTES } from '@/constants/routes'
 import {
@@ -141,13 +141,13 @@ function useManagerReason(subscription?: SubscriptionSummary, timeZone?: string)
     ? ` em ${formatDate(trialEndsAt, { day: 'numeric', month: 'long', year: 'numeric', timeZone })}`
     : ''
 
-  return `O teste da sua loja terminou${endDate} sem pagamento confirmado. Assine o Scoops Completo para voltar a usar ${BLOCKED_FEATURES_LABEL}. Seus dados continuam guardados.`
+  return `O teste da sua loja terminou${endDate} sem pagamento confirmado. Assine o Balcato Completo para voltar a usar ${BLOCKED_FEATURES_LABEL}. Seus dados continuam guardados.`
 }
 
 function describePendingPanel(title: string, isManager: boolean): BlockedModulePanel {
   return {
     actions: isManager ? [ACCOUNT_ACTION] : [],
-    description: `Isso leva só alguns instantes. Esta página se atualiza sozinha e ${title} abre assim que os 14 dias do Scoops Completo estiverem liberados.`,
+    description: `Isso leva só alguns instantes. Esta página se atualiza sozinha e ${title} abre assim que os 14 dias do Balcato Completo estiverem liberados.`,
     icon: 'loader',
     role: 'status',
     title: 'Estamos preparando seu período de teste',

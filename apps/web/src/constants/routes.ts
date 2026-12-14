@@ -1,5 +1,5 @@
-import type { GlobalSearchPageKey } from '@scoops/core/identity/domain/structures'
-import { type BlockedModuleSearch, blockedModuleSearchSchema } from '@scoops/validation'
+import type { GlobalSearchPageKey } from '@balcato/core/identity/domain/structures'
+import { type BlockedModuleSearch, blockedModuleSearchSchema } from '@balcato/validation'
 
 export const ROUTES = {
   root: '/',

@@ -13,7 +13,9 @@ const SCRIPT_PATH = fileURLToPath(
 )
 
 test('writes a coverage report and appends it to the GitHub step summary', async () => {
-  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), 'scoops-coverage-report-'))
+  const temporaryDirectory = await mkdtemp(
+    path.join(tmpdir(), 'balcato-coverage-report-'),
+  )
   const summaryPath = path.join(temporaryDirectory, 'coverage-summary.json')
   const outputPath = path.join(temporaryDirectory, 'nested', 'coverage-comment.md')
   const stepSummaryPath = path.join(temporaryDirectory, 'step-summary.md')
@@ -36,7 +38,7 @@ test('writes a coverage report and appends it to the GitHub step summary', async
         ...process.env,
         COVERAGE_OUTCOME: 'success',
         GITHUB_SERVER_URL: 'https://github.com',
-        GITHUB_REPOSITORY: 'scoops/example',
+        GITHUB_REPOSITORY: 'balcato/example',
         GITHUB_RUN_ID: '123',
         GITHUB_STEP_SUMMARY: stepSummaryPath,
       },
@@ -53,7 +55,7 @@ test('writes a coverage report and appends it to the GitHub step summary', async
     assert.match(report, /✅ All configured Vitest coverage floors passed\./)
     assert.match(
       report,
-      /\[Open workflow run\]\(https:\/\/github\.com\/scoops\/example\/actions\/runs\/123\)/,
+      /\[Open workflow run\]\(https:\/\/github\.com\/balcato\/example\/actions\/runs\/123\)/,
     )
     assert.equal(stepSummary, report)
   } finally {
@@ -62,7 +64,9 @@ test('writes a coverage report and appends it to the GitHub step summary', async
 })
 
 test('fails when a coverage summary omits a required metric', async () => {
-  const temporaryDirectory = await mkdtemp(path.join(tmpdir(), 'scoops-coverage-report-'))
+  const temporaryDirectory = await mkdtemp(
+    path.join(tmpdir(), 'balcato-coverage-report-'),
+  )
   const summaryPath = path.join(temporaryDirectory, 'coverage-summary.json')
   const outputPath = path.join(temporaryDirectory, 'coverage-comment.md')
 

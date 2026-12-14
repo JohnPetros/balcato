@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import type { UserDetails } from '@scoops/core/identity/domain/structures'
+import type { UserDetails } from '@balcato/core/identity/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

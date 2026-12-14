@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RecipeDetails } from '@scoops/core/mrp/domain/structures'
+import type { RecipeDetails } from '@balcato/core/mrp/domain/structures'
 import { useProductionPreviewQuery } from '@/ui/mrp/hooks/use-production-preview-query'
 import { useRegisterProductionAction } from '@/ui/mrp/hooks/use-register-production-action'
 import { useProductionDialogTelemetry } from './use-production-observation-telemetry'

@@ -1,13 +1,13 @@
 import type { INestApplication, Type } from '@nestjs/common'
-import { SubscriptionFaker } from '@scoops/core/billing/domain/entities/fakers'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
-import type { User } from '@scoops/core/identity/domain/entities'
+import { SubscriptionFaker } from '@balcato/core/billing/domain/entities/fakers'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
+import type { User } from '@balcato/core/identity/domain/entities'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ServerAuthProvider } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ServerAuthProvider } from '@balcato/core/identity/interfaces'
 import type {
   AccompanimentType,
   Brand,
@@ -21,7 +21,7 @@ import type {
   Recipe,
   RecipeIngredient,
   ResaleConfiguration,
-} from '@scoops/core/mrp/domain/entities'
+} from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentTypeCreate,
   GlobalAccompanimentCreate,
@@ -31,7 +31,7 @@ import type {
   RecipeCreate,
   RecipeIngredientCreate,
   ResaleConfigurationCreate,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type {
   AccompanimentTypesRepository,
   BrandsRepository,
@@ -46,7 +46,7 @@ import type {
   ResaleConfigurationsRepository,
   StockBalancesRepository,
   StockTransactionsRepository,
-} from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/interfaces'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 
 import { BillingModule } from '@/billing/billing.module'
@@ -193,10 +193,10 @@ export class MrpModuleFixture {
     ]
     await this.get<IdentitySeeder>(IdentitySeeder).run({
       establishments: [
-        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Balcato Centro' }),
         EstablishmentFaker.fake({
           id: ids.foreignEstablishmentId,
-          name: 'Scoops Foreign',
+          name: 'Balcato Foreign',
         }),
       ],
       users,

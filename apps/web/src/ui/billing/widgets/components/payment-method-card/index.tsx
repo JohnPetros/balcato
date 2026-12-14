@@ -1,7 +1,7 @@
 import {
   type PaymentMethodSnapshot,
   PaymentMethodType,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import {
   describeNoScheduledCharges,

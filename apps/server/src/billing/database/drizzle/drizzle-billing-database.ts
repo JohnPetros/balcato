@@ -1,8 +1,8 @@
 import type {
   BillingDatabase,
   BillingDatabaseRepositories,
-} from '@scoops/core/billing/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/billing/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { DrizzleBillingAcceptancesRepository } from '@/billing/database/drizzle/repositories/drizzle-billing-acceptances-repository'

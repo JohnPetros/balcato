@@ -1,5 +1,5 @@
-import type { Account } from '@scoops/core/identity/domain/entities'
-import type { AuthSession, AuthUser } from '@scoops/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import type { AuthSession, AuthUser } from '@balcato/core/identity/domain/structures'
 
 export type AuthSessionResolution = {
   account: Account | null

@@ -1,4 +1,4 @@
-import type { OrderRegistrationChange } from '@scoops/core/pdv/domain/structures'
+import type { OrderRegistrationChange } from '@balcato/core/pdv/domain/structures'
 
 import { useRepricedOrderReviewDetails } from './use-repriced-order-review-details'
 import { RepricedOrderReviewDetailsView } from './repriced-order-review-details-view'

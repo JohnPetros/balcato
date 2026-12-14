@@ -27,4 +27,4 @@ export {
   productCategoryRemovalQuerySchema,
   previewProductUnitChangeSchema,
   changeProductUnitSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'

@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-The Communication module centralizes important Scoops messages for ice cream parlor managers,
+The Communication module centralizes important Balcato messages for ice cream parlor managers,
 financially responsible users, invited or access-affected users, and users who follow operational
 alerts. It reacts to relevant facts from Identity, Billing, and MRP, selects the defined recipients
 and channels, and delivers Brazilian Portuguese email, in-product notifications, or both. Its core
@@ -11,7 +11,7 @@ without moving the originating business rules into Communication.
 
 ## 2. Problem and Opportunity
 
-Relevant events occur across Scoops modules, but users need a consistent way to learn what
+Relevant events occur across Balcato modules, but users need a consistent way to learn what
 happened, when it happened, who was affected, and whether they must act. Without centralized
 communication, messages can vary by module, reach the wrong recipient or channel, or become hard
 to consult after the event.
@@ -21,7 +21,7 @@ while preserving Identity, Billing, and MRP as the authorities for the facts tha
 message. Restaurant and retail products already use inventory alerts and centralized
 communications to reduce stockouts and support operational decisions, as illustrated by
 [Consumer](https://consumer.com.br/reduzir-desperdicio-restaurante) and
-[Saipos](https://saipos.com/sistema/sorveteria). Scoops differentiates through recipient-specific
+[Saipos](https://saipos.com/sistema/sorveteria). Balcato differentiates through recipient-specific
 messages from multiple modules and permanent history inside the product.
 
 ## 3. Target Audience
@@ -78,7 +78,7 @@ Numeric targets for these metrics have not been approved in the existing product
 
 ### PRQ-01 — Communication Channels and Recipients
 
-**Outcome:** relevant Scoops messages reach the recipients defined by their context through email,
+**Outcome:** relevant Balcato messages reach the recipients defined by their context through email,
 in-product notification, or both.
 
 **Actors:** System.
@@ -99,7 +99,7 @@ PRQ-03, PRQ-04, PRQ-06, and PRQ-08.
 - Promotion, demotion, inactivation, and reactivation in-product notifications must reach the
   affected user and every active Manager in the establishment, without duplicate delivery when the
   affected user is also a Manager.
-- A Scoops team alert must be sent by email only, to the team address set in configuration, and
+- A Balcato team alert must be sent by email only, to the team address set in configuration, and
   never to establishment users.
 - Recipient selection must be retained with each in-product notification. A notification addressed
   to a user who is later inactive remains part of that user's permanent history and becomes
@@ -165,7 +165,7 @@ PRQ-09 when the defined channel includes an in-product notification.
 - The module must send or display billing receipts, NFS-e, billing communications for the financially
   responsible user, chargeback messages for Managers, and relevant fiscal and operational failure
   messages.
-- The module must send a Scoops team alert email for each new `Scoops Fiscal` early-access request
+- The module must send a Balcato team alert email for each new `Balcato Fiscal` early-access request
   (Billing PRQ-21), with the establishment, the Manager's name and email, the request answers and
   the commercial-access state.
 - Billing remains authoritative for the states, deadlines, documents, and recipients supplied by its

@@ -4,7 +4,7 @@ import { BillingStatusPanel } from '@/ui/billing/widgets/components/billing-stat
 export const PreparingView = () => {
   return (
     <BillingStatusPanel
-      description='Isso leva só alguns instantes. Esta página se atualiza sozinha quando os 14 dias do Scoops Completo estiverem liberados. Nada é cobrado.'
+      description='Isso leva só alguns instantes. Esta página se atualiza sozinha quando os 14 dias do Balcato Completo estiverem liberados. Nada é cobrado.'
       icon='loader'
       role='status'
       title='Estamos preparando seu período de teste'

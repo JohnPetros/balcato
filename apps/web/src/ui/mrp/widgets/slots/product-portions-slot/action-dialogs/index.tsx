@@ -1,4 +1,4 @@
-import type { GlobalAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { GlobalAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import { LinkPortionsDialog } from '../link-portions-dialog'
 import type { ProductPortionsAction } from '../use-product-portions-slot'

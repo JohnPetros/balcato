@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { SaveAccompanimentTypeInput } from '@scoops/core/mrp/domain/structures'
+import type { SaveAccompanimentTypeInput } from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

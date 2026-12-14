@@ -1,5 +1,5 @@
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
-import type { PaymentMethodType } from '@scoops/core/billing/domain/structures'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
+import type { PaymentMethodType } from '@balcato/core/billing/domain/structures'
 
 import { Dialog } from '@/ui/shadcn/dialog'
 import { BillingDataCard } from '@/ui/billing/widgets/components/billing-data-card'

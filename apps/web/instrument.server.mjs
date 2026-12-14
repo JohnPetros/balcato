@@ -15,40 +15,42 @@ const ERROR_CLASSES = [
 ]
 
 const MODE =
-  process.env.SCOOPS_WEB_APP_MODE ??
+  process.env.BALCATO_WEB_APP_MODE ??
   (process.env.NODE_ENV === 'test'
     ? 'test'
     : process.env.NODE_ENV === 'production'
       ? ''
       : 'dev')
 const SENTRY_DSN = process.env.SENTRY_DSN
-const RELEASE_SHA = process.env.SCOOPS_RELEASE_SHA
-const SCOOPS_SERVER_APP_URL = process.env.VITE_SCOOPS_SERVER_APP_URL
+const RELEASE_SHA = process.env.BALCATO_RELEASE_SHA
+const BALCATO_SERVER_APP_URL = process.env.VITE_BALCATO_SERVER_APP_URL
 
 if (!WEB_MODES.includes(MODE)) {
-  throw new Error('SCOOPS_WEB_APP_MODE must be set to dev, test, stg, or prod.')
+  throw new Error('BALCATO_WEB_APP_MODE must be set to dev, test, stg, or prod.')
 }
 
-// Only production reports to Sentry; staging and local modes stay silent.
-const IS_PRODUCTION = MODE === 'prod'
+// Only staging reports to Sentry; production and local modes stay silent.
+const IS_STAGING = MODE === 'stg'
 if (
-  IS_PRODUCTION &&
+  IS_STAGING &&
   (!isValidSentryDsn(SENTRY_DSN) ||
     !/^[a-f0-9]{40}$/i.test(RELEASE_SHA ?? '') ||
-    !isValidApiOrigin(SCOOPS_SERVER_APP_URL))
+    !isValidApiOrigin(BALCATO_SERVER_APP_URL))
 ) {
   throw new Error(
-    'SENTRY_DSN, SCOOPS_RELEASE_SHA, and VITE_SCOOPS_SERVER_APP_URL are required in production.',
+    'SENTRY_DSN, BALCATO_RELEASE_SHA, and VITE_BALCATO_SERVER_APP_URL are required in staging.',
   )
 }
 
-if (IS_PRODUCTION) {
+if (IS_STAGING) {
   Sentry.init({
     dsn: SENTRY_DSN,
-    environment: 'production',
+    environment: 'staging',
     release: RELEASE_SHA,
     tracesSampleRate: 0.1,
-    tracePropagationTargets: [getApiOriginPattern(new URL(SCOOPS_SERVER_APP_URL).origin)],
+    tracePropagationTargets: [
+      getApiOriginPattern(new URL(BALCATO_SERVER_APP_URL).origin),
+    ],
     sendDefaultPii: false,
     beforeSend: scrubServerEvent,
     beforeSendSpan: scrubServerSpan,
@@ -113,14 +115,14 @@ function scrubServerSpan(span) {
   const statusCode = getStatusCode(span.attributes['http.response.status_code'])
   const attributes = {
     'sentry.op': 'web.operation',
-    'scoops.route_template': 'web.ssr',
-    'scoops.runtime': 'ssr',
+    'balcato.route_template': 'web.ssr',
+    'balcato.runtime': 'ssr',
   }
 
   if (method) attributes['http.request.method'] = method
   if (statusCode !== undefined) {
     attributes['http.response.status_code'] = statusCode
-    attributes['scoops.status_class'] = `${Math.floor(statusCode / 100)}xx`
+    attributes['balcato.status_class'] = `${Math.floor(statusCode / 100)}xx`
   }
 
   return {

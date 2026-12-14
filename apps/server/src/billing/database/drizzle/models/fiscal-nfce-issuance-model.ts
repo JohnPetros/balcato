@@ -1,7 +1,7 @@
 import {
   FiscalNfceIssuance,
   type FiscalNfceIssuance as FiscalNfceIssuanceValue,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const fiscalNfceIssuanceModel = pgEnum(

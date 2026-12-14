@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 
 import { BillingAddressResponseDto } from '@/billing/rest/dtos/billing-address-response.dto'
 

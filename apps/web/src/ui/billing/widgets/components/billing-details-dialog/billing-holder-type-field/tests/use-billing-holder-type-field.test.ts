@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { createElement, type PropsWithChildren } from 'react'
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 import { afterEach, describe, expect, it } from 'vitest'
 
 import {

@@ -6,7 +6,7 @@ import {
   DialogTitle,
 } from '@/ui/shadcn/dialog'
 import { Icon } from '@/ui/shared/widgets/components/icon'
-import type { DiscountType } from '@scoops/core/pdv/domain/structures'
+import type { DiscountType } from '@balcato/core/pdv/domain/structures'
 
 import { useDiscountTypeDialog } from './use-discount-type-dialog'
 

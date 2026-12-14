@@ -1,12 +1,12 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from 'react'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
 import {
   BillingAccessPendingStatus,
   PaymentMethodType,
   type SubscriptionSummary,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import { subscriptionSearchSchema } from '@scoops/validation'
+} from '@balcato/core/billing/domain/structures'
+import { subscriptionSearchSchema } from '@balcato/validation'
 
 import { ROUTES } from '@/constants/routes'
 import {

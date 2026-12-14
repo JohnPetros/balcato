@@ -2,7 +2,7 @@ import {
   type PaymentMethodSnapshot,
   PaymentMethodStatus,
   PaymentMethodType,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import type { IconName } from '@/ui/shared/widgets/components/icon/types'
 

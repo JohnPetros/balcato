@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { FiscalEarlyAccessRequestedEvent } from '@scoops/core/billing/domain/events'
-import type { BillingAccessStatus } from '@scoops/core/billing/domain/structures'
-import type { EmailProvider } from '@scoops/core/communication/interfaces'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
-import { renderFiscalEarlyAccessRequestAlertEmail } from '@scoops/email/templates'
-import { fiscalEarlyAccessRequestedEventSchema } from '@scoops/validation'
+import { FiscalEarlyAccessRequestedEvent } from '@balcato/core/billing/domain/events'
+import type { BillingAccessStatus } from '@balcato/core/billing/domain/structures'
+import type { EmailProvider } from '@balcato/core/communication/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
+import { renderFiscalEarlyAccessRequestAlertEmail } from '@balcato/email/templates'
+import { fiscalEarlyAccessRequestedEventSchema } from '@balcato/validation'
 import { eventType, type InngestFunction } from 'inngest'
 
 import { COMMUNICATION_PROVIDERS } from '@/communication/constants/communication-providers'
@@ -113,7 +113,7 @@ export class SendFiscalEarlyAccessAlertEmailJob extends InngestJob {
             })
             return this.emailProvider.send({
               idempotencyKey: event.id,
-              to: this.envProvider.get('SCOOPS_TEAM_ALERT_EMAIL'),
+              to: this.envProvider.get('BALCATO_TEAM_ALERT_EMAIL'),
               subject: email.subject,
               html: email.html,
             })

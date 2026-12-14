@@ -3,7 +3,7 @@ import {
   BillingCheckoutStatus,
   PaymentMethodStatus,
   PaymentMethodType,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import { ROUTES } from '../../../src/constants/routes'
 import {
@@ -76,7 +76,7 @@ const REASON_LABELS = [
   'O preço não cabe no orçamento',
   'Não estou usando o suficiente',
   'Faltam recursos de que preciso',
-  'Tive problemas com o Scoops',
+  'Tive problemas com o Balcato',
   'Vou usar outro sistema',
   'A sorveteria vai fechar ou pausar',
   'Outro motivo',
@@ -433,7 +433,7 @@ test.describe('Subscription route', () => {
 
     await expect(main(page).getByText('Em teste até 15 de junho')).toBeVisible()
     await expect(
-      main(page).getByRole('heading', { name: 'Scoops Completo' }),
+      main(page).getByRole('heading', { name: 'Balcato Completo' }),
     ).toBeVisible()
     await expect(main(page).getByText('R$ 99,90')).toBeVisible()
     await expect(
@@ -552,11 +552,11 @@ test.describe('Subscription route', () => {
         await expect(field(dialog, label)).toHaveValue('')
       }
       await expect(
-        dialog.getByText('Recebe cobranças e comprovantes. Não dá acesso ao Scoops.'),
+        dialog.getByText('Recebe cobranças e comprovantes. Não dá acesso ao Balcato.'),
       ).toBeVisible()
       await expect(
         dialog.getByText(
-          'Esses dados identificam o titular nas cobranças do Asaas e nas notas fiscais do Scoops.',
+          'Esses dados identificam o titular nas cobranças do Asaas e nas notas fiscais do Balcato.',
         ),
       ).toBeVisible()
       await expect(dialog.getByRole('button', { name: 'Cancelar' })).toBeEnabled()
@@ -1001,7 +1001,9 @@ test.describe('Subscription route', () => {
       await expect(
         dialog.getByText('Escolha como pagar e revise os dados.'),
       ).toBeVisible()
-      await expect(dialog.getByRole('heading', { name: 'Scoops Completo' })).toBeVisible()
+      await expect(
+        dialog.getByRole('heading', { name: 'Balcato Completo' }),
+      ).toBeVisible()
       await expect(
         dialog.getByText('Mensal · impostos inclusos · sem outras taxas'),
       ).toBeVisible()
@@ -1013,7 +1015,7 @@ test.describe('Subscription route', () => {
       )
       await expect(
         dialog.getByText(
-          'O pagamento é feito na página segura do Asaas. O Scoops não recebe dados de cartão nem credenciais bancárias.',
+          'O pagamento é feito na página segura do Asaas. O Balcato não recebe dados de cartão nem credenciais bancárias.',
         ),
       ).toBeVisible()
       await expect(acceptanceCheckbox(dialog)).not.toBeChecked()
@@ -1532,7 +1534,7 @@ test.describe('Subscription route', () => {
 
       const confirmed = returnMessage(page, 'Pagamento confirmado')
       await expect(confirmed).toContainText(
-        'Sua assinatura do Scoops Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no cartão •••• 4242.',
+        'Sua assinatura do Balcato Completo está ativa. A próxima cobrança será em 5 de julho de 2026, no cartão •••• 4242.',
         { timeout: 30_000 },
       )
       await expect(confirmed).toBeFocused()
@@ -1910,7 +1912,7 @@ test.describe('Subscription route', () => {
         const content = main(page)
         await expect(page.getByText('Assinatura ativa', { exact: true })).toBeVisible()
         await expect(
-          content.getByRole('heading', { name: 'Scoops Completo' }),
+          content.getByRole('heading', { name: 'Balcato Completo' }),
         ).toBeVisible()
         await expect(content.getByText('Pago em 5 jun')).toBeVisible()
         await expect(content.getByText('Renova em 5 jul')).toBeVisible()
@@ -3280,9 +3282,9 @@ test.describe('Subscription route', () => {
         const dialog = await openSummary(page)
         await settleAnimations(dialog)
         const plan = dialog.locator('section').filter({
-          has: page.getByRole('heading', { name: 'Scoops Completo', level: 3 }),
+          has: page.getByRole('heading', { name: 'Balcato Completo', level: 3 }),
         })
-        const title = plan.getByRole('heading', { name: 'Scoops Completo' })
+        const title = plan.getByRole('heading', { name: 'Balcato Completo' })
         const price = plan.locator('p', { hasText: '/mês' })
         const conditions = plan.getByText('Mensal · impostos inclusos · sem outras taxas')
         await expect(conditions).toBeVisible()
@@ -3327,13 +3329,13 @@ test.describe('Subscription route', () => {
     })
   })
 
-  test.describe('Scoops Fiscal early access', () => {
+  test.describe('Balcato Fiscal early access', () => {
     const SERVICE_UNAVAILABLE = { status: 503, message: 'Serviço indisponível.' }
     const SEND_FAILED =
       'Não foi possível enviar agora. Suas respostas foram mantidas. Tente de novo em instantes.'
 
     function fiscalCard(page: Page) {
-      return main(page).getByRole('region', { name: 'Plano Scoops Fiscal' })
+      return main(page).getByRole('region', { name: 'Plano Balcato Fiscal' })
     }
 
     function requestButton(page: Page) {
@@ -3342,7 +3344,7 @@ test.describe('Subscription route', () => {
 
     function fiscalDialog(page: Page) {
       return page.getByRole('dialog', {
-        name: 'Solicitar acesso antecipado ao Scoops Fiscal',
+        name: 'Solicitar acesso antecipado ao Balcato Fiscal',
       })
     }
 

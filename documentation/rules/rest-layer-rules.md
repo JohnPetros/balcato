@@ -269,7 +269,7 @@ A public, credential-free read endpoint of a third party that the browser calls 
 such as the ViaCEP postal-code lookup, is the one exception to the delegation bullet: its
 service, named for the lookup instead of a module, wraps that endpoint through a second
 `RestClient` created without credentials, as `provision-layer-rules.md` describes. The
-credential rule below applies to calls to the Scoops server.
+credential rule below applies to calls to the Balcato server.
 
 Use a factory so the transport dependency can be replaced in tests or configured
 at the application boundary:
@@ -352,7 +352,7 @@ creates the route's controller, calls `handle(http)` and returns
 ```ts
 GET: async ({ request }) => {
   const http = TanstackHttp(request)
-  const controller = CheckHealthController(process.env.SCOOPS_WEB_APP_MODE)
+  const controller = CheckHealthController(process.env.BALCATO_WEB_APP_MODE)
   const response = await controller.handle(http)
 
   return http.sendResponse(response)

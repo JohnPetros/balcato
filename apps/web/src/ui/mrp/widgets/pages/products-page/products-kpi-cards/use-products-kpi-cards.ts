@@ -1,4 +1,4 @@
-import type { ProductCatalogPage } from '@scoops/core/mrp/domain/structures'
+import type { ProductCatalogPage } from '@balcato/core/mrp/domain/structures'
 
 export function useProductsKpiCards(
   page: ProductCatalogPage | undefined,

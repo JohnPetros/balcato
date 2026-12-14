@@ -2,9 +2,9 @@ import type {
   SubscriptionCancellation,
   SubscriptionCancellationCreate,
   SubscriptionCancellationUpdate,
-} from '@scoops/core/billing/domain/entities'
-import type { SubscriptionCancellationsRepository } from '@scoops/core/billing/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/billing/domain/entities'
+import type { SubscriptionCancellationsRepository } from '@balcato/core/billing/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { desc, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

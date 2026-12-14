@@ -110,7 +110,7 @@ test.describe('Blocked module route', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Produtos' })).toBeVisible()
     await expect(alert).toContainText('Produtos está bloqueado')
     await expect(alert).toContainText(
-      `O teste da sua loja terminou em 3 de junho de 2026 sem pagamento confirmado. Assine o Scoops Completo para voltar a usar ${FEATURES}. Seus dados continuam guardados.`,
+      `O teste da sua loja terminou em 3 de junho de 2026 sem pagamento confirmado. Assine o Balcato Completo para voltar a usar ${FEATURES}. Seus dados continuam guardados.`,
     )
     await expect(alert).toContainText('Continuam disponíveis: Assinatura e Minha conta.')
     await expect(alert).toBeFocused()
@@ -135,7 +135,7 @@ test.describe('Blocked module route', () => {
     const alert = page.getByRole('main').getByRole('alert')
     await expect(alert).toContainText('Pedidos está bloqueado')
     await expect(alert).toContainText(
-      `A assinatura da sua loja terminou em 15 de julho de 2026 após o cancelamento. Assine o Scoops Completo para voltar a usar ${FEATURES}. Seus dados continuam guardados.`,
+      `A assinatura da sua loja terminou em 15 de julho de 2026 após o cancelamento. Assine o Balcato Completo para voltar a usar ${FEATURES}. Seus dados continuam guardados.`,
     )
     await expect(alert).not.toContainText('O teste da sua loja terminou')
     await expect(alert).toContainText('Continuam disponíveis: Assinatura e Minha conta.')
@@ -309,7 +309,7 @@ test.describe('Blocked module route', () => {
     await expectBlockedFor(page, 'pdv', ROUTES.orders)
     const status = page.getByRole('status').filter({ hasText: PREPARING_TITLE })
     await expect(status).toContainText(
-      'Esta página se atualiza sozinha e Pedidos abre assim que os 14 dias do Scoops Completo estiverem liberados.',
+      'Esta página se atualiza sozinha e Pedidos abre assim que os 14 dias do Balcato Completo estiverem liberados.',
     )
     await expect(status).toBeFocused()
     await expect(status.getByRole('link', { name: 'Minha conta' })).toBeVisible()

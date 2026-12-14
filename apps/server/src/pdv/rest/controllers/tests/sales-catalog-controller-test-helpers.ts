@@ -1,5 +1,5 @@
-import { ProductCategory, ProductStockControl } from '@scoops/core/mrp/domain/structures'
-import type { SalesCatalogAvailability } from '@scoops/core/pdv/domain/structures'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
+import type { SalesCatalogAvailability } from '@balcato/core/pdv/domain/structures'
 
 import { PdvModuleFixture } from '@/pdv/fixtures/pdv-module-fixture'
 

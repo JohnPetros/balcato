@@ -1,11 +1,11 @@
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfileUpdatedEvent } from '@scoops/core/identity/domain/events'
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
-import type { User } from '@scoops/core/identity/domain/entities'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfileUpdatedEvent } from '@balcato/core/identity/domain/events'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
+import type { User } from '@balcato/core/identity/domain/entities'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
 import { eq } from 'drizzle-orm'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'

@@ -9,20 +9,20 @@ import { fileURLToPath } from 'node:url'
 const ROOT_DIRECTORY = fileURLToPath(new URL('..', import.meta.url))
 const WORKSPACES = {
   'packages/core': {
-    name: '@scoops/core',
+    name: '@balcato/core',
     source: 'src/',
     dependents: ['packages/validation', 'apps/server', 'apps/web'],
     architecture: true,
     coverage: 'core',
   },
   'packages/validation': {
-    name: '@scoops/validation',
+    name: '@balcato/validation',
     source: 'src/',
     dependents: ['apps/server', 'apps/web'],
     architecture: true,
   },
   'packages/email': {
-    name: '@scoops/email',
+    name: '@balcato/email',
     source: 'templates/',
     dependents: ['apps/server'],
   },
@@ -243,7 +243,7 @@ function planMutation(existing, exists) {
   return [
     step(
       'Mutation: changed use cases',
-      ['pnpm', '--filter', '@scoops/core', 'test:mutation', '--files', ...files],
+      ['pnpm', '--filter', '@balcato/core', 'test:mutation', '--files', ...files],
       // Finishing the run says nothing about the score, which has no local limit.
       { review: 'compare each file score with 70%' },
     ),

@@ -12,11 +12,11 @@ export type PasswordRecoveryEmailProps = {
 export const PasswordRecoveryEmail = Object.assign(
   ({ name, actionUrl, expiresAt }: PasswordRecoveryEmailProps) => {
     return (
-      <EmailLayout preview='Redefina sua senha no Scoops'>
+      <EmailLayout preview='Redefina sua senha no Balcato'>
         <IdentityActionEmailContent
           actionLabel='Redefinir senha'
           actionUrl={actionUrl}
-          description='Recebemos uma solicitação para redefinir a senha da sua conta Scoops.'
+          description='Recebemos uma solicitação para redefinir a senha da sua conta Balcato.'
           expiresAt={expiresAt}
           heading='Redefina sua senha'
           name={name}
@@ -35,7 +35,7 @@ export const PasswordRecoveryEmail = Object.assign(
 
 export const renderPasswordRecoveryEmail = async (props: PasswordRecoveryEmailProps) => {
   return {
-    subject: 'Redefina sua senha no Scoops',
+    subject: 'Redefina sua senha no Balcato',
     html: await render(<PasswordRecoveryEmail {...props} />),
   }
 }

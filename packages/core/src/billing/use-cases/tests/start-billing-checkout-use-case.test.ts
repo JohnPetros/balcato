@@ -33,9 +33,9 @@ const PREPARING = 'Um pagamento já está sendo preparado. Tente novamente em in
 const PROCESSING =
   'Seu pagamento anterior já está sendo processado. Aguarde a confirmação.'
 const returnUrls = {
-  success: 'https://scoops.example/subscription?checkout=success',
-  cancelled: 'https://scoops.example/subscription?checkout=cancelled',
-  expired: 'https://scoops.example/subscription?checkout=expired',
+  success: 'https://balcato.example/subscription?checkout=success',
+  cancelled: 'https://balcato.example/subscription?checkout=cancelled',
+  expired: 'https://balcato.example/subscription?checkout=expired',
 }
 const request = {
   establishmentId: 'establishment-id',

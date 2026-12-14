@@ -1,5 +1,5 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { ProductRemovalImpact } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { ProductRemovalImpact } from '@balcato/core/mrp/domain/structures'
 
 import { DialogDescription, DialogHeader, DialogTitle } from '@/ui/shadcn/dialog'
 import { Icon } from '@/ui/shared/widgets/components/icon'

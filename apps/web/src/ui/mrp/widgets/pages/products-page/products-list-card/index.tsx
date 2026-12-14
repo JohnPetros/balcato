@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ProductCatalogPage } from '@scoops/core/mrp/domain/structures'
+import type { ProductCatalogPage } from '@balcato/core/mrp/domain/structures'
 
 import { buttonVariants } from '@/ui/shadcn/button'
 import { Button } from '@/ui/shadcn/button'

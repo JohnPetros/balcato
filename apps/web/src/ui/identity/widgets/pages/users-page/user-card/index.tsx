@@ -1,5 +1,5 @@
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
-import type { UserSummary } from '@scoops/core/identity/domain/structures'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
+import type { UserSummary } from '@balcato/core/identity/domain/structures'
 import { Link } from '@tanstack/react-router'
 
 import { ROUTES } from '@/constants/routes'

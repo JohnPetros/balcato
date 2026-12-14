@@ -1,8 +1,8 @@
-# Design System — Scoops
+# Design System — Balcato
 
 > Ice Cream · Açaí · Frozen Treats
 
-Scoops Product Design Guide. Aligns tokens, components and screen patterns for consistency between modules (Auth, Inventory, Sales, BI, Billing).
+Balcato Product Design Guide. Aligns tokens, components and screen patterns for consistency between modules (Auth, Inventory, Sales, BI, Billing).
 
 Sources: Global CSS of the app, reference **Purple Stream** and screens drawn on the Doop canvas.
 
@@ -92,7 +92,7 @@ Sources: Global CSS of the app, reference **Purple Stream** and screens drawn on
 | Table header (uppercase) | 11 | 600, letter-spacing 0.5 |
 | Hint/caption/breadcrumb | 12–13 | 500 |
 
-"Scoops" logo is italic, weight 900, color `$primary`.
+"Balcato" logo is italic, weight 900, color `$primary`.
 
 Tagline below the logo in uppercase, weight 800, letter-spacing 1.2–1.5, color `$text-secondary`.
 
@@ -146,7 +146,7 @@ Gap/padding scale: 4, 6, 8, 12, 14, 16, 20, 24, 32.
 
 **Brand on top:**
 - Mark square 40×40, `$primary`, radius 10, white `ice-cream-cone` icon 22px.
-- "Scoops" text on the side (20/900, italics, `$primary`) + tagline below (9/800 uppercase, `$text-secondary`).
+- "Balcato" text on the side (20/900, italics, `$primary`) + tagline below (9/800 uppercase, `$text-secondary`).
 
 **Default item nav:**
 - Horizontal frame, padding 10×14, gap 12, radius 10.

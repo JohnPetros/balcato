@@ -6,7 +6,7 @@ import {
   waitFor,
   within,
 } from '@testing-library/react'
-import { SubscriptionCancellationReason } from '@scoops/core/billing/domain/structures'
+import { SubscriptionCancellationReason } from '@balcato/core/billing/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -142,7 +142,7 @@ describe('CancelSubscriptionDialog', () => {
       'O preço não cabe no orçamento',
       'Não estou usando o suficiente',
       'Faltam recursos de que preciso',
-      'Tive problemas com o Scoops',
+      'Tive problemas com o Balcato',
       'Vou usar outro sistema',
       'A sorveteria vai fechar ou pausar',
       'Outro motivo',

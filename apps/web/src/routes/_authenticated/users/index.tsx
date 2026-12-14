@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { usersSearchSchema } from '@scoops/validation'
+import { usersSearchSchema } from '@balcato/validation'
 
 import { requireManagerMiddleware } from '@/middlewares/require-manager-middleware'
 import { UsersPage } from '@/ui/identity/widgets/pages/users-page'

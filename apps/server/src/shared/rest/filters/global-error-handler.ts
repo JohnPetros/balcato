@@ -15,8 +15,8 @@ import {
   PaymentRequiredError,
   ServiceUnavailableError,
   TooManyRequestsError,
-} from '@scoops/core/shared/domain/errors'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/domain/errors'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import {
   getOperationalHttpMethod,

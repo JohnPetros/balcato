@@ -63,11 +63,11 @@ jobs:
       COOLIFY_APP_UUID: ${{ vars.COOLIFY_SERVER_APP_UUID }}
       # Runtime settings that are not secrets. Better Auth runs behind the web
       # proxy, so the server's public URL is the web origin.
-      SCOOPS_SERVER_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
-      SCOOPS_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
-      SCOOPS_WEB_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
-      SCOOPS_EMAIL_PROVIDER: resend
-      SCOOPS_EMAIL_SENDER: contato@scoops.com.br
+      BALCATO_SERVER_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
+      BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
+      BALCATO_WEB_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
+      BALCATO_EMAIL_PROVIDER: resend
+      BALCATO_EMAIL_SENDER: contato@scoops.com.br
       ASAAS_API_URL: ${{ inputs.environment == 'production' && 'https://api.asaas.com/v3' || 'https://api-sandbox.asaas.com/v3' }}
       INNGEST_DEV: "0"
       PORT: "8080"
@@ -80,9 +80,9 @@ jobs:
 
       - name: Validate deployment configuration
         env:
-          SENTRY_ORG: ${{ inputs.environment == 'production' && secrets.SENTRY_ORG || '' }}
-          SENTRY_PROJECT: ${{ inputs.environment == 'production' && secrets.SENTRY_SERVER_PRODUCTION_PROJECT || '' }}
-          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'production' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ inputs.environment == 'staging' && secrets.SENTRY_ORG || '' }}
+          SENTRY_PROJECT: ${{ inputs.environment == 'staging' && secrets.SENTRY_SERVER_STAGING_PROJECT || '' }}
+          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
         run: |
           case "$TARGET_ENVIRONMENT" in
             staging|production) ;;
@@ -92,14 +92,14 @@ jobs:
           [[ "$release_sha" =~ ^[a-f0-9]{40}$ ]]
           {
             echo "RELEASE_SHA=$release_sha"
-            echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/scoops-server"
+            echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/balcato-server"
             echo "IMAGE_TAG=$TARGET_MODE-$release_sha"
           } >> "$GITHUB_ENV"
           test -n "$COOLIFY_URL"
           test -n "$COOLIFY_API_TOKEN"
           test -n "$COOLIFY_APP_UUID"
-          # Only production reports to Sentry.
-          if [ "$TARGET_ENVIRONMENT" = production ]; then
+          # Only staging reports to Sentry.
+          if [ "$TARGET_ENVIRONMENT" = staging ]; then
             test -n "$SENTRY_ORG"
             test -n "$SENTRY_PROJECT"
             test -n "$SENTRY_AUTH_TOKEN"
@@ -117,15 +117,15 @@ jobs:
           cache: pnpm
 
       - name: Install env validation dependencies
-        run: pnpm install --frozen-lockfile --filter @scoops/validation
+        run: pnpm install --frozen-lockfile --filter @balcato/validation
 
       - name: Sync server environment
         env:
-          # Only production reports to Sentry.
-          SENTRY_DSN: ${{ inputs.environment == 'production' && secrets.SENTRY_SERVER_PRODUCTION_DSN || '' }}
+          # Only staging reports to Sentry.
+          SENTRY_DSN: ${{ inputs.environment == 'staging' && secrets.SENTRY_SERVER_STAGING_DSN || '' }}
           RUNTIME_SETTINGS: >-
-            SCOOPS_SERVER_APP_MODE SCOOPS_SERVER_APP_URL SCOOPS_WEB_APP_URL
-            SCOOPS_EMAIL_PROVIDER SCOOPS_EMAIL_SENDER ASAAS_API_URL INNGEST_DEV PORT SENTRY_DSN
+            BALCATO_SERVER_APP_MODE BALCATO_SERVER_APP_URL BALCATO_WEB_APP_URL
+            BALCATO_EMAIL_PROVIDER BALCATO_EMAIL_SENDER ASAAS_API_URL INNGEST_DEV PORT SENTRY_DSN
         run: |
           env_file="$RUNNER_TEMP/server.env"
           install -m 600 /dev/null "$env_file"
@@ -149,12 +149,12 @@ jobs:
 
       - name: Build and push server images
         env:
-          SENTRY_ORG: ${{ inputs.environment == 'production' && secrets.SENTRY_ORG || '' }}
-          SENTRY_PROJECT: ${{ inputs.environment == 'production' && secrets.SENTRY_SERVER_PRODUCTION_PROJECT || '' }}
-          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'production' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ inputs.environment == 'staging' && secrets.SENTRY_ORG || '' }}
+          SENTRY_PROJECT: ${{ inputs.environment == 'staging' && secrets.SENTRY_SERVER_STAGING_PROJECT || '' }}
+          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
         run: |
           sentry_args=()
-          if [ "$TARGET_ENVIRONMENT" = production ]; then
+          if [ "$TARGET_ENVIRONMENT" = staging ]; then
             sentry_args=(
               --secret "id=sentry_auth_token,env=SENTRY_AUTH_TOKEN"
               --build-arg "SENTRY_ORG=$SENTRY_ORG"
@@ -170,8 +170,8 @@ jobs:
               --platform linux/amd64 \
               --target "$target" \
               "${sentry_args[@]}" \
-              --build-arg "SCOOPS_SERVER_APP_MODE=$TARGET_MODE" \
-              --build-arg "SCOOPS_RELEASE_SHA=$RELEASE_SHA" \
+              --build-arg "BALCATO_SERVER_APP_MODE=$TARGET_MODE" \
+              --build-arg "BALCATO_RELEASE_SHA=$RELEASE_SHA" \
               --tag "$IMAGE_NAME:$IMAGE_TAG$suffix" \
               --file apps/server/Dockerfile \
               .

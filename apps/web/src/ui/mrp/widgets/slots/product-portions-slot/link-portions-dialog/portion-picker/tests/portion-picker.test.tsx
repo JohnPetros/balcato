@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { AccompanimentPortionCandidate } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionCandidate } from '@balcato/core/mrp/domain/structures'
 
 import { PortionPicker, type PortionPickerProps } from '../index'
 import { usePortionPicker } from '../use-portion-picker'

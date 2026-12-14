@@ -2,9 +2,9 @@ import {
   type BillingHolderType,
   FiscalMonthlySalesRange,
   FiscalNfceIssuance,
-  ScoopsFiscalPlannedOffer,
+  BalcatoFiscalPlannedOffer,
   SubscriptionCancellationReason,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 export const BLOCKED_FEATURES_LABEL =
   'Pedidos, Nova venda, Produtos, Canais de venda, Descontos e Dashboard'
@@ -44,7 +44,7 @@ export const BILLING_DETAILS_DIALOG_COPY = {
   firstEntryDescription:
     'Informe o titular da assinatura. Você revisa tudo antes de pagar.',
   firstEntryNote:
-    'Esses dados identificam o titular nas cobranças do Asaas e nas notas fiscais do Scoops.',
+    'Esses dados identificam o titular nas cobranças do Asaas e nas notas fiscais do Balcato.',
   editDescription: 'Atualize o titular e o endereço fiscal.',
   editNote:
     'As alterações valem para cobranças e notas futuras. Documentos já emitidos não serão alterados.',
@@ -58,7 +58,7 @@ export const BILLING_DETAILS_DIALOG_COPY = {
   addressSectionLabel: 'Endereço fiscal',
   emailLabel: 'E-mail de faturamento',
   emailPlaceholder: 'nome@empresa.com.br',
-  emailHint: 'Recebe cobranças e comprovantes. Não dá acesso ao Scoops.',
+  emailHint: 'Recebe cobranças e comprovantes. Não dá acesso ao Balcato.',
   phoneLabel: 'Telefone',
   phonePlaceholder: '(00) 00000-0000',
   postalCodeLabel: 'CEP',
@@ -112,12 +112,12 @@ export const CHECKOUT_SUMMARY_COPY = {
   trialLabel: 'Teste gratuito',
   paymentMethodGroupLabel: 'Forma de pagamento',
   securePaymentNote:
-    'O pagamento é feito na página segura do Asaas. O Scoops não recebe dados de cartão nem credenciais bancárias.',
+    'O pagamento é feito na página segura do Asaas. O Balcato não recebe dados de cartão nem credenciais bancárias.',
   acceptanceBeforeTerms: 'Li e aceito os ',
   acceptanceTermsLabel: 'Termos de Uso',
   acceptanceBetween: ' e a ',
   acceptancePrivacyLabel: 'Política de Privacidade',
-  acceptanceAfterPrivacy: ' do Scoops.',
+  acceptanceAfterPrivacy: ' do Balcato.',
   backLabel: 'Voltar',
   submitLabel: 'Ir para pagamento',
   submittingLabel: 'Abrindo o Asaas…',
@@ -166,7 +166,7 @@ export const CANCELLATION_REASON_LABELS: Record<SubscriptionCancellationReason, 
     [SubscriptionCancellationReason.TooExpensive]: 'O preço não cabe no orçamento',
     [SubscriptionCancellationReason.LowUsage]: 'Não estou usando o suficiente',
     [SubscriptionCancellationReason.MissingFeatures]: 'Faltam recursos de que preciso',
-    [SubscriptionCancellationReason.ProductProblems]: 'Tive problemas com o Scoops',
+    [SubscriptionCancellationReason.ProductProblems]: 'Tive problemas com o Balcato',
     [SubscriptionCancellationReason.OtherSystem]: 'Vou usar outro sistema',
     [SubscriptionCancellationReason.BusinessClosing]: 'A sorveteria vai fechar ou pausar',
     [SubscriptionCancellationReason.Other]: 'Outro motivo',
@@ -226,11 +226,11 @@ export const CHECKOUT_RETURN_MESSAGES = {
 export const RETURN_MESSAGE_DISMISS_LABEL = 'Dispensar mensagem'
 
 export const FISCAL_EARLY_ACCESS_CARD_COPY = {
-  regionLabel: `Plano ${ScoopsFiscalPlannedOffer.name}`,
-  title: ScoopsFiscalPlannedOffer.name,
+  regionLabel: `Plano ${BalcatoFiscalPlannedOffer.name}`,
+  title: BalcatoFiscalPlannedOffer.name,
   badgeLabel: 'Em breve',
   description:
-    'Tudo do Scoops Completo, mais a emissão de NFC-e das suas vendas no balcão e por entrega.',
+    'Tudo do Balcato Completo, mais a emissão de NFC-e das suas vendas no balcão e por entrega.',
   priceLabel: 'Preço previsto',
   priceSuffix: '/mês',
   requestLabel: 'Solicitar acesso antecipado',
@@ -243,13 +243,13 @@ export const FISCAL_EARLY_ACCESS_CARD_COPY = {
 } as const
 
 export const FISCAL_EARLY_ACCESS_DIALOG_COPY = {
-  title: `Solicitar acesso antecipado ao ${ScoopsFiscalPlannedOffer.name}`,
+  title: `Solicitar acesso antecipado ao ${BalcatoFiscalPlannedOffer.name}`,
   closeIconLabel: 'Fechar',
   nfceIssuanceQuestion: 'Sua loja emite NFC-e hoje?',
   monthlySalesRangeQuestion: 'Quantas vendas a loja faz por mês?',
   whatsappLabel: 'WhatsApp para contato',
   whatsappPlaceholder: '(00) 00000-0000',
-  whatsappHint: 'Usamos este número só para falar sobre o Scoops Fiscal.',
+  whatsappHint: 'Usamos este número só para falar sobre o Balcato Fiscal.',
   commentLabel: 'Comentário',
   commentPlaceholder: 'Conte o que você espera da emissão de notas',
   optionalSuffix: '(opcional)',
@@ -335,7 +335,7 @@ export function describeTrialContinues(trialEndDate: string) {
 }
 
 export function describePaymentConfirmed(nextChargeDate: string, chargeMethod: string) {
-  return `Sua assinatura do Scoops Completo está ativa. A próxima cobrança será em ${nextChargeDate}, ${chargeMethod}.`
+  return `Sua assinatura do Balcato Completo está ativa. A próxima cobrança será em ${nextChargeDate}, ${chargeMethod}.`
 }
 
 export function describePendingBanner(amount: string, paidWith: string) {
@@ -409,5 +409,5 @@ export function describeSubscriptionEndedTitle(lastAccessDate: string) {
 }
 
 export function describeSubscriptionEndedReason(lastAccessDate: string) {
-  return `A assinatura da sua loja terminou em ${lastAccessDate} após o cancelamento. Assine o Scoops Completo para voltar a usar ${BLOCKED_FEATURES_LABEL}. Seus dados continuam guardados.`
+  return `A assinatura da sua loja terminou em ${lastAccessDate} após o cancelamento. Assine o Balcato Completo para voltar a usar ${BLOCKED_FEATURES_LABEL}. Seus dados continuam guardados.`
 }

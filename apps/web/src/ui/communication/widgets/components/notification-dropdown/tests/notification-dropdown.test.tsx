@@ -2,7 +2,7 @@ import { createRef } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 
-import { NotificationFaker } from '@scoops/core/communication/domain/entities/fakers'
+import { NotificationFaker } from '@balcato/core/communication/domain/entities/fakers'
 
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 import { ROUTES } from '@/constants/routes'

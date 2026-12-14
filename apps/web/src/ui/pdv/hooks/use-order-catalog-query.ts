@@ -1,4 +1,4 @@
-import type { SaleItemKind } from '@scoops/core/pdv/domain/structures'
+import type { SaleItemKind } from '@balcato/core/pdv/domain/structures'
 
 import { useCatalogQuery } from '@/ui/pdv/hooks/use-catalog-query'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

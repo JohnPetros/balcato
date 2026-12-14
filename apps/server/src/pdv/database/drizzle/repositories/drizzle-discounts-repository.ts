@@ -1,13 +1,13 @@
-import type { Combo } from '@scoops/core/pdv/domain/entities'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
 import type {
   ComboCreate,
   ComboListParams,
   ComboUpdate,
   DiscountStatus,
-} from '@scoops/core/pdv/domain/structures'
-import type { DiscountsRepository } from '@scoops/core/pdv/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+} from '@balcato/core/pdv/domain/structures'
+import type { DiscountsRepository } from '@balcato/core/pdv/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 import { and, asc, count, eq, exists, ilike, inArray, or, sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

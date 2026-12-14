@@ -76,7 +76,7 @@ describe('Start Trial Use Case', () => {
     })
     expect(subscriptions.add).toHaveBeenCalledExactlyOnceWith({
       establishmentId: 'establishment-id',
-      planCode: 'scoops-complete',
+      planCode: 'balcato-complete',
       status: 'trial',
       trialStartedAt: NOW,
       trialEndsAt: TRIAL_ENDS_AT,
@@ -106,7 +106,7 @@ describe('Start Trial Use Case', () => {
     })
     expect(subscriptions.add).toHaveBeenCalledExactlyOnceWith({
       establishmentId: 'establishment-id',
-      planCode: 'scoops-complete',
+      planCode: 'balcato-complete',
       status: 'trial',
       trialStartedAt: startedAt,
       trialEndsAt: endsAt,
@@ -140,7 +140,7 @@ describe('Start Trial Use Case', () => {
     expect(eligibilities.findByEmailHash).toHaveBeenCalledWith('hash:ana@x.com')
     expect(subscriptions.add).toHaveBeenCalledExactlyOnceWith({
       establishmentId: 'establishment-id',
-      planCode: 'scoops-complete',
+      planCode: 'balcato-complete',
       status: 'blocked',
     })
     expect(subscription.status).toBe('blocked')

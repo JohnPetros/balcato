@@ -1,9 +1,9 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { stockAdjustmentFormSchema } from '@scoops/validation'
+import { stockAdjustmentFormSchema } from '@balcato/validation'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 
 export type StockAdjustmentFormValues = z.infer<typeof stockAdjustmentFormSchema>
 type StockAdjustmentForm = ReturnType<typeof useForm<StockAdjustmentFormValues>>

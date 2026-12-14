@@ -1,8 +1,8 @@
 import type {
   FiscalEarlyAccessRequest,
   FiscalEarlyAccessRequestCreate,
-} from '@scoops/core/billing/domain/entities'
-import type { FiscalEarlyAccessRequestsRepository } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/entities'
+import type { FiscalEarlyAccessRequestsRepository } from '@balcato/core/billing/interfaces'
 import { eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

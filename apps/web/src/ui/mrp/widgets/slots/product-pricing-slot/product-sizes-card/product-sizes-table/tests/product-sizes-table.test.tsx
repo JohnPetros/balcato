@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductSizeFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductSizeFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { ProductSizesTable } from '../index'
 

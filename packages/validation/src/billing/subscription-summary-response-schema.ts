@@ -5,7 +5,7 @@ import {
   PaymentMethodStatus,
   PaymentMethodType,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 import { httpUrlSchema } from './http-url-schema.ts'

@@ -20,7 +20,7 @@ export type WebErrorClass =
 
 interface WebTelemetryConfiguration {
   dsn: string
-  environment: 'production'
+  environment: 'staging'
   release: string
   tracesSampleRate: 0.1
   replaysSessionSampleRate: 0.01
@@ -106,14 +106,14 @@ export const {
 function createWebTelemetryConfiguration(
   browserEnv: typeof BROWSER_ENV,
 ): WebTelemetryConfiguration | null {
-  const { scoopsWebAppMode, sentryDsn, scoopsReleaseSha } = browserEnv
-  // Only production reports to Sentry; staging and local modes stay silent.
-  if (scoopsWebAppMode !== 'prod' || !sentryDsn || !scoopsReleaseSha) return null
+  const { balcatoWebAppMode, sentryDsn, balcatoReleaseSha } = browserEnv
+  // Only staging reports to Sentry; production and local modes stay silent.
+  if (balcatoWebAppMode !== 'stg' || !sentryDsn || !balcatoReleaseSha) return null
 
   return {
     dsn: sentryDsn,
-    environment: 'production',
-    release: scoopsReleaseSha,
+    environment: 'staging',
+    release: balcatoReleaseSha,
     tracesSampleRate: 0.1,
     replaysSessionSampleRate: 0.01,
     replaysOnErrorSampleRate: 1,
@@ -173,7 +173,7 @@ function captureWebRequestDuration(
   if (!getConfiguration()) return
 
   try {
-    sentry.metrics.distribution('scoops.web.request.duration', durationMs, {
+    sentry.metrics.distribution('balcato.web.request.duration', durationMs, {
       unit: 'millisecond',
       attributes: {
         route: 'api.request',
@@ -197,11 +197,11 @@ function captureWebNavigationDuration(
   if (!getConfiguration()) return
 
   try {
-    sentry.metrics.distribution('scoops.web.navigation.duration', durationMs, {
+    sentry.metrics.distribution('balcato.web.navigation.duration', durationMs, {
       unit: 'millisecond',
       attributes: {
         route,
-        environment: browserEnv.scoopsWebAppMode === 'stg' ? 'staging' : 'production',
+        environment: browserEnv.balcatoWebAppMode === 'stg' ? 'staging' : 'production',
       },
     })
   } catch {

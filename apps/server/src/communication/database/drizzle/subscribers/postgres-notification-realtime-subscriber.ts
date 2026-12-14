@@ -1,7 +1,7 @@
-import type { Notification } from '@scoops/core/communication/domain/entities'
-import { AppError } from '@scoops/core/shared/domain/errors'
-import type { NotificationRealtimeSubscriber } from '@scoops/core/communication/interfaces'
-import type { NotificationsRepository } from '@scoops/core/communication/interfaces'
+import type { Notification } from '@balcato/core/communication/domain/entities'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import type { NotificationRealtimeSubscriber } from '@balcato/core/communication/interfaces'
+import type { NotificationsRepository } from '@balcato/core/communication/interfaces'
 import {
   Inject,
   Injectable,
@@ -16,7 +16,7 @@ import {
   type DatabaseListener,
 } from '@/shared/database/drizzle/drizzle-client'
 
-const NOTIFICATIONS_CHANNEL = 'scoops_notifications'
+const NOTIFICATIONS_CHANNEL = 'balcato_notifications'
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 

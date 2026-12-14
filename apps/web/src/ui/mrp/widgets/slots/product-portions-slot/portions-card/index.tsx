@@ -2,7 +2,7 @@ import type {
   AccompanimentPortionDetails,
   AccompanimentPortionsPage,
   GlobalAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { Card } from '@/ui/shadcn/card'
 

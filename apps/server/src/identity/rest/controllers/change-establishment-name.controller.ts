@@ -1,10 +1,10 @@
 import { Body, HttpStatus, Inject, Patch } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { ChangeEstablishmentNameUseCase } from '@scoops/core/identity/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { DatetimeProvider } from '@scoops/core/shared/interfaces'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
+import { ChangeEstablishmentNameUseCase } from '@balcato/core/identity/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import {

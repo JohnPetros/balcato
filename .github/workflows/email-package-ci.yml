@@ -54,7 +54,7 @@ jobs:
         id: complexity
         run: |
           node --test scripts/tests/check-complexity.test.mjs scripts/tests/comment-complexity-report.test.mjs
-          pnpm --filter @scoops/email check:complexity --base HEAD^1 --output "$GITHUB_WORKSPACE/complexity-report.md"
+          pnpm --filter @balcato/email check:complexity --base HEAD^1 --output "$GITHUB_WORKSPACE/complexity-report.md"
 
       - name: Publish Email complexity on pull request
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.complexity.outputs.findings != '' }}

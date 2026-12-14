@@ -7,4 +7,4 @@ export {
   inviteUserSchema,
   listUsersQuerySchema,
   userIdSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'

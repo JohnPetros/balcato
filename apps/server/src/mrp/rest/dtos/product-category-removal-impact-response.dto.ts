@@ -1,9 +1,9 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
 import type {
   ProductCategoryDependency,
   ProductCategoryRemovalImpact,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 export class ProductCategoryRemovalImpactResponseDto {
   @ApiProperty({ enum: Object.values(ProductCategory) }) category!: ProductCategory

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ProductAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import { useProductAccompanimentsQuery } from '@/ui/mrp/hooks/use-product-accompaniments-query'
 import { useProductStockQuery } from '@/ui/mrp/hooks/use-product-stock-query'

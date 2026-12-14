@@ -5,9 +5,9 @@ import {
   type FieldPath,
 } from 'react-hook-form'
 import type { z } from 'zod'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
-import type { billingDetailsFormSchema } from '@scoops/validation'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
+import type { billingDetailsFormSchema } from '@balcato/validation'
 
 import {
   maskPhone,

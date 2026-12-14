@@ -1,4 +1,4 @@
-import type { BillingAddress } from '@scoops/core/billing/domain/structures'
+import type { BillingAddress } from '@balcato/core/billing/domain/structures'
 import { jsonb, pgTable, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 import { billingHolderTypeModel } from '@/billing/database/drizzle/models/billing-holder-type-model'

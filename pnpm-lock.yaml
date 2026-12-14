@@ -26,6 +26,15 @@ importers:
 
   apps/server:
     dependencies:
+      '@balcato/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@balcato/email':
+        specifier: workspace:*
+        version: link:../../packages/email
+      '@balcato/validation':
+        specifier: workspace:^
+        version: link:../../packages/validation
       '@nestjs/common':
         specifier: ^11.0.1
         version: 11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2)
@@ -44,15 +53,6 @@ importers:
       '@nestjs/swagger':
         specifier: ^11.2.1
         version: 11.4.6(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2))(reflect-metadata@0.2.2)
-      '@scoops/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@scoops/email':
-        specifier: workspace:*
-        version: link:../../packages/email
-      '@scoops/validation':
-        specifier: workspace:^
-        version: link:../../packages/validation
       '@sentry/nestjs':
         specifier: ^10.75.3
         version: 10.75.3(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/core@11.1.28(@nestjs/common@11.1.28(reflect-metadata@0.2.2)(rxjs@7.8.2))(@nestjs/platform-express@11.1.28)(reflect-metadata@0.2.2)(rxjs@7.8.2))(@opentelemetry/core@2.10.0(@opentelemetry/api@1.9.1))(@opentelemetry/exporter-trace-otlp-http@0.221.0(@opentelemetry/api@1.9.1))
@@ -156,18 +156,18 @@ importers:
 
   apps/web:
     dependencies:
+      '@balcato/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@balcato/validation':
+        specifier: workspace:^
+        version: link:../../packages/validation
       '@base-ui/react':
         specifier: ^1.7.0
         version: 1.7.0(@types/react@19.2.2)(react-dom@19.2.0(react@19.2.0))(react@19.2.0)
       '@hookform/resolvers':
         specifier: ^5.2.2
         version: 5.9.1(@standard-schema/spec@1.1.0)(ajv-formats@3.0.1(ajv@8.20.0))(ajv@8.20.0)(react-hook-form@7.85.0(react@19.2.0))(zod@4.4.3)
-      '@scoops/core':
-        specifier: workspace:*
-        version: link:../../packages/core
-      '@scoops/validation':
-        specifier: workspace:^
-        version: link:../../packages/validation
       '@sentry/tanstackstart-react':
         specifier: 11.0.0
         version: 11.0.0(react@19.2.0)(webpack@5.106.2(esbuild@0.28.1))
@@ -338,7 +338,7 @@ importers:
 
   packages/validation:
     dependencies:
-      '@scoops/core':
+      '@balcato/core':
         specifier: workspace:*
         version: link:../core
       zod:

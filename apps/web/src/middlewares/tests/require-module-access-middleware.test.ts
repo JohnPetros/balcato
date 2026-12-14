@@ -5,7 +5,7 @@ import {
   BillingAccessLevel,
   BillingAccessPendingStatus,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import { ROUTES } from '@/constants/routes'
 import { resolveBillingAccess } from '@/server/billing/resolve-billing-access'

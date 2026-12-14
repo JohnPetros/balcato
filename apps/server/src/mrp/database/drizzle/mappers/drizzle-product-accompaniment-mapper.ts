@@ -1,4 +1,4 @@
-import type { ProductAccompaniment } from '@scoops/core/mrp/domain/entities'
+import type { ProductAccompaniment } from '@balcato/core/mrp/domain/entities'
 
 import type { DrizzleProductAccompaniment } from '../types'
 

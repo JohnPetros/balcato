@@ -2,10 +2,10 @@ import type {
   BillingCheckout,
   BillingCheckoutCreate,
   BillingCheckoutUpdate,
-} from '@scoops/core/billing/domain/entities'
-import { BillingCheckoutStatus } from '@scoops/core/billing/domain/structures'
-import type { BillingCheckoutsRepository } from '@scoops/core/billing/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/billing/domain/entities'
+import { BillingCheckoutStatus } from '@balcato/core/billing/domain/structures'
+import type { BillingCheckoutsRepository } from '@balcato/core/billing/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { and, desc, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { AccompanimentPortionsPage } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionsPage } from '@balcato/core/mrp/domain/structures'
 
 import { AccompanimentPortionResponseDto } from './accompaniment-portion-response.dto'
 

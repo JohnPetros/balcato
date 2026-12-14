@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/ui/shadcn/card'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'

@@ -1,8 +1,8 @@
-import { ProductSalesConfigurationChangedEvent } from '@scoops/core/mrp/domain/events'
-import type { ProductCreate } from '@scoops/core/mrp/domain/structures'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
-import { EstablishmentFaker } from '@scoops/core/identity/domain/entities/fakers'
-import { productSalesConfigurationChangedEventSchema } from '@scoops/validation'
+import { ProductSalesConfigurationChangedEvent } from '@balcato/core/mrp/domain/events'
+import type { ProductCreate } from '@balcato/core/mrp/domain/structures'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
+import { EstablishmentFaker } from '@balcato/core/identity/domain/entities/fakers'
+import { productSalesConfigurationChangedEventSchema } from '@balcato/validation'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { IdentitySeeder } from '@/identity/database/identity-seeder'

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { accountNameFormSchema } from '@scoops/validation'
+import { accountNameFormSchema } from '@balcato/validation'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 

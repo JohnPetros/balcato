@@ -29,7 +29,7 @@ export const SearchResultState = ({
         >
           <Icon className='size-5 shrink-0 animate-spin text-primary' name='refresh' />
           <div>
-            <p className='text-sm font-semibold'>Procurando no Scoops</p>
+            <p className='text-sm font-semibold'>Procurando no Balcato</p>
             <p className='text-xs text-muted-foreground'>
               Os resultados aparecerão aqui.
             </p>

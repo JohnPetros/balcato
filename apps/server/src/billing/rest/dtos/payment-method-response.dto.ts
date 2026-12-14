@@ -3,7 +3,7 @@ import {
   PaymentMethodStatus,
   PaymentMethodType,
   type PaymentMethodSnapshot,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 export class PaymentMethodResponseDto {
   @ApiProperty({ enum: Object.values(PaymentMethodType) }) type!: PaymentMethodType

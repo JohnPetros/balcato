@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
-import { OrderPaymentMethod, OrderStatus } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
+import { OrderPaymentMethod, OrderStatus } from '@balcato/core/pdv/domain/structures'
 
 class OrderRestorationResponseDto {
   @ApiPropertyOptional({ minimum: 0, description: 'Omitted for legacy outcomes.' })

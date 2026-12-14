@@ -1,5 +1,5 @@
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 
 import { BILLING_HOLDER_COPY } from '@/ui/billing/constants/billing-copy'
 import { maskTaxId } from '@/ui/billing/utils/billing-input-masks'

@@ -14,7 +14,7 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1',
       },
       {
-        title: 'Scoops — Gestão para sorveterias',
+        title: 'Balcato — Gestão para sorveterias',
       },
     ],
     links: [

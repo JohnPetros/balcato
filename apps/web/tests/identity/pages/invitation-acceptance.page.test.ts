@@ -72,7 +72,7 @@ test.describe('InvitationAcceptancePage', () => {
     await page.getByRole('button', { name: 'Ativar acesso' }).click()
 
     await expect(page.getByRole('heading', { name: 'Convite aceito' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Ir para o Scoops' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Ir para o Balcato' })).toBeVisible()
     expect(acceptanceBody?.confirmationToken).toBe(INVITATION_TOKEN)
     expect(acceptanceBody?.password).toBe('12345678')
   })

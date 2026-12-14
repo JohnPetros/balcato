@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-import type { AccompanimentPortionCandidate } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionCandidate } from '@balcato/core/mrp/domain/structures'
 
 import { usePortionSearch } from './use-portion-search'
 

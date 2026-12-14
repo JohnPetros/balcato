@@ -1,7 +1,7 @@
 import type {
   ProductBrandStock,
   StockTransactionType,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Input } from '@/ui/shadcn/input'

@@ -1,4 +1,4 @@
-import type { Controller } from '@scoops/core/shared/interfaces'
+import type { Controller } from '@balcato/core/shared/interfaces'
 
 export const CheckHealthController = (mode: string | undefined): Controller => {
   return {

@@ -1,15 +1,15 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { Account } from '@scoops/core/identity/domain/entities'
-import type { AuthProvider } from '@scoops/core/identity/interfaces'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import type { AuthProvider } from '@balcato/core/identity/interfaces'
 import type {
   AuthSession,
   AuthStateChangeListener,
-} from '@scoops/core/identity/domain/structures'
-import { InvalidCredentialsError } from '@scoops/core/identity/domain/errors'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/identity/domain/structures'
+import { InvalidCredentialsError } from '@balcato/core/identity/domain/errors'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { useAuthContextProvider } from '@/ui/shared/contexts/auth-context/use-auth-context-provider'
 
@@ -24,7 +24,7 @@ const session: AuthSession = {
 const account: Account = {
   id: 'user-id',
   establishmentId: 'establishment-id',
-  establishmentName: 'Scoops',
+  establishmentName: 'Balcato',
   name: 'Manager',
   email: 'manager@example.com',
   profile: 'manager',

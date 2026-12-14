@@ -1,4 +1,4 @@
-import type { ProductCategory, ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory, ProductUnit } from '@balcato/core/mrp/domain/structures'
 import { useState, type FormEvent, type ReactNode } from 'react'
 import type { UseFormRegister } from 'react-hook-form'
 

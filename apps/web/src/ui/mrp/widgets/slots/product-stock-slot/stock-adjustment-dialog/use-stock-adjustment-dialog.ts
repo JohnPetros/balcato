@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { FieldErrors } from 'react-hook-form'
 
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
-import type { WorkflowHandle } from '@scoops/core/shared/interfaces'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
+import type { WorkflowHandle } from '@balcato/core/shared/interfaces'
 
 import { useAdjustProductStockAction } from '../../../../hooks/use-adjust-product-stock-action'
 import { useStockAdjustmentTelemetry } from './use-stock-adjustment-telemetry'

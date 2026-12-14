@@ -1,7 +1,7 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 
-import type { DiscountStatus } from '@scoops/core/pdv/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { DiscountStatus } from '@balcato/core/pdv/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useComboQuery } from '@/ui/pdv/hooks/use-combo-query'
 import { useCreateComboAction } from '@/ui/pdv/hooks/use-create-combo-action'

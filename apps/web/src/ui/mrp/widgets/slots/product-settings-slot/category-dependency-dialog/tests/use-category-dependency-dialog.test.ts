@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProductCategoryDependency } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategoryDependency } from '@balcato/core/mrp/domain/structures'
 
 import { productPortionsRoute, ROUTES } from '@/constants/routes'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'

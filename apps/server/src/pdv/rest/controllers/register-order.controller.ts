@@ -1,10 +1,10 @@
 import { Body, HttpStatus, Inject, Optional, Post, Res } from '@nestjs/common'
 import { ApiExtraModels, ApiResponse, getSchemaPath } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { OrderPreviewTokenService, PdvDatabase } from '@scoops/core/pdv/interfaces'
-import { RegisterOrderUseCase } from '@scoops/core/pdv/use-cases'
-import { registerOrderSchema } from '@scoops/validation'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { OrderPreviewTokenService, PdvDatabase } from '@balcato/core/pdv/interfaces'
+import { RegisterOrderUseCase } from '@balcato/core/pdv/use-cases'
+import { registerOrderSchema } from '@balcato/validation'
 import type { Response } from 'express'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
@@ -41,13 +41,13 @@ export class RegisterOrderController {
     @Inject(PDV_PROVIDERS.previewToken) tokenService: OrderPreviewTokenService,
     @Optional()
     @Inject(PDV_PROVIDERS.salesCatalog)
-    salesCatalogProvider?: import('@scoops/core/pdv/interfaces').SalesCatalogProvider,
+    salesCatalogProvider?: import('@balcato/core/pdv/interfaces').SalesCatalogProvider,
     @Optional()
     @Inject(PDV_PROVIDERS.orderCost)
-    orderCostProvider?: import('@scoops/core/pdv/interfaces').OrderCostProvider,
+    orderCostProvider?: import('@balcato/core/pdv/interfaces').OrderCostProvider,
     @Optional()
     @Inject(PDV_PROVIDERS.stockProvider)
-    stockProvider?: import('@scoops/core/pdv/interfaces').StockProvider,
+    stockProvider?: import('@balcato/core/pdv/interfaces').StockProvider,
   ) {
     this.useCase = new RegisterOrderUseCase(
       database,

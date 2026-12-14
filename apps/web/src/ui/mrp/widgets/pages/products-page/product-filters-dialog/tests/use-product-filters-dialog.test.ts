@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useProductFiltersDialog } from '../use-product-filters-dialog'

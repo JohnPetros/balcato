@@ -1,4 +1,4 @@
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
 
 export function statusLabel(status: UserStatus) {
   return status === UserStatus.Active

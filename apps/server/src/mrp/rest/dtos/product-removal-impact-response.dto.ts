@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { ProductRemovalImpact } from '@scoops/core/mrp/domain/structures'
+import type { ProductRemovalImpact } from '@balcato/core/mrp/domain/structures'
 
 class ProductRemovalCountsResponseDto {
   @ApiProperty() brands!: number

@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { RemoveProductDialog } from '../index'
 import { useRemoveProductDialog } from '../use-remove-product-dialog'

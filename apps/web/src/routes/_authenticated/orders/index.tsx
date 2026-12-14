@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { ordersSearchSchema, type OrdersSearch } from '@scoops/validation'
+import { ordersSearchSchema, type OrdersSearch } from '@balcato/validation'
 
 import { requireModuleAccessMiddleware } from '@/middlewares/require-module-access-middleware'
 import { OrdersPage } from '@/ui/pdv/widgets/pages/orders-page'

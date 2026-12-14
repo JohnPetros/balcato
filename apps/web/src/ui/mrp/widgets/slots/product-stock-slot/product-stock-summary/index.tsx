@@ -1,4 +1,4 @@
-import type { ProductUnit, StockSituation } from '@scoops/core/mrp/domain/structures'
+import type { ProductUnit, StockSituation } from '@balcato/core/mrp/domain/structures'
 
 import { useFormatQuantity } from '@/ui/shared/hooks/use-format-quantity'
 import { Icon } from '@/ui/shared/widgets/components/icon'

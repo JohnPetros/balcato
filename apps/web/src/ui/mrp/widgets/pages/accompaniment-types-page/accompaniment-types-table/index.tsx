@@ -1,4 +1,4 @@
-import type { AccompanimentTypeListItem } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentTypeListItem } from '@balcato/core/mrp/domain/structures'
 
 import { Badge } from '@/ui/shadcn/badge'
 import { Button } from '@/ui/shadcn/button'

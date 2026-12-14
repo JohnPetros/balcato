@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { ProductAccompanimentCandidate } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentCandidate } from '@balcato/core/mrp/domain/structures'
 
 type CandidateGlobal = NonNullable<ProductAccompanimentCandidate['global']>
 

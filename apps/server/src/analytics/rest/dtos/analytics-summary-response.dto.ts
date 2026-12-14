@@ -1,4 +1,4 @@
-import type { SalesAnalytics } from '@scoops/core/analytics/domain/structures'
+import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 import { AnalyticsComparisonResponseDto } from './analytics-comparison-response.dto'
 
 export class AnalyticsSummaryResponseDto {

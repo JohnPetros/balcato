@@ -1,4 +1,4 @@
-import type { WorkflowHandle } from '@scoops/core/shared/interfaces'
+import type { WorkflowHandle } from '@balcato/core/shared/interfaces'
 
 import type { useProductionPreviewQuery } from '@/ui/mrp/hooks/use-production-preview-query'
 import type { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'

@@ -26,7 +26,7 @@ function fakeField(onValueChange: (value: string) => void, value = '') {
 function fakeDialog(overrides: Partial<DialogResult> = {}): DialogResult {
   return {
     view: 'form',
-    title: 'Solicitar acesso antecipado ao Scoops Fiscal',
+    title: 'Solicitar acesso antecipado ao Balcato Fiscal',
     description: 'Isto é uma solicitação, não uma compra.',
     resultRows: [],
     announcement: '',
@@ -65,7 +65,7 @@ describe('FiscalEarlyAccessDialog', () => {
   it('asks both questions with their options and the optional contact fields', () => {
     const dialog = renderDialog()
 
-    expect(dialog.textContent).toContain('Solicitar acesso antecipado ao Scoops Fiscal')
+    expect(dialog.textContent).toContain('Solicitar acesso antecipado ao Balcato Fiscal')
     const nfce = within(dialog).getByRole('radiogroup', {
       name: 'Sua loja emite NFC-e hoje?',
     })
@@ -93,7 +93,7 @@ describe('FiscalEarlyAccessDialog', () => {
         .getAttribute('placeholder'),
     ).toBe('(00) 00000-0000')
     expect(dialog.textContent).toContain(
-      'Usamos este número só para falar sobre o Scoops Fiscal.',
+      'Usamos este número só para falar sobre o Balcato Fiscal.',
     )
     expect(
       within(dialog)

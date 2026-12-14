@@ -3,7 +3,7 @@ import {
   BillingCheckoutStatus,
   PaymentMethodType,
   type SubscriptionSummary,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 type LatestCheckout = NonNullable<SubscriptionSummary['latestCheckout']>
 

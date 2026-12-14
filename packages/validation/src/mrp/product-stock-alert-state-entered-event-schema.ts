@@ -1,4 +1,4 @@
-import { ProductStockAlertState, ProductUnit } from '@scoops/core/mrp/domain/structures'
+import { ProductStockAlertState, ProductUnit } from '@balcato/core/mrp/domain/structures'
 import { z } from 'zod'
 
 const alertStateSchema = z.enum([

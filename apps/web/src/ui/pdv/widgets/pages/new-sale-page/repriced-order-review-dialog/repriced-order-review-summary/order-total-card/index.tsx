@@ -1,4 +1,4 @@
-import type { OrderRegistrationChange } from '@scoops/core/pdv/domain/structures'
+import type { OrderRegistrationChange } from '@balcato/core/pdv/domain/structures'
 
 import { Icon } from '@/ui/shared/widgets/components/icon'
 

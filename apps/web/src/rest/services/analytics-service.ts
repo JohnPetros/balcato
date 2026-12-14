@@ -2,10 +2,10 @@ import type {
   AnalyticsPeriod,
   SalesAnalytics,
   StockAttention,
-} from '@scoops/core/analytics/domain/structures'
-import type { AnalyticsService as CoreAnalyticsService } from '@scoops/core/analytics/interfaces'
-import type { RestClient } from '@scoops/core/shared/interfaces'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/analytics/domain/structures'
+import type { AnalyticsService as CoreAnalyticsService } from '@balcato/core/analytics/interfaces'
+import type { RestClient } from '@balcato/core/shared/interfaces'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import {
   salesAnalyticsMapper,

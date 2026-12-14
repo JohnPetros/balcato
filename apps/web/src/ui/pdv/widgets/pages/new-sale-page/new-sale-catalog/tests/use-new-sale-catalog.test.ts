@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SalesCatalogListItem } from '@scoops/core/pdv/domain/structures'
-import { SalesCatalogProductFaker } from '@scoops/core/pdv/domain/structures/fakers'
+import type { SalesCatalogListItem } from '@balcato/core/pdv/domain/structures'
+import { SalesCatalogProductFaker } from '@balcato/core/pdv/domain/structures/fakers'
 
 import { useOrderCatalogQuery } from '@/ui/pdv/hooks/use-order-catalog-query'
 

@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from 'react'
 
-import type { WorkflowHandle } from '@scoops/core/shared/interfaces'
+import type { WorkflowHandle } from '@balcato/core/shared/interfaces'
 
 import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
 

@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { invitationCorrectionFormSchema } from '@scoops/validation'
+import { invitationCorrectionFormSchema } from '@balcato/validation'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 

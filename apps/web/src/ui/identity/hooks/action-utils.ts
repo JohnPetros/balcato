@@ -1,5 +1,5 @@
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import type { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import type { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 export const useActionUtils = () => {
   function ensureSuccessfulResponse<ResponseBody>(

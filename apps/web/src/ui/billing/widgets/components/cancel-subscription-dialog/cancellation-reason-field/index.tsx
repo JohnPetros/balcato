@@ -1,4 +1,4 @@
-import type { SubscriptionCancellationReason } from '@scoops/core/billing/domain/structures'
+import type { SubscriptionCancellationReason } from '@balcato/core/billing/domain/structures'
 
 import {
   CANCEL_SUBSCRIPTION_DIALOG_COPY,

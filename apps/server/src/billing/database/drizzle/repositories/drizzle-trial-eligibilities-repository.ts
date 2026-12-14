@@ -1,8 +1,8 @@
 import type {
   TrialEligibility,
   TrialEligibilityCreate,
-} from '@scoops/core/billing/domain/entities'
-import type { TrialEligibilitiesRepository } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/entities'
+import type { TrialEligibilitiesRepository } from '@balcato/core/billing/interfaces'
 import { eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

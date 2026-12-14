@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ScoopsFiscalPlannedOffer } from '@scoops/core/billing/domain/structures'
+import { BalcatoFiscalPlannedOffer } from '@balcato/core/billing/domain/structures'
 
 import {
   describeFiscalOfferFacts,
@@ -90,10 +90,10 @@ export function useFiscalEarlyAccessCard() {
       isLoadingFiscalEarlyAccessRequest || isLoadingTimeZone,
     ),
     facts: describeFiscalOfferFacts(
-      ScoopsFiscalPlannedOffer.invoicesPerCycle.toLocaleString('pt-BR'),
-      formatCurrency(ScoopsFiscalPlannedOffer.extraInvoicePrice),
+      BalcatoFiscalPlannedOffer.invoicesPerCycle.toLocaleString('pt-BR'),
+      formatCurrency(BalcatoFiscalPlannedOffer.extraInvoicePrice),
     ),
-    plannedPrice: formatCurrency(ScoopsFiscalPlannedOffer.plannedMonthlyPrice),
+    plannedPrice: formatCurrency(BalcatoFiscalPlannedOffer.plannedMonthlyPrice),
     sentOrigin,
     timeZone,
     isDialogOpen,

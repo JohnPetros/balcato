@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { BillingAccessPendingStatus } from '@scoops/core/billing/domain/structures'
+import { BillingAccessPendingStatus } from '@balcato/core/billing/domain/structures'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

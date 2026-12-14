@@ -1,4 +1,4 @@
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import type { MrpFixture } from '../../fixtures/mrp-module-fixture'

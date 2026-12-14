@@ -1,5 +1,5 @@
 {
-  "name": "@scoops/validation",
+  "name": "@balcato/validation",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -14,7 +14,7 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
-    "@scoops/core": "workspace:*",
+    "@balcato/core": "workspace:*",
     "zod": "^4.4.3"
   }
 }

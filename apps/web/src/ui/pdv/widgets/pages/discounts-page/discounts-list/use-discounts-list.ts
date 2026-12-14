@@ -1,5 +1,5 @@
-import type { ComboDetails } from '@scoops/core/pdv/domain/structures'
-import type { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+import type { ComboDetails } from '@balcato/core/pdv/domain/structures'
+import type { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 
 export type DiscountsListPage = PaginationResponse<ComboDetails>
 

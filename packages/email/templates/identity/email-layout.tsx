@@ -25,7 +25,7 @@ const bodyStyle = {
 }
 
 const defaultFooter =
-  'Esta é uma mensagem automática do Scoops. Se você não solicitou esta ação, pode ignorar este e-mail.'
+  'Esta é uma mensagem automática do Balcato. Se você não solicitou esta ação, pode ignorar este e-mail.'
 
 const containerStyle = {
   backgroundColor: '#ffffff',
@@ -80,7 +80,7 @@ export const EmailLayout = ({
               padding: '24px 32px 20px',
             }}
           >
-            <Text style={brandStyle}>Scoops</Text>
+            <Text style={brandStyle}>Balcato</Text>
             <Text style={taglineStyle}>Gestão para sorveterias</Text>
           </Section>
 

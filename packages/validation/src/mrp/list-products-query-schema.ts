@@ -3,7 +3,7 @@ import {
   ProductSortField,
   ProductStatus,
   StockSituation,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { z } from 'zod'
 
 import { productCategorySchema } from './product-category-schema.ts'

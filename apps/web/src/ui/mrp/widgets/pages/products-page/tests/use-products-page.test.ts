@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useProductsQuery } from '@/ui/mrp/hooks/use-products-query'

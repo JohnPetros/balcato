@@ -126,13 +126,13 @@ jobs:
           - 54325:1025
     env:
       INNGEST_BASE_URL: http://127.0.0.1:8288
-      SCOOPS_PDV_PREVIEW_TOKEN_SECRET: scoops-ci-preview-token-secret-at-least-32-characters
-      SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET: scoops-ci-billing-trial-email-hash-secret-at-least-32-characters
-      BETTER_AUTH_SECRET: scoops-ci-better-auth-secret-at-least-32-characters
+      BALCATO_PDV_PREVIEW_TOKEN_SECRET: balcato-ci-preview-token-secret-at-least-32-characters
+      BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET: balcato-ci-billing-trial-email-hash-secret-at-least-32-characters
+      BETTER_AUTH_SECRET: balcato-ci-better-auth-secret-at-least-32-characters
       ASAAS_API_URL: https://api-sandbox.asaas.com/v3
-      ASAAS_API_KEY: scoops-ci-asaas-api-key
-      ASAAS_WEBHOOK_TOKEN: scoops-ci-asaas-webhook-token-at-least-32-characters
-      SCOOPS_EMAIL_SENDER: no-reply@scoops.local
+      ASAAS_API_KEY: balcato-ci-asaas-api-key
+      ASAAS_WEBHOOK_TOKEN: balcato-ci-asaas-webhook-token-at-least-32-characters
+      BALCATO_EMAIL_SENDER: no-reply@balcato.local
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -200,13 +200,13 @@ jobs:
           - 54325:1025
     env:
       INNGEST_BASE_URL: http://127.0.0.1:8288
-      SCOOPS_PDV_PREVIEW_TOKEN_SECRET: scoops-ci-preview-token-secret-at-least-32-characters
-      SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET: scoops-ci-billing-trial-email-hash-secret-at-least-32-characters
-      BETTER_AUTH_SECRET: scoops-ci-better-auth-secret-at-least-32-characters
+      BALCATO_PDV_PREVIEW_TOKEN_SECRET: balcato-ci-preview-token-secret-at-least-32-characters
+      BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET: balcato-ci-billing-trial-email-hash-secret-at-least-32-characters
+      BETTER_AUTH_SECRET: balcato-ci-better-auth-secret-at-least-32-characters
       ASAAS_API_URL: https://api-sandbox.asaas.com/v3
-      ASAAS_API_KEY: scoops-ci-asaas-api-key
-      ASAAS_WEBHOOK_TOKEN: scoops-ci-asaas-webhook-token-at-least-32-characters
-      SCOOPS_EMAIL_SENDER: no-reply@scoops.local
+      ASAAS_API_KEY: balcato-ci-asaas-api-key
+      ASAAS_WEBHOOK_TOKEN: balcato-ci-asaas-webhook-token-at-least-32-characters
+      BALCATO_EMAIL_SENDER: no-reply@balcato.local
     steps:
       - name: Checkout
         uses: actions/checkout@v7

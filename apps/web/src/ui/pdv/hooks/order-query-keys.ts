@@ -1,4 +1,4 @@
-import type { OrderListParams } from '@scoops/core/pdv/domain/structures'
+import type { OrderListParams } from '@balcato/core/pdv/domain/structures'
 
 export const orderQueryKeys = {
   all: ['pdv', 'orders'] as const,

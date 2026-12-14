@@ -1,4 +1,4 @@
-import { DiscountStatus, DiscountType } from '@scoops/core/pdv/domain/structures'
+import { DiscountStatus, DiscountType } from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 const optionalSearchSchema = z

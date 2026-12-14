@@ -1,4 +1,4 @@
-import type { PendingIceCreamShopOnboarding } from '@scoops/core/identity/domain/structures'
+import type { PendingIceCreamShopOnboarding } from '@balcato/core/identity/domain/structures'
 
 import {
   OnboardingDetailList,
@@ -50,7 +50,7 @@ export const OnboardingConfirmationSuccess = ({
         type='button'
       >
         <Icon className='size-4' name='arrow' />
-        Abrir o Scoops
+        Abrir o Balcato
       </Button>
     </section>
   )

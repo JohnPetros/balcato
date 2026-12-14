@@ -49,7 +49,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check code
-        run: pnpm --filter @scoops/validation check:lint
+        run: pnpm --filter @balcato/validation check:lint
 
   validation_architecture:
     name: Validation architecture
@@ -75,7 +75,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check architecture
-        run: pnpm --filter @scoops/validation check:architecture
+        run: pnpm --filter @balcato/validation check:architecture
 
   validation_types:
     name: Validation types
@@ -101,7 +101,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check types
-        run: pnpm --filter @scoops/validation check:types
+        run: pnpm --filter @balcato/validation check:types
 
   validation:
     name: Validation
@@ -157,7 +157,7 @@ jobs:
         id: complexity
         run: |
           node --test scripts/tests/check-complexity.test.mjs scripts/tests/comment-complexity-report.test.mjs
-          pnpm --filter @scoops/validation check:complexity --base HEAD^1 --output "$GITHUB_WORKSPACE/complexity-report.md"
+          pnpm --filter @balcato/validation check:complexity --base HEAD^1 --output "$GITHUB_WORKSPACE/complexity-report.md"
 
       - name: Publish Validation complexity on pull request
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.complexity.outputs.findings != '' }}

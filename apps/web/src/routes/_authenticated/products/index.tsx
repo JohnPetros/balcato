@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { productsSearchSchema } from '@scoops/validation'
+import { productsSearchSchema } from '@balcato/validation'
 
 import { requireModuleAccessMiddleware } from '@/middlewares/require-module-access-middleware'
 import { ProductsPage } from '@/ui/mrp/widgets/pages/products-page'

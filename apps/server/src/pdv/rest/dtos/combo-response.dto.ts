@@ -1,7 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import type { Combo } from '@scoops/core/pdv/domain/entities'
-import type { ComboDetails, DiscountComponent } from '@scoops/core/pdv/domain/structures'
-import { DiscountStatus, DiscountType } from '@scoops/core/pdv/domain/structures'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
+import type { ComboDetails, DiscountComponent } from '@balcato/core/pdv/domain/structures'
+import { DiscountStatus, DiscountType } from '@balcato/core/pdv/domain/structures'
 
 class DiscountComponentResponseDto {
   @ApiProperty({ enum: ['portion', 'resale'] })

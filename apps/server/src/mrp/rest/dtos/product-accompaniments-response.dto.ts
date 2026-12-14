@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { ProductUnit } from '@scoops/core/mrp/domain/structures'
+import { ProductUnit } from '@balcato/core/mrp/domain/structures'
 
 import { ProductResponseDto } from './product-stock-response.dto'
 

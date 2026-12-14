@@ -1,5 +1,5 @@
-import type { AnalyticsStockFactsProvider } from '@scoops/core/analytics/interfaces'
-import type { ListStockAttentionUseCase } from '@scoops/core/mrp/use-cases'
+import type { AnalyticsStockFactsProvider } from '@balcato/core/analytics/interfaces'
+import type { ListStockAttentionUseCase } from '@balcato/core/mrp/use-cases'
 import { Injectable } from '@nestjs/common'
 
 @Injectable()

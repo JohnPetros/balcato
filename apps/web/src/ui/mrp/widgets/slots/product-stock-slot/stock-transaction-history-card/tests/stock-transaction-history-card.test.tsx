@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BrandFaker,
   StockTransactionFaker,
-} from '@scoops/core/mrp/domain/entities/fakers'
+} from '@balcato/core/mrp/domain/entities/fakers'
 import { StockTransactionHistoryCard } from '..'
 import { useStockTransactionHistoryCard } from '../use-stock-transaction-history-card'
 

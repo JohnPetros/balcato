@@ -1,5 +1,5 @@
 import { renderHook, act, waitFor } from '@testing-library/react'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useProductRecipeQuery } from '@/ui/mrp/hooks/use-product-recipe-query'

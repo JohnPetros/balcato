@@ -2,13 +2,13 @@ import type {
   UserRegistrationAttempt,
   UserRegistrationAttemptCreate,
   UserRegistrationAttemptUpdate,
-} from '@scoops/core/identity/domain/entities'
-import type { RegistrationAttemptsRepository } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities'
+import type { RegistrationAttemptsRepository } from '@balcato/core/identity/interfaces'
 import {
   InvitationOperation,
   RegistrationAttemptType,
   RegistrationAttemptStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import {
   and,
   asc,

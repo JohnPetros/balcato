@@ -1,15 +1,15 @@
-import type { BillingCheckout } from '@scoops/core/billing/domain/entities'
-import { BillingCheckoutFaker } from '@scoops/core/billing/domain/entities/fakers'
+import type { BillingCheckout } from '@balcato/core/billing/domain/entities'
+import { BillingCheckoutFaker } from '@balcato/core/billing/domain/entities/fakers'
 import {
   BillingCheckoutStartedEvent,
   SubscriptionActivatedEvent,
-} from '@scoops/core/billing/domain/events'
+} from '@balcato/core/billing/domain/events'
 import {
   BillingCheckoutStatus,
   PaymentMethodType,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import type { BillingCheckoutsRepository } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/structures'
+import type { BillingCheckoutsRepository } from '@balcato/core/billing/interfaces'
 import {
   afterAll,
   afterEach,

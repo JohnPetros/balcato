@@ -1,15 +1,15 @@
 ---
-description: How Scoops changes move through GitHub, from branch and pull request to staging, release PR and production.
+description: How Balcato changes move through GitHub, from branch and pull request to staging, release PR and production.
 ---
 
 # GitHub Flow
 
-This document defines how Scoops changes move through GitHub: branching,
+This document defines how Balcato changes move through GitHub: branching,
 commits, pull requests, review, CI, staging and production releases. The
 environments and deploy mechanics behind it are in
 [`infrastructure.md`](infrastructure.md).
 
-Scoops uses a **trunk-based flow with a release branch** and two permanent
+Balcato uses a **trunk-based flow with a release branch** and two permanent
 branches:
 
 - `main` is the integration branch. Every change reaches it through a pull
@@ -223,7 +223,7 @@ Merging the release PR runs `release.yml`, which:
 
 The deploys are called from `release.yml` rather than triggered by the
 published release, because events created with the workflow's `GITHUB_TOKEN`
-never start other workflows. Release runs share the `scoops-production-release`
+never start other workflows. Release runs share the `balcato-production-release`
 concurrency group, and each app's production deploy has its own group, so two
 releases never deploy at the same time.
 

@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { OrderPrint } from '@/ui/pdv/widgets/components/order-print'
 import { Button, buttonVariants } from '@/ui/shadcn/button'

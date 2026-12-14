@@ -1,4 +1,4 @@
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 
 import {
   AlertDialog,

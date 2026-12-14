@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { confirmOnboardingSchema } from '@scoops/validation'
+import { confirmOnboardingSchema } from '@balcato/validation'
 
 import { OnboardingConfirmationPage } from '@/ui/identity/widgets/pages/onboarding-confirmation-page'
 

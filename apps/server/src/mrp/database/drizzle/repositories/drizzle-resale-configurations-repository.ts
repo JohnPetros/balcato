@@ -1,10 +1,10 @@
-import type { ResaleConfiguration } from '@scoops/core/mrp/domain/entities'
+import type { ResaleConfiguration } from '@balcato/core/mrp/domain/entities'
 import type {
   ResaleConfigurationCreate,
   ResaleConfigurationUpdate,
-} from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { ResaleConfigurationsRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { ResaleConfigurationsRepository } from '@balcato/core/mrp/interfaces'
 import { and, asc, count, eq, isNull } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

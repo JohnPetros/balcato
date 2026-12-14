@@ -1,7 +1,7 @@
 import type { INestApplication } from '@nestjs/common'
 import type { TestingModuleBuilder } from '@nestjs/testing'
-import { SubscriptionFaker } from '@scoops/core/billing/domain/entities/fakers'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
+import { SubscriptionFaker } from '@balcato/core/billing/domain/entities/fakers'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
 
 import { BillingModule } from '@/billing/billing.module'
 import { BILLING_REPOSITORIES } from '@/billing/constants'

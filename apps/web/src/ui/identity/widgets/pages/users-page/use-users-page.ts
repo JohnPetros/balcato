@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearch } from '@tanstack/react-router'
 
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
-import type { UserSummary } from '@scoops/core/identity/domain/structures'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
+import type { UserSummary } from '@balcato/core/identity/domain/structures'
 
 import { ROUTES } from '@/constants/routes'
 import { useCancelUserInvitationAction } from '@/ui/identity/hooks/use-cancel-user-invitation-action'

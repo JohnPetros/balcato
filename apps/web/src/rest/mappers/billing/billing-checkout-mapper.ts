@@ -1,5 +1,5 @@
-import { AppError } from '@scoops/core/shared/domain/errors'
-import { billingCheckoutResponseSchema } from '@scoops/validation'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import { billingCheckoutResponseSchema } from '@balcato/validation'
 
 export const billingCheckoutMapper = (value: unknown): { checkoutUrl: string } => {
   const result = billingCheckoutResponseSchema.safeParse(value)

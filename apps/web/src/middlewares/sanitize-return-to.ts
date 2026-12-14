@@ -8,10 +8,10 @@ export function sanitizeReturnTo(value: unknown): string | undefined {
   if (containsControlCharacter(value) || value.includes('\\')) return undefined
 
   try {
-    const url = new URL(value, 'https://scoops.invalid')
+    const url = new URL(value, 'https://balcato.invalid')
 
     if (
-      url.origin !== 'https://scoops.invalid' ||
+      url.origin !== 'https://balcato.invalid' ||
       url.pathname === ROUTES.login ||
       url.pathname.startsWith(`${ROUTES.login}/`) ||
       hasSensitiveQuery(url)

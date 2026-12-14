@@ -2,10 +2,10 @@
 
 ## 1. Executive Summary
 
-Identity enables an independent ice cream or açaí shop to create its Scoops
+Identity enables an independent ice cream or açaí shop to create its Balcato
 establishment, activate its first Manager, authenticate its team, and manage each
 user's access lifecycle. Each user belongs to one establishment, and the MVP uses
-only the fixed `Manager` and `Operator` profiles. Managers administer Scoops and the
+only the fixed `Manager` and `Operator` profiles. Managers administer Balcato and the
 team; Operators use `New Sale` and `Orders` and can read `Products`, `Sales Channels`,
 and `Discounts` without managing them.
 
@@ -30,7 +30,7 @@ Public product materials illustrate the more configurable alternatives that info
 this positioning: [Saipos](https://saipos.com/sistema/sorveteria) documents individual
 users, types, and permissions; [Toast](https://support.toasttab.com/en/article/Access-Permissions-Reference)
 documents role-based permissions; and [Square](https://my.squareup.com/help/us/en/article/8357-require-passcodes-at-point-of-sale)
-documents personal and shared point-of-sale codes. Source-based inference: Scoops can
+documents personal and shared point-of-sale codes. Source-based inference: Balcato can
 differentiate for small teams by reducing configuration choices while preserving
 individual attribution and reliable revocation.
 
@@ -43,7 +43,7 @@ establishment, invite staff, and control administrative and operational access.
 
 ### Secondary audiences
 
-- Operators who need individual Scoops access for authorized sales flows and read-only
+- Operators who need individual Balcato access for authorized sales flows and read-only
   visibility into product, channel, and discount information.
 - New Managers who create an establishment and become its first Manager.
 
@@ -52,11 +52,11 @@ establishment, invite staff, and control administrative and operational access.
 - Users who need one account to belong to multiple establishments.
 - Networks that require branch, franchise, or centralized multi-store hierarchy.
 - Organizations that require custom profiles or individual permissions.
-- Internal Scoops staff seeking impersonation or global establishment access.
+- Internal Balcato staff seeking impersonation or global establishment access.
 
 ### Context, pains, and needs
 
-- First access to Scoops from a computer, tablet, mobile phone, or shared device.
+- First access to Balcato from a computer, tablet, mobile phone, or shared device.
 - Entry, promotion, demotion, inactivation, or reactivation of team members.
 - Immediate access revocation without deleting identity or historical authorship.
 - Clear identification of who performed an administrative change and when.
@@ -64,7 +64,7 @@ establishment, invite staff, and control administrative and operational access.
 
 ### Jobs to Be Done
 
-- When I start using Scoops, I want to create my establishment and confirm my
+- When I start using Balcato, I want to create my establishment and confirm my
   account, so that I can take over administration safely.
 - When a person joins the team, I want to invite them with the correct profile, so
   that they create their own password and access only what they need.
@@ -79,7 +79,7 @@ establishment, invite staff, and control administrative and operational access.
 
 ### Objectives
 
-- Enable an establishment and its first Manager to begin using Scoops through one
+- Enable an establishment and its first Manager to begin using Balcato through one
   direct onboarding flow.
 - Let Managers administer team access without granular permission configuration or
   shared credentials.
@@ -120,11 +120,11 @@ PRQ-02, PRQ-10, PRQ-13, and PRQ-14.
   password.
 - The establishment name is mandatory and may be duplicated by another
   establishment.
-- The first user must receive the `Manager` profile and must not access Scoops before
+- The first user must receive the `Manager` profile and must not access Balcato before
   confirming the account.
 - Confirmation must activate the establishment and first Manager together. The
   verified confirmation session must become an authenticated local session and open
-  the main Scoops page without a second login.
+  the main Balcato page without a second login.
 - Before activation, the Prospective Manager may return to the initial step and
   correct only the first Manager's email. The establishment and Manager names must
   remain populated, and saving the new email must require the registered password.
@@ -159,7 +159,7 @@ PRQ-02, PRQ-10, PRQ-13, and PRQ-14.
 
 ### PRQ-02 — Authentication and Session
 
-**Outcome:** Active Managers and Operators can enter Scoops with individual
+**Outcome:** Active Managers and Operators can enter Balcato with individual
 credentials and remain authenticated only while their session is valid.
 
 **Actors:** Manager, Operator
@@ -174,7 +174,7 @@ PRQ-13.
 #### Capabilities
 
 - The MVP must accept only email and password.
-- Only active users of active establishments may enter Scoops.
+- Only active users of active establishments may enter Balcato.
 - Authentication failures must not reveal whether an email is registered.
 - Five consecutive failed attempts must block new attempts for 15 minutes.
 - A session must expire after 30 minutes without interaction and require
@@ -185,7 +185,7 @@ PRQ-13.
 
 #### Experience
 
-- Present the Scoops brand, email and password fields, the primary entry action, and
+- Present the Balcato brand, email and password fields, the primary entry action, and
   access to recovery.
 - Distinguish loading, invalid credentials, temporary blocking, and expired session.
   Pending, inactive, or otherwise unavailable accounts must receive guidance without
@@ -281,7 +281,7 @@ PRQ-06, PRQ-07, PRQ-08, PRQ-10, PRQ-13, and PRQ-14.
 #### Capabilities
 
 - Only Managers may register users, and name, email, and profile are mandatory.
-- An email, compared without case differences, may belong to only one Scoops account.
+- An email, compared without case differences, may belong to only one Balcato account.
 - An invited user must remain `Pending` until accepting the invitation and setting a
   password, then become `Active` with the invited profile.
 - Invitations must expire after seven days. Resending must invalidate the previous
@@ -586,7 +586,7 @@ facts from MRP; order, sales-channel, and discount facts from PDV.
 
 #### Experience
 
-- Follow the Scoops design system with Manrope, neutral surfaces, purple brand color,
+- Follow the Balcato design system with Manrope, neutral surfaces, purple brand color,
   and Lucide icons.
 - Every action awaiting a response must expose loading, success, and error states.
 - Every empty list must explain the situation and offer the next valid action.
@@ -701,11 +701,11 @@ flowchart LR
      registration.
 6. The Prospective Manager opens the confirmation link:
    - Success: the establishment and first Manager become active, and the verified
-     session opens the authenticated Scoops main page without another login.
+     session opens the authenticated Balcato main page without another login.
    - Invalid, used, or expired link: the system guides confirmation resend, new
      registration, or login when the account is already active.
 
-### Journey B — Enter Scoops
+### Journey B — Enter Balcato
 
 1. The Manager or Operator enters email and password.
 2. The system validates credentials, account and establishment state, authorization,

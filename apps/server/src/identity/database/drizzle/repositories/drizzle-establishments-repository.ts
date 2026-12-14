@@ -2,8 +2,8 @@ import type {
   Establishment,
   EstablishmentCreate,
   EstablishmentUpdate,
-} from '@scoops/core/identity/domain/entities'
-import type { EstablishmentsRepository } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities'
+import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
 import { eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

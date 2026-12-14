@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { SubscriptionStatus } from '@scoops/core/billing/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { SubscriptionStatus } from '@balcato/core/billing/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useSubscriptionSummaryQuery } from '@/ui/billing/hooks/use-subscription-summary-query'
 import { useEstablishmentSettingsQuery } from '@/ui/identity/hooks/use-establishment-settings-query'

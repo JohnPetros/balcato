@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
-import { NotificationFaker } from '@scoops/core/communication/domain/entities/fakers'
+import { NotificationFaker } from '@balcato/core/communication/domain/entities/fakers'
 
 vi.mock('../use-notification-list', () => ({
   useNotificationList: vi.fn(),

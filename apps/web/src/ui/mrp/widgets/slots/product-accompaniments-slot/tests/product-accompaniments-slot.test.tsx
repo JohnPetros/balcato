@@ -3,9 +3,9 @@ import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ProductAccompanimentsDetails } from '@scoops/core/mrp/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ProductAccompanimentsDetails } from '@balcato/core/mrp/domain/structures'
 
 import type { RemoveGlobalAccompanimentDialogProps } from '@/ui/mrp/widgets/components/remove-global-accompaniment-dialog'
 import type { RemoveProductAccompanimentDialogProps } from '@/ui/mrp/widgets/components/remove-product-accompaniment-dialog'

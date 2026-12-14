@@ -1,5 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
-import { ConflictError, ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
+import {
+  ConflictError,
+  ServiceUnavailableError,
+} from '@balcato/core/shared/domain/errors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

@@ -1,10 +1,10 @@
 ---
-description: Critique the design choices of existing Scoops Doop frames the way the impeccable critique does, with the Design Reviewer, and report the verified findings without changing the design.
+description: Critique the design choices of existing Balcato Doop frames the way the impeccable critique does, with the Design Reviewer, and report the verified findings without changing the design.
 ---
 
 # Prompt: Review Design
 
-Critique the design choices of frames of the Doop canvas `Scoops` that already exist,
+Critique the design choices of frames of the Doop canvas `Balcato` that already exist,
 the way the `impeccable` critique does (`.agents/skills/impeccable/reference/critique.md`),
 without drawing or changing anything. Use it for frames drawn outside the `design`
 workflow or whenever the user wants an independent look at a screen. It judges the design,
@@ -33,7 +33,7 @@ reviewing.
 
 - Do not change the frames. This workflow only reads; fixes go through `/design`.
 - Use only the Doop MCP for the canvas, and confirm with `get_canvas` that it is
-  `Scoops`. Locate frames by name; do not switch pages that another session may be using
+  `Balcato`. Locate frames by name; do not switch pages that another session may be using
   without asking.
 - Do not run `impeccable critique` yourself and do not form your own critique before the
   Reviewer reports, so the review stays independent.

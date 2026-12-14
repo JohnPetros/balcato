@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { SaveRecipeYieldInput } from '@scoops/core/mrp/domain/structures'
+import type { SaveRecipeYieldInput } from '@balcato/core/mrp/domain/structures'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { mrpQueryKeys } from './mrp-query-keys'
 

@@ -1,6 +1,6 @@
 import { CanActivate, Inject, Injectable, type ExecutionContext } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
-import { AuthenticationOriginRejectedError } from '@scoops/core/identity/domain/errors'
+import { AuthenticationOriginRejectedError } from '@balcato/core/identity/domain/errors'
 
 import { getTrustedOrigins } from '@/identity/provision/auth'
 import { PUBLIC_ROUTE_METADATA } from '@/shared/rest/decorators/public-route'
@@ -16,7 +16,7 @@ export class OriginGuard implements CanActivate {
     @Inject(Reflector) private readonly reflector: Reflector,
     @Inject(EnvProvider) envProvider: EnvProvider,
   ) {
-    this.trustedOrigins = getTrustedOrigins(envProvider.get('SCOOPS_WEB_APP_URL'))
+    this.trustedOrigins = getTrustedOrigins(envProvider.get('BALCATO_WEB_APP_URL'))
   }
 
   canActivate(context: ExecutionContext): boolean {

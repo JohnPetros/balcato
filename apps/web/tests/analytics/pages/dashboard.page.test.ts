@@ -153,7 +153,7 @@ test.describe('DashboardPage', () => {
     await expect(
       page.getByRole('combobox', { name: 'Período do dashboard' }),
     ).toBeVisible()
-    await expect(page.getByRole('combobox', { name: 'Buscar no Scoops' })).toBeVisible()
+    await expect(page.getByRole('combobox', { name: 'Buscar no Balcato' })).toBeVisible()
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
     ).toBeLessThanOrEqual(390)

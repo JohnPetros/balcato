@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProductAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import { ProductAccompanimentsTable } from '../index'
 

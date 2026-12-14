@@ -1,5 +1,5 @@
-import type { EstablishmentSettings } from '@scoops/core/identity/domain/structures'
-import { AppError } from '@scoops/core/shared/domain/errors'
+import type { EstablishmentSettings } from '@balcato/core/identity/domain/structures'
+import { AppError } from '@balcato/core/shared/domain/errors'
 
 import { IdentityDateMapper } from './date-mapper'
 

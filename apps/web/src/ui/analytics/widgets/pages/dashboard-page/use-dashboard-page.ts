@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import type { AnalyticsPeriod } from '@scoops/core/analytics/domain/structures'
-import type { AnalyticsInteraction } from '@scoops/validation'
+import type { AnalyticsPeriod } from '@balcato/core/analytics/domain/structures'
+import type { AnalyticsInteraction } from '@balcato/validation'
 import { useSalesAnalyticsQuery } from '@/ui/analytics/hooks/use-sales-analytics-query'
 import { useStockAttentionQuery } from '@/ui/analytics/hooks/use-stock-attention-query'
 import { useLogsAnalyticsInteractionAction } from '@/ui/analytics/hooks/use-logs-analytics-interaction-action'

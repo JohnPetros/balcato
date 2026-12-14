@@ -150,7 +150,7 @@ function createSource(name, lines) {
 }
 
 function createRepository(context) {
-  const root = mkdtempSync(join(tmpdir(), 'scoops-complexity-test-'))
+  const root = mkdtempSync(join(tmpdir(), 'balcato-complexity-test-'))
   context.after(() => rmSync(root, { recursive: true, force: true }))
   const git = (...argumentsList) =>
     execFileSync('git', argumentsList, { cwd: root, encoding: 'utf8' })
@@ -244,7 +244,7 @@ test('exits with a usage error for an unknown option', () => {
 // Runs the command with its own step files, so a CI run of this test leaves the real
 // job summary and step outputs alone.
 function runScript(context, argumentsList) {
-  const directory = mkdtempSync(join(tmpdir(), 'scoops-complexity-run-'))
+  const directory = mkdtempSync(join(tmpdir(), 'balcato-complexity-run-'))
   context.after(() => rmSync(directory, { recursive: true, force: true }))
   const paths = Object.fromEntries(
     ['report', 'summary', 'output'].map((name) => [name, join(directory, name)]),

@@ -1,12 +1,12 @@
 ---
-description: Runtime infrastructure and deployment environments for Scoops.
+description: Runtime infrastructure and deployment environments for Balcato.
 ---
 
 # Infrastructure
 
-Scoops runs as two separately deployed applications: a TanStack Start/Nitro web
+Balcato runs as two separately deployed applications: a TanStack Start/Nitro web
 app and a NestJS server. Staging and production run both on **Coolify**, at
-`coolify.john-petros.com`, as separate environments of the Scoops project. The
+`coolify.john-petros.com`, as separate environments of the Balcato project. The
 server owns
 business data, authentication, REST endpoints, and background-job registration;
 the web app calls it over HTTPS. The shared packages under `packages/` are built
@@ -40,7 +40,7 @@ side effects.
 [`server-app-cd.yml`](../.github/workflows/server-app-cd.yml) and
 [`web-app-cd.yml`](../.github/workflows/web-app-cd.yml) deploy both
 environments. Each run builds a Docker image, pushes it to GitHub Container
-Registry as `ghcr.io/johnpetros/scoops-{server,web}:<mode>-<sha>` (`stg` or
+Registry as `ghcr.io/johnpetros/balcato-{server,web}:<mode>-<sha>` (`stg` or
 `prod`), syncs the app's runtime settings to the Coolify application, and
 deploys that image tag through the Coolify API with
 [`scripts/coolify-deploy.mjs`](../scripts/coolify-deploy.mjs). The server
@@ -50,21 +50,21 @@ Settings that are not secret, such as modes, domains, the API prefix and the
 email sender, are fixed per environment in each workflow. The workflow writes
 them to an env file and, before the sync,
 [`scripts/validate-deploy-env.mjs`](../scripts/validate-deploy-env.mjs) checks
-that file against the app's schema from `@scoops/validation`, so an invalid
+that file against the app's schema from `@balcato/validation`, so an invalid
 setting fails by name and never reaches Coolify. To add one, add it to the
 workflow's `RUNTIME_SETTINGS` list and to the job or step `env`.
 
 App secrets live only in Coolify, in each server application's environment
 variables: `DATABASE_URL`, `DATABASE_LISTENER_URL` (optional),
-`BETTER_AUTH_SECRET`, `SCOOPS_PDV_PREVIEW_TOKEN_SECRET`,
-`SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET`, `RESEND_API_KEY`, `INNGEST_EVENT_KEY`,
+`BETTER_AUTH_SECRET`, `BALCATO_PDV_PREVIEW_TOKEN_SECRET`,
+`BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET`, `RESEND_API_KEY`, `INNGEST_EVENT_KEY`,
 `INNGEST_SIGNING_KEY`, `ASAAS_API_KEY` and `ASAAS_WEBHOOK_TOKEN`. The sync upserts only the
 workflow's settings, so it leaves them in place, and rotating one takes a
 Coolify restart rather than a deploy. The server checks its environment at
 startup, so a missing secret fails the health check and Coolify keeps the
 running version. The web app has no runtime secrets.
 
-Staging also keeps `SCOOPS_SEED_USER_PASSWORD` in Coolify, the private password of
+Staging also keeps `BALCATO_SEED_USER_PASSWORD` in Coolify, the private password of
 the seed accounts. After each staging release, the workflow resets the staging
 database to the seed data: it reads the staging app's variables from Coolify with
 `scripts/coolify-deploy.mjs export-env`, masks them in the job log, and runs
@@ -78,7 +78,7 @@ secrets too. If the Coolify version cannot limit tokens, keep staging in its own
 Coolify team. Production never runs the seed, and the seed itself refuses
 any mode other than `dev` and `stg`.
 
-`SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET` has two extra rules. It must already
+`BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET` has two extra rules. It must already
 exist in Coolify for staging before a change that requires it merges into
 `main`, because that push deploys staging, and for production before the
 release PR that carries it merges. It must not be rotated: it keys the stored
@@ -91,7 +91,8 @@ of those emails eligible for another trial.
 | Image tag | `stg-<sha>` | `prod-<sha>` |
 | Web origin | `https://web-staging.scoops.com.br` | `https://scoops.com.br` |
 | Server origin | `https://server-staging.scoops.com.br` | `https://server.scoops.com.br` |
-| Sentry | None: staging builds skip the source-map upload and deploy with empty DSNs | `SENTRY_SERVER_PRODUCTION_PROJECT`, `SENTRY_WEB_PRODUCTION_PROJECT`, `SENTRY_SERVER_PRODUCTION_DSN`, `SENTRY_WEB_PRODUCTION_DSN` |
+| Sentry | `SENTRY_SERVER_STAGING_PROJECT`, `SENTRY_WEB_STAGING_PROJECT`, `SENTRY_SERVER_STAGING_DSN`, `SENTRY_WEB_STAGING_DSN` | None: production builds skip the source-map upload and deploy with empty DSNs |
+| PostHog | On, through the `staging` environment variables | Off |
 
 Each GitHub environment (`staging`, `production`) holds the variables
 `COOLIFY_URL`, `COOLIFY_SERVER_APP_UUID` and `COOLIFY_WEB_APP_UUID`, optionally
@@ -124,8 +125,8 @@ values, and `apps/web/.env` configures the web app. Only `VITE_` values are expo
 to browser code. Do not put database URLs, Better Auth secrets, Inngest keys, or
 email-provider credentials in browser configuration.
 
-The server's `/health` endpoint checks PostgreSQL readiness. Only production
-reports web and server telemetry to Sentry; staging, local and test modes never
+The server's `/health` endpoint checks PostgreSQL readiness. Only staging
+reports web and server telemetry to Sentry; production, local and test modes never
 initialize it. MinIO is optional
 local infrastructure reserved for future object storage; it is not a current
 deployed dependency.
@@ -143,7 +144,7 @@ three values:
 
 The deploy check refuses the production `ASAAS_API_URL` in any mode other than
 production, so staging and local runs cannot charge real money. Like
-`SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET`, both secrets must exist in Coolify for
+`BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET`, both secrets must exist in Coolify for
 staging before a change that requires them merges into `main`, and for
 production before the release PR that carries it merges. Rotating
 `ASAAS_WEBHOOK_TOKEN` means changing it on the Asaas webhook and in Coolify
@@ -165,13 +166,13 @@ domain points at the tunnel only while a local manual run needs it.
 
 The Sandbox also refuses `localhost` as the host of the return URLs (`successUrl`,
 `cancelUrl`, `expiredUrl`) and answers 400, which the Manager sees as "O Asaas não aceitou
-esses dados". For a local checkout, set `SCOOPS_WEB_APP_URL` to `http://127.0.0.1:4000` and
+esses dados". For a local checkout, set `BALCATO_WEB_APP_URL` to `http://127.0.0.1:4000` and
 open the web app at that address. The tunnel must forward to the port the local server
-listens on (`SCOOPS_SERVER_APP_PORT`); a tunnel aimed at another port answers 502, Asaas
+listens on (`BALCATO_SERVER_APP_PORT`); a tunnel aimed at another port answers 502, Asaas
 retries the webhook and the Subscription page keeps showing the open payment until a
 delivery succeeds or the attempt's deadline read-back settles it.
 
-The server sets Express `trust proxy` to the list in `SCOOPS_SERVER_TRUSTED_PROXIES`
+The server sets Express `trust proxy` to the list in `BALCATO_SERVER_TRUSTED_PROXIES`
 (IP addresses, CIDR ranges or the Express presets `loopback`, `linklocal` and
 `uniquelocal`; default `loopback, linklocal, uniquelocal`), so `request.ip` holds
 the Manager's address when Billing records the acceptance of the Terms of Use.
@@ -183,7 +184,7 @@ add the list to `RUNTIME_SETTINGS` and to the step `env` of the server CD workfl
 
 Billing holder data, acceptance records and provider events are stored in
 Supabase PostgreSQL, which encrypts database volumes and backups at rest; every
-connection to Supabase and to Asaas uses TLS. Scoops never receives card
+connection to Supabase and to Asaas uses TLS. Balcato never receives card
 numbers or bank credentials: the Manager enters them on Asaas pages.
 
 For application boundaries and request flow, see

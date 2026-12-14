@@ -1,6 +1,6 @@
 import { isRedirect, redirect } from '@tanstack/react-router'
 
-import { BillingAccessLevel } from '@scoops/core/billing/domain/structures'
+import { BillingAccessLevel } from '@balcato/core/billing/domain/structures'
 
 import { getRouteModule, ROUTES } from '@/constants/routes'
 import { resolveBillingAccess } from '@/server/billing/resolve-billing-access'

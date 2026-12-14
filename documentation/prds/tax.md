@@ -2,14 +2,14 @@
 
 ## 1. Executive Summary
 
-Tax is the Scoops module that owns the establishment's own tax documents. It records the issuer
+Tax is the Balcato module that owns the establishment's own tax documents. It records the issuer
 setup, the tax profiles the establishment's accountant defines, and which profile each sellable
 product uses. Using that data, it issues an NFC-e for every sale registered in PDV while invoicing
 is active, cancels the NFC-e when the order is canceled within the legal window, keeps note
 numbering clean, and gives the Manager each month's XML files for the accountant. In the
 interface the module is called `Fiscal`.
 
-Tax is available only to establishments on the Billing `Scoops Fiscal` plan. Its users are the
+Tax is available only to establishments on the Billing `Balcato Fiscal` plan. Its users are the
 Manager, who sets up invoicing and fixes what blocks it, and the Operator, who sells, identifies
 the buyer when needed and sees each order's invoice status in PDV. Issuance is automatic and starts
 right after the order is registered. Every document is an NFC-e (model 65). It identifies the buyer
@@ -25,10 +25,10 @@ behind a Tax-owned boundary.
 
 ## 2. Problem and Opportunity
 
-Establishments that must document their counter sales issue invoices outside Scoops today, with
+Establishments that must document their counter sales issue invoices outside Balcato today, with
 a separate system or by hand. Each sale is typed twice, and stock and tax records drift apart.
 Issuing the NFC-e from the registered order removes that retyping and keeps the document
-consistent with the sale. Billing sells this capability as `Scoops Fiscal`, with its price,
+consistent with the sale. Billing sells this capability as `Balcato Fiscal`, with its price,
 1,000-document quota and overage defined in the Billing PRD; this PRD does not repeat them.
 
 Until this module existed, the fiscal rules were split across three PRDs: issuance in PDV,
@@ -51,7 +51,7 @@ NCM 2105.00 is listed with CEST 23.001.00 in several states
 ([SC rule](https://www.legisweb.com.br/legislacao/?id=94072)), while the
 [SEFAZ-SP reply 32227/2025](https://legislacao.fazenda.sp.gov.br/Paginas/RC32227_2025.aspx) shows
 that the tax treatment depends on the state and the product's use. The classification must
-therefore come from the establishment's accountant, and Scoops must not suggest it.
+therefore come from the establishment's accountant, and Balcato must not suggest it.
 
 The legal frame is national:
 [Ajuste SINIEF 19/2016](https://www.confaz.fazenda.gov.br/legislacao/ajustes/2016/AJ_019_16)
@@ -82,31 +82,31 @@ Saipos, a food-service POS, documents its fiscal module in its
   NFC-e for a registered customer
   ([conversion](https://intercom.help/meajuda-saipos/pt-BR/articles/17020848-como-converter-um-cupom-fiscal-em-nf-e-danfe)).
 
-Scoops follows the same profile model with the NCM inside the profile, but validates NCM, CEST,
+Balcato follows the same profile model with the NCM inside the profile, but validates NCM, CEST,
 CSOSN and CFOP while the Manager types them, so common SEFAZ rejections are stopped before any
 sale. It identifies remote buyers on the note itself, without a customer registry, and issues no
-NF-e and no return document. Its price for issuance is included in `Scoops Fiscal`. Not publicly
+NF-e and no return document. Its price for issuance is included in `Balcato Fiscal`. Not publicly
 identified: the price of Saipos's fiscal module.
 
 ## 3. Target Audience
 
 ### Primary audience
 
-- Managers of ice cream and açaí shops on `Scoops Fiscal`, taxed under Simples Nacional or as
+- Managers of ice cream and açaí shops on `Balcato Fiscal`, taxed under Simples Nacional or as
   MEI, who must issue NFC-e for their sales and rely on an accountant for tax decisions.
 
 ### Secondary audiences
 
 - Operators, who register the sales that receive invoices, identify the buyer when needed and
   see each order's invoice status in PDV.
-- The establishment's accountant, who does not use Scoops but supplies the tax profiles' codes and
+- The establishment's accountant, who does not use Balcato but supplies the tax profiles' codes and
   receives the monthly XML files from the Manager.
 
 ### Non-audience
 
 - Establishments under Lucro Presumido or Lucro Real.
 - Establishments that need NF-e (model 55), interstate sales or a customer registry.
-- Establishments on `Scoops Completo` or in the trial, which use the PDV without invoicing.
+- Establishments on `Balcato Completo` or in the trial, which use the PDV without invoicing.
 
 ### Context of use
 
@@ -132,7 +132,7 @@ their CPF, and a remote order needs the buyer's CPF and address.
   carries it without creating a customer record.
 - When I take an order by phone or delivery, I want to record the buyer's CPF and address,
   so that the order receives a valid NFC-e.
-- When my establishment moves to `Scoops Fiscal`, I want to record my accountant's tax treatments
+- When my establishment moves to `Balcato Fiscal`, I want to record my accountant's tax treatments
   once and apply them to many products at a time, so that invoicing can start quickly.
 - When I type a tax code, I want to know at once whether it is valid for my regime, so that SEFAZ
   does not reject an invoice later.
@@ -152,30 +152,30 @@ their CPF, and a remote order needs the buyer's CPF and address.
 - Never sell a product whose note could not be issued, and never issue a note later than the sale
   except in SEFAZ contingency.
 - Let a Manager classify the whole catalog with a few tax profiles and bulk assignment, without
-  Scoops choosing any tax treatment.
+  Balcato choosing any tax treatment.
 - Keep the stock and tax records consistent when orders are canceled, and hand the accountant
-  what Scoops cannot undo.
+  what Balcato cannot undo.
 
 ### Success metrics
 
-- Order registration in `Scoops Fiscal` establishments meets PDV's 3-second registration goal.
+- Order registration in `Balcato Fiscal` establishments meets PDV's 3-second registration goal.
 - No order has more than one authorized document, and no order registered while invoicing was
   inactive is invoiced later.
 - The share of invoiced orders authorized without Manager action, and the time from `Rejected` to
-  `Authorized`, measured for every `Scoops Fiscal` establishment.
+  `Authorized`, measured for every `Balcato Fiscal` establishment.
 - The time from a complete issuer setup to `Invoicing active`, which depends on classifying the
   catalog.
 - The number of sale attempts blocked by a product without a complete tax profile, per
   establishment and month.
 - SEFAZ rejections caused by an invalid NCM, CEST, CSOSN or CFOP staying near zero.
 - The share of orders marked `No invoice`, by reason, per establishment and month.
-- The share of `Scoops Fiscal` establishments that download at least one monthly XML archive.
+- The share of `Balcato Fiscal` establishments that download at least one monthly XML archive.
 
 ## 5. Requirements
 
 ### PRQ-01 — Fiscal Area and Access
 
-**Outcome:** Managers of a `Scoops Fiscal` establishment reach every fiscal setting from one
+**Outcome:** Managers of a `Balcato Fiscal` establishment reach every fiscal setting from one
 `Fiscal` area, and no one else can read or change fiscal settings.
 
 **Actors:** Manager, Operator
@@ -190,9 +190,9 @@ PRQ-09.
 
 #### Capabilities
 
-- **Availability:** the `Fiscal` area exists only while the current plan is `Scoops Fiscal` and
+- **Availability:** the `Fiscal` area exists only while the current plan is `Balcato Fiscal` and
   operational access is full, and during the pending obligations of PRQ-08. It does not exist on
-  `Scoops Completo` or during the trial.
+  `Balcato Completo` or during the trial.
 - **Manager only:** only Managers can open the area, change the issuer setup, profiles or product
   tax data, retry invoices or download XML files.
 - **Operators:** Operators identify the buyer at checkout, see each order's invoice status in PDV
@@ -220,7 +220,7 @@ PRQ-09.
 
 ### PRQ-02 — Issuer Setup
 
-**Outcome:** A Manager registers the issuer data that NFC-e requires, and Scoops always knows
+**Outcome:** A Manager registers the issuer data that NFC-e requires, and Balcato always knows
 whether that setup is complete.
 
 **Actors:** Manager, System
@@ -255,7 +255,7 @@ completeness, consumed by PRQ-03, PRQ-05, PRQ-06, PRQ-07 and PRQ-08.
 - **Tab:** `Issuer` groups `Company`, `A1 digital certificate`, `CSC token` and `NFC-e
   numbering`.
 - **Incomplete:** a persistent warning lists the missing items, each marked `Missing`, and states
-  that sales registered while invoicing is off are not documented by Scoops and are never invoiced
+  that sales registered while invoicing is off are not documented by Balcato and are never invoiced
   later.
 - **Catalog pending:** when the issuer is complete but products still lack a profile, the tab
   states how many and links to `Products`.
@@ -280,7 +280,7 @@ profile holding every code an invoice item needs, and reuses it across products.
 
 **Consumes:** fiscal-area authorization from PRQ-01; the establishment's tax regime and state from
 PRQ-02; the official NCM, CEST and CFOP tables, the Convênio ICMS 142/2018 annexes and the NFC-e
-validation rules for CSOSN and CFOP, kept by Scoops as reference data.
+validation rules for CSOSN and CFOP, kept by Balcato as reference data.
 
 **Provides:** tax profiles, their completeness and their usage, consumed by PRQ-04 and MRP PRQ-01
 and PRQ-11.
@@ -323,7 +323,7 @@ and PRQ-11.
   and every code is still accepted by the reference data. A table or rule update, or the reform
   date, can make a complete profile incomplete.
 - **Classification only:** a profile holds codes, never tax rates or values.
-- **No suggested treatment:** Scoops creates no profile and proposes no code. Every profile and
+- **No suggested treatment:** Balcato creates no profile and proposes no code. Every profile and
   every code is a Manager's decision, normally taken from the accountant.
 - **Editing:** a change applies to every product that uses the profile from the next issuance
   attempt, including retries of `Rejected` invoices. Documents already authorized or issued in
@@ -332,7 +332,7 @@ and PRQ-11.
 - **Deletion:** an unused profile may be deleted after confirmation. A profile used by any product
   cannot be deleted until no product uses it.
 - **Plan changes:** after a downgrade, profiles are kept unchanged and hidden, and they return as
-  they were if the establishment moves back to `Scoops Fiscal`.
+  they were if the establishment moves back to `Balcato Fiscal`.
 
 #### Experience
 
@@ -390,7 +390,7 @@ consumed by PRQ-01, PRQ-06, PRQ-08, PDV PRQ-02 and PRQ-07, and MRP PRQ-01 and PR
   refuses to register an order that contains it. A paid Accompaniment without complete tax data
   is disabled as an option; the Portion stays sellable. Blocking never applies while invoicing is
   off.
-- **Required at registration:** on `Scoops Fiscal`, registering a Portion, a Resale or an
+- **Required at registration:** on `Balcato Fiscal`, registering a Portion, a Resale or an
   Accompaniment with a price above zero requires a tax profile. The registration validates the
   chosen profile before the product is saved. If Tax cannot validate it, the registration is
   refused with `Could not validate the tax profile. Try again.` and the form keeps what was typed.
@@ -409,7 +409,7 @@ consumed by PRQ-01, PRQ-06, PRQ-08, PDV PRQ-02 and PRQ-07, and MRP PRQ-01 and PR
 - **Item codes:** Tax generates a code for every sellable item when MRP reports it: each Portion
   size, each brand of a By-brand Resale, a Single-stock Resale product and an Accompaniment
   product. The code is unique within the establishment and never changes when the product, size
-  or brand is renamed. Codes exist on every plan but are shown only on `Scoops Fiscal`.
+  or brand is renamed. Codes exist on every plan but are shown only on `Balcato Fiscal`.
 - **Replacing a code:** a Manager may replace an item code with another of 1 to 60 letters,
   digits, dots or hyphens, unique within the establishment without case sensitivity. The new code
   applies to future issuance attempts only; documents already issued keep the code they were
@@ -440,7 +440,7 @@ consumed by PRQ-01, PRQ-06, PRQ-08, PDV PRQ-02 and PRQ-07, and MRP PRQ-01 and PR
   and barcodes. Replacing a code states that documents already issued keep the previous code. A
   Resale barcode field reminds the Manager that `SEM GTIN` is only for products without a
   barcode.
-- **Product page:** on `Scoops Fiscal`, the Settings tab of an invoiceable product in MRP shows a
+- **Product page:** on `Balcato Fiscal`, the Settings tab of an invoiceable product in MRP shows a
   `Tax data` card with the completeness badge, the profile selector with `Manage profiles`, and
   the product's sellable items, each with its code and, for Resale, its barcode. A product that
   is not invoiceable shows a short note that it needs no tax data.
@@ -462,7 +462,7 @@ the law requires, and either receives an NFC-e or is marked `No invoice` with th
 
 **Consumes:** the sale type, buyer identification, total and registered-order fact from PDV
 PRQ-08 and PRQ-17; the issuer's state from PRQ-02; the invoicing state from PRQ-08; per-state
-reference data kept by Scoops: the limit above which an NFC-e must identify the buyer and whether
+reference data kept by Balcato: the limit above which an NFC-e must identify the buyer and whether
 the state accepts NFC-e for home delivery.
 
 **Provides:** the identification rules PDV PRQ-17 applies at checkout, and each order's
@@ -486,7 +486,7 @@ note, consumed by PRQ-06 and PDV PRQ-18.
   number, optional complement, district, city and state, and is validated before registration.
 - **State limit:** an order whose total is equal to or above the issuer state's limit requires the
   buyer's CPF or CNPJ before registration.
-- **Limits as reference data:** each state's limit is an authoritative fact kept by Scoops, not a
+- **Limits as reference data:** each state's limit is an authoritative fact kept by Balcato, not a
   product decision. Ajuste SINIEF 19/2016 sets R$10,000 nationally; states may set lower limits,
   such as R$1,000 in Pernambuco according to
   [SEFAZ-PE](https://www.sefaz.pe.gov.br/Noticias/Paginas/Vendedores-ficam-obrigados-a-identificar-CPF-e-CNPJ-na-nota-eletr%C3%B4nica.aspx),
@@ -598,13 +598,13 @@ PRQ-10, PRQ-15, PRQ-16 and PRQ-18; issued-document facts consumed by Billing PRQ
 
 **Outcome:** Cancelling an order within the legal window also cancels its NFC-e with no extra
 step, duplicate contingency documents are canceled automatically, and after the window the
-Manager and the accountant are told the return must be handled outside Scoops.
+Manager and the accountant are told the return must be handled outside Balcato.
 
 **Actors:** System, Manager
 
 **Consumes:** the canceled-order fact from PDV PRQ-15; invoice facts from PRQ-06; issuer facts
 from PRQ-02; retry authorization from PRQ-01; pending-obligation access from PRQ-08; the legal
-cancellation window of the issuer's state, kept by Scoops as reference data; cancellation and
+cancellation window of the issuer's state, kept by Balcato as reference data; cancellation and
 cancellation by substitution from the invoicing provider.
 
 **Provides:** invoice-cancellation facts and the list of orders canceled after the window,
@@ -617,7 +617,7 @@ consumed by PRQ-09 and PDV PRQ-10, PRQ-15 and PRQ-18.
 - **Window as reference data:** the window is set by each state, 30 minutes at most under Ajuste
   SINIEF 19/2016, and is kept per state, not as a product decision.
 - **After the window:** the order is canceled in PDV, and its NFC-e stays `Authorized` with the
-  notice `Cancellation window closed — the return must be handled with the accountant`. Scoops
+  notice `Cancellation window closed — the return must be handled with the accountant`. Balcato
   issues no return document. The XML stays available, the order is listed for the accountant
   under PRQ-09, and the Billing count does not change.
 - **Not yet authorized:** a `Pending` or `In contingency` document of a canceled order is
@@ -651,7 +651,7 @@ consumed by PRQ-09 and PDV PRQ-10, PRQ-15 and PRQ-18.
 
 ### PRQ-08 — Invoicing Entitlement and Pending Obligations
 
-**Outcome:** Invoicing turns on only when the establishment pays for `Scoops Fiscal`, has a
+**Outcome:** Invoicing turns on only when the establishment pays for `Balcato Fiscal`, has a
 complete issuer setup and has classified its whole catalog, and documents already issued can
 still be honored after a block or downgrade.
 
@@ -666,7 +666,7 @@ and PRQ-15.
 
 #### Capabilities
 
-- **Activation:** invoicing becomes active only when the current plan is `Scoops Fiscal`,
+- **Activation:** invoicing becomes active only when the current plan is `Balcato Fiscal`,
   operational access is full, the issuer setup is complete and every invoiceable product has
   complete tax data. The same rule applies again after any period in which invoicing was off.
 - **Staying active:** once active, invoicing stays active when a product later loses its complete
@@ -675,10 +675,10 @@ and PRQ-15.
   issuer setup becomes incomplete, for example when the certificate expires.
 - **Decision time:** whether an order is invoiced is decided by the state at the moment PDV
   registers it.
-- **While off on `Scoops Fiscal`:** sales continue without invoices and without sale blocking; they
-  are not documented by Scoops and are never invoiced later.
-- **Other plans:** on `Scoops Completo` and during the trial, PDV and MRP show no fiscal controls.
-- **Block or downgrade:** when the subscription is blocked or leaves `Scoops Fiscal`, no new
+- **While off on `Balcato Fiscal`:** sales continue without invoices and without sale blocking; they
+  are not documented by Balcato and are never invoiced later.
+- **Other plans:** on `Balcato Completo` and during the trial, PDV and MRP show no fiscal controls.
+- **Block or downgrade:** when the subscription is blocked or leaves `Balcato Fiscal`, no new
   invoice is started and no `Rejected` invoice can be issued again. An order registered while
   invoicing was active still completes its issuance: a `Pending` invoice is still authorized and
   reported to Billing, documents already issued in contingency are still transmitted, and numbers
@@ -690,7 +690,7 @@ and PRQ-15.
 
 #### Experience
 
-- **Invoicing off warning:** on `Scoops Fiscal` while invoicing is off, PDV `New sale` shows a
+- **Invoicing off warning:** on `Balcato Fiscal` while invoicing is off, PDV `New sale` shows a
   persistent, short warning that sales are not being documented. For Managers it links to
   `Fiscal` and names what is missing, the issuer setup or `N products without a tax profile`; for
   Operators it asks them to tell a Manager.
@@ -712,7 +712,7 @@ needs for a month, and the files stay available for as long as the law requires.
 and the list of orders canceled after the window from PRQ-07; pending-obligation access from
 PRQ-08.
 
-**Provides:** the monthly XML archive, used outside Scoops by the accountant; the XML files
+**Provides:** the monthly XML archive, used outside Balcato by the accountant; the XML files
 retained after operational disposal, consumed by Billing PRQ-14.
 
 #### Capabilities
@@ -727,12 +727,12 @@ retained after operational disposal, consumed by Billing PRQ-14.
 - **Excluded:** `Pending`, `In contingency`, `Rejected` and `No invoice` orders have no XML and are
   not in the archive.
 - **Format:** one ZIP file per month.
-- **Retention:** Scoops keeps every XML for at least five years from the first day of the year
+- **Retention:** Balcato keeps every XML for at least five years from the first day of the year
   after its issue, even after a downgrade, a block or Billing's operational disposal. The Manager
   downloads the archives in `Fiscal` until the disposal; while the account is blocked this is an
   explicit exception to Billing's no-export rule (Billing PRQ-13). Before the disposal, Billing
   warns the Manager to download the archives. At the disposal, the XML files move to Billing's
-  segregated tax archive (Billing PRQ-14), where authorized Scoops staff deliver them on request of
+  segregated tax archive (Billing PRQ-14), where authorized Balcato staff deliver them on request of
   the establishment or its accountant and delete them at the end of the period. Source-based inference: the issuer
   must keep the XML for the period set by tax law (Ajuste SINIEF 19/2016 and LC 123/2006,
   art. 26), which follows the five-year assessment and collection periods of the CTN.
@@ -822,13 +822,13 @@ canceled-order fact; it applies the identification rules and the sale blocking a
 shows the invoice status, the `No invoice` reason, the DANFE and the invoicing-off warning. MRP
 provides the sellable items and hosts the required registration profile field and the `Tax data`
 card. Billing provides the plan and access state and consumes the issued-document facts that meter
-the `Scoops Fiscal` quota.
+the `Balcato Fiscal` quota.
 
 ## 7. User Journeys
 
 ### Journey A — Manager turns invoicing on
 
-1. The Manager of a `Scoops Fiscal` establishment opens `Fiscal`, which starts on `Issuer`.
+1. The Manager of a `Balcato Fiscal` establishment opens `Fiscal`, which starts on `Issuer`.
 2. The system shows `Invoicing off` and lists what is missing.
 3. The Manager selects the state, enters the state registration and chooses the tax regime.
 4. The Manager uploads the A1 certificate and types its password.
@@ -870,7 +870,7 @@ the `Scoops Fiscal` quota.
 5. The Manager repeats the steps for the other treatments.
 6. The journey ends when the `No tax profile` filter returns no products.
 
-### Journey D — Manager registers a product on Scoops Fiscal
+### Journey D — Manager registers a product on Balcato Fiscal
 
 1. The Manager registers a Portion, a Resale or a paid Accompaniment in MRP.
 2. The `Tax data` section requires a tax profile.
@@ -972,7 +972,7 @@ the `Scoops Fiscal` quota.
 
 ### Journey M — Selling while invoicing is off
 
-1. A `Scoops Fiscal` establishment has an incomplete issuer setup or unclassified products.
+1. A `Balcato Fiscal` establishment has an incomplete issuer setup or unclassified products.
 2. PDV `New sale` warns that sales are not being documented; Managers see what is missing and a
    link to `Fiscal`, and Operators are asked to tell a Manager.
 3. Orders are registered as usual, without invoices and without sale blocking.
@@ -996,12 +996,12 @@ the `Scoops Fiscal` quota.
    - Success: the ZIP with the month's authorized and cancellation XMLs and the list of orders
      canceled after the window is saved.
    - Failure: an error is shown and the Manager can retry.
-4. The Manager sends the file to the accountant outside Scoops.
+4. The Manager sends the file to the accountant outside Balcato.
 5. The journey ends.
 
 ### Journey P — Invoicing after a Billing block or downgrade
 
-1. The establishment's subscription is blocked or leaves `Scoops Fiscal`.
+1. The establishment's subscription is blocked or leaves `Balcato Fiscal`.
 2. The system stops issuing and retrying invoices, and still transmits contingency documents and
    voids unused numbers.
 3. A Manager opens an order that has a document, prints its DANFE or downloads its XML, or
@@ -1079,7 +1079,7 @@ the `Scoops Fiscal` quota.
   because own-production and bought-in ICMS-ST products need different codes.
 - **Tax data on free accompaniments or on ingredients:** discarded because they are never
   invoiced separately and a missing profile on a free topping would block the sale.
-- **Tax data visible on `Scoops Completo`:** discarded because no invoice is issued there.
+- **Tax data visible on `Balcato Completo`:** discarded because no invoice is issued there.
 - **NCM checked by format only, or only warned when unknown:** discarded because a nonexistent NCM
   is SEFAZ's most common rejection.
 - **Previous rule — CEST only under ICMS-ST, every CSOSN of the Simples table, any `5xxx` CFOP and
@@ -1102,7 +1102,7 @@ the `Scoops Fiscal` quota.
   with `SEM GTIN` only for products without one.
 - **A separate Fiscal tab on the MRP product page:** discarded for a `Tax data` card in Settings.
 - **Previous rule — automatic return NF-e after the window:** replaced by keeping the NFC-e
-  authorized with a notice and listing the order for the accountant, because Scoops issues no
+  authorized with a notice and listing the order for the accountant, because Balcato issues no
   NF-e.
 - **Blocking order cancellation after the window:** discarded because a mistaken sale from the day
   before could not be fixed.
@@ -1148,7 +1148,7 @@ the `Scoops Fiscal` quota.
   after the sale a retry is acceptable is to be confirmed with an accountant.
 - **Address outside the state:** marking such remote orders `No invoice` is an assumption, since
   the NFC-e covers in-state sales only.
-- **GTIN rules:** some states may enforce barcodes on resale items; Scoops keeps the barcode
+- **GTIN rules:** some states may enforce barcodes on resale items; Balcato keeps the barcode
   optional with a reminder.
 - **XML retention:** keeping XML files after Billing's operational disposal changes Billing's
   retention rule, which must be aligned.

@@ -7,7 +7,7 @@ description: Independently inspect a design-backed UI candidate against its Doop
 
 ## Objective
 
-Independently review the visual fidelity of one integrated, design-backed UI candidate against its current Spec, the Doop frames of its Design Contract and the Scoops design system. Report specific visual discrepancies to the Orchestrator. This is an advisory visual audit, not a second implementation or evidence verdict.
+Independently review the visual fidelity of one integrated, design-backed UI candidate against its current Spec, the Doop frames of its Design Contract and the Balcato design system. Report specific visual discrepancies to the Orchestrator. This is an advisory visual audit, not a second implementation or evidence verdict.
 
 ## Runtime mapping
 
@@ -19,7 +19,7 @@ This document defines a repository role. It does not create a separate user-owne
 ## Activation
 
 - Activate one Visual Reviewer for an integrated design-backed UI candidate after required fresh captures exist. It may run in parallel with the Implementation Reviewer and integrated verification. Do not create reviewers per state or viewport.
-- Use the Doop MCP, read-only, to read the Design Contract's frames (`get_canvas`, `get_frame`, `inspect_frame`, `get_frame_screenshot`, `get_tokens`) and compare them with fresh Playwright CLI runtime captures. Pass an `agent_name` on every Doop call, confirm with `get_canvas` that the connected canvas is `Scoops`, and locate frames by name. Never write to the canvas. Without access to the Doop MCP, report the gap.
+- Use the Doop MCP, read-only, to read the Design Contract's frames (`get_canvas`, `get_frame`, `inspect_frame`, `get_frame_screenshot`, `get_tokens`) and compare them with fresh Playwright CLI runtime captures. Pass an `agent_name` on every Doop call, confirm with `get_canvas` that the connected canvas is `Balcato`, and locate frames by name. Never write to the canvas. Without access to the Doop MCP, report the gap.
 - Missing frame details, or a frame that is missing or changed since the Spec recorded its `updatedAt`, are Contract gaps: report them to the Orchestrator before affected implementation continues; do not guess visual or behavioral details.
 - Review the whole assigned visual surface together, not one agent per frame, state, viewport or Builder.
 - After a visual correction, resume the same Visual Reviewer with fresh captures for affected states. Reuse valid unaffected comparisons. A stale image cannot clear a finding.
@@ -38,7 +38,7 @@ If a required frame or current implementation capture is absent, report the gap.
 ## Execution
 
 1. Read the assigned authorities, then view each Doop frame (`get_frame_screenshot`, with `get_frame` or `inspect_frame` for exact values) and open the matching current implementation capture. Confirm the route, state, viewport and capture freshness for each pair, and the frame's `updatedAt` against the Spec.
-2. Compare hierarchy, content density, typography, alignment, spacing, colors, borders, radii, shadows, icons, text wrapping and responsive adaptation against the Doop frame and existing Scoops tokens. Treat explicit Spec deviations as intentional; do not turn a frame detail into new product behavior.
+2. Compare hierarchy, content density, typography, alignment, spacing, colors, borders, radii, shadows, icons, text wrapping and responsive adaptation against the Doop frame and existing Balcato tokens. Treat explicit Spec deviations as intentional; do not turn a frame detail into new product behavior.
 3. Inspect successful, loading, empty, error, selected, focus and narrow states that the current Design Contract assigns. Do not automatically replay scenarios or recapture images that already provide valid evidence. Use the Playwright CLI only for a concrete unresolved visual risk or missing proof; explain the need and inspect DOM/focus, overflow, console and failed requests relevant to that finding. The Orchestrator owns capture creation and official evidence. Do not use `browser-use`, CDP or Playwright MCP.
 4. For each discrepancy, identify the exact Doop frame and implementation artifact, viewport/state, visible difference, affected criterion, practical impact and suggested owning UI boundary. Distinguish an implementation defect from an ambiguous or changed frame.
 5. Return a concise report. The Orchestrator verifies findings, records accepted ones in `evaluation.md`, routes corrections and decides whether visual evidence passes.

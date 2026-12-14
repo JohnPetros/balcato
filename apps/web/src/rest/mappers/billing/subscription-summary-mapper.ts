@@ -1,6 +1,6 @@
-import type { SubscriptionSummary } from '@scoops/core/billing/domain/structures'
-import { AppError } from '@scoops/core/shared/domain/errors'
-import { subscriptionSummaryResponseSchema } from '@scoops/validation'
+import type { SubscriptionSummary } from '@balcato/core/billing/domain/structures'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import { subscriptionSummaryResponseSchema } from '@balcato/validation'
 
 type CancellationResponse = {
   requestedAt: string

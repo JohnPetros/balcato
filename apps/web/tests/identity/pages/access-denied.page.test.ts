@@ -20,6 +20,6 @@ test.describe('AccessDeniedPage', () => {
     await page.getByRole('link', { name: 'Voltar para o início' }).click()
 
     await expect(page).toHaveURL(/\/login\?returnTo=%2Fdashboard$/)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 })

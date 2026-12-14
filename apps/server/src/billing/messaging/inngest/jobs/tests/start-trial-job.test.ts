@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 
-import { TrialStartedEvent } from '@scoops/core/billing/domain/events'
-import { EstablishmentActivatedEvent } from '@scoops/core/identity/domain/events'
-import { EstablishmentStatus } from '@scoops/core/identity/domain/structures'
+import { TrialStartedEvent } from '@balcato/core/billing/domain/events'
+import { EstablishmentActivatedEvent } from '@balcato/core/identity/domain/events'
+import { EstablishmentStatus } from '@balcato/core/identity/domain/structures'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import { BillingModuleFixture } from '@/billing/fixtures/billing-module-fixture'
@@ -14,7 +14,7 @@ const NORMALIZED_EMAIL = 'ana@example.com'
 // HMAC-SHA-256 of NORMALIZED_EMAIL under the Server CI secret, computed with openssl:
 // printf 'ana@example.com' | openssl dgst -sha256 -hmac "$SECRET"
 const NORMALIZED_EMAIL_HMAC =
-  '8b23495212488121a2f4c8e83934e92f055559f1b087fda32f28b79ad3e383f5'
+  '5c6d5e6bc6a2336a9e5532778aa27246ce799cf44878011aa06835505a47028d'
 
 describe('Start Trial Job', () => {
   let fixture: BillingModuleFixture
@@ -61,7 +61,7 @@ describe('Start Trial Job', () => {
     expect(run.function?.id).toBe(StartTrialJob.ID)
     const subscription =
       await fixture.subscriptions.findByEstablishmentId(establishmentId)
-    expect(subscription).toMatchObject({ planCode: 'scoops-complete', status: 'trial' })
+    expect(subscription).toMatchObject({ planCode: 'balcato-complete', status: 'trial' })
     const trialStartedAt = subscription?.trialStartedAt
     const trialEndsAt = subscription?.trialEndsAt
     expect(Number(trialEndsAt) - Number(trialStartedAt)).toBe(

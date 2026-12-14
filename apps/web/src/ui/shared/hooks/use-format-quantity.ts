@@ -1,4 +1,4 @@
-import type { ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { ProductUnit } from '@balcato/core/mrp/domain/structures'
 
 const PT_BR_QUANTITY_FORMATTER = new Intl.NumberFormat('pt-BR', {
   maximumFractionDigits: 3,

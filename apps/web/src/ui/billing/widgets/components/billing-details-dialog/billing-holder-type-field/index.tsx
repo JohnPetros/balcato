@@ -1,4 +1,4 @@
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 
 import {
   BILLING_DETAILS_DIALOG_COPY,

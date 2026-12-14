@@ -1,4 +1,4 @@
-import { PaymentMethodType } from '@scoops/core/billing/domain/structures'
+import { PaymentMethodType } from '@balcato/core/billing/domain/structures'
 
 import { CHECKOUT_SUMMARY_COPY } from '@/ui/billing/constants/billing-copy'
 import {

@@ -1,5 +1,5 @@
 import { faker } from '@faker-js/faker'
-import type { OnboardingIdentifierProvider } from '@scoops/core/identity/interfaces'
+import type { OnboardingIdentifierProvider } from '@balcato/core/identity/interfaces'
 
 export class OnboardingIdentifierProviderFaker {
   static fake(): OnboardingIdentifierProvider {

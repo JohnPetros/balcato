@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { loginFormSchema } from '@scoops/validation'
+import { loginFormSchema } from '@balcato/validation'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 
@@ -13,7 +13,7 @@ type LoginFormValues = z.infer<typeof loginFormSchema>
 
 const LOGIN_DEFAULT_VALUES: LoginFormValues = import.meta.env.DEV
   ? {
-      identifier: 'scoops.app.team+manager@gmail.com',
+      identifier: 'balcato.team+manager@gmail.com',
       password: '12345678',
     }
   : {

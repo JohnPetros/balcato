@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 
-import type { AccompanimentTypeListItem } from '@scoops/core/mrp/domain/structures'
-import { accompanimentTypeFormSchema } from '@scoops/validation'
+import type { AccompanimentTypeListItem } from '@balcato/core/mrp/domain/structures'
+import { accompanimentTypeFormSchema } from '@balcato/validation'
 
 import { useCreateAccompanimentTypeAction } from '@/ui/mrp/hooks/use-create-accompaniment-type-action'
 import { useRenameAccompanimentTypeAction } from '@/ui/mrp/hooks/use-rename-accompaniment-type-action'

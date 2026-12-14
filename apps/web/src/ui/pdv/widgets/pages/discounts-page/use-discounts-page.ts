@@ -2,8 +2,8 @@ import { useState } from 'react'
 
 import { useNavigate, useSearch } from '@tanstack/react-router'
 
-import type { DiscountStatus, DiscountType } from '@scoops/core/pdv/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { DiscountStatus, DiscountType } from '@balcato/core/pdv/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { discountDetailsRoute } from '@/constants/routes'
 import {

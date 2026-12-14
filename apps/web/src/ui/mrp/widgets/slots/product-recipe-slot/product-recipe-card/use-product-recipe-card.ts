@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RecipeDetails } from '@scoops/core/mrp/domain/structures'
+import type { RecipeDetails } from '@balcato/core/mrp/domain/structures'
 import { useSaveRecipeYieldAction } from '@/ui/mrp/hooks/use-save-recipe-yield-action'
 
 export function useProductRecipeCard(productId: string, recipe: RecipeDetails | null) {

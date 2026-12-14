@@ -13,7 +13,7 @@ export const PlanSummary = (props: PlanSummaryProps) => {
     <section className='flex flex-col gap-2.5 rounded-xl border border-border-soft bg-muted p-3.5 sm:p-4'>
       <div className='grid grid-cols-[minmax(0,1fr)_auto] items-end gap-x-3 gap-y-[3px]'>
         <h3 className='text-[15px] font-extrabold text-foreground sm:text-base'>
-          Scoops Completo
+          Balcato Completo
         </h3>
         <p className='col-start-2 row-start-1 flex items-end gap-1 whitespace-nowrap sm:row-span-2'>
           <span className='text-xl font-extrabold tracking-tight text-foreground sm:text-[22px]'>

@@ -1,12 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
-import type { ProductSettingsDetails } from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
+import type { ProductSettingsDetails } from '@balcato/core/mrp/domain/structures'
 
 class ProductSettingsProductResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string

@@ -1,8 +1,8 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { SalesCatalogListItem } from '@scoops/core/pdv/domain/structures'
-import { SalesCatalogProductFaker } from '@scoops/core/pdv/domain/structures/fakers'
+import type { SalesCatalogListItem } from '@balcato/core/pdv/domain/structures'
+import { SalesCatalogProductFaker } from '@balcato/core/pdv/domain/structures/fakers'
 
 import { NewSaleCatalog } from '..'
 import { useNewSaleCatalog, type NewSaleCatalogCard } from '../use-new-sale-catalog'

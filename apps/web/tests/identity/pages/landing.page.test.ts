@@ -2,7 +2,7 @@ import { ROUTES } from '../../../src/constants/routes'
 import { expect, test } from '../../playwright'
 
 const HERO_HEADING = 'Sua sorveteria organizada. Do estoque à venda.'
-const ORDER_PREVIEW = 'Prévia de um pedido no Scoops, com dados ilustrativos'
+const ORDER_PREVIEW = 'Prévia de um pedido no Balcato, com dados ilustrativos'
 const NO_OTHER_FEES =
   'Sem outras taxas: implantação, usuários adicionais e cancelamento custam R$ 0.'
 const PLAN_QUESTION = 'O que está incluído nos R$ 99,90/mês?'
@@ -399,7 +399,7 @@ test.describe('LandingPage', () => {
     await expect(login).toHaveAttribute('href', ROUTES.login)
     await login.click()
     await expect(page).toHaveURL(ROUTES.login)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 
   test('keeps the mobile hero readable and returns keyboard focus after closing navigation', async ({
@@ -441,7 +441,7 @@ test.describe('LandingPage', () => {
     await page.keyboard.press('Enter')
     await menu.getByRole('menuitem', { name: 'Entrar', exact: true }).click()
     await expect(page).toHaveURL(ROUTES.login)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 
   test('fits the minimum viewport with reduced motion and navigates from the mobile trial link', async ({
@@ -601,6 +601,6 @@ test.describe('LandingClosing', () => {
     ).toBeInViewport()
     await footer.getByRole('link', { name: 'Entrar', exact: true }).click()
     await expect(page).toHaveURL(ROUTES.login)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 })

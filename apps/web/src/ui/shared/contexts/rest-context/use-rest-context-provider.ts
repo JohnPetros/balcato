@@ -16,7 +16,7 @@ import {
 import type { RestContextValue } from './types'
 
 export function useRestContextProvider(): RestContextValue {
-  const restClient = useMemo(() => AxiosRestClient(BROWSER_ENV.scoopsServerRestUrl), [])
+  const restClient = useMemo(() => AxiosRestClient(BROWSER_ENV.balcatoServerRestUrl), [])
   const postalCodeRestClient = useMemo(
     () => AxiosRestClient(POSTAL_CODE_LOOKUP_URL, { withCredentials: false }),
     [],

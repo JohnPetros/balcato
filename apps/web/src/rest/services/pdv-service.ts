@@ -1,4 +1,4 @@
-import type { Combo, Order, SalesChannel } from '@scoops/core/pdv/domain/entities'
+import type { Combo, Order, SalesChannel } from '@balcato/core/pdv/domain/entities'
 import type {
   ComboDetails,
   ComboListParams,
@@ -13,12 +13,12 @@ import type {
   SaleItemKind,
   SalesChannelCreate,
   SalesChannelUpdate,
-} from '@scoops/core/pdv/domain/structures'
-import type { OrderListParams } from '@scoops/core/pdv/domain/structures'
-import type { PdvService as PdvRestService } from '@scoops/core/pdv/interfaces'
-import { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
-import type { RestClient } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/pdv/domain/structures'
+import type { OrderListParams } from '@balcato/core/pdv/domain/structures'
+import type { PdvService as PdvRestService } from '@balcato/core/pdv/interfaces'
+import { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
+import type { RestClient } from '@balcato/core/shared/interfaces'
 
 type SalesChannelJson = Omit<SalesChannel, 'createdAt' | 'updatedAt'> & {
   createdAt: string

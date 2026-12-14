@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BillingDataCard, type BillingDataCardProps } from '..'

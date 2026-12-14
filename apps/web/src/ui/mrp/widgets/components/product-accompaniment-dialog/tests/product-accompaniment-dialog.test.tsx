@@ -4,9 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   AccompanimentTypeFaker,
   ProductAccompanimentFaker,
-} from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductAccompanimentCandidate } from '@scoops/core/mrp/domain/structures'
-import { productAccompanimentFormSchema } from '@scoops/validation'
+} from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductAccompanimentCandidate } from '@balcato/core/mrp/domain/structures'
+import { productAccompanimentFormSchema } from '@balcato/validation'
 
 import { ROUTES } from '@/constants/routes'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'

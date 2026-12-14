@@ -18,7 +18,7 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: scoops-production-release
+  group: balcato-production-release
   cancel-in-progress: false
 
 jobs:
@@ -173,7 +173,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          marker='<!-- scoops-release -->'
+          marker='<!-- balcato-release -->'
           cat > release-comment.md <<EOF
           $marker
           ## Release $VERSION created

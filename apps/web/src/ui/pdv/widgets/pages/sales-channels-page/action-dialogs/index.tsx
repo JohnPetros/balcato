@@ -1,5 +1,5 @@
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { SalesChannelStatus } from '@scoops/core/pdv/domain/structures'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { SalesChannelStatus } from '@balcato/core/pdv/domain/structures'
 
 import { ChangeSalesChannelStatusDialog } from '../change-sales-channel-status-dialog'
 import { DeleteSalesChannelDialog } from '../delete-sales-channel-dialog'

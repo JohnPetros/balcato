@@ -15,8 +15,8 @@ import type { DatetimeProvider } from '#shared/interfaces/datetime-provider.ts'
 const NOW = new Date('2026-06-15T12:00:00.000Z')
 const TRIAL_STARTED_AT = new Date('2026-06-01T12:00:00.000Z')
 const plan = {
-  planCode: 'scoops-complete',
-  planName: 'Scoops Completo',
+  planCode: 'balcato-complete',
+  planName: 'Balcato Completo',
   monthlyPrice: 99.9,
 }
 const DUE_DATE = new Date('2026-07-15T00:00:00.000Z')

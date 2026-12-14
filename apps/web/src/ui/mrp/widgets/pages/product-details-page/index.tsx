@@ -1,6 +1,6 @@
 import type { MouseEvent, ReactNode } from 'react'
 
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 
 import {
   ProductDetailsTabs,

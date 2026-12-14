@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:4444
-@sessionCookie = replace-with-scoops-session-cookie
+@sessionCookie = replace-with-balcato-session-cookie
 @salesChannelId = 00000000-0000-0000-0000-000000000000
 
 ### List sales channels (Manager)

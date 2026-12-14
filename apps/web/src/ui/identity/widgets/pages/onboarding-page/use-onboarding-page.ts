@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import type {
   IceCreamShopOnboardingRegistration,
   PendingIceCreamShopOnboarding,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 import { useCorrectIceCreamShopOnboardingEmailAction } from '@/ui/identity/hooks/use-correct-ice-cream-shop-onboarding-email-action'
 import { useGetIceCreamShopOnboardingAction } from '@/ui/identity/hooks/use-get-ice-cream-shop-onboarding-action'

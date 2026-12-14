@@ -2,9 +2,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { vi } from 'vitest'
 import { RetryAfterError } from 'inngest'
 
-import type { EmailProvider } from '@scoops/core/communication/interfaces'
-import { UserInvitationPreparedEvent } from '@scoops/core/identity/domain/events'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { EmailProvider } from '@balcato/core/communication/interfaces'
+import { UserInvitationPreparedEvent } from '@balcato/core/identity/domain/events'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import { CommunicationModuleFixture } from '@/communication/fixtures/communication-module-fixture'
 import { SendInvitationEmailJob } from '@/communication/messaging/inngest/jobs/send-invitation-email-job'
@@ -61,8 +61,8 @@ describe('Send Invitation Email Job', () => {
 
     expect(run.status.toLowerCase()).toBe('completed')
     expect(run.function?.id).toBe(SendInvitationEmailJob.ID)
-    expect(message.Subject).toBe('Convite para acessar o Scoops')
-    expect(message.MessageID).toMatch(/@scoops\.local$/)
+    expect(message.Subject).toBe('Convite para acessar o Balcato')
+    expect(message.MessageID).toMatch(/@balcato\.local$/)
     expect(message.Text).toContain(event.payload.name)
     expect(message.HTML).toContain(event.payload.actionUrl)
     expect(message.Text).toMatch(

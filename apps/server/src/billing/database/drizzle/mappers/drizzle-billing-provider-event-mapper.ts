@@ -1,4 +1,4 @@
-import type { BillingProviderEvent } from '@scoops/core/billing/domain/structures'
+import type { BillingProviderEvent } from '@balcato/core/billing/domain/structures'
 
 import type { billingProviderEventModel } from '@/billing/database/drizzle/models/billing-provider-event-model'
 

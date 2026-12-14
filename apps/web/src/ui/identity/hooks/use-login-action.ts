@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { AuthCredentials } from '@scoops/core/identity/domain/structures'
+import type { AuthCredentials } from '@balcato/core/identity/domain/structures'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 

@@ -6,8 +6,8 @@ import { MrpDatabaseModule } from '@/mrp/database/mrp-database.module'
 import {
   ConsumeOrderStockUseCase,
   RestoreOrderStockUseCase,
-} from '@scoops/core/mrp/use-cases'
-import type { MrpDatabase } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/use-cases'
+import type { MrpDatabase } from '@balcato/core/mrp/interfaces'
 import { MRP_REPOSITORIES } from '@/mrp/constants'
 
 @Module({

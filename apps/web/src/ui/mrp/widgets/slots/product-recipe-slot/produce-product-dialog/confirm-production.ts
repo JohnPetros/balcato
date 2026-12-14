@@ -1,4 +1,4 @@
-import { productionSchema } from '@scoops/validation'
+import { productionSchema } from '@balcato/validation'
 
 import type { useRegisterProductionAction } from '@/ui/mrp/hooks/use-register-production-action'
 import type { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'

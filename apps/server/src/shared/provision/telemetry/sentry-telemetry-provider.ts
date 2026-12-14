@@ -1,6 +1,6 @@
 import { ConsoleLogger, Injectable, type LoggerService } from '@nestjs/common'
 import * as Sentry from '@sentry/nestjs'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 export const TELEMETRY = Symbol('TELEMETRY')
 
@@ -61,8 +61,8 @@ export class SentryTelemetry
     }
 
     this.runSafely(() => {
-      Sentry.metrics.count('scoops.api.request.outcome', 1, { attributes })
-      Sentry.metrics.distribution('scoops.api.request.duration', input.durationMs, {
+      Sentry.metrics.count('balcato.api.request.outcome', 1, { attributes })
+      Sentry.metrics.distribution('balcato.api.request.duration', input.durationMs, {
         unit: 'millisecond',
         attributes,
       })
@@ -80,8 +80,8 @@ export class SentryTelemetry
     }
 
     this.runSafely(() => {
-      Sentry.metrics.count('scoops.job.run.outcome', 1, { attributes })
-      Sentry.metrics.distribution('scoops.job.run.duration', input.durationMs, {
+      Sentry.metrics.count('balcato.job.run.outcome', 1, { attributes })
+      Sentry.metrics.distribution('balcato.job.run.duration', input.durationMs, {
         unit: 'millisecond',
         attributes,
       })
@@ -97,8 +97,8 @@ export class SentryTelemetry
       : 0
 
     this.runSafely(() => {
-      Sentry.metrics.count('scoops.provider.call.outcome', 1, { attributes })
-      Sentry.metrics.distribution('scoops.provider.call.duration', durationMs, {
+      Sentry.metrics.count('balcato.provider.call.outcome', 1, { attributes })
+      Sentry.metrics.distribution('balcato.provider.call.duration', durationMs, {
         unit: 'millisecond',
         attributes,
       })

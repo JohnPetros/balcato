@@ -176,7 +176,7 @@ async function startDeployment(client, appUuid) {
 async function exportGitHubEnvironment(path, config) {
   let output = ''
   for (const [key, value] of Object.entries(config)) {
-    const delimiter = `SCOOPS_${randomUUID()}`
+    const delimiter = `BALCATO_${randomUUID()}`
     output += `${key}<<${delimiter}\n${value}\n${delimiter}\n`
   }
   await appendFile(path, output, { encoding: 'utf8', mode: 0o600 })

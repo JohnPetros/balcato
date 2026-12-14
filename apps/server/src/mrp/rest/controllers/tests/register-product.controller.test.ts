@@ -1,10 +1,10 @@
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
-import type { GlobalAccompaniment } from '@scoops/core/mrp/domain/entities'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
+import type { GlobalAccompaniment } from '@balcato/core/mrp/domain/entities'
 import request from 'supertest'
 import {
   ProductCreatedEvent,
   ProductStockAlertStateEnteredEvent,
-} from '@scoops/core/mrp/domain/events'
+} from '@balcato/core/mrp/domain/events'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'

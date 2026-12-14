@@ -1,9 +1,9 @@
 import { RetryAfterError } from 'inngest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { FiscalEarlyAccessRequestedEvent } from '@scoops/core/billing/domain/events'
-import type { EmailProvider } from '@scoops/core/communication/interfaces'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import { FiscalEarlyAccessRequestedEvent } from '@balcato/core/billing/domain/events'
+import type { EmailProvider } from '@balcato/core/communication/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import { CommunicationModuleFixture } from '@/communication/fixtures/communication-module-fixture'
 import { SendFiscalEarlyAccessAlertEmailJob } from '@/communication/messaging/inngest/jobs/send-fiscal-early-access-alert-email-job'
@@ -57,7 +57,9 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
   it('sends one team email with every field, also when the event is redelivered', async () => {
     const telemetry = fixture.get<TelemetryProvider>(TELEMETRY)
     const recordJobRun = vi.spyOn(telemetry, 'recordJobRun')
-    const teamEmail = fixture.get<EnvProvider>(EnvProvider).get('SCOOPS_TEAM_ALERT_EMAIL')
+    const teamEmail = fixture
+      .get<EnvProvider>(EnvProvider)
+      .get('BALCATO_TEAM_ALERT_EMAIL')
     const requested = new FiscalEarlyAccessRequestedEvent(payload())
     const event = {
       id: fixture.idProvider.generate(),
@@ -72,7 +74,7 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
 
     expect(run.status.toLowerCase()).toBe('completed')
     expect(message.Subject).toBe(
-      'Novo pedido de acesso antecipado ao Scoops Fiscal — Gelato do Bairro',
+      'Novo pedido de acesso antecipado ao Balcato Fiscal — Gelato do Bairro',
     )
     for (const text of [
       'Gelato do Bairro',
@@ -96,7 +98,9 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
   })
 
   it('shows the optional answers as not provided', async () => {
-    const teamEmail = fixture.get<EnvProvider>(EnvProvider).get('SCOOPS_TEAM_ALERT_EMAIL')
+    const teamEmail = fixture
+      .get<EnvProvider>(EnvProvider)
+      .get('BALCATO_TEAM_ALERT_EMAIL')
     const { whatsapp: _whatsapp, comment: _comment, ...data } = payload()
     const before = await fixture.countEmails(teamEmail)
 
@@ -120,7 +124,9 @@ describe('Send Fiscal Early Access Alert Email Job', () => {
   })
 
   it('rejects malformed event data without delivering an email', async () => {
-    const teamEmail = fixture.get<EnvProvider>(EnvProvider).get('SCOOPS_TEAM_ALERT_EMAIL')
+    const teamEmail = fixture
+      .get<EnvProvider>(EnvProvider)
+      .get('BALCATO_TEAM_ALERT_EMAIL')
     const before = await fixture.countEmails(teamEmail)
 
     const run = await fixture.runInngest({

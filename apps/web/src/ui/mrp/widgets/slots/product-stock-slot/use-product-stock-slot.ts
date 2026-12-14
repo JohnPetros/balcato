@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 import { useProductStockQuery } from '../../../hooks/use-product-stock-query'
 import { useSetPrimaryProductBrandAction } from '../../../hooks/use-set-primary-product-brand-action'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'

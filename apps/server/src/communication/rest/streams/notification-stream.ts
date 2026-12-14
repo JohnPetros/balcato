@@ -1,4 +1,4 @@
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 import type { Response } from 'express'
 
 import { NotificationRealtimeEventResponseDto } from '@/communication/rest/dtos/notification-realtime-event-response.dto'

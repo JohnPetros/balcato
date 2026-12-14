@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger'
 import {
   ProductStatus,
   type AccompanimentPortionCandidate,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 export class AccompanimentPortionCandidateResponseDto {
   @ApiProperty({ format: 'uuid' }) productId!: string

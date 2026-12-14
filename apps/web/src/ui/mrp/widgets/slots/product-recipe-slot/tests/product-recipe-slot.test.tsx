@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ProductRecipeDetails } from '@scoops/core/mrp/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ProductRecipeDetails } from '@balcato/core/mrp/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ProductRecipeSlot } from '../index'

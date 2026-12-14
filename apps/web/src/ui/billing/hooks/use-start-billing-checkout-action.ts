@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useMutation } from '@tanstack/react-query'
-import type { BillingService } from '@scoops/core/billing/interfaces'
+import type { BillingService } from '@balcato/core/billing/interfaces'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { useExternalNavigation } from '@/ui/shared/hooks/use-navigation'

@@ -1,4 +1,4 @@
-import { FiscalMonthlySalesRange } from '@scoops/core/billing/domain/structures'
+import { FiscalMonthlySalesRange } from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 export const fiscalMonthlySalesRangeSchema = z.enum(FiscalMonthlySalesRange, {

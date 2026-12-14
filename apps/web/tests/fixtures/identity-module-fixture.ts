@@ -3,7 +3,7 @@ import type { Page } from '@playwright/test'
 import { billingAccessHeaders } from './billing-module-fixture'
 import { accountResponse } from './identity-data-fixtures'
 
-const SESSION_COOKIE = 'scoops.session_token'
+const SESSION_COOKIE = 'balcato.session_token'
 
 export type IdentityModuleFixture = {
   mockAnonymousProvider: () => Promise<void>
@@ -23,7 +23,7 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
     await page.context().setExtraHTTPHeaders({
       // Default for extra pages and contexts; billingFixture overrides it per page.
       ...billingAccessHeaders(),
-      'x-scoops-playwright-auth': encodeURIComponent(JSON.stringify({ status, body })),
+      'x-balcato-playwright-auth': encodeURIComponent(JSON.stringify({ status, body })),
     })
   }
 
@@ -33,7 +33,7 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
       isOperator
         ? {
             id: 'browser-operator-id',
-            name: 'Scoops Operator',
+            name: 'Balcato Operator',
             email: 'operator@example.com',
             profile: 'operator',
           }
@@ -77,7 +77,7 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
 
   return {
     async mockAnonymousProvider() {
-      if (process.env.SCOOPS_RUN_REAL_INTEGRATION === '1') return
+      if (process.env.BALCATO_RUN_REAL_INTEGRATION === '1') return
 
       await setSsrAuth(401, { account: null, session: null })
       await mockBrowserAuthRoutes()
@@ -153,7 +153,7 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
       await setSsrAuth(200, {
         ...accountResponse({
           id: 'browser-operator-id',
-          name: 'Scoops Operator',
+          name: 'Balcato Operator',
           email: 'operator@example.com',
           profile: 'operator',
         }),

@@ -1,7 +1,7 @@
 import {
   SubscriptionCancellationReason,
   type SubscriptionCancellationReason as SubscriptionCancellationReasonValue,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const subscriptionCancellationReasonModel = pgEnum(

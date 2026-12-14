@@ -1,6 +1,6 @@
 import { createFileRoute, redirect } from '@tanstack/react-router'
 
-import { type BlockedModuleSearch, blockedModuleSearchSchema } from '@scoops/validation'
+import { type BlockedModuleSearch, blockedModuleSearchSchema } from '@balcato/validation'
 
 import { getRouteModule, ROUTES } from '@/constants/routes'
 import { sanitizeReturnTo } from '@/middlewares/sanitize-return-to'

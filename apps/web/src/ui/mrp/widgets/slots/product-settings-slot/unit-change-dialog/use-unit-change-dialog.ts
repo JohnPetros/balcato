@@ -1,5 +1,5 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { ProductUnit } from '@balcato/core/mrp/domain/structures'
 
 import { useChangeProductUnitAction } from '@/ui/mrp/hooks/use-change-product-unit-action'
 import { usePreviewProductUnitChangeQuery } from '@/ui/mrp/hooks/use-preview-product-unit-change-query'

@@ -1,13 +1,15 @@
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
-import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 import './footer.css'
 
 export const LandingFooter = () => (
   <footer className='landing-footer'>
     <div className='landing-footer-brand'>
-      <Anchor route='root' aria-label='Scoops — início' className='landing-footer-logo'>
-        <Icon name='ice-cream-cone' className='size-6' />
-        <span>Scoops</span>
+      <Anchor route='root' aria-label='Balcato — início' className='landing-footer-logo'>
+        <span className='grid size-10 shrink-0 place-items-center rounded-lg bg-primary text-primary-foreground'>
+          <BrandMark />
+        </span>
+        <span>Balcato</span>
       </Anchor>
       <p>Do estoque à venda, sua sorveteria conectada.</p>
     </div>

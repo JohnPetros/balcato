@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type {
   ProductBrandStock,
   StockTransactionType,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useStockTransactionsQuery } from '../../../../hooks/use-stock-transactions-query'
 

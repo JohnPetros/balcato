@@ -1,4 +1,4 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 

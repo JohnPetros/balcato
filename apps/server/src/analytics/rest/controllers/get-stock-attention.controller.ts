@@ -1,15 +1,15 @@
 import { Get, Inject } from '@nestjs/common'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { GetStockAttentionUseCase } from '@scoops/core/analytics/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { GetStockAttentionUseCase } from '@balcato/core/analytics/use-cases'
 import type {
   AnalyticsContextProvider,
   AnalyticsStockFactsProvider,
-} from '@scoops/core/analytics/interfaces'
-import type { DatetimeProvider } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/analytics/interfaces'
+import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
 import { AnalyticsController } from '@/analytics/decorators/analytics-controller'
 import { ANALYTICS_PROVIDERS } from '@/analytics/constants'
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { StockAttentionResponseDto } from '../dtos'
 
 @AnalyticsController()

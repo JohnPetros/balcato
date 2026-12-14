@@ -1,4 +1,4 @@
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
 
 import { BillingDataCard } from '@/ui/billing/widgets/components/billing-data-card'
 import {

@@ -4,10 +4,10 @@ import type {
   BillingCheckoutsRepository,
   SubscriptionCancellationsRepository,
   SubscriptionsRepository,
-} from '@scoops/core/billing/interfaces'
-import { GetSubscriptionSummaryUseCase } from '@scoops/core/billing/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/billing/interfaces'
+import { GetSubscriptionSummaryUseCase } from '@balcato/core/billing/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { BILLING_REPOSITORIES } from '@/billing/constants'
 import { SubscriptionsController } from '@/billing/decorators'

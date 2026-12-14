@@ -84,7 +84,7 @@ describe('Register Ice Cream Shop Use Case', () => {
   it('creates a pending establishment, Manager and continuation snapshot', async () => {
     await expect(
       useCase.execute({
-        establishmentName: '  Scoops  ',
+        establishmentName: '  Balcato  ',
         managerName: '  Maria  ',
         email: ' Maria@Example.COM ',
         password: 'password123',
@@ -93,7 +93,7 @@ describe('Register Ice Cream Shop Use Case', () => {
     ).resolves.toEqual({
       continuationToken: 'continuation',
       onboarding: {
-        establishmentName: 'Scoops',
+        establishmentName: 'Balcato',
         managerName: 'Maria',
         email: 'maria@example.com',
         expiresAt: new Date('2026-01-08T00:00:00.000Z'),
@@ -123,7 +123,7 @@ describe('Register Ice Cream Shop Use Case', () => {
     )
     await expect(
       useCase.execute({
-        establishmentName: 'Scoops',
+        establishmentName: 'Balcato',
         managerName: 'Maria',
         email: 'maria@example.com',
         password: 'password123',

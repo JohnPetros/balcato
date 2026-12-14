@@ -1,4 +1,4 @@
-import { BillingLegalDocumentVersions } from '@scoops/core/billing/domain/structures'
+import { BillingLegalDocumentVersions } from '@balcato/core/billing/domain/structures'
 
 import { ROUTES } from '../../../src/constants/routes'
 import { expect, test } from '../../playwright'
@@ -20,19 +20,19 @@ test.describe('LegalDocumentPage', () => {
     test(`opens ${document.title} directly without authentication`, async ({ page }) => {
       await page.goto(document.route)
       await expect(page).toHaveURL(document.route)
-      await expect(page).toHaveTitle(`${document.title} — Scoops`)
+      await expect(page).toHaveTitle(`${document.title} — Balcato`)
       await expect(
         page.getByRole('heading', { level: 1, name: document.title, exact: true }),
       ).toBeVisible()
       await expect(page.getByText('Minuta para revisão', { exact: true })).toBeVisible()
       await expect(page.getByRole('article')).toContainText('CNPJ 66.779.955/0001-05')
       const contactLinks = page.getByRole('link', {
-        name: 'scoops.app.team@gmail.com',
+        name: 'balcato.team@gmail.com',
         exact: true,
       })
       await expect(contactLinks).toHaveCount(2)
       for (const link of await contactLinks.all()) {
-        await expect(link).toHaveAttribute('href', 'mailto:scoops.app.team@gmail.com')
+        await expect(link).toHaveAttribute('href', 'mailto:balcato.team@gmail.com')
       }
       await expect(
         page
@@ -106,7 +106,7 @@ test.describe('LegalDocumentPage', () => {
     )
     await page.getByRole('link', { name: 'Leia também os Termos de Uso' }).click()
     await expect(page).toHaveURL(ROUTES.termsOfUse)
-    await page.getByRole('link', { name: 'Scoops — início' }).click()
+    await page.getByRole('link', { name: 'Balcato — início' }).click()
     await expect(page).toHaveURL(ROUTES.root)
     await footer.getByRole('link', { name: 'Privacidade', exact: true }).click()
     await expect(page).toHaveURL(ROUTES.privacyPolicy)
@@ -132,10 +132,10 @@ test.describe('LegalDocumentPage', () => {
     })
     await expect(planSection.locator('p')).toHaveCount(4)
     await expect(planSection).toContainText(
-      'O plano Scoops Completo custa R$ 99,90 por mês, com impostos inclusos e sem outras taxas',
+      'O plano Balcato Completo custa R$ 99,90 por mês, com impostos inclusos e sem outras taxas',
     )
     await expect(planSection).toContainText(
-      'O pagamento é feito por cartão de crédito ou Pix Automático em página segura do Asaas; o Scoops não recebe números de cartão, códigos de segurança nem credenciais bancárias.',
+      'O pagamento é feito por cartão de crédito ou Pix Automático em página segura do Asaas; o Balcato não recebe números de cartão, códigos de segurança nem credenciais bancárias.',
     )
     await expect(planSection).toContainText(
       'Contratar durante o teste cobra a primeira mensalidade no mesmo dia. A assinatura só é ativada quando o Asaas confirma o pagamento',
@@ -174,10 +174,10 @@ test.describe('LegalDocumentPage', () => {
     await expect(article).not.toContainText('Na futura contratação paga')
     await expect(article).not.toContainText('documentos fiscais da assinatura')
     await expect(article).toContainText(
-      'O Asaas processa a cobrança da assinatura do Scoops. Para isso, recebe do Scoops os dados de faturamento do titular',
+      'O Asaas processa a cobrança da assinatura do Balcato. Para isso, recebe do Balcato os dados de faturamento do titular',
     )
     await expect(article).toContainText(
-      'coleta diretamente, em sua página segura, os dados do cartão ou a autorização do Pix Automático, que o Scoops não recebe.',
+      'coleta diretamente, em sua página segura, os dados do cartão ou a autorização do Pix Automático, que o Balcato não recebe.',
     )
     await expect(article).toContainText(
       'Ao preencher o CEP do endereço de faturamento, o navegador consulta o serviço ViaCEP (viacep.com.br), que recebe o CEP digitado e o endereço IP do usuário para sugerir o endereço. Nenhum outro dado de faturamento é enviado ao ViaCEP.',

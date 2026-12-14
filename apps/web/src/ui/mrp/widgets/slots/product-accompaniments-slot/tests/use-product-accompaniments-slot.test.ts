@@ -1,8 +1,8 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductAccompanimentsDetails } from '@scoops/core/mrp/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductAccompanimentsDetails } from '@balcato/core/mrp/domain/structures'
 
 import { useProductAccompanimentsQuery } from '@/ui/mrp/hooks/use-product-accompaniments-query'
 import { useProductStockQuery } from '@/ui/mrp/hooks/use-product-stock-query'

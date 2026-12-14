@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/domain/structures'
+import type { FiscalEarlyAccessRequestSummary } from '@balcato/core/billing/domain/structures'
 
 export class FiscalEarlyAccessRequestResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string

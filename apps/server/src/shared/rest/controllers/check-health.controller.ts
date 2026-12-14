@@ -44,7 +44,7 @@ export class CheckHealthController {
       database: this.toServiceState(database),
     }
     const timestamp = new Date().toISOString()
-    const mode = this.envProvider.get('SCOOPS_SERVER_APP_MODE')
+    const mode = this.envProvider.get('BALCATO_SERVER_APP_MODE')
 
     if (!database) {
       throw new ServiceUnavailableException({

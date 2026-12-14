@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BrandFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { BrandFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import { useStockTransactionsQuery } from '@/ui/mrp/hooks/use-stock-transactions-query'
 
 import { useStockTransactionHistoryCard } from '../use-stock-transaction-history-card'

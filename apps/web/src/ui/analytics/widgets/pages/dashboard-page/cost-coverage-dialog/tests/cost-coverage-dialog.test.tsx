@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { CostCoverageDialog } from '../index'
-import type { SalesAnalytics } from '@scoops/core/analytics/domain/structures'
+import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 
 afterEach(cleanup)
 

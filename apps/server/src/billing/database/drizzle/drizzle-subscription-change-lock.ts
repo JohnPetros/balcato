@@ -1,4 +1,4 @@
-import type { SubscriptionChangeLock } from '@scoops/core/billing/interfaces'
+import type { SubscriptionChangeLock } from '@balcato/core/billing/interfaces'
 import { Injectable } from '@nestjs/common'
 import { and, eq, lte, sql } from 'drizzle-orm'
 

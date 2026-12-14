@@ -3,7 +3,7 @@ import {
   type SubscriptionSummary,
   BillingCheckoutStatus,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import {
   CHECKOUT_RETURN_MESSAGES,

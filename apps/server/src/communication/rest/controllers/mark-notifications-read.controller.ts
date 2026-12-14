@@ -1,12 +1,12 @@
 import { Body, HttpStatus, Inject, Patch } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import type { NotificationsRepository } from '@scoops/core/communication/interfaces'
-import { MarkNotificationsReadUseCase } from '@scoops/core/communication/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import type { NotificationsRepository } from '@balcato/core/communication/interfaces'
+import { MarkNotificationsReadUseCase } from '@balcato/core/communication/use-cases'
 import {
   markNotificationsReadSchema,
   type MarkNotificationsReadInput,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
 import { COMMUNICATION_REPOSITORIES } from '@/communication/constants'
 import { NotificationsController } from '@/communication/decorators'

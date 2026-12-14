@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 
-import type { EstablishmentSettings } from '@scoops/core/identity/domain/structures'
+import type { EstablishmentSettings } from '@balcato/core/identity/domain/structures'
 
 import { useShopSettingsPage } from '../use-shop-settings-page'
 
@@ -55,7 +55,7 @@ describe('useShopSettingsPage', () => {
     queryState.settings = {
       establishment: {
         id: 'establishment-id',
-        name: 'Scoops Central',
+        name: 'Balcato Central',
         status: 'active',
         timeZone: 'America/Sao_Paulo',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -70,12 +70,12 @@ describe('useShopSettingsPage', () => {
     const { result } = renderHook(() => useShopSettingsPage())
 
     act(() => result.current.handleOpenNameDialog())
-    act(() => result.current.handleNameChange('  Scoops Jardins  '))
+    act(() => result.current.handleNameChange('  Balcato Jardins  '))
     await act(async () => {
       await result.current.handleNameSubmit({ preventDefault: vi.fn() } as never)
     })
 
-    expect(actionState.changeEstablishmentName).toHaveBeenCalledWith('Scoops Jardins')
+    expect(actionState.changeEstablishmentName).toHaveBeenCalledWith('Balcato Jardins')
     expect(result.current.isNameDialogOpen).toBe(false)
     expect(result.current.announcement).toBe('Nome da loja atualizado com sucesso.')
   })

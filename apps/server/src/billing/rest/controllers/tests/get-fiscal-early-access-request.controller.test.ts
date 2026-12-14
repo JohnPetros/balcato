@@ -1,4 +1,4 @@
-import { fiscalEarlyAccessRequestResponseSchema } from '@scoops/validation'
+import { fiscalEarlyAccessRequestResponseSchema } from '@balcato/validation'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 

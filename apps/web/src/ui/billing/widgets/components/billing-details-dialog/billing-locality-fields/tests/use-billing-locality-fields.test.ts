@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { createElement, type PropsWithChildren } from 'react'
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
-import { BrazilianState } from '@scoops/core/billing/domain/structures'
+import { BrazilianState } from '@balcato/core/billing/domain/structures'
 import { describe, expect, it } from 'vitest'
 
 import { BILLING_DETAILS_DIALOG_COPY } from '@/ui/billing/constants/billing-copy'

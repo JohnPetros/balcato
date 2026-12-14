@@ -1,7 +1,7 @@
 import axios from 'axios'
 
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import type { RestClient } from '@scoops/core/shared/interfaces'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import type { RestClient } from '@balcato/core/shared/interfaces'
 
 import { getRouteModule, ROUTES } from '@/constants/routes'
 import { sanitizeReturnTo } from '@/middlewares/sanitize-return-to'

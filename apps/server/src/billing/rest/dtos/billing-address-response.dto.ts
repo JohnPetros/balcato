@@ -2,7 +2,7 @@ import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import {
   BrazilianState,
   type BillingAddress,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 export class BillingAddressResponseDto {
   @ApiProperty() postalCode!: string

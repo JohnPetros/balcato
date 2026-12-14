@@ -1,4 +1,4 @@
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 
 const CPF_LENGTH = 11
 const CNPJ_LENGTH = 14

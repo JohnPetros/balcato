@@ -1,5 +1,5 @@
 import { useFormContext, useWatch } from 'react-hook-form'
-import type { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import type { BillingHolderType } from '@balcato/core/billing/domain/structures'
 
 import type { BillingDetailsFormInput } from '@/ui/billing/utils/billing-details-form'
 import { maskTaxId } from '@/ui/billing/utils/billing-input-masks'

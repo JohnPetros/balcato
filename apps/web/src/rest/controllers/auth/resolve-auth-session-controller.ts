@@ -1,4 +1,4 @@
-import type { Controller, Http } from '@scoops/core/shared/interfaces'
+import type { Controller, Http } from '@balcato/core/shared/interfaces'
 
 import {
   getSafeErrorClass,
@@ -16,7 +16,7 @@ type ResolveAuthSessionControllerConfig = {
   isPlaywrightAuthMockEnabled: boolean
 }
 
-const PLAYWRIGHT_AUTH_HEADER = 'x-scoops-playwright-auth'
+const PLAYWRIGHT_AUTH_HEADER = 'x-balcato-playwright-auth'
 const SIGNED_OUT: AuthSessionResolution = { account: null, session: null }
 
 export const ResolveAuthSessionController = ({

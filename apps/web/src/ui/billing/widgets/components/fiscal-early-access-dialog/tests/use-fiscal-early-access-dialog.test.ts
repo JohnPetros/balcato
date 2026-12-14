@@ -1,8 +1,8 @@
 import { createElement, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, renderHook } from '@testing-library/react'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BillingService } from '@/rest/services/billing-service'

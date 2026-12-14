@@ -1,10 +1,10 @@
 import { useEffect, useRef } from 'react'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 import {
   notificationRealtimeEventSchema,
   type NotificationRealtimeEvent,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
 import {
   createNotificationRealtimeClient,

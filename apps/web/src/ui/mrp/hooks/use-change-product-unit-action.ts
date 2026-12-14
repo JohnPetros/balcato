@@ -3,7 +3,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query'
 import type {
   ChangeProductUnitInput,
   ProductSettingsDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

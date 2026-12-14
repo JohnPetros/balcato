@@ -1,7 +1,7 @@
 import type {
   GlobalSearchHit,
   GlobalSearchResults,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 import { Icon } from '@/ui/shared/widgets/components/icon'
 

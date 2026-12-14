@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useOrderQuery } from '@/ui/pdv/hooks/use-order-query'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'

@@ -10,16 +10,16 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { Notification } from '@balcato/core/communication/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { showNotificationToast } from '@/ui/shared/notifications'
 import { communicationQueryKeys } from '@/ui/communication/hooks/communication-query-keys'
 
-const LOCK_NAME = 'scoops-notifications-leader'
-const LEASE_KEY = 'scoops-notifications-leader-lease'
-const CHANNEL_NAME = 'scoops-notifications'
+const LOCK_NAME = 'balcato-notifications-leader'
+const LEASE_KEY = 'balcato-notifications-leader-lease'
+const CHANNEL_NAME = 'balcato-notifications'
 const LEASE_DURATION_MS = 10_000
 const LEASE_RENEWAL_MS = 3_000
 const INVALIDATION_MESSAGE_VERSION = 1

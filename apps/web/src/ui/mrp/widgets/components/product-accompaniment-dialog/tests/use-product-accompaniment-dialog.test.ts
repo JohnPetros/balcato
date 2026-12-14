@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   AccompanimentTypeFaker,
   ProductAccompanimentFaker,
-} from '@scoops/core/mrp/domain/entities/fakers'
+} from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   GlobalAccompanimentDetails,
   ProductAccompanimentCandidate,
   ProductAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useAccompanimentCandidatesQuery } from '@/ui/mrp/hooks/use-accompaniment-candidates-query'
 import { useAccompanimentTypesQuery } from '@/ui/mrp/hooks/use-accompaniment-types-query'

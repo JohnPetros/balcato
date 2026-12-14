@@ -19,7 +19,7 @@ import { EnvProvider } from '@/shared/provision/env/env-provider'
         smtpEmailProvider: SmtpEmailProvider,
         resendEmailProvider: ResendEmailProvider,
       ) =>
-        envProvider.get('SCOOPS_EMAIL_PROVIDER') === 'resend'
+        envProvider.get('BALCATO_EMAIL_PROVIDER') === 'resend'
           ? resendEmailProvider
           : smtpEmailProvider,
     },

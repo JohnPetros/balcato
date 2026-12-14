@@ -110,7 +110,7 @@ export const COMPACT_PREVIEW_VIEWS: Record<
           detail: 'Dia com mais vendas no período',
         },
       ],
-      note: 'Indicadores de pedidos registrados no Scoops.',
+      note: 'Indicadores de pedidos registrados no Balcato.',
     },
     {
       title: 'Margem bruta estimada',

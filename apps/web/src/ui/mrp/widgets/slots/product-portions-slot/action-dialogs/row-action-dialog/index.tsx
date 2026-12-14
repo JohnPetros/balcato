@@ -1,4 +1,4 @@
-import type { AccompanimentPortionDetails } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionDetails } from '@balcato/core/mrp/domain/structures'
 
 import { ProductAccompanimentDialog } from '@/ui/mrp/widgets/components/product-accompaniment-dialog'
 import { RemoveGlobalAccompanimentDialog } from '@/ui/mrp/widgets/components/remove-global-accompaniment-dialog'

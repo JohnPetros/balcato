@@ -7,7 +7,7 @@ export const LegalResponsibleSection = () => (
       {LEGAL_PROVIDER.legalName ? (
         <p>{LEGAL_PROVIDER.legalName}</p>
       ) : (
-        <p>A razão social do responsável pelo Scoops está em confirmação.</p>
+        <p>A razão social do responsável pelo Balcato está em confirmação.</p>
       )}
       {LEGAL_PROVIDER.registration && <p>{LEGAL_PROVIDER.registration}</p>}
       {LEGAL_PROVIDER.supportEmail && (

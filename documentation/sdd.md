@@ -1,6 +1,6 @@
 # Specification-Driven Development
 
-Scoops uses SDD for features and changes that need an explicit product or technical
+Balcato uses SDD for features and changes that need an explicit product or technical
 contract. The Spec defines the required outcomes and their checkers. The agent
 organizes implementation autonomously, and the Plan tracks that work task by task against
 the Spec's Path map. Evaluation records verified evidence and findings through pull-request
@@ -147,7 +147,7 @@ It defines:
   environment/fixtures, manual steps or visual comparisons and evidence limits;
 - the exact Rule Pack and material contract revisions.
 
-Organize the Technical Contract by affected Scoops workspace and layer: Core
+Organize the Technical Contract by affected Balcato workspace and layer: Core
 Domain (entities, structures, errors and events), Use cases and Interfaces;
 Validation schemas; Server REST, Database, Messaging and Provision; Web UI,
 Routes, REST and Provision; Email composition only when affected. Omit unchanged

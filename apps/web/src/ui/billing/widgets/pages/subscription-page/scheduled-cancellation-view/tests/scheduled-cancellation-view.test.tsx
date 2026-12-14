@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, within } from '@testing-library/rea
 import {
   PaymentMethodStatus,
   PaymentMethodType,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ASAAS_UNAVAILABLE_RESUME_MESSAGE } from '@/ui/billing/constants/billing-copy'
@@ -15,7 +15,7 @@ vi.mock('../use-scheduled-cancellation-view', () => ({
 }))
 
 vi.mock('@/ui/billing/widgets/components/fiscal-early-access-card', () => ({
-  FiscalEarlyAccessCard: () => <section aria-label='Plano Scoops Fiscal' />,
+  FiscalEarlyAccessCard: () => <section aria-label='Plano Balcato Fiscal' />,
 }))
 
 const useScheduledCancellationViewMock = vi.mocked(useScheduledCancellationView)
@@ -54,7 +54,7 @@ function renderView(overrides: Partial<ScheduledCancellationViewProps> = {}) {
         expirationYear: 2029,
       }}
       percentage={59}
-      planName='Scoops Completo'
+      planName='Balcato Completo'
       resumeNote='Ao manter a assinatura, a renovação de 15 de julho volta a valer no cartão •••• 4242. Nada é cobrado agora.'
       shortResumeNote='A renovação de 15 de julho volta a valer. Nada é cobrado agora.'
       shouldFocusAccessEnd={false}
@@ -76,7 +76,7 @@ describe('ScheduledCancellationView', () => {
   it('shows the plan, the cancellation line and the end of access', () => {
     renderView()
 
-    expect(screen.getByRole('heading', { name: 'Scoops Completo' })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Balcato Completo' })).toBeDefined()
     expect(
       screen.getByRole('heading', { name: /ACESSO ATÉ\s*15 de julho de 2026/ }),
     ).toBeDefined()
@@ -134,13 +134,13 @@ describe('ScheduledCancellationView', () => {
     )
   })
 
-  it('places the Scoops Fiscal card after the consequences', () => {
+  it('places the Balcato Fiscal card after the consequences', () => {
     renderView()
 
     const consequences = screen.getByRole('region', {
       name: 'O que acontece em 15 de julho',
     })
-    const card = screen.getByRole('region', { name: 'Plano Scoops Fiscal' })
+    const card = screen.getByRole('region', { name: 'Plano Balcato Fiscal' })
 
     expect(consequences.compareDocumentPosition(card)).toBe(
       Node.DOCUMENT_POSITION_FOLLOWING,

@@ -62,7 +62,7 @@ describe('Change Own User Name Use Case', () => {
       })
       const establishment = {
         id: actor.establishmentId,
-        name: 'Scoops Centro',
+        name: 'Balcato Centro',
         status: 'active' as const,
         timeZone: EstablishmentTimezone.SaoPaulo,
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -172,7 +172,7 @@ describe('Change Own User Name Use Case', () => {
     usersRepository.replace.mockResolvedValue({ ...user, name: 'New Name' })
     establishmentsRepository.findById.mockResolvedValue({
       id: actor.establishmentId,
-      name: 'Scoops',
+      name: 'Balcato',
       status: 'active',
       timeZone: EstablishmentTimezone.SaoPaulo,
       createdAt: new Date('2026-01-01T00:00:00.000Z'),

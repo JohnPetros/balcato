@@ -61,15 +61,15 @@ jobs:
       COOLIFY_API_TOKEN: ${{ secrets.COOLIFY_API_TOKEN }}
       COOLIFY_APP_UUID: ${{ vars.COOLIFY_WEB_APP_UUID }}
       # Web settings. The browser calls its own origin, and Nitro proxies
-      # /api/auth and /api/server to SCOOPS_SERVER_APP_URL.
-      SCOOPS_WEB_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
-      VITE_SCOOPS_WEB_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
-      VITE_SCOOPS_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
-      VITE_SCOOPS_SERVER_API_PREFIX: /api/server
-      SCOOPS_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://server.scoops.com.br' || 'https://server-staging.scoops.com.br' }}
-      # Only production reports to Sentry.
-      SENTRY_DSN: ${{ inputs.environment == 'production' && secrets.SENTRY_WEB_PRODUCTION_DSN || '' }}
-      VITE_SENTRY_DSN: ${{ inputs.environment == 'production' && secrets.SENTRY_WEB_PRODUCTION_DSN || '' }}
+      # /api/auth and /api/server to BALCATO_SERVER_APP_URL.
+      BALCATO_WEB_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
+      VITE_BALCATO_WEB_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
+      VITE_BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
+      VITE_BALCATO_SERVER_API_PREFIX: /api/server
+      BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://server.scoops.com.br' || 'https://server-staging.scoops.com.br' }}
+      # Only staging reports to Sentry.
+      SENTRY_DSN: ${{ inputs.environment == 'staging' && secrets.SENTRY_WEB_STAGING_DSN || '' }}
+      VITE_SENTRY_DSN: ${{ inputs.environment == 'staging' && secrets.SENTRY_WEB_STAGING_DSN || '' }}
       VITE_POSTHOG_ENABLED: ${{ vars.VITE_POSTHOG_ENABLED || 'false' }}
       VITE_POSTHOG_PROJECT_TOKEN: ${{ vars.VITE_POSTHOG_PROJECT_TOKEN }}
       VITE_POSTHOG_API_HOST: ${{ vars.VITE_POSTHOG_API_HOST }}
@@ -83,9 +83,9 @@ jobs:
 
       - name: Validate deployment configuration
         env:
-          SENTRY_ORG: ${{ inputs.environment == 'production' && secrets.SENTRY_ORG || '' }}
-          SENTRY_PROJECT: ${{ inputs.environment == 'production' && secrets.SENTRY_WEB_PRODUCTION_PROJECT || '' }}
-          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'production' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ inputs.environment == 'staging' && secrets.SENTRY_ORG || '' }}
+          SENTRY_PROJECT: ${{ inputs.environment == 'staging' && secrets.SENTRY_WEB_STAGING_PROJECT || '' }}
+          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
         run: |
           case "$TARGET_ENVIRONMENT" in
             staging|production) ;;
@@ -95,16 +95,16 @@ jobs:
           [[ "$release_sha" =~ ^[a-f0-9]{40}$ ]]
           {
             echo "RELEASE_SHA=$release_sha"
-            echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/scoops-web"
+            echo "IMAGE_NAME=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/balcato-web"
             echo "IMAGE_TAG=$TARGET_MODE-$release_sha"
-            echo "SCOOPS_RELEASE_SHA=$release_sha"
-            echo "VITE_SCOOPS_RELEASE_SHA=$release_sha"
+            echo "BALCATO_RELEASE_SHA=$release_sha"
+            echo "VITE_BALCATO_RELEASE_SHA=$release_sha"
           } >> "$GITHUB_ENV"
           test -n "$COOLIFY_URL"
           test -n "$COOLIFY_API_TOKEN"
           test -n "$COOLIFY_APP_UUID"
-          # Only production reports to Sentry.
-          if [ "$TARGET_ENVIRONMENT" = production ]; then
+          # Only staging reports to Sentry.
+          if [ "$TARGET_ENVIRONMENT" = staging ]; then
             test -n "$SENTRY_ORG"
             test -n "$SENTRY_PROJECT"
             test -n "$SENTRY_AUTH_TOKEN"
@@ -123,14 +123,14 @@ jobs:
           cache: pnpm
 
       - name: Install env validation dependencies
-        run: pnpm install --frozen-lockfile --filter @scoops/validation
+        run: pnpm install --frozen-lockfile --filter @balcato/validation
 
       - name: Sync web environment
         env:
           RUNTIME_SETTINGS: >-
-            SCOOPS_WEB_APP_MODE VITE_SCOOPS_WEB_APP_MODE VITE_SCOOPS_SERVER_APP_URL
-            VITE_SCOOPS_SERVER_API_PREFIX SCOOPS_SERVER_APP_URL SENTRY_DSN
-            VITE_SENTRY_DSN SCOOPS_RELEASE_SHA VITE_SCOOPS_RELEASE_SHA
+            BALCATO_WEB_APP_MODE VITE_BALCATO_WEB_APP_MODE VITE_BALCATO_SERVER_APP_URL
+            VITE_BALCATO_SERVER_API_PREFIX BALCATO_SERVER_APP_URL SENTRY_DSN
+            VITE_SENTRY_DSN BALCATO_RELEASE_SHA VITE_BALCATO_RELEASE_SHA
             VITE_POSTHOG_ENABLED VITE_POSTHOG_PROJECT_TOKEN VITE_POSTHOG_API_HOST PORT
         run: |
           env_file="$RUNNER_TEMP/web.env"
@@ -153,12 +153,12 @@ jobs:
 
       - name: Build and push web image
         env:
-          SENTRY_ORG: ${{ inputs.environment == 'production' && secrets.SENTRY_ORG || '' }}
-          SENTRY_PROJECT: ${{ inputs.environment == 'production' && secrets.SENTRY_WEB_PRODUCTION_PROJECT || '' }}
-          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'production' && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_ORG: ${{ inputs.environment == 'staging' && secrets.SENTRY_ORG || '' }}
+          SENTRY_PROJECT: ${{ inputs.environment == 'staging' && secrets.SENTRY_WEB_STAGING_PROJECT || '' }}
+          SENTRY_AUTH_TOKEN: ${{ inputs.environment == 'staging' && secrets.SENTRY_AUTH_TOKEN || '' }}
         run: |
           sentry_args=()
-          if [ "$TARGET_ENVIRONMENT" = production ]; then
+          if [ "$TARGET_ENVIRONMENT" = staging ]; then
             sentry_args=(
               --secret "id=sentry_auth_token,env=SENTRY_AUTH_TOKEN"
               --build-arg "SENTRY_ORG=$SENTRY_ORG"
@@ -171,15 +171,15 @@ jobs:
             --platform linux/amd64 \
             --target runtime \
             "${sentry_args[@]}" \
-            --build-arg "VITE_SCOOPS_SERVER_APP_URL=$VITE_SCOOPS_SERVER_APP_URL" \
-            --build-arg "VITE_SCOOPS_SERVER_API_PREFIX=$VITE_SCOOPS_SERVER_API_PREFIX" \
-            --build-arg "VITE_SCOOPS_WEB_APP_MODE=$VITE_SCOOPS_WEB_APP_MODE" \
+            --build-arg "VITE_BALCATO_SERVER_APP_URL=$VITE_BALCATO_SERVER_APP_URL" \
+            --build-arg "VITE_BALCATO_SERVER_API_PREFIX=$VITE_BALCATO_SERVER_API_PREFIX" \
+            --build-arg "VITE_BALCATO_WEB_APP_MODE=$VITE_BALCATO_WEB_APP_MODE" \
             --build-arg "VITE_SENTRY_DSN=$VITE_SENTRY_DSN" \
-            --build-arg "VITE_SCOOPS_RELEASE_SHA=$VITE_SCOOPS_RELEASE_SHA" \
+            --build-arg "VITE_BALCATO_RELEASE_SHA=$VITE_BALCATO_RELEASE_SHA" \
             --build-arg "VITE_POSTHOG_ENABLED=$VITE_POSTHOG_ENABLED" \
             --build-arg "VITE_POSTHOG_PROJECT_TOKEN=$VITE_POSTHOG_PROJECT_TOKEN" \
             --build-arg "VITE_POSTHOG_API_HOST=$VITE_POSTHOG_API_HOST" \
-            --build-arg "SCOOPS_SERVER_APP_URL=$SCOOPS_SERVER_APP_URL" \
+            --build-arg "BALCATO_SERVER_APP_URL=$BALCATO_SERVER_APP_URL" \
             --tag "$IMAGE_NAME:$IMAGE_TAG" \
             --file apps/web/Dockerfile \
             .

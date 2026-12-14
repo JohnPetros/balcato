@@ -1,7 +1,7 @@
 import type {
   ProductAccompanimentDetails,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
 import { useFormatQuantity } from '@/ui/shared/hooks/use-format-quantity'

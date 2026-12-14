@@ -1,16 +1,16 @@
-import { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+import { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 import {
   ProductStockSituation,
   ProductSortDirection,
   ProductSortField,
   type ProductCatalogPage,
-} from '@scoops/core/mrp/domain/structures'
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
-import type { ProductListParams } from '@scoops/core/mrp/domain/structures'
-import type { ProductCreate, ProductUpdate } from '@scoops/core/mrp/domain/structures'
-import type { ProductsRepository } from '@scoops/core/mrp/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
+import type { ProductListParams } from '@balcato/core/mrp/domain/structures'
+import type { ProductCreate, ProductUpdate } from '@balcato/core/mrp/domain/structures'
+import type { ProductsRepository } from '@balcato/core/mrp/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import {
   and,
   arrayContains,

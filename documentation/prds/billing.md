@@ -3,35 +3,35 @@
 ## 1. Executive Summary
 
 Billing gives Managers of independent ice cream and açaí shops a transparent,
-self-service way to try, subscribe to and manage Scoops. It owns the
+self-service way to try, subscribe to and manage Balcato. It owns the
 establishment's commercial lifecycle, integrates recurring charges with Asaas,
 issues tax documents, and applies commercial blocking or reactivation from the
 confirmed subscription state.
 
-Billing covers only what an establishment pays to use Scoops: the monthly plan
+Billing covers only what an establishment pays to use Balcato: the monthly plan
 fee, the prorated difference of a plan upgrade and the invoice overage of
-`Scoops Fiscal`. Payments made by an establishment's customers, POS payment
+`Balcato Fiscal`. Payments made by an establishment's customers, POS payment
 methods, cash operations, sales reconciliation and the issuance of tax documents
 for customer orders remain outside this module; the Tax module owns that issuance, and
-Billing only sells, enables and meters it through the `Scoops Fiscal` plan.
+Billing only sells, enables and meters it through the `Balcato Fiscal` plan.
 
 ### Confirmed commercial offer
 
-| | `Scoops Completo` | `Scoops Fiscal` |
+| | `Balcato Completo` | `Balcato Fiscal` |
 |---|---|---|
 | **Price** | R$99.90 per month, taxes included | R$199.90 per month, taxes included |
-| **Scope** | All Scoops features | All `Scoops Completo` features plus NFC-e issuance for the establishment's own sales, counter and remote |
+| **Scope** | All Balcato features | All `Balcato Completo` features plus NFC-e issuance for the establishment's own sales, counter and remote |
 | **Invoice quota** | Not applicable | 1,000 issued invoices per billing cycle |
 | **Beyond the quota** | Not applicable | R$0.10 per additional issued invoice, charged after the cycle closes |
 
 - **Frequency:** exclusively monthly.
 - **Limits:** unlimited users, products, orders and movements in both plans.
 - **Additional fees:** no implementation, membership, cancellation, user or
-  payment-method fees; the `Scoops Fiscal` invoice overage is the only
+  payment-method fees; the `Balcato Fiscal` invoice overage is the only
   usage-based charge.
-- **Trial:** 14 days free with all `Scoops Completo` features, without advance
-  payment; invoicing requires a paid `Scoops Fiscal` subscription.
-- **Availability:** `Scoops Fiscal` is sold only after Tax invoicing is
+- **Trial:** 14 days free with all `Balcato Completo` features, without advance
+  payment; invoicing requires a paid `Balcato Fiscal` subscription.
+- **Availability:** `Balcato Fiscal` is sold only after Tax invoicing is
   available; until then it is shown as `Coming soon` with an early-access
   request (PRQ-21).
 - **Payment methods:** credit card and Pix Automatic.
@@ -41,12 +41,12 @@ Billing only sells, enables and meters it through the `Scoops Fiscal` plan.
 
 ## 2. Problem and Opportunity
 
-Without an authoritative subscription capability, Scoops cannot reliably
+Without an authoritative subscription capability, Balcato cannot reliably
 determine whether an establishment may use operational modules. Managers also
 lack a clear way to subscribe, update payment details, review charges, obtain
 tax documents, cancel or recover access after a payment failure.
 
-The opportunity is to convert establishments that try Scoops into paying
+The opportunity is to convert establishments that try Balcato into paying
 subscribers through a predictable, self-service offer: a trial without a
 payment method, an unlimited monthly plan, recurring card or Automatic Pix
 payments, a seven-day recovery period after payment failure, and reactivation
@@ -54,12 +54,12 @@ without immediate loss of operational data.
 
 Establishments that must issue NFC-e for their own sales also need tax
 invoicing, which carries a per-invoice provider cost. A second plan,
-`Scoops Fiscal`, lets those establishments add invoicing without raising the
+`Balcato Fiscal`, lets those establishments add invoicing without raising the
 price for establishments that do not need it, while the invoice quota and
 overage keep the plan sustainable at any sales volume.
 
 The Brazilian market combines limited free versions, temporary trials,
-feature-tiered plans and assisted contracting. Scoops is differentiated by a
+feature-tiered plans and assisted contracting. Balcato is differentiated by a
 simple subscription to a vertical product rather than the breadth and pricing
 complexity of a general-purpose ERP.
 
@@ -69,7 +69,7 @@ complexity of a general-purpose ERP.
 |---|---|---|---|---|---|
 | [Consumer](https://www.consumer.com.br/) | Restaurants, bars, snack bars, coffee shops and ice cream shops | Restaurant operations with a free entry point | POS, orders, stock, tables, reports, tax, delivery and integrations | The official page reports a free version up to 200 orders/month; the [official store](https://loja.consumer.com.br/) reports the Essential plan at R$59.90/month | Free access ends based on order volume; modules and features vary between plans |
 | [Kyte](https://www.kyte.com.br/planos) | Small merchants and sales teams | Simple management by phone and computer | POS, inventory, catalog, orders, reports, users and plan-dependent AI | The official page reports a free plan and paid plans at R$49.90, R$69.90 and R$99.90 per month | Users, platforms and features vary by tier |
-| [Saipos](https://saipos.com/sistema/sorveteria) | Ice cream shops and food establishments | Centralized operations, inventory, finance, tax and delivery | POS, scales, stock, recipes, reports, tax and integrations | The official ice-cream-shop page reports plans starting at R$219.90/month and a seven-day free trial | Demo-driven contracting and a broader operating scope than Scoops' initial scope |
+| [Saipos](https://saipos.com/sistema/sorveteria) | Ice cream shops and food establishments | Centralized operations, inventory, finance, tax and delivery | POS, scales, stock, recipes, reports, tax and integrations | The official ice-cream-shop page reports plans starting at R$219.90/month and a seven-day free trial | Demo-driven contracting and a broader operating scope than Balcato' initial scope |
 | [Bling](https://www.bling.com.br/planos-e-precos) | Micro, small and medium multichannel companies | ERP integrating sales, inventory, tax, finance and logistics | ERP, POS, invoices, integrations, finance, reports and tiered limits | The [official communication](https://ajuda.bling.com.br/hc/pt-br/articles/30224184866583-Altera%C3%A7%C3%A3o-nos-planos-e-pre%C3%A7os-do-Bling-em-abril-de-2025) reports monthly plans starting at R$55 and an initial free trial | Plans vary by features, users, storage and imported orders |
 | Spreadsheets, reminders and manual billing | Small operations and software under validation | Low initial technical effort | Manual recording of due dates, payments and access | Variable | No reliable renewal, automatic reconciliation, auditing or consistent blocking |
 
@@ -83,12 +83,12 @@ cycle in its [April and May 2026 changelog](https://docs.abacatepay.com/pages/ch
 No unequivocal public documentation of Automatic Pix was identified for Appmax
 in the sources consulted.
 
-Source-based inference: the R$99.90 `Scoops Completo` price matches the top of
+Source-based inference: the R$99.90 `Balcato Completo` price matches the top of
 Kyte's published range and stays below Saipos' entry price in the comparison
 above, while vertical specialization in production, stock and sale of ice cream
 and açaí supports its value. An unlimited plan also reduces comparison effort
 and avoids incentives to share accounts or interrupt operations because of user
-or volume limits. At R$199.90, `Scoops Fiscal` stays below the R$219.90 starting
+or volume limits. At R$199.90, `Balcato Fiscal` stays below the R$219.90 starting
 price that Saipos publishes for ice cream shops, the competitor in the
 comparison whose features include tax issuance.
 
@@ -99,15 +99,15 @@ comparison whose features include tax issuance.
 ### Primary audience
 
 Managers of independent ice cream and açaí shops who need to experiment,
-contract and maintain the organization's access to Scoops without depending on customer service
+contract and maintain the organization's access to Balcato without depending on customer service
 commercial.
 
 ### Secondary audiences
 
 - Financial or accounting managers who receive receipts and NFS-e in one
-  billing email, without necessarily having access to Scoops.
+  billing email, without necessarily having access to Balcato.
 - Individual or legal entity subscribers responsible for payment.
-- Scoops administrative team, which monitors charges and exceptions for
+- Balcato administrative team, which monitors charges and exceptions for
   Asaas dashboard and technical alerts.
 
 ### Non-audience
@@ -116,7 +116,7 @@ commercial.
   charges or tax data.
 - Chains that need to hire several ice cream shops under a single contract.
 - Customers requiring an annual plan, negotiated price, add-ons, or
-  consumption-based billing other than the `Scoops Fiscal` invoice overage.
+  consumption-based billing other than the `Balcato Fiscal` invoice overage.
 - Customers looking to process payments for POS sales in Billing.
 
 ### Context of use
@@ -129,8 +129,8 @@ commercial.
   chargeback.
 - Consultation of charges, receipts and NFS-e.
 - Cancellation, withdrawal from cancellation, refund or reactivation.
-- Upgrade to `Scoops Fiscal` when the establishment must issue invoices, or
-  downgrade to `Scoops Completo` when it no longer needs them.
+- Upgrade to `Balcato Fiscal` when the establishment must issue invoices, or
+  downgrade to `Balcato Completo` when it no longer needs them.
 - Monitoring the cycle's invoice usage and expected overage.
 - Future operational retention and disposal after the retention period; no
   customer-facing deletion action is available in the current product.
@@ -150,7 +150,7 @@ commercial.
 ### Jobs to Be Done
 
 - When I create my ice cream shop, I want to test all the features without informing
-  a payment method, to evaluate Scoops without the risk of collection.
+  a payment method, to evaluate Balcato without the risk of collection.
 - When I see value during trial, I want to subscribe immediately, so
   turn the ice cream shop into a paying customer.
 - When a charge fails, I want to know the reason and regularize the payment,
@@ -165,7 +165,7 @@ commercial.
   data, to resume operation without re-registration.
 - When my ice cream shop must issue NFC-e for its sales, I want to upgrade to a
   plan that includes invoicing without waiting for the next renewal, so that I
-  can document sales inside Scoops right away.
+  can document sales inside Balcato right away.
 - When my sales grow during a cycle, I want to see how many invoices I have used
   and what overage to expect, so that the next charge does not surprise me.
 
@@ -193,9 +193,9 @@ Success is measured by:
 - monthly recurring revenue and voluntary and involuntary churn;
 - renewal-failure rate and recovery rate during the seven-day tolerance period;
 - reactivation rate and use of card compared with Automatic Pix;
-- share of paying establishments on `Scoops Fiscal`, and upgrade and downgrade
+- share of paying establishments on `Balcato Fiscal`, and upgrade and downgrade
   rates between plans;
-- share of `Scoops Fiscal` establishments exceeding the invoice quota, and
+- share of `Balcato Fiscal` establishments exceeding the invoice quota, and
   invoice-overage revenue;
 - reconciliation of financial metrics with confirmed charges rather than only
   interface events.
@@ -207,8 +207,8 @@ Success is measured by:
 ### PRQ-01 — Commercial Plan and Offer
 
 **Outcome:** Establishments can subscribe to one of two transparent monthly
-plans with uniform prices: `Scoops Completo` with the complete product scope, or
-`Scoops Fiscal` with the same scope plus invoicing for the establishment's own
+plans with uniform prices: `Balcato Completo` with the complete product scope, or
+`Balcato Fiscal` with the same scope plus invoicing for the establishment's own
 sales.
 
 **Actors:** Manager
@@ -221,30 +221,30 @@ overage price to PRQ-02, PRQ-03, PRQ-04, PRQ-17, PRQ-19, PRQ-20 and PRQ-21
 
 #### Capabilities
 
-- **Plans:** the offer must contain exactly two plans, `Scoops Completo` and
-  `Scoops Fiscal`.
-- **`Scoops Completo` price:** the monthly fee must be R$99.90, taxes included.
-- **`Scoops Fiscal` price:** the monthly fee must be R$199.90, taxes included.
+- **Plans:** the offer must contain exactly two plans, `Balcato Completo` and
+  `Balcato Fiscal`.
+- **`Balcato Completo` price:** the monthly fee must be R$99.90, taxes included.
+- **`Balcato Fiscal` price:** the monthly fee must be R$199.90, taxes included.
 - **Frequency:** the charge must be monthly and there must be no contracting
   annual at MVP.
-- **`Scoops Completo` scope:** the plan must release all Scoops modules and
+- **`Balcato Completo` scope:** the plan must release all Balcato modules and
   functionalities except invoice issuance for the establishment's sales.
-- **`Scoops Fiscal` scope:** the plan must release everything in
-  `Scoops Completo` plus NFC-e issuance for the establishment's own sales,
+- **`Balcato Fiscal` scope:** the plan must release everything in
+  `Balcato Completo` plus NFC-e issuance for the establishment's own sales,
   counter and remote, as defined by Tax.
-- **Invoice quota:** `Scoops Fiscal` must include 1,000 issued invoices per
+- **Invoice quota:** `Balcato Fiscal` must include 1,000 issued invoices per
   billing cycle, counted and charged as defined in PRQ-20.
 - **Overage price:** each issued invoice beyond the quota must cost R$0.10.
 - **Commercial limits:** users, products, orders and movements must not
   have commercial limits in either plan.
 - **Uniform price:** CPF and CNPJ must pay the same amount for the same plan.
 - **Fees:** there should be no additional fees for implementation, membership,
-  cancellation, user or payment method; the `Scoops Fiscal` invoice overage is
+  cancellation, user or payment method; the `Balcato Fiscal` invoice overage is
   the only usage-based charge.
-- **Availability:** until Tax invoice issuance is available, `Scoops Fiscal`
+- **Availability:** until Tax invoice issuance is available, `Balcato Fiscal`
   must be shown as `Coming soon` with its planned price, quota and overage, must
   not be sold or upgraded to, and offers only the early-access request of
-  PRQ-21; `Scoops Completo` remains the only plan that can be purchased.
+  PRQ-21; `Balcato Completo` remains the only plan that can be purchased.
 - **Adjustment:** a new price must be communicated at least 30 days after
   in advance and only applied to a renewal after that period.
 - **Dependency:** functional permissions of each module continue to be
@@ -257,7 +257,7 @@ overage price to PRQ-02, PRQ-03, PRQ-04, PRQ-17, PRQ-19, PRQ-20 and PRQ-21
   absence of other fees, in one side-by-side comparison of at most two plans.
 - **Feedback:** any adjustment must show current value, new value and date of
   validity.
-- **Coming soon:** while `Scoops Fiscal` is unavailable, present it with a
+- **Coming soon:** while `Balcato Fiscal` is unavailable, present it with a
   `Coming soon` label and `Request early access`, never with `Subscribe` or any
   checkout action.
 - **Action blocked:** does not present annual selection, add-ons or customization of
@@ -271,7 +271,7 @@ overage price to PRQ-02, PRQ-03, PRQ-04, PRQ-17, PRQ-19, PRQ-20 and PRQ-21
 ### PRQ-02 — Free Trial
 
 **Outcome:** A newly activated establishment can experience all
-`Scoops Completo` features for 14 days without providing a payment method.
+`Balcato Completo` features for 14 days without providing a payment method.
 
 **Actors:** Manager, System
 
@@ -286,10 +286,10 @@ PRQ-12 and PRQ-18
 - **Start:** the test must begin when the confirmation jointly activates the
   ice cream shop and its first Manager.
 - **Duration:** the test must last 14 calendar days.
-- **Access:** all modules, features and limits of `Scoops Completo` must
+- **Access:** all modules, features and limits of `Balcato Completo` must
   be available.
 - **No invoicing:** invoice issuance must not be available during the trial;
-  it requires a paid `Scoops Fiscal` subscription.
+  it requires a paid `Balcato Fiscal` subscription.
 - **No payment:** card and Pix should not be required to start the test.
 - **Eligibility:** each ice cream shop and first Manager email must receive
   just a test.
@@ -338,10 +338,10 @@ and PRQ-11
 - **Mandatory data:** name or company name, CPF or CNPJ, email address
   billing, telephone number and full address.
 - **Financial email:** may be different from Managers' emails and should not be
-  create access to Scoops.
+  create access to Balcato.
 - **Validation:** CPF or CNPJ, email, telephone and address must follow the
   formats accepted by Asaas and tax issuance.
-- **Synchronization:** Scoops must save a synchronized copy of the data
+- **Synchronization:** Balcato must save a synchronized copy of the data
   required for display, reconciliation and NFS-e.
 - **Change:** any Manager can update the data; changes must be valid
   only for future charges and invoices.
@@ -384,9 +384,9 @@ PRQ-13 and PRQ-19
 #### Capabilities
 
 - **Plan selection:** the Manager must choose one offered plan before checkout;
-  when only `Scoops Completo` is offered, it is the plan purchased.
+  when only `Balcato Completo` is offered, it is the plan purchased.
 - **Provider:** Asaas must be the sole provider of the MVP.
-- **Checkout:** Scoops must create a hosted session and redirect the
+- **Checkout:** Balcato must create a hosted session and redirect the
   manager to complete the payment.
 - **Card:** renewal must automatically charge the tokenized card for
   Asaas.
@@ -395,11 +395,11 @@ PRQ-13 and PRQ-19
   subscription whose authorization was cancelled, revoked at the bank or expired
   (PRQ-07, PRQ-08).
 - **First charge:** contracting during the test must immediately charge the
-  monthly price of the selected plan: R$99.90 for `Scoops Completo` or R$199.90
-  for `Scoops Fiscal`.
+  monthly price of the selected plan: R$99.90 for `Balcato Completo` or R$199.90
+  for `Balcato Fiscal`.
 - **Activation:** only received and validated financial confirmation should activate
   the plan; the return URL is not proof of payment.
-- **Security:** Scoops must not receive or store complete numbers,
+- **Security:** Balcato must not receive or store complete numbers,
   security code or banking credentials.
 - **Reference:** checkout, customer, subscription and billing on Asaas must use
   references correlatable to the ice cream shop.
@@ -453,7 +453,7 @@ PRQ-19 and PRQ-21
 | `Disposed` | Operational data removed by the future operational lifecycle | None |
 
 - **Source of financial truth:** events and queries authenticated to Asaas
-  determine payments; Scoops determines access from the state
+  determine payments; Balcato determines access from the state
   reconciled.
 - **Authorization:** Billing-controlled protected routes and operations must validate subscription
   state server-side, without depending only on the interface. Analytics Dashboard requests are
@@ -470,9 +470,9 @@ PRQ-19 and PRQ-21
 - **Reactivation:** payment confirmed during the 90 days must restore
   automatically full access without changing data.
 - **Invoicing entitlement:** Tax invoice issuance must be available only while
-  the current plan is `Scoops Fiscal` and operational access is full.
-- **Pending tax obligations:** when a `Scoops Fiscal` subscription becomes
-  blocked or leaves `Scoops Fiscal`, new invoices must stop, but invoices already
+  the current plan is `Balcato Fiscal` and operational access is full.
+- **Pending tax obligations:** when a `Balcato Fiscal` subscription becomes
+  blocked or leaves `Balcato Fiscal`, new invoices must stop, but invoices already
   issued in offline contingency must still be transmitted, and Managers must
   still be able to view and cancel issued invoices within the legal deadlines.
 
@@ -662,7 +662,7 @@ PRQ-11, PRQ-12, PRQ-13 and PRQ-18
 - **Access:** confirmation of refund must immediately block modules
   operational and initiate 90-day retention.
 - **New test:** resubscribing after reimbursement should not grant a new test.
-- **`Scoops Fiscal`:** the first `Scoops Fiscal` monthly payment follows the
+- **`Balcato Fiscal`:** the first `Balcato Fiscal` monthly payment follows the
   same full refund rule; invoices issued before the refund remain valid tax
   documents and are not charged.
 - **Renewals:** do not have a proportional refund, except for undue charges or
@@ -760,7 +760,7 @@ and PRQ-14
 - **Failure:** a fiscal unavailability should not block or suspend a
   paid subscription.
 - **Pending status:** log failure, automatically retry and alert
-  administrative operation of Scoops.
+  administrative operation of Balcato.
 - **Idempotence:** a charge cannot generate duplicate invoices due to repetition of
   event.
 - **Correction:** new registration data is only valid for future invoices;
@@ -768,7 +768,7 @@ and PRQ-14
 - **Refund:** cancel or adjust the invoice as permitted by the authority
   municipal.
 - **Dependency:** municipality, certificate, service code, rate and regime
-  Scoops tax must be configured and approved outside the Scoops interface.
+  Balcato tax must be configured and approved outside the Balcato interface.
   customer.
 
 #### Experience
@@ -813,7 +813,7 @@ state; PRQ-20 — invoice-quota milestones and overage charges
 - **Plan change:** notify all active Managers when an upgrade is confirmed, a
   downgrade is scheduled and a scheduled downgrade takes effect.
 - **Invoice quota:** notify all active Managers, in the product and by email,
-  when a `Scoops Fiscal` cycle reaches 80% and 100% of its quota, once per
+  when a `Balcato Fiscal` cycle reaches 80% and 100% of its quota, once per
   milestone per cycle.
 - **Automatic exclusion:** notify 30, 7 and 1 day in advance.
 - **Adjustment:** notify at least 30 days before it comes into effect.
@@ -899,7 +899,7 @@ PRQ-05, PRQ-12 and PRQ-14
 **Outcome:** Future operational disposal removes eligible operational data
 while preserving only the segregated tax minimum required by legal obligation.
 
-**Actors:** System, authorized Scoops accounting or legal staff
+**Actors:** System, authorized Balcato accounting or legal staff
 
 **Consumes:** PRQ-11 — NFS-e and fiscal facts; Tax PRQ-09 — NFC-e XML files;
 PRQ-13 — completed operational
@@ -921,7 +921,7 @@ disposal
   can reactivate the ice cream shop.
 - **Purpose:** use only for tax, accounting, legal and
   defense of rights; commercial or marketing use is prohibited.
-- **Access:** limit to authorized Scoops accounting or legal operation and
+- **Access:** limit to authorized Balcato accounting or legal operation and
   register queries. That staff delivers an establishment's NFC-e XML files on
   request of the establishment or its accountant, after verifying the request
   through the support channel.
@@ -939,7 +939,7 @@ disposal
   retained tax records.
 - **Empty state:** not applicable.
 - **Action blocked:** no excluded user can access the tax file via
-  Scoops.
+  Balcato.
 - **Responsiveness:** the legal explanation must remain legible on screens
   small.
 - **Accessibility:** any future legal-retention notice must use direct language
@@ -968,7 +968,7 @@ PRQ-13, PRQ-19, PRQ-20 and PRQ-21
   charges, documents or actions.
 - **Audit:** register subscription, acceptance, registration change, change of
   payment, upgrade, scheduled and cancelled downgrade, cancellation, resumption,
-  reactivation, refund request and `Scoops Fiscal` early-access request.
+  reactivation, refund request and `Balcato Fiscal` early-access request.
 - **Details:** preserve action, responsible, moment, previous state, new
   status and relevant technical identifiers.
 - **Automatic events:** also record renewal, failure, blocking, deletion
@@ -1018,7 +1018,7 @@ reconciliation capabilities
 - **Pending operations:** checkout, change, cancellation or refund without
   confirmation must remain pending, never assumed to be completed.
 - **Alerts:** persistent failures, discrepancies, pending tax issuance and
-  prevented deletion should alert Scoops operation.
+  prevented deletion should alert Balcato operation.
 - **Secrets:** Asaas credentials must remain outside the client, with
   rotation and minimal access.
 - **Environments:** use separate accounts and keys for Sandbox and production.
@@ -1064,8 +1064,8 @@ request state
   sidebar and be available only to Managers.
 - **Sections:** present summary of the plan, current status, next charge, form
   payment details, billing data, plan change, invoice usage for
-  `Scoops Fiscal`, history and cancellation as per the state; while
-  `Scoops Fiscal` is unavailable, the `Coming soon` card with its early-access
+  `Balcato Fiscal`, history and cancellation as per the state; while
+  `Balcato Fiscal` is unavailable, the `Coming soon` card with its early-access
   request state (PRQ-21).
 - **Contextual actions:** only display actions valid for the current state.
 - **Block:** Subscription and My Account must remain accessible when other modules are blocked.
@@ -1076,7 +1076,7 @@ request state
 
 #### Experience
 
-- **Interface:** follow the Scoops design system, with protagonist numbers,
+- **Interface:** follow the Balcato design system, with protagonist numbers,
   neutral surfaces, purple in primary actions and semantic colors for states.
 - **Feedback:** offer loading status, success, error, processing,
   void and blocking in each async section.
@@ -1093,7 +1093,7 @@ request state
 
 ### PRQ-18 — Metrics and Instrumentation
 
-**Outcome:** Scoops can evaluate trial conversion, subscription revenue,
+**Outcome:** Balcato can evaluate trial conversion, subscription revenue,
 payment recovery and retention from privacy-safe, financially reconciled
 Billing metrics.
 
@@ -1112,13 +1112,13 @@ PRQ-08, PRQ-09, PRQ-13, PRQ-19, PRQ-20 and PRQ-21
   abandoned checkout, payment confirmed, payment failed, subscription
   canceled, undone cancellation, blocking, reactivation, refund, upgrade,
   downgrade scheduled, downgrade effective, quota milestone reached, overage
-  charged, `Scoops Fiscal` early access requested and deletion.
+  charged, `Balcato Fiscal` early access requested and deletion.
 - **Secondary metrics:** MRR, conversion during trial, time to subscribe,
   renewal failure, recovery on tolerance, voluntary churn, churn
   involuntary, use of card versus Pix, share of paying establishments on
-  `Scoops Fiscal`, upgrade and downgrade rates, share of `Scoops Fiscal`
+  `Balcato Fiscal`, upgrade and downgrade rates, share of `Balcato Fiscal`
   establishments exceeding the quota and invoice-overage revenue.
-- **Demand validation:** while `Scoops Fiscal` is unavailable, measure the
+- **Demand validation:** while `Balcato Fiscal` is unavailable, measure the
   share of establishments that request early access, by subscription state and
   by request answers; the success target is set before the request is released.
 - **Privacy:** analytical events must not contain full CPF/CNPJ, email,
@@ -1132,9 +1132,9 @@ PRQ-08, PRQ-09, PRQ-13, PRQ-19, PRQ-20 and PRQ-21
 
 ### PRQ-19 — Plan Change
 
-**Outcome:** Any Manager can upgrade an active subscription to `Scoops Fiscal`
+**Outcome:** Any Manager can upgrade an active subscription to `Balcato Fiscal`
 immediately, paying only the prorated difference, or downgrade to
-`Scoops Completo` at the end of the paid period, without changing the renewal
+`Balcato Completo` at the end of the paid period, without changing the renewal
 date.
 
 **Actors:** Manager, System, Asaas
@@ -1155,7 +1155,7 @@ PRQ-18 and PRQ-20
   `Active`; during the trial the plan is chosen at checkout, and a subscription
   `In tolerance`, `Scheduled cancellation`, `Blocked` or later must be
   regularized first.
-- **Availability:** an upgrade is allowed only while `Scoops Fiscal` is offered
+- **Availability:** an upgrade is allowed only while `Balcato Fiscal` is offered
   under PRQ-01.
 - **Upgrade effect:** an upgrade must take effect as soon as the
   upgrade-difference payment is confirmed; invoicing becomes available from
@@ -1163,21 +1163,21 @@ PRQ-18 and PRQ-20
 - **Upgrade charge:** the upgrade must charge the price difference between the
   plans multiplied by the fraction of the current cycle that remains, as one
   separate charge; the renewal date must not change and the next renewal must
-  charge the `Scoops Fiscal` price.
+  charge the `Balcato Fiscal` price.
 - **Upgrade quota:** the remaining partial cycle must include the invoice quota
   multiplied by the same remaining fraction used for the charge.
 - **Upgrade failure:** a pending or rejected upgrade charge must keep
-  `Scoops Completo` unchanged and must not start invoicing.
+  `Balcato Completo` unchanged and must not start invoicing.
 - **Downgrade effect:** a downgrade must be scheduled for the end of the current
   paid period; invoicing and the quota remain available until then, and the
-  next renewal must charge the `Scoops Completo` price.
+  next renewal must charge the `Balcato Completo` price.
 - **No refund or credit:** a downgrade must not refund or credit the remaining
-  `Scoops Fiscal` period.
+  `Balcato Fiscal` period.
 - **Downgrade withdrawal:** before the end of the period, a Manager can cancel
   the scheduled downgrade without any charge.
 - **Final overage:** a downgrade or cancellation must not waive the overage of
-  the last `Scoops Fiscal` cycle, which is charged under PRQ-20.
-- **Pending tax obligations:** leaving `Scoops Fiscal` follows the pending tax
+  the last `Balcato Fiscal` cycle, which is charged under PRQ-20.
+- **Pending tax obligations:** leaving `Balcato Fiscal` follows the pending tax
   obligation rule of PRQ-05.
 - **Provider confirmation:** a plan change must not be shown as completed before
   Asaas confirms the corresponding subscription or charge change.
@@ -1190,7 +1190,7 @@ PRQ-18 and PRQ-20
 - **Feedback:** differentiate upgrade pending, upgrade confirmed, upgrade
   rejected, downgrade scheduled and downgrade cancelled; a scheduled downgrade
   shows its effective date.
-- **Empty state:** while `Scoops Fiscal` is unavailable, do not show a plan
+- **Empty state:** while `Balcato Fiscal` is unavailable, do not show a plan
   change action.
 - **Action blocked:** prevent parallel plan changes while one is pending, and
   explain why a change is unavailable outside `Active`.
@@ -1201,9 +1201,9 @@ PRQ-18 and PRQ-20
 
 ---
 
-### PRQ-20 — `Scoops Fiscal` Invoice Quota and Overage
+### PRQ-20 — `Balcato Fiscal` Invoice Quota and Overage
 
-**Outcome:** A `Scoops Fiscal` establishment can follow its cycle's invoice
+**Outcome:** A `Balcato Fiscal` establishment can follow its cycle's invoice
 usage and pays only for invoices beyond the included quota, so invoicing stays
 sustainable and predictable at any sales volume.
 
@@ -1234,7 +1234,7 @@ PRQ-17 and PRQ-18
 - **Failure:** an unpaid overage charge must follow the tolerance and blocking
   rules of PRQ-06.
 - **Last cycle:** a downgrade, cancellation or block must not waive the overage
-  of the last `Scoops Fiscal` cycle.
+  of the last `Balcato Fiscal` cycle.
 - **Idempotence:** repeated invoice facts must not be counted twice, and a cycle
   must not generate more than one overage charge.
 - **Dependency:** Tax defines which orders receive an NFC-e, reports each one
@@ -1243,7 +1243,7 @@ PRQ-17 and PRQ-18
 
 #### Experience
 
-- **Interface:** for `Scoops Fiscal`, the Subscription screen must show the
+- **Interface:** for `Balcato Fiscal`, the Subscription screen must show the
   cycle's invoices issued, the included quota, the invoices beyond it and the
   estimated overage so far.
 - **Feedback:** the estimated overage must state that the final amount is
@@ -1259,16 +1259,16 @@ PRQ-17 and PRQ-18
 
 ---
 
-### PRQ-21 — `Scoops Fiscal` Early-Access Request
+### PRQ-21 — `Balcato Fiscal` Early-Access Request
 
-**Outcome:** Before invoicing exists, a Manager can tell Scoops that the
-establishment wants `Scoops Fiscal`, and Scoops records each request and alerts
+**Outcome:** Before invoicing exists, a Manager can tell Balcato that the
+establishment wants `Balcato Fiscal`, and Balcato records each request and alerts
 its team by email, so demand is validated before Tax is built.
 
 **Actors:** Manager, System
 
 **Consumes:** Identity — Manager profile and establishment; PRQ-01 — commercial
-offer and `Scoops Fiscal` availability; PRQ-05 — commercial-access state;
+offer and `Balcato Fiscal` availability; PRQ-05 — commercial-access state;
 Communication — team alert email delivery
 
 **Provides:** Authoritative early-access requests to PRQ-15, PRQ-17 and PRQ-18,
@@ -1276,7 +1276,7 @@ and the team-alert fact to Communication
 
 #### Capabilities
 
-- **Availability:** the request exists only while `Scoops Fiscal` is shown as
+- **Availability:** the request exists only while `Balcato Fiscal` is shown as
   `Coming soon` under PRQ-01.
 - **Where:** plan selection before checkout, during the trial and while
   blocked, and the Subscription page of a paying subscription.
@@ -1293,9 +1293,9 @@ and the team-alert fact to Communication
   second attempt by any Manager shows the existing request with its date and
   sender instead of creating another.
 - **No commercial effect:** sending a request never changes the plan, starts a
-  charge, reserves a price or grants invoicing. The `Scoops Fiscal` price is
+  charge, reserves a price or grants invoicing. The `Balcato Fiscal` price is
   shown as planned and may change before launch.
-- **Team alert:** every new request sends one email to a Scoops team address set
+- **Team alert:** every new request sends one email to a Balcato team address set
   in configuration, with the establishment name, the Manager's name and email,
   the answers and the commercial-access state. The request is saved only when
   its alert has been initiated (Communication PRQ-08); delivery is then retried
@@ -1303,12 +1303,12 @@ and the team-alert fact to Communication
   alert.
 - **Privacy:** the phone number is used only to contact the establishment about
   this request; it is never used for marketing or shown to other users.
-- **Launch:** when `Scoops Fiscal` becomes available, open requests are kept for
+- **Launch:** when `Balcato Fiscal` becomes available, open requests are kept for
   follow-up and the regular offer replaces the `Coming soon` card.
 
 #### Experience
 
-- **Interface:** the `Scoops Fiscal` card shows a `Coming soon` badge, the
+- **Interface:** the `Balcato Fiscal` card shows a `Coming soon` badge, the
   planned price, the included features, the quota and the overage, and
   `Request early access`.
 - **Dialog:** a short form states that it is a request, not a purchase, and
@@ -1474,7 +1474,7 @@ flowchart LR
 
 1. The first Manager confirms the account created during onboarding.
 2. The system activates the ice cream shop and starts a 14-day trial with all
-   `Scoops Completo` features.
+   `Balcato Completo` features.
 3. Billing records the eligibility used for the ice cream shop and email.
 4. The Manager accesses all modules without providing a payment method.
 5. In the last seven days, the system displays the deadline banner.
@@ -1483,9 +1483,9 @@ flowchart LR
 ### Journey B — Subscribe during trial
 
 1. The Manager selects `Subscribe Now`.
-2. The system presents the offered plans and their conditions: `Scoops Completo`
-   at R$99.90/month and `Scoops Fiscal` at R$199.90/month with 1,000 invoices
-   per cycle; until Tax invoicing is available, `Scoops Fiscal` is `Coming soon`
+2. The system presents the offered plans and their conditions: `Balcato Completo`
+   at R$99.90/month and `Balcato Fiscal` at R$199.90/month with 1,000 invoices
+   per cycle; until Tax invoicing is available, `Balcato Fiscal` is `Coming soon`
    and offers only `Request early access` (Journey Q).
 3. The Manager selects a plan, provides billing data and accepts current
    documents.
@@ -1494,13 +1494,13 @@ flowchart LR
 6. Asaas processes the first payment:
    - Success: the webhook confirms the payment, ends the test and starts the cycle
      monthly on the date of confirmation.
-   - Pending: Scoops keeps the test valid and shows `Processing payment`.
+   - Pending: Balcato keeps the test valid and shows `Processing payment`.
    - Failure or cancellation: the test remains until its original date.
 7. The system issues NFS-e and records the charge.
 
 ### Journey C — Subscribe after trial expiration
 
-1. The Manager enters Scoops blocked.
+1. The Manager enters Balcato blocked.
 2. The system allows Subscription, My Account and Logout; the Dashboard and the other
    operational modules remain blocked and no deletion action is shown to the customer.
 3. The Manager selects the plan and completes the checkout.
@@ -1512,7 +1512,7 @@ flowchart LR
 
 1. Asaas carries out the monthly billing on the scheduled date.
 2. Card or Automatic Pix confirms payment.
-3. The webhook reports the charge to Scoops.
+3. The webhook reports the charge to Balcato.
 4. The system processes the event once, extends the active period and records
    the history.
 5. The system issues NFS-e and sends the documents to the financial email.
@@ -1532,7 +1532,7 @@ flowchart LR
 ### Journey F — Change payment method
 
 1. The Manager opens Subscription and selects `Change payment method`.
-2. Scoops starts Asaas secure flow.
+2. Balcato starts Asaas secure flow.
 3. The Manager registers another card or authorizes Pix Automatic.
 4. Asaas confirms the change:
    - Regular subscription: the new payment method is valid on the next renewal.
@@ -1610,46 +1610,46 @@ flowchart LR
 ### Journey M — Asaas unavailability
 
 1. A query or financial operation fails due to external unavailability.
-2. Scoops preserves the last committed state of the subscription.
+2. Balcato preserves the last committed state of the subscription.
 3. An active ice cream shop remains active; a blocked one remains blocked.
 4. The requested action remains pending or fails safely without assuming
    success.
 5. The system reconciles the state when the provider comes back and applies the transition to
    up to 60 seconds after confirmation.
 
-### Journey N — Upgrade to Scoops Fiscal
+### Journey N — Upgrade to Balcato Fiscal
 
-1. A Manager of an `Active` `Scoops Completo` subscription selects
+1. A Manager of an `Active` `Balcato Completo` subscription selects
    `Change plan`.
-2. The system shows `Scoops Fiscal`, the amount due today for the rest of the
+2. The system shows `Balcato Fiscal`, the amount due today for the rest of the
    cycle, the prorated invoice quota and the unchanged renewal date.
 3. The Manager confirms.
 4. Asaas processes the upgrade-difference charge:
-   - Success: the plan becomes `Scoops Fiscal`, invoicing becomes available and
+   - Success: the plan becomes `Balcato Fiscal`, invoicing becomes available and
      the next renewal charges R$199.90.
-   - Pending: the plan remains `Scoops Completo` and the system shows the
+   - Pending: the plan remains `Balcato Completo` and the system shows the
      upgrade as pending.
-   - Failure: the plan remains `Scoops Completo` and the Manager can try again.
+   - Failure: the plan remains `Balcato Completo` and the Manager can try again.
 5. The system issues NFS-e for the difference and records the change in the
    audit.
 
-### Journey O — Downgrade to Scoops Completo
+### Journey O — Downgrade to Balcato Completo
 
-1. A Manager of an `Active` `Scoops Fiscal` subscription selects `Change plan`.
+1. A Manager of an `Active` `Balcato Fiscal` subscription selects `Change plan`.
 2. The system shows the end date of the paid period, explains that invoicing
    stops then without a refund, and that the last cycle's overage is still
    charged.
 3. The Manager confirms.
 4. The system schedules the downgrade and shows its effective date:
    - Before that date, the Manager can cancel the scheduled downgrade.
-   - On that date, the plan becomes `Scoops Completo`, new invoices stop and the
+   - On that date, the plan becomes `Balcato Completo`, new invoices stop and the
      renewal charges R$99.90.
 5. Pending contingency invoices are still transmitted, and Managers can still
    cancel issued invoices within the legal deadlines.
 
 ### Journey P — Exceed the invoice quota
 
-1. A `Scoops Fiscal` establishment issues invoices through Tax during a cycle.
+1. A `Balcato Fiscal` establishment issues invoices through Tax during a cycle.
 2. The Subscription screen shows invoices issued, the quota and the estimated
    overage.
 3. At 80% and 100% of the quota, all active Managers receive a notice in the
@@ -1660,14 +1660,14 @@ flowchart LR
    - Success: the charge appears in the history with its detail and NFS-e.
    - Failure: the subscription enters `In tolerance` and follows Journey E.
 
-### Journey Q — Request early access to Scoops Fiscal
+### Journey Q — Request early access to Balcato Fiscal
 
-1. While `Scoops Fiscal` is unavailable, a Manager opens plan selection or the
-   Subscription page and sees `Scoops Fiscal` marked `Coming soon`.
+1. While `Balcato Fiscal` is unavailable, a Manager opens plan selection or the
+   Subscription page and sees `Balcato Fiscal` marked `Coming soon`.
 2. The Manager selects `Request early access`.
 3. The Manager answers the questions and selects `Send request`:
    - Success: the request is saved, the card shows `Request sent on <date>`,
-     and the Scoops team receives the alert email.
+     and the Balcato team receives the alert email.
    - Already sent: the card shows the existing request's date and sender.
    - Failure: the answers are kept and the Manager can retry.
 4. The plan, charges and access stay unchanged.
@@ -1680,12 +1680,12 @@ flowchart LR
 - Payments made by ice cream shop customers at the POS.
 - Cash, change, bleeding, supply and sales reconciliation.
 - Issuing tax documents for the ice cream shop's orders or sales, which Tax
-  owns; Billing only sells, enables and meters it through `Scoops Fiscal`.
+  owns; Billing only sells, enables and meters it through `Balcato Fiscal`.
 - Permanent free plan.
 - More than two paid plans, or plans with custom quotas.
 - Invoice issuance during the trial.
 - Annual, semi-annual or loyalty subscription.
-- Charge per user, product, order, movement or storage; the `Scoops Fiscal`
+- Charge per user, product, order, movement or storage; the `Balcato Fiscal`
   invoice overage is the only usage-based charge.
 - Refunds or credits for a downgrade or for unused invoices.
 - Carrying unused invoices over to the next cycle.
@@ -1695,7 +1695,7 @@ flowchart LR
 - Monthly bill, debit, cash or manual Pix.
 - Payment in installments.
 - Export of operational data during lockdown.
-- Own financial backoffice at Scoops.
+- Own financial backoffice at Balcato.
 - Billing recovery via WhatsApp, SMS or call.
 - Multiple ice cream shops in a single subscription.
 - Corporate contracts, consolidated billing and commercial negotiation.
@@ -1709,17 +1709,17 @@ flowchart LR
   positioning and the impact of subscription revenue.
 - **Price of R$59.90:** replaced by the approved R$79.90 monthly offer; the
   14-day trial without a payment method remains unchanged.
-- **Single `Complete Scoops` plan at R$79.90:** replaced on 2026-11-28 by
-  `Scoops Completo` at R$99.90 and `Scoops Fiscal` at R$199.90, so invoicing can
+- **Single `Complete Balcato` plan at R$79.90:** replaced on 2026-11-28 by
+  `Balcato Completo` at R$99.90 and `Balcato Fiscal` at R$199.90, so invoicing can
   be sold without raising the price for establishments that do not need it.
   No subscriber existed under the previous offer.
 - **Multiple plans:** first dropped to reduce comparison, permissions and
   migrations in MVP; reversed to exactly two plans when invoicing was added.
-- **Invoicing in `Scoops Completo` at a flat price:** discarded because each
+- **Invoicing in `Balcato Completo` at a flat price:** discarded because each
   invoice has a provider cost that a flat price cannot cover for busy
   establishments.
 - **Fair-use invoice limit without overage:** discarded; overage applies from
-  the launch of `Scoops Fiscal`, with no transitional rule.
+  the launch of `Balcato Fiscal`, with no transitional rule.
 - **Hard stop at the invoice quota:** discarded because an establishment must
   be able to document every sale.
 - **Overage added to the next monthly charge:** replaced by a separate overage
@@ -1737,14 +1737,14 @@ flowchart LR
   the end of the paid period without refund.
 - **Invoicing during the trial:** discarded because invoices are real tax
   documents and require the establishment's certificate.
-- **Selling `Scoops Fiscal` before Tax invoicing exists:** discarded; the plan
+- **Selling `Balcato Fiscal` before Tax invoicing exists:** discarded; the plan
   is sold only once invoicing is available.
-- **Previous rule — not announcing `Scoops Fiscal` before Tax invoicing
+- **Previous rule — not announcing `Balcato Fiscal` before Tax invoicing
   exists:** replaced by a `Coming soon` card with an early-access request
   (PRQ-21), so demand is validated before Tax is built.
 - **A WhatsApp link to the founder's number as the request:** discarded because
   unsent messages cannot be measured and it exposes a personal number; requests
-  are recorded in Scoops and alert the team by email.
+  are recorded in Balcato and alert the team by email.
 - **A request disguised as a purchase:** discarded because a Manager must never
   believe they bought a plan that does not exist yet.
 - **Charging invoices issued before a first-payment refund:** discarded; the

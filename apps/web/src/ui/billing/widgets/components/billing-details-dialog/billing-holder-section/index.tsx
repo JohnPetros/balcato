@@ -1,4 +1,4 @@
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 
 import { BillingTextField } from '../billing-text-field'
 import { useBillingHolderSection } from './use-billing-holder-section'

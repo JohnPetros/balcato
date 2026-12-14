@@ -5,7 +5,7 @@ description: Rules for the standalone Communication-owned React Email package.
 # Email Package Rules
 
 These rules apply to `packages/email` and to imports from
-`@scoops/email/templates`. The package composes transactional email messages; it
+`@balcato/email/templates`. The package composes transactional email messages; it
 does not deliver them.
 
 ## Ownership and dependencies
@@ -39,7 +39,7 @@ packages/email/
   `templates/identity/`.
 - Export public templates, render helpers, and their props types from
   `templates/index.ts`.
-- Server consumers must import from `@scoops/email/templates`, never from an
+- Server consumers must import from `@balcato/email/templates`, never from an
   internal template file.
 
 ## Declaration and rendering conventions
@@ -82,8 +82,8 @@ packages/email/
 Before handing off changes to this package, run:
 
 ```bash
-pnpm --filter @scoops/email check:lint
-pnpm --filter @scoops/email check:types
+pnpm --filter @balcato/email check:lint
+pnpm --filter @balcato/email check:types
 ```
 
 When a template is consumed by Server jobs, also run the Server type check and

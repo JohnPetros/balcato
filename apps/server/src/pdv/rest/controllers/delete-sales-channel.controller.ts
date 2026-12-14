@@ -7,10 +7,10 @@ import {
   ParseUUIDPipe,
 } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { SalesChannelsRepository } from '@scoops/core/pdv/interfaces'
-import { DeleteSalesChannelUseCase } from '@scoops/core/pdv/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { SalesChannelsRepository } from '@balcato/core/pdv/interfaces'
+import { DeleteSalesChannelUseCase } from '@balcato/core/pdv/use-cases'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { PDV_REPOSITORIES } from '@/pdv/constants'

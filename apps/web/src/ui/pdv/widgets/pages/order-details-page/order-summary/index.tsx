@@ -1,5 +1,5 @@
-import { OrderStatus } from '@scoops/core/pdv/domain/structures'
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import { OrderStatus } from '@balcato/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import {
   Accordion,

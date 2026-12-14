@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 import { ScheduleModule } from '@nestjs/schedule'
-import { serverEnvSchema } from '@scoops/validation'
+import { serverEnvSchema } from '@balcato/validation'
 
 import { BillingModule } from '@/billing/billing.module'
 import {
@@ -28,7 +28,7 @@ import { RevalidateCombosForProductJob } from '@/pdv/messaging/inngest/jobs'
 import { SharedMessagingModule } from '@/shared/messaging/shared-messaging.module'
 import { AnalyticsModule } from '@/analytics/analytics.module'
 
-serverEnvSchema.shape.SCOOPS_SERVER_APP_MODE.parse(process.env.SCOOPS_SERVER_APP_MODE)
+serverEnvSchema.shape.BALCATO_SERVER_APP_MODE.parse(process.env.BALCATO_SERVER_APP_MODE)
 
 @Module({
   imports: [

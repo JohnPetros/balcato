@@ -1,4 +1,4 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { z } from 'zod'
 
 export const userProfileUpdatedEventSchema = z

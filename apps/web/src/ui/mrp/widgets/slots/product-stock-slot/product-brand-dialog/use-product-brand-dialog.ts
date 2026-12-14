@@ -3,8 +3,8 @@ import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 
-import type { ProductBrandStock, ProductUnit } from '@scoops/core/mrp/domain/structures'
-import { productBrandFormSchema } from '@scoops/validation'
+import type { ProductBrandStock, ProductUnit } from '@balcato/core/mrp/domain/structures'
+import { productBrandFormSchema } from '@balcato/validation'
 
 import { useRegisterProductBrandAction } from '@/ui/mrp/hooks/use-register-product-brand-action'
 import { useUpdateProductBrandAction } from '@/ui/mrp/hooks/use-update-product-brand-action'

@@ -1,5 +1,5 @@
-import { AppError } from '@scoops/core/shared/domain/errors'
-import type { EventsRepository, TelemetryProvider } from '@scoops/core/shared/interfaces'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import type { EventsRepository, TelemetryProvider } from '@balcato/core/shared/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 import { Cron } from '@nestjs/schedule'
 

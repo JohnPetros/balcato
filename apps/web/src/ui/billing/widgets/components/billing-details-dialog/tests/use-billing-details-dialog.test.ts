@@ -1,10 +1,13 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
-import { BillingHolderType, BrazilianState } from '@scoops/core/billing/domain/structures'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
+import {
+  BillingHolderType,
+  BrazilianState,
+} from '@balcato/core/billing/domain/structures'
 import {
   BadRequestError,
   ServiceUnavailableError,
-} from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/shared/domain/errors'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

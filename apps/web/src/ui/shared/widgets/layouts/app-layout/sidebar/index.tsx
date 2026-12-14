@@ -1,5 +1,5 @@
 import type { SidebarItem } from '@/constants/sidebar-items'
-import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 import { SidebarNavigation } from './sidebar-navigation'
 
 export type AppLayoutSidebarProps = {
@@ -26,9 +26,9 @@ export const AppLayoutSidebar = ({
   >
     <div className='flex items-center gap-3'>
       <span className='grid size-10 place-items-center rounded-xl bg-primary text-primary-foreground shadow-primary'>
-        <Icon className='size-[22px]' name='ice-cream-bowl' />
+        <BrandMark />
       </span>
-      <p className='text-xl font-black italic tracking-tight text-primary'>Scoops</p>
+      <p className='text-xl font-black italic tracking-tight text-primary'>Balcato</p>
     </div>
     <SidebarNavigation
       ariaLabel='Navegação principal'

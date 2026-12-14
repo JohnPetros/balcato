@@ -1,6 +1,6 @@
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
-import type { BillingProfilesRepository } from '@scoops/core/billing/interfaces'
-import { billingProfileResponseSchema } from '@scoops/validation'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
+import type { BillingProfilesRepository } from '@balcato/core/billing/interfaces'
+import { billingProfileResponseSchema } from '@balcato/validation'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 

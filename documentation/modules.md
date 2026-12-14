@@ -1,6 +1,6 @@
 # Business Modules
 
-Scoops is divided into cohesive business modules. Each module owns its domain
+Balcato is divided into cohesive business modules. Each module owns its domain
 rules, use cases, persistence adapters, application endpoints, and user
 experience. Shared infrastructure supports those modules without absorbing their
 business responsibilities.
@@ -23,7 +23,7 @@ Product requirements are documented in
 
 ## Billing
 
-Billing owns the commercial relationship between an establishment and Scoops:
+Billing owns the commercial relationship between an establishment and Balcato:
 the offer, trial period, subscription, recurring charges, tax documents,
 delinquency, cancellation, reactivation, and commercial product availability.
 
@@ -31,8 +31,8 @@ Billing maintains the subscription lifecycle and determines the establishment's
 commercial access level. Payment-provider and tax-document-provider integrations
 belong to this boundary, but those providers do not define its business rules.
 
-Billing sells, enables, and meters invoicing through the `Scoops Fiscal` plan,
-and its own tax documents are the NFS-e Scoops issues to the establishment.
+Billing sells, enables, and meters invoicing through the `Balcato Fiscal` plan,
+and its own tax documents are the NFS-e Balcato issues to the establishment.
 The establishment's tax documents for its sales belong to Tax. Payments made
 by an establishment's customers, cash, change, and sales reconciliation are
 outside Billing and are not currently provided by any module; PDV only records
@@ -70,7 +70,7 @@ It consumes registered and canceled orders from PDV, sellable items from MRP,
 and plan and access state from Billing, and reports issued documents to Billing
 for metering. PDV and MRP show Tax facts and host Tax parts of their pages
 without owning fiscal rules. The invoicing provider sits behind a Tax-owned
-boundary. Scoops' own NFS-e to the establishment stays in Billing.
+boundary. Balcato' own NFS-e to the establishment stays in Billing.
 
 Product requirements are documented in [`prds/tax.md`](prds/tax.md).
 

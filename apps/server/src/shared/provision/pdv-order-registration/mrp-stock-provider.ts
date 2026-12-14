@@ -1,11 +1,11 @@
-import type { OrderRegisteredEvent } from '@scoops/core/pdv/domain/events'
-import type { StockProvider } from '@scoops/core/pdv/interfaces'
-import type { OrderStockConsumption } from '@scoops/core/mrp/domain/structures'
+import type { OrderRegisteredEvent } from '@balcato/core/pdv/domain/events'
+import type { StockProvider } from '@balcato/core/pdv/interfaces'
+import type { OrderStockConsumption } from '@balcato/core/mrp/domain/structures'
 import type {
   ConsumeOrderStockUseCase,
   RestoreOrderStockUseCase,
-} from '@scoops/core/mrp/use-cases'
-import type { StockRestorationRequest } from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/mrp/use-cases'
+import type { StockRestorationRequest } from '@balcato/core/pdv/domain/structures'
 import { Injectable } from '@nestjs/common'
 
 @Injectable()

@@ -1,10 +1,10 @@
 import { render, screen } from '@testing-library/react'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import {
   ProductCategory,
   ProductSortDirection,
   ProductSortField,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { describe, expect, it, vi } from 'vitest'
 
 import { ROUTES } from '@/constants/routes'

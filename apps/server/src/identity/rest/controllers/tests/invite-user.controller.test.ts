@@ -2,10 +2,10 @@ import type {
   RegistrationAttemptsRepository,
   UserAuditRecordsRepository,
   UsersRepository,
-} from '@scoops/core/identity/interfaces'
-import { UserInvitationPreparedEvent } from '@scoops/core/identity/domain/events'
-import { UserFaker } from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/interfaces'
+import { UserInvitationPreparedEvent } from '@balcato/core/identity/domain/events'
+import { UserFaker } from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
@@ -113,7 +113,7 @@ describe('Invite User Controller [POST /users/invitations]', () => {
         .send({ confirmationToken: registration.body.continuationToken })
       expect(confirmation.status).toBe(204)
       const managerCookie = confirmation.headers['set-cookie']?.[0]?.split(';', 1)[0]
-      expect(managerCookie).toMatch(/^scoops\.session_token=.+$/)
+      expect(managerCookie).toMatch(/^balcato\.session_token=.+$/)
 
       const invitation = await request(app)
         .post('/users/invitations')
@@ -162,7 +162,7 @@ describe('Invite User Controller [POST /users/invitations]', () => {
 
       expect(accepted.status).toBe(204)
       expect(accepted.headers['set-cookie']?.[0]).toMatch(
-        /^scoops\.session_token=.+; Path=\/; HttpOnly; SameSite=Lax$/,
+        /^balcato\.session_token=.+; Path=\/; HttpOnly; SameSite=Lax$/,
       )
       expect(invitation.body.user.status).toBe(UserStatus.Pending)
     } finally {

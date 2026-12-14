@@ -1,5 +1,5 @@
 import { useController, useFormContext } from 'react-hook-form'
-import type { BrazilianState } from '@scoops/core/billing/domain/structures'
+import type { BrazilianState } from '@balcato/core/billing/domain/structures'
 
 import { BILLING_DETAILS_DIALOG_COPY } from '@/ui/billing/constants/billing-copy'
 import type { BillingDetailsFormInput } from '@/ui/billing/utils/billing-details-form'

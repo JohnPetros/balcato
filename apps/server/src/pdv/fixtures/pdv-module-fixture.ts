@@ -1,14 +1,14 @@
 import type { INestApplication, Type } from '@nestjs/common'
 import request from 'supertest'
-import type { User } from '@scoops/core/identity/domain/entities'
-import { SubscriptionFaker } from '@scoops/core/billing/domain/entities/fakers'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
+import type { User } from '@balcato/core/identity/domain/entities'
+import { SubscriptionFaker } from '@balcato/core/billing/domain/entities/fakers'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ServerAuthProvider } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ServerAuthProvider } from '@balcato/core/identity/interfaces'
 import type {
   AccompanimentType,
   Brand,
@@ -18,7 +18,7 @@ import type {
   ProductAccompaniment,
   ProductSize,
   ResaleConfiguration,
-} from '@scoops/core/mrp/domain/entities'
+} from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentTypeCreate,
   GlobalAccompanimentCreate,
@@ -26,7 +26,7 @@ import type {
   ProductCreate,
   ProductSizeCreate,
   ResaleConfigurationCreate,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type {
   AccompanimentTypesRepository,
   BrandsRepository,
@@ -36,25 +36,25 @@ import type {
   ProductSizesRepository,
   ResaleConfigurationsRepository,
   StockBalancesRepository,
-} from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/interfaces'
 import type {
   Order,
   SalesChannel,
   SalesChannelCreate,
-} from '@scoops/core/pdv/domain/entities'
-import type { Combo } from '@scoops/core/pdv/domain/entities'
-import type { ComboCreate, OrderPaymentMethod } from '@scoops/core/pdv/domain/structures'
-import type { AppError } from '@scoops/core/shared/domain/errors'
-import type { Event } from '@scoops/core/shared/domain/events'
-import type { EventsRepository } from '@scoops/core/shared/interfaces'
-import type { StockTransactionsRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/pdv/domain/entities'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
+import type { ComboCreate, OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
+import type { AppError } from '@balcato/core/shared/domain/errors'
+import type { Event } from '@balcato/core/shared/domain/events'
+import type { EventsRepository } from '@balcato/core/shared/interfaces'
+import type { StockTransactionsRepository } from '@balcato/core/mrp/interfaces'
 import type {
   DiscountsRepository,
   OrdersRepository,
   PdvDatabase,
   PdvDatabaseRepositories,
   SalesChannelsRepository,
-} from '@scoops/core/pdv/interfaces'
+} from '@balcato/core/pdv/interfaces'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 import type { EventPayload, InngestFunction } from 'inngest'
 import { eq } from 'drizzle-orm'
@@ -232,8 +232,8 @@ export class PdvModuleFixture {
     configure?: ConfigureFixture,
     inngestClient?: InngestClient,
   ) {
-    const originalPreviewTokenSecret = process.env.SCOOPS_PDV_PREVIEW_TOKEN_SECRET
-    process.env.SCOOPS_PDV_PREVIEW_TOKEN_SECRET ??=
+    const originalPreviewTokenSecret = process.env.BALCATO_PDV_PREVIEW_TOKEN_SECRET
+    process.env.BALCATO_PDV_PREVIEW_TOKEN_SECRET ??=
       'pdv-test-preview-token-secret-0123456789'
     const stockConsumeFailure: { error?: AppError } = {}
     const stockRestoreFailure: { error?: AppError } = {}
@@ -374,10 +374,10 @@ export class PdvModuleFixture {
     options: PdvModuleFixtureOptions<T>,
     jobType: InngestJobType<T>,
   ) {
-    const originalServerAppMode = process.env.SCOOPS_SERVER_APP_MODE
-    const originalEmailProvider = process.env.SCOOPS_EMAIL_PROVIDER
-    process.env.SCOOPS_SERVER_APP_MODE = 'test'
-    process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
+    const originalServerAppMode = process.env.BALCATO_SERVER_APP_MODE
+    const originalEmailProvider = process.env.BALCATO_EMAIL_PROVIDER
+    process.env.BALCATO_SERVER_APP_MODE = 'test'
+    process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
     const registration: PdvJobRegistration = {}
     const inngestFixture = PdvModuleFixture.createInngestFixture(
       authProvider,
@@ -632,10 +632,10 @@ export class PdvModuleFixture {
 
     await this.get<IdentitySeeder>(IdentitySeeder).run({
       establishments: [
-        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Balcato Centro' }),
         EstablishmentFaker.fake({
           id: ids.foreignEstablishmentId,
-          name: 'Scoops Foreign',
+          name: 'Balcato Foreign',
         }),
       ],
       users,
@@ -800,9 +800,9 @@ export class PdvModuleFixture {
         )
       }
       if (this.originalPreviewTokenSecret === undefined) {
-        delete process.env.SCOOPS_PDV_PREVIEW_TOKEN_SECRET
+        delete process.env.BALCATO_PDV_PREVIEW_TOKEN_SECRET
       } else {
-        process.env.SCOOPS_PDV_PREVIEW_TOKEN_SECRET = this.originalPreviewTokenSecret
+        process.env.BALCATO_PDV_PREVIEW_TOKEN_SECRET = this.originalPreviewTokenSecret
       }
     }
 
@@ -815,10 +815,10 @@ export class PdvModuleFixture {
     originalServerAppMode: string | undefined,
     originalEmailProvider: string | undefined,
   ) {
-    if (originalServerAppMode === undefined) delete process.env.SCOOPS_SERVER_APP_MODE
-    else process.env.SCOOPS_SERVER_APP_MODE = originalServerAppMode
-    if (originalEmailProvider === undefined) delete process.env.SCOOPS_EMAIL_PROVIDER
-    else process.env.SCOOPS_EMAIL_PROVIDER = originalEmailProvider
+    if (originalServerAppMode === undefined) delete process.env.BALCATO_SERVER_APP_MODE
+    else process.env.BALCATO_SERVER_APP_MODE = originalServerAppMode
+    if (originalEmailProvider === undefined) delete process.env.BALCATO_EMAIL_PROVIDER
+    else process.env.BALCATO_EMAIL_PROVIDER = originalEmailProvider
   }
 }
 
@@ -843,15 +843,15 @@ export async function resetPdvFixture(
 }
 
 export function managerRequestAuthorization() {
-  return `scoops.session_token=${PdvModuleFixture.accounts.managerToken}`
+  return `balcato.session_token=${PdvModuleFixture.accounts.managerToken}`
 }
 
 export function operatorRequestAuthorization() {
-  return `scoops.session_token=${PdvModuleFixture.accounts.operatorToken}`
+  return `balcato.session_token=${PdvModuleFixture.accounts.operatorToken}`
 }
 
 export function foreignManagerRequestAuthorization() {
-  return `scoops.session_token=${PdvModuleFixture.accounts.foreignManagerToken}`
+  return `balcato.session_token=${PdvModuleFixture.accounts.foreignManagerToken}`
 }
 
 export function salesChannelCreate(

@@ -1,4 +1,4 @@
-import { SalesCatalogAvailability } from '@scoops/core/pdv/domain/structures'
+import { SalesCatalogAvailability } from '@balcato/core/pdv/domain/structures'
 
 import { Badge } from '@/ui/shadcn/badge'
 import { Icon, type IconName } from '@/ui/shared/widgets/components/icon'

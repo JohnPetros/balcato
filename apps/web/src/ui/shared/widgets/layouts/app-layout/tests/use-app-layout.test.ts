@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { getSidebarItems, SIDEBAR_SECONDARY_ITEMS } from '@/constants/sidebar-items'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
@@ -30,7 +30,7 @@ const showErrorToastMock = vi.mocked(showErrorToast)
 const managerAccount: Account = {
   id: 'manager-id',
   establishmentId: 'establishment-id',
-  establishmentName: 'Scoops',
+  establishmentName: 'Balcato',
   name: 'Manager',
   email: 'manager@example.com',
   profile: UserProfile.Manager,

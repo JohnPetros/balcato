@@ -1,6 +1,6 @@
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
-import type { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
+import type { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 export function ensureBillingResponse<ResponseBody>(
   response: RestResponse<ResponseBody>,

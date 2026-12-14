@@ -113,7 +113,7 @@ async function runGit(argumentsList, cwd) {
 }
 
 async function createRepositoryFixture() {
-  const repositoryRoot = await mkdtemp(path.join(tmpdir(), 'scoops-spec-check-'))
+  const repositoryRoot = await mkdtemp(path.join(tmpdir(), 'balcato-spec-check-'))
   await runGit(['init', '--initial-branch=main'], repositoryRoot)
   await runGit(['config', 'user.email', 'test@example.com'], repositoryRoot)
   await runGit(['config', 'user.name', 'Spec Check Test'], repositoryRoot)

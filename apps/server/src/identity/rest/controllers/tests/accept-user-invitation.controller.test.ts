@@ -1,18 +1,18 @@
 import type {
   RegistrationAttemptsRepository,
   UsersRepository,
-} from '@scoops/core/identity/interfaces'
-import { UserInvitationAcceptedEvent } from '@scoops/core/identity/domain/events'
+} from '@balcato/core/identity/interfaces'
+import { UserInvitationAcceptedEvent } from '@balcato/core/identity/domain/events'
 import {
   UserFaker,
   UserRegistrationAttemptFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import {
   RegistrationAttemptStatus,
   RegistrationAttemptType,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import { eq } from 'drizzle-orm'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -94,7 +94,7 @@ describe('Accept User Invitation Controller [POST /registration-attempts/invitat
       .send({ confirmationToken: invitationToken, password: 'password123' })
     expect(response.status).toBe(204)
     expect(response.headers['set-cookie']).toEqual([
-      expect.stringContaining(`scoops.session_token=fixture-session-${operatorId}`),
+      expect.stringContaining(`balcato.session_token=fixture-session-${operatorId}`),
     ])
     await expect(
       fixture.get<UsersRepository>(IDENTITY_REPOSITORIES.users).findById(operatorId),

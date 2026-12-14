@@ -1,5 +1,5 @@
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
-import { ProductStockAlertStateEnteredEvent } from '@scoops/core/mrp/domain/events'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
+import { ProductStockAlertStateEnteredEvent } from '@balcato/core/mrp/domain/events'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { vi } from 'vitest'

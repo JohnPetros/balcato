@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { Account } from '@balcato/core/identity/domain/entities'
 
 import { useAccountPage } from '../use-account-page'
 
@@ -45,7 +45,7 @@ describe('useAccountPage', () => {
     authState.account = {
       id: 'account-id',
       establishmentId: 'establishment-id',
-      establishmentName: 'Scoops Central',
+      establishmentName: 'Balcato Central',
       name: 'Ana Manager',
       email: 'ana@example.com',
       profile: 'manager',

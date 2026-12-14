@@ -1,7 +1,7 @@
-import { BillingAccessStrategy } from '@scoops/core/billing/domain/strategies'
-import { BillingAccessLevel } from '@scoops/core/billing/domain/structures'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
-import type { BillingAccessProvider } from '@scoops/core/identity/interfaces'
+import { BillingAccessStrategy } from '@balcato/core/billing/domain/strategies'
+import { BillingAccessLevel } from '@balcato/core/billing/domain/structures'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
+import type { BillingAccessProvider } from '@balcato/core/identity/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { BILLING_REPOSITORIES } from '@/billing/constants'

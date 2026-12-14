@@ -34,7 +34,7 @@ export const LandingClosingSection = () => {
           ))}
         </h2>
         <p className='landing-closing-support'>
-          Conecte estoque, produção e vendas com o Scoops.
+          Conecte estoque, produção e vendas com o Balcato.
         </p>
         <Anchor
           route='onboarding'

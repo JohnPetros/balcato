@@ -1,4 +1,4 @@
-import type { TrialEligibility } from '@scoops/core/billing/domain/entities'
+import type { TrialEligibility } from '@balcato/core/billing/domain/entities'
 
 import type { DrizzleTrialEligibility } from '@/billing/database/drizzle/types'
 

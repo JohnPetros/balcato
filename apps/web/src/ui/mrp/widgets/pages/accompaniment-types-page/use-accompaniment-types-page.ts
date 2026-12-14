@@ -1,5 +1,5 @@
 import { type MouseEvent, useState } from 'react'
-import type { AccompanimentTypeListItem } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentTypeListItem } from '@balcato/core/mrp/domain/structures'
 import { useRouter } from '@tanstack/react-router'
 
 import { useAccompanimentTypesQuery } from '@/ui/mrp/hooks/use-accompaniment-types-query'

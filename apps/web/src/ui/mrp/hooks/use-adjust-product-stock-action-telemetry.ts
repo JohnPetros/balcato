@@ -3,8 +3,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import type {
   AdjustProductStockInput,
   StockBalance,
-} from '@scoops/core/mrp/domain/structures'
-import type { AttemptHandle } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/mrp/domain/structures'
+import type { AttemptHandle } from '@balcato/core/shared/interfaces'
 
 import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
 import type { useRestContext } from '@/ui/shared/hooks/use-rest-context'

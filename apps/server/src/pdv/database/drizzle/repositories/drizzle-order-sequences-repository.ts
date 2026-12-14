@@ -1,5 +1,5 @@
-import type { OrderSequencesRepository } from '@scoops/core/pdv/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { OrderSequencesRepository } from '@balcato/core/pdv/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

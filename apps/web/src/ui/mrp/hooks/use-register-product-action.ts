@@ -17,9 +17,9 @@ export function useRegisterProductAction() {
 }
 
 type ProductRegistrationInput =
-  import('@scoops/core/mrp/domain/structures').RegisterProductInput
+  import('@balcato/core/mrp/domain/structures').RegisterProductInput
 type ProductCreationAttempt =
-  import('@scoops/core/shared/interfaces').AttemptHandle<'product_creation'>
+  import('@balcato/core/shared/interfaces').AttemptHandle<'product_creation'>
 
 type ProductMutationVariables = {
   attempt?: ProductCreationAttempt

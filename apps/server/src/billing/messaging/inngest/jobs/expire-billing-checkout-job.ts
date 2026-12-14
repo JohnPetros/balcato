@@ -1,10 +1,10 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { BillingCheckoutStartedEvent } from '@scoops/core/billing/domain/events'
-import type { BillingDatabase, BillingProvider } from '@scoops/core/billing/interfaces'
-import { ExpireBillingCheckoutUseCase } from '@scoops/core/billing/use-cases'
-import { BadRequestError, NotFoundError } from '@scoops/core/shared/domain/errors'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
-import { billingCheckoutStartedEventSchema } from '@scoops/validation'
+import { BillingCheckoutStartedEvent } from '@balcato/core/billing/domain/events'
+import type { BillingDatabase, BillingProvider } from '@balcato/core/billing/interfaces'
+import { ExpireBillingCheckoutUseCase } from '@balcato/core/billing/use-cases'
+import { BadRequestError, NotFoundError } from '@balcato/core/shared/domain/errors'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
+import { billingCheckoutStartedEventSchema } from '@balcato/validation'
 import { eventType, type InngestFunction, NonRetriableError } from 'inngest'
 
 import {

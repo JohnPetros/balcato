@@ -27,7 +27,7 @@ function createPageState() {
     settings: {
       establishment: {
         id: 'establishment-id',
-        name: 'Scoops Central',
+        name: 'Balcato Central',
         status: 'active',
         timeZone: 'America/Sao_Paulo',
         createdAt: new Date('2026-01-01T00:00:00.000Z'),
@@ -55,6 +55,6 @@ describe('ShopSettingsPage', () => {
     render(<ShopSettingsPage />)
 
     expect(screen.getByRole('status', { name: 'Atualizando…' })).not.toBeNull()
-    expect(screen.getByRole('heading', { name: 'Scoops Central' })).not.toBeNull()
+    expect(screen.getByRole('heading', { name: 'Balcato Central' })).not.toBeNull()
   })
 })

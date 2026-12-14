@@ -3,16 +3,16 @@ import {
   UserFaker,
   UserAuditRecordFaker,
   UserRegistrationAttemptFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import type {
   Account,
   User,
   UserAuditRecord,
-} from '@scoops/core/identity/domain/entities'
+} from '@balcato/core/identity/domain/entities'
 import type {
   PendingIceCreamShopOnboarding,
   UserDetails,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 export function accountResponse(overrides: Partial<Account> = {}) {
   return AccountFaker.fake({
@@ -30,7 +30,7 @@ export function establishmentSettingsJson(
   return {
     establishment: {
       id: 'browser-establishment-id',
-      name: overrides.name ?? 'Scoops Central',
+      name: overrides.name ?? 'Balcato Central',
       status: 'active',
       timeZone: overrides.timeZone ?? 'America/Sao_Paulo',
       createdAt: '2026-01-01T00:00:00.000Z',

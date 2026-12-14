@@ -1,3 +1,3 @@
-import type { ProductTelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { ProductTelemetryProvider } from '@balcato/core/shared/interfaces'
 
 export type AnalyticsContextValue = ProductTelemetryProvider

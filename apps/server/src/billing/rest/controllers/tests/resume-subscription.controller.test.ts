@@ -1,8 +1,8 @@
-import type { Subscription } from '@scoops/core/billing/domain/entities'
-import { SubscriptionStatus } from '@scoops/core/billing/domain/structures'
-import type { BillingProvider } from '@scoops/core/billing/interfaces'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
-import { subscriptionSummaryResponseSchema } from '@scoops/validation'
+import type { Subscription } from '@balcato/core/billing/domain/entities'
+import { SubscriptionStatus } from '@balcato/core/billing/domain/structures'
+import type { BillingProvider } from '@balcato/core/billing/interfaces'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
+import { subscriptionSummaryResponseSchema } from '@balcato/validation'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

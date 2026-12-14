@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { OrderPaymentMethod, OrderStatus } from '@scoops/core/pdv/domain/structures'
-import type { OrdersSearch } from '@scoops/validation'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { OrderPaymentMethod, OrderStatus } from '@balcato/core/pdv/domain/structures'
+import type { OrdersSearch } from '@balcato/validation'
 
 import {
   PAYMENT_METHOD_NOT_INFORMED_PRESENTATION,

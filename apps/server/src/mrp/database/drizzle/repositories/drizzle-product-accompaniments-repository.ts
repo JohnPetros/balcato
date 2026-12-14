@@ -1,12 +1,12 @@
-import type { ProductAccompaniment } from '@scoops/core/mrp/domain/entities'
+import type { ProductAccompaniment } from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentPortionListParams,
   ProductAccompanimentCreate,
   ProductAccompanimentUpdate,
-} from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { ProductAccompanimentsRepository } from '@scoops/core/mrp/interfaces'
-import { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+} from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { ProductAccompanimentsRepository } from '@balcato/core/mrp/interfaces'
+import { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 import { and, asc, count, eq, ilike, isNull, sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

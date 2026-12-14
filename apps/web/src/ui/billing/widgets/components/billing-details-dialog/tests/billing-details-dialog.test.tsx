@@ -8,10 +8,10 @@ import {
   within,
 } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

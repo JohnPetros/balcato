@@ -11,6 +11,6 @@ export type NotificationEventSource = Pick<
 export type NotificationEventSourceFactory = () => NotificationEventSource
 
 export function createNotificationRealtimeClient(): NotificationEventSource {
-  const streamUrl = `${BROWSER_ENV.scoopsServerRestUrl.replace(/\/$/, '')}/notifications/stream`
+  const streamUrl = `${BROWSER_ENV.balcatoServerRestUrl.replace(/\/$/, '')}/notifications/stream`
   return new EventSource(streamUrl, { withCredentials: true })
 }

@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ProductTelemetryFeature } from '@scoops/core/shared/interfaces'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ProductTelemetryFeature } from '@balcato/core/shared/interfaces'
 
 import { ROUTES } from '@/constants/routes'
 import { createPostHogProductTelemetryProvider } from '@/provision/telemetry/posthog-product-telemetry-provider'

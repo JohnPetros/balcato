@@ -11,19 +11,20 @@ import { browserEnvSchema } from '../../packages/validation/src/environment/brow
 
 const config = defineConfig(({ command, mode }) => {
   const environment = { ...loadEnv(mode, process.cwd(), ''), ...process.env }
-  const serverAppUrl = environment.SCOOPS_SERVER_APP_URL?.replace(/\/$/, '')
+  const serverAppUrl = environment.BALCATO_SERVER_APP_URL?.replace(/\/$/, '')
   const webAppMode =
-    environment.VITE_SCOOPS_WEB_APP_MODE ?? (mode === 'test' ? 'test' : 'dev')
-  // Only production reports to Sentry; staging builds skip the source-map upload.
-  const isSentryBuild = webAppMode === 'prod'
-  const releaseSha = environment.VITE_SCOOPS_RELEASE_SHA
+    environment.VITE_BALCATO_WEB_APP_MODE ?? (mode === 'test' ? 'test' : 'dev')
+  // Only staging reports to Sentry; production builds skip the source-map upload.
+  const isSentryBuild = webAppMode === 'stg'
+  const releaseSha = environment.VITE_BALCATO_RELEASE_SHA
 
   const browserEnvironment = browserEnvSchema.safeParse({
-    scoopsServerAppUrl: environment.VITE_SCOOPS_SERVER_APP_URL ?? 'http://localhost:4444',
-    scoopsServerApiPrefix: environment.VITE_SCOOPS_SERVER_API_PREFIX ?? '',
-    scoopsWebAppMode: webAppMode,
+    balcatoServerAppUrl:
+      environment.VITE_BALCATO_SERVER_APP_URL ?? 'http://localhost:4444',
+    balcatoServerApiPrefix: environment.VITE_BALCATO_SERVER_API_PREFIX ?? '',
+    balcatoWebAppMode: webAppMode,
     sentryDsn: environment.VITE_SENTRY_DSN,
-    scoopsReleaseSha: releaseSha,
+    balcatoReleaseSha: releaseSha,
     posthogEnabled: environment.VITE_POSTHOG_ENABLED,
     posthogProjectToken: environment.VITE_POSTHOG_PROJECT_TOKEN,
     posthogApiHost: environment.VITE_POSTHOG_API_HOST,
@@ -31,7 +32,7 @@ const config = defineConfig(({ command, mode }) => {
 
   if (!browserEnvironment.success) {
     const relevantIssues = browserEnvironment.error.issues.filter(
-      ({ path }) => path[0] !== 'sentryDsn' && path[0] !== 'scoopsReleaseSha',
+      ({ path }) => path[0] !== 'sentryDsn' && path[0] !== 'balcatoReleaseSha',
     )
     if (relevantIssues.length > 0) {
       const settingNames = new Set(
@@ -46,7 +47,7 @@ const config = defineConfig(({ command, mode }) => {
   if (isSentryBuild) {
     const missingSettings = [
       ['VITE_SENTRY_DSN', environment.VITE_SENTRY_DSN],
-      ['VITE_SCOOPS_RELEASE_SHA', releaseSha],
+      ['VITE_BALCATO_RELEASE_SHA', releaseSha],
       ['SENTRY_ORG', environment.SENTRY_ORG],
       ['SENTRY_PROJECT', environment.SENTRY_PROJECT],
       ['SENTRY_AUTH_TOKEN', environment.SENTRY_AUTH_TOKEN],
@@ -54,19 +55,19 @@ const config = defineConfig(({ command, mode }) => {
 
     if (missingSettings.length > 0) {
       throw new Error(
-        `Production Sentry builds require ${missingSettings.map(([name]) => name).join(', ')}.`,
+        `Staging Sentry builds require ${missingSettings.map(([name]) => name).join(', ')}.`,
       )
     }
 
     if (!isValidSentryDsn(environment.VITE_SENTRY_DSN)) {
       throw new Error(
-        'VITE_SENTRY_DSN must be a valid HTTPS Sentry DSN in production builds.',
+        'VITE_SENTRY_DSN must be a valid HTTPS Sentry DSN in staging builds.',
       )
     }
 
     if (!/^[a-f0-9]{40}$/i.test(releaseSha ?? '')) {
       throw new Error(
-        'VITE_SCOOPS_RELEASE_SHA must be a full Git commit SHA in production builds.',
+        'VITE_BALCATO_RELEASE_SHA must be a full Git commit SHA in staging builds.',
       )
     }
   }
@@ -77,12 +78,12 @@ const config = defineConfig(({ command, mode }) => {
       watch: { ignored: ['**/.playwright-cli/**'] },
     },
     plugins: [
-      ...(command === 'serve' && environment.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1'
+      ...(command === 'serve' && environment.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1'
         ? [analyticsConsumerFixturePlugin()]
         : []),
       devtools({
         consolePiping: {
-          enabled: environment.SCOOPS_PLAYWRIGHT_MOCK_SSR_AUTH !== '1',
+          enabled: environment.BALCATO_PLAYWRIGHT_MOCK_SSR_AUTH !== '1',
         },
       }),
       tailwindcss(),
@@ -133,7 +134,7 @@ function analyticsConsumerFixturePlugin() {
     "import { AnalyticsConsumerFixture } from '../../../../../../tests/fixtures/analytics-consumer-fixture'"
 
   return {
-    name: 'scoops-playwright-analytics-consumer-fixture',
+    name: 'balcato-playwright-analytics-consumer-fixture',
     enforce: 'pre' as const,
     transform(source: string, id: string) {
       if (!id.split('?')[0]?.endsWith(rootLayoutPath)) return undefined
@@ -178,12 +179,12 @@ function isValidSentryDsn(value: string | undefined): boolean {
 
 function viteSettingName(path: PropertyKey | undefined): string {
   switch (path) {
-    case 'scoopsServerAppUrl':
-      return 'VITE_SCOOPS_SERVER_APP_URL'
-    case 'scoopsServerApiPrefix':
-      return 'VITE_SCOOPS_SERVER_API_PREFIX'
-    case 'scoopsWebAppMode':
-      return 'VITE_SCOOPS_WEB_APP_MODE'
+    case 'balcatoServerAppUrl':
+      return 'VITE_BALCATO_SERVER_APP_URL'
+    case 'balcatoServerApiPrefix':
+      return 'VITE_BALCATO_SERVER_API_PREFIX'
+    case 'balcatoWebAppMode':
+      return 'VITE_BALCATO_WEB_APP_MODE'
     case 'posthogEnabled':
       return 'VITE_POSTHOG_ENABLED'
     case 'posthogProjectToken':

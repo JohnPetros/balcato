@@ -7,7 +7,7 @@ test.describe('AppLayout', () => {
     await page.goto(ROUTES.app)
 
     await expect(page).toHaveURL(/\/login\?returnTo=%2Fdashboard$/)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'E-mail' })).toBeVisible()
     expect(await page.content()).not.toContain('Bem-vindo,')
   })
@@ -21,7 +21,7 @@ test.describe('AppLayout', () => {
     await page.goto(ROUTES.account)
 
     await expect(page).toHaveURL(/\/login\?returnTo=%2Faccount$/)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 
   test('keeps authenticated users in the application shell', async ({

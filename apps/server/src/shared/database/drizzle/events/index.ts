@@ -7,5 +7,5 @@ export type {
   EventsRepository,
   EventsRepositoryListener,
   OutboxEvent,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 export type { DrizzleEvent } from '@/shared/database/drizzle/types'

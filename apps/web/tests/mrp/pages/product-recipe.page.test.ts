@@ -3,7 +3,7 @@ import {
   ProductFaker,
   ProductionFaker,
   RecipeFaker,
-} from '@scoops/core/mrp/domain/entities/fakers'
+} from '@balcato/core/mrp/domain/entities/fakers'
 
 import type { MrpFixture } from '../../fixtures/mrp-module-fixture'
 import { expect, test } from '../../playwright'
@@ -44,7 +44,9 @@ test.describe('ProductRecipePage', () => {
     await expect(page.getByText('Polpa').first()).toBeVisible()
     await expect(page.getByText('CMV total')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Produzir' })).toHaveCount(0)
-    await expect(page.getByRole('button', { name: 'Adicionar ingrediente' })).toHaveCount(0)
+    await expect(page.getByRole('button', { name: 'Adicionar ingrediente' })).toHaveCount(
+      0,
+    )
     await expect(page.getByRole('button', { name: 'Editar Polpa' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Remover Polpa' })).toHaveCount(0)
   })

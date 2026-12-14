@@ -1,4 +1,4 @@
-import type { StockAttention } from '@scoops/core/analytics/domain/structures'
+import type { StockAttention } from '@balcato/core/analytics/domain/structures'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 

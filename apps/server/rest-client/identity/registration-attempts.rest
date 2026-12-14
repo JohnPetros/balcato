@@ -9,7 +9,7 @@ POST {{baseUrl}}/registration-attempts/onboarding
 Content-Type: application/json
 
 {
-  "establishmentName": "Scoops Example",
+  "establishmentName": "Balcato Example",
   "managerName": "Maria Manager",
   "email": "{{email}}",
   "password": "{{password}}"

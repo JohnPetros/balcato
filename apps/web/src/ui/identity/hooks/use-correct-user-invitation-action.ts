@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

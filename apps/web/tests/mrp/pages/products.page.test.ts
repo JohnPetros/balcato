@@ -304,7 +304,7 @@ test.describe('ProductsPage', () => {
     )
   })
 
-  if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+  if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
     test.describe('analytics', () => {
       test.use({
         userAgent:
@@ -395,8 +395,8 @@ test.describe('ProductsPage', () => {
               .slice(completedAttemptsBefore)
               .some(
                 (event) =>
-                  (event.properties as Record<string, unknown> | undefined)
-                    ?.attempt === 2,
+                  (event.properties as Record<string, unknown> | undefined)?.attempt ===
+                  2,
               ),
           )
           .toBe(true)
@@ -459,7 +459,7 @@ test.describe('ProductsPage', () => {
           )
           .toBe(true)
         const initialMarker = await page.evaluate(() =>
-          window.localStorage.getItem('scoops.product-telemetry.invalidation.v1'),
+          window.localStorage.getItem('balcato.product-telemetry.invalidation.v1'),
         )
         expect(initialMarker).toBeTruthy()
         const initialEventCount = analyticsTransportFixture.events().length
@@ -493,12 +493,12 @@ test.describe('ProductsPage', () => {
           await expect
             .poll(() =>
               page.evaluate(() =>
-                window.localStorage.getItem('scoops.product-telemetry.invalidation.v1'),
+                window.localStorage.getItem('balcato.product-telemetry.invalidation.v1'),
               ),
             )
             .not.toBe(initialMarker)
           const peerAccountMarker = await page.evaluate(() =>
-            window.localStorage.getItem('scoops.product-telemetry.invalidation.v1'),
+            window.localStorage.getItem('balcato.product-telemetry.invalidation.v1'),
           )
 
           await page
@@ -514,7 +514,7 @@ test.describe('ProductsPage', () => {
           await expect
             .poll(() =>
               page.evaluate(() =>
-                window.localStorage.getItem('scoops.product-telemetry.invalidation.v1'),
+                window.localStorage.getItem('balcato.product-telemetry.invalidation.v1'),
               ),
             )
             .not.toBe(peerAccountMarker)

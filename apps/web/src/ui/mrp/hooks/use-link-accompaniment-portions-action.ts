@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { LinkAccompanimentPortionsInput } from '@scoops/core/mrp/domain/structures'
+import type { LinkAccompanimentPortionsInput } from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

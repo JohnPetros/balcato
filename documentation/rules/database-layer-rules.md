@@ -329,10 +329,10 @@ Seeders must also follow these rules:
   module clears and runs in dependency order when cross-module foreign keys
   require it;
 - centralize execution in `apps/server/src/shared/database/seed.ts`. It must
-  verify `SCOOPS_SERVER_APP_MODE` is `dev` or `stg` before any cleanup or
+  verify `BALCATO_SERVER_APP_MODE` is `dev` or `stg` before any cleanup or
   insertion, abort in every other mode, and close the Nest application context in
   a `finally` block;
-- take the seed accounts' password from `SCOOPS_SEED_USER_PASSWORD`, parsed by
+- take the seed accounts' password from `BALCATO_SEED_USER_PASSWORD`, parsed by
   the shared seed env schema. In `dev` it is optional and falls back to the
   public development password `12345678`. In `stg` it is required and must not
   be that public password, because the repository is public and staging is

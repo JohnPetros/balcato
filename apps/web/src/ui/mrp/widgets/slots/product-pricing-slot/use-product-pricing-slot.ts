@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { ProductSizePricing } from '@scoops/core/mrp/domain/structures'
+import type { ProductSizePricing } from '@balcato/core/mrp/domain/structures'
 
 import { productStockRoute } from '@/constants/routes'
 import { useProductPricingQuery } from '@/ui/mrp/hooks/use-product-pricing-query'

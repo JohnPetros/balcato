@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 import type {
   Cart,
   CartLineInput,
@@ -10,8 +10,8 @@ import type {
   OrderRegistrationInput,
   OrderRegistrationResult,
   SalesCatalogProduct,
-} from '@scoops/core/pdv/domain/structures'
-import type { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/pdv/domain/structures'
+import type { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { useActiveSalesChannelsQuery } from '@/ui/pdv/hooks/use-active-sales-channels-query'
 import { usePreviewOrderAction } from '@/ui/pdv/hooks/use-preview-order-action'

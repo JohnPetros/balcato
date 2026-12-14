@@ -1,13 +1,13 @@
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { PasswordRecoveryPreparedEvent } from '@scoops/core/identity/domain/events'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { PasswordRecoveryPreparedEvent } from '@balcato/core/identity/domain/events'
 import {
   EstablishmentStatus,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 

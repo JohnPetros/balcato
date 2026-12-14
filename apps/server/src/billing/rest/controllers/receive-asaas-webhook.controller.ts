@@ -1,8 +1,8 @@
 import { Body, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import type { BillingDatabase, BillingProvider } from '@scoops/core/billing/interfaces'
-import { ReceiveBillingProviderEventUseCase } from '@scoops/core/billing/use-cases'
-import { asaasWebhookPayloadSchema } from '@scoops/validation'
+import type { BillingDatabase, BillingProvider } from '@balcato/core/billing/interfaces'
+import { ReceiveBillingProviderEventUseCase } from '@balcato/core/billing/use-cases'
+import { asaasWebhookPayloadSchema } from '@balcato/validation'
 
 import { BILLING_PROVIDERS, BILLING_REPOSITORIES } from '@/billing/constants'
 import { BillingWebhooksController } from '@/billing/decorators'

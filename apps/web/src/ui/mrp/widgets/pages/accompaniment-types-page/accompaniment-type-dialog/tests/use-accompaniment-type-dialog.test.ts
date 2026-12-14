@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react'
-import { AccompanimentTypeFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { AccompanimentTypeFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useCreateAccompanimentTypeAction } from '@/ui/mrp/hooks/use-create-accompaniment-type-action'

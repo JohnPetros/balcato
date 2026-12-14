@@ -1,5 +1,5 @@
 import { AccompanimentSummary } from '@/ui/pdv/widgets/components/accompaniment-summary'
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { CATEGORY_ICONS, CATEGORY_SOFT_CLASSES } from '@/constants'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'

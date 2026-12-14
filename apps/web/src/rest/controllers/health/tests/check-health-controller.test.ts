@@ -19,7 +19,7 @@ describe('Check Health Controller', () => {
 
   it('answers GET /health with the web app mode and the check time', async () => {
     vi.useFakeTimers({ now: new Date('2026-11-29T12:00:00.000Z'), toFake: ['Date'] })
-    vi.stubEnv('SCOOPS_WEB_APP_MODE', 'stg')
+    vi.stubEnv('BALCATO_WEB_APP_MODE', 'stg')
 
     const response = await requestHealth()
 
@@ -39,7 +39,7 @@ describe('Check Health Controller', () => {
   })
 
   it('reports an unknown mode instead of failing when the mode is not set', async () => {
-    vi.stubEnv('SCOOPS_WEB_APP_MODE', undefined)
+    vi.stubEnv('BALCATO_WEB_APP_MODE', undefined)
 
     const response = await requestHealth()
 

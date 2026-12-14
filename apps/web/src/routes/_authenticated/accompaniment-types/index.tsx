@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate, useSearch } from '@tanstack/react-router'
-import { accompanimentTypesSearchSchema } from '@scoops/validation'
+import { accompanimentTypesSearchSchema } from '@balcato/validation'
 
 import { requireModuleAccessMiddleware } from '@/middlewares/require-module-access-middleware'
 import { requireManagerMiddleware } from '@/middlewares/require-manager-middleware'

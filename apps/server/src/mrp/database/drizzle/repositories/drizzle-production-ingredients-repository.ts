@@ -1,5 +1,5 @@
-import type { ProductionIngredient } from '@scoops/core/mrp/domain/entities'
-import type { ProductionIngredientsRepository } from '@scoops/core/mrp/interfaces'
+import type { ProductionIngredient } from '@balcato/core/mrp/domain/entities'
+import type { ProductionIngredientsRepository } from '@balcato/core/mrp/interfaces'
 import { Injectable } from '@nestjs/common'
 
 import { DrizzleRepository } from '@/shared/database/drizzle/drizzle-repository'

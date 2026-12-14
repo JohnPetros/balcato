@@ -4,11 +4,11 @@ import type {
   BillingDatabase,
   BillingProvider,
   SubscriptionChangeLock,
-} from '@scoops/core/billing/interfaces'
-import { CancelSubscriptionUseCase } from '@scoops/core/billing/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { cancelSubscriptionSchema } from '@scoops/validation'
+} from '@balcato/core/billing/interfaces'
+import { CancelSubscriptionUseCase } from '@balcato/core/billing/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { cancelSubscriptionSchema } from '@balcato/validation'
 
 import { BILLING_PROVIDERS, BILLING_REPOSITORIES } from '@/billing/constants'
 import { SubscriptionsController } from '@/billing/decorators'

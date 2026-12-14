@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
-import type { ComboListParams } from '@scoops/core/pdv/domain/structures'
+import type { ComboListParams } from '@balcato/core/pdv/domain/structures'
 
 import { discountQueryKeys } from '@/ui/pdv/hooks/discount-query-keys'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

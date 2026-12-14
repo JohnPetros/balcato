@@ -39,7 +39,7 @@ export const AuthenticatedRoute = () => {
           className='w-full max-w-md rounded-xl border bg-card p-6 text-center shadow-card sm:p-8'
         >
           <p className='text-sm font-extrabold uppercase tracking-[0.16em] text-primary'>
-            Scoops
+            Balcato
           </p>
           <h1 className='mt-4 text-xl font-extrabold'>Verificando seu acesso…</h1>
           <p className='mt-2 text-sm text-muted-foreground'>Aguarde um instante.</p>

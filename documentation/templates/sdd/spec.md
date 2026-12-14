@@ -46,7 +46,7 @@ execution order. Use create-spec for clarification and independent review before
 
 ### Design Contract
 
-<!-- Include for design-backed UI. The design source is the Doop canvas `Scoops`; do not save
+<!-- Include for design-backed UI. The design source is the Doop canvas `Balcato`; do not save
 design screenshots or a handoff file. Implementation captures are transient. -->
 
 **Doop frames:** <page / frame name, `updatedAt` when authored, and the state and viewport each

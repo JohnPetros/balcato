@@ -9,7 +9,7 @@ import { commentComplexityReport } from '../comment-complexity-report.mjs'
 const MARKER = '<!-- complexity-report:web -->'
 
 async function comment(context, { comments = [], hasFindings, report = 'report\n' }) {
-  const directory = mkdtempSync(join(tmpdir(), 'scoops-complexity-comment-'))
+  const directory = mkdtempSync(join(tmpdir(), 'balcato-complexity-comment-'))
   context.after(() => rmSync(directory, { recursive: true, force: true }))
   const reportPath = join(directory, 'report.md')
   writeFileSync(reportPath, report)

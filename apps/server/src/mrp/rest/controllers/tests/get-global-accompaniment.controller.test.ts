@@ -2,7 +2,7 @@ import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 

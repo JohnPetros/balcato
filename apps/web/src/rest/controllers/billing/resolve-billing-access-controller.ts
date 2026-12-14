@@ -1,6 +1,6 @@
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import { AppError } from '@scoops/core/shared/domain/errors'
-import type { Controller, Http } from '@scoops/core/shared/interfaces'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import type { Controller, Http } from '@balcato/core/shared/interfaces'
 
 import {
   getSafeErrorClass,
@@ -14,7 +14,7 @@ type ResolveBillingAccessControllerConfig = {
   isPlaywrightBillingMockEnabled: boolean
 }
 
-const PLAYWRIGHT_BILLING_ACCESS_HEADER = 'x-scoops-playwright-billing-access'
+const PLAYWRIGHT_BILLING_ACCESS_HEADER = 'x-balcato-playwright-billing-access'
 const UNAVAILABLE_MESSAGE = 'O acesso da assinatura está indisponível.'
 
 export const ResolveBillingAccessController = ({

@@ -88,7 +88,7 @@ export class DatabaseFixture {
 
   private static async createSharedContainer() {
     const container = await new PostgreSqlContainer('postgres:16-alpine')
-      .withDatabase('scoops_test')
+      .withDatabase('balcato_test')
       .withUsername('postgres')
       .withPassword('postgres')
       .start()

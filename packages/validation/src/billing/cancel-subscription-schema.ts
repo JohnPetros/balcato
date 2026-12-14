@@ -1,4 +1,4 @@
-import { SubscriptionCancellationReason } from '@scoops/core/billing/domain/structures'
+import { SubscriptionCancellationReason } from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 export const cancelSubscriptionSchema = z

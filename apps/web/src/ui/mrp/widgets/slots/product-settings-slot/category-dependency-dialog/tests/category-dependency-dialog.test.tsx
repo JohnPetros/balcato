@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { ProductCategoryDependency } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategoryDependency } from '@balcato/core/mrp/domain/structures'
 
 import { CategoryDependencyDialog } from '../index'
 import { useCategoryDependencyDialog } from '../use-category-dependency-dialog'

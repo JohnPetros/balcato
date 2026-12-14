@@ -1,4 +1,4 @@
-import type { Subscription } from '@scoops/core/billing/domain/entities'
+import type { Subscription } from '@balcato/core/billing/domain/entities'
 
 import type { DrizzleSubscription } from '@/billing/database/drizzle/types'
 

@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { acceptUserInvitationSchema } from '@scoops/validation'
+import { acceptUserInvitationSchema } from '@balcato/validation'
 
 import { AcceptUserInvitationPage } from '@/ui/identity/widgets/pages/accept-user-invitation-page'
 

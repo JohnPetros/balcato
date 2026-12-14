@@ -1,7 +1,7 @@
 import { createElement, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BillingService } from '@/rest/services/billing-service'

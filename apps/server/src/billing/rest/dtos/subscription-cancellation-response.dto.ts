@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { SubscriptionSummary } from '@scoops/core/billing/domain/structures'
+import type { SubscriptionSummary } from '@balcato/core/billing/domain/structures'
 
 type Cancellation = NonNullable<SubscriptionSummary['cancellation']>
 

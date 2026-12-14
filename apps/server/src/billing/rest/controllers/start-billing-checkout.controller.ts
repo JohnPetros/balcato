@@ -1,10 +1,10 @@
 import { Body, HttpStatus, Inject, Ip, Post } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import type { BillingDatabase, BillingProvider } from '@scoops/core/billing/interfaces'
-import { StartBillingCheckoutUseCase } from '@scoops/core/billing/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { startBillingCheckoutSchema } from '@scoops/validation'
+import type { BillingDatabase, BillingProvider } from '@balcato/core/billing/interfaces'
+import { StartBillingCheckoutUseCase } from '@balcato/core/billing/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { startBillingCheckoutSchema } from '@balcato/validation'
 
 import { BILLING_PROVIDERS, BILLING_REPOSITORIES } from '@/billing/constants'
 import { SubscriptionsController } from '@/billing/decorators'
@@ -34,7 +34,7 @@ export class StartBillingCheckoutController {
       billingProvider,
       datetimeProvider,
     )
-    const subscriptionUrl = `${envProvider.get('SCOOPS_WEB_APP_URL')}/subscription`
+    const subscriptionUrl = `${envProvider.get('BALCATO_WEB_APP_URL')}/subscription`
     this.returnUrls = {
       success: `${subscriptionUrl}?checkout=success`,
       cancelled: `${subscriptionUrl}?checkout=cancelled`,

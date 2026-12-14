@@ -1,8 +1,8 @@
-import type { User, UserCreate, UserUpdate } from '@scoops/core/identity/domain/entities'
-import type { UsersListParams } from '@scoops/core/identity/domain/structures'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
-import { UsersPage } from '@scoops/core/identity/domain/structures'
+import type { User, UserCreate, UserUpdate } from '@balcato/core/identity/domain/entities'
+import type { UsersListParams } from '@balcato/core/identity/domain/structures'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
+import { UsersPage } from '@balcato/core/identity/domain/structures'
 import { and, asc, count, eq, ilike, ne, or, sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

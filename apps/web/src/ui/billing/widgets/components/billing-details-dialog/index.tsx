@@ -1,5 +1,5 @@
 import { FormProvider } from 'react-hook-form'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
 
 import { Dialog } from '@/ui/shadcn/dialog'
 import { Icon } from '@/ui/shared/widgets/components/icon'

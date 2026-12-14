@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import type { OrderPreview } from '@scoops/core/pdv/domain/structures'
+import type { OrderPreview } from '@balcato/core/pdv/domain/structures'
 
 export class OrderPreviewResponseDto {
   @ApiProperty({ type: Object }) cart!: object

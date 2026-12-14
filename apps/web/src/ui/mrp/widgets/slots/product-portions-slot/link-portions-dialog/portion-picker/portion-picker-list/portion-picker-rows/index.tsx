@@ -1,4 +1,4 @@
-import type { AccompanimentPortionCandidate } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionCandidate } from '@balcato/core/mrp/domain/structures'
 
 import { PortionPickerRow } from '../../portion-picker-row'
 

@@ -9,7 +9,7 @@ const INCLUDED_LIMITS = [
 
 export const LandingPricingOffer = () => (
   <div className='landing-pricing-offer'>
-    <h3>Scoops Completo</h3>
+    <h3>Balcato Completo</h3>
     <p className='landing-pricing-price'>
       <span>R$ 99,90</span>
       <span className='landing-pricing-period'>/mês</span>

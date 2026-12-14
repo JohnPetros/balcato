@@ -3,7 +3,7 @@ import {
   type PaymentMethodSnapshot,
   PaymentMethodType,
   type SubscriptionSummary,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import {
   ACTIVE_SUBSCRIPTION_COPY,

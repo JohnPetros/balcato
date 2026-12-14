@@ -1,4 +1,4 @@
-import type { FiscalEarlyAccessRequest } from '@scoops/core/billing/domain/entities'
+import type { FiscalEarlyAccessRequest } from '@balcato/core/billing/domain/entities'
 
 import type { DrizzleFiscalEarlyAccessRequest } from '@/billing/database/drizzle/types'
 

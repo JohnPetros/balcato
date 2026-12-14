@@ -1,5 +1,5 @@
-import type { Http } from '@scoops/core/shared/interfaces'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { Http } from '@balcato/core/shared/interfaces'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { isAllowedSessionCookie } from './tanstack-server-function-http'
 

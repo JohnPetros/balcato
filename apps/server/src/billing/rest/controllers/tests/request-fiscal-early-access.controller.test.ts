@@ -1,6 +1,6 @@
-import { SubscriptionStatus } from '@scoops/core/billing/domain/structures'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
-import { fiscalEarlyAccessRequestResponseSchema } from '@scoops/validation'
+import { SubscriptionStatus } from '@balcato/core/billing/domain/structures'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
+import { fiscalEarlyAccessRequestResponseSchema } from '@balcato/validation'
 import request from 'supertest'
 import {
   afterAll,
@@ -139,7 +139,7 @@ describe('Request Fiscal Early Access Controller [POST /subscriptions/fiscal-ear
     expect(events[0]?.payload).toStrictEqual({
       requestId: response.body.id,
       establishmentId: accounts.establishmentId,
-      establishmentName: 'Scoops Centro',
+      establishmentName: 'Balcato Centro',
       requestedByUserId: accounts.managerId,
       requestedByName: 'Carlo Mendes',
       requestedByEmail: 'billing.manager@example.com',

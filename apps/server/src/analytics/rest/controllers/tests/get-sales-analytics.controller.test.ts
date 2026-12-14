@@ -1,36 +1,36 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import {
   EstablishmentStatus,
   EstablishmentTimezone,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
-import type { Order } from '@scoops/core/pdv/domain/entities'
+} from '@balcato/core/mrp/domain/structures'
+import type { Order } from '@balcato/core/pdv/domain/entities'
 import type {
   AnalyticsContextProvider,
   AnalyticsSalesFactsProvider,
-} from '@scoops/core/analytics/interfaces'
-import type { DatetimeProvider } from '@scoops/core/shared/interfaces'
-import type { EstablishmentsRepository } from '@scoops/core/identity/interfaces'
-import type { ProductsRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/analytics/interfaces'
+import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
+import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
+import type { ProductsRepository } from '@balcato/core/mrp/interfaces'
 import type {
   RecipeIngredientsRepository,
   RecipesRepository,
   StockBalancesRepository,
-} from '@scoops/core/mrp/interfaces'
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/mrp/interfaces'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import {
   BillingPlanCode,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GetSalesAnalyticsController } from '@/analytics/rest/controllers/get-sales-analytics.controller'
@@ -43,7 +43,7 @@ import { MRP_REPOSITORIES } from '@/mrp/constants'
 import { PdvAnalyticsSalesFactsProvider } from '@/shared/provision/analytics/pdv-analytics-sales-facts-provider'
 import { DatetimeProvider as ClockProvider } from '@/shared/provision/datetime/datetime-provider'
 import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
-import { UserStatus } from '@scoops/core/identity/domain/structures'
+import { UserStatus } from '@balcato/core/identity/domain/structures'
 
 describe('GetSalesAnalyticsController', () => {
   it('maps an authorized sales projection to the REST DTO', async () => {

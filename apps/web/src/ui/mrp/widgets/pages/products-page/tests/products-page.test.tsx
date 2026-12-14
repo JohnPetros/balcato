@@ -2,7 +2,7 @@ import { cleanup, render, screen } from '@testing-library/react'
 import {
   ProductSortDirection,
   ProductSortField,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ROUTES } from '@/constants/routes'

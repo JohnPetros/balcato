@@ -117,7 +117,7 @@ labeled request per controller operation with current method, parameters, header
 reusable non-secret variables. Record route/example parity; it does not prove HTTP behavior.
 
 For changed business rules or correctness-critical logic in eligible Core use cases, execute
-the Spec's targeted Stryker checks using `pnpm --filter @scoops/core test:mutation` and the appropriate Tooling
+the Spec's targeted Stryker checks using `pnpm --filter @balcato/core test:mutation` and the appropriate Tooling
 scope options. Targets must be direct files matching `src/**/use-cases/*-use-case.ts`;
 supporting Core code remains consumed by tests but is not mutated. Use explicit eligible
 package-relative `--files` when automatic selection cannot cover the affected claims.

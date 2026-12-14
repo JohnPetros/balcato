@@ -2,7 +2,7 @@ import { createServer, type RequestListener, type Server } from 'node:http'
 import type { AddressInfo } from 'node:net'
 import { randomUUID } from 'node:crypto'
 
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { AppError } from '@balcato/core/shared/domain/errors'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import type { EventPayload, InngestFunction } from 'inngest'
 import postgres from 'postgres'

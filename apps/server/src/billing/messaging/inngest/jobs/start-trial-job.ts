@@ -2,11 +2,11 @@ import { Inject, Injectable } from '@nestjs/common'
 import type {
   BillingDatabase,
   TrialEmailHashProvider,
-} from '@scoops/core/billing/interfaces'
-import { StartTrialUseCase } from '@scoops/core/billing/use-cases'
-import { EstablishmentActivatedEvent } from '@scoops/core/identity/domain/events'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
-import { establishmentActivatedEventSchema } from '@scoops/validation'
+} from '@balcato/core/billing/interfaces'
+import { StartTrialUseCase } from '@balcato/core/billing/use-cases'
+import { EstablishmentActivatedEvent } from '@balcato/core/identity/domain/events'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
+import { establishmentActivatedEventSchema } from '@balcato/validation'
 import { eventType, type InngestFunction } from 'inngest'
 
 import { BILLING_PROVIDERS, BILLING_REPOSITORIES } from '@/billing/constants'

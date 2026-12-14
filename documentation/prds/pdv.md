@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-The Scoops PDV module enables operators of ice cream and açaí shops to assemble and
+The Balcato PDV module enables operators of ice cream and açaí shops to assemble and
 register orders containing products sold as Portions or Resales. It provides four independent
 navigation entries: `New sale`, `Orders`, `Sales channels` and `Discounts`. The sidebar may place
 them under non-interactive section labels, which are not parent groups.
@@ -20,12 +20,12 @@ returned consumption whose current product and, when applicable, brand stock tar
 records skipped restoration facts for deleted targets, records loss and cancellation facts and
 keeps the order available in history with a `Canceled` status.
 
-Establishments on the Billing `Scoops Fiscal` plan also issue an NFC-e for their sales. The
+Establishments on the Billing `Balcato Fiscal` plan also issue an NFC-e for their sales. The
 [Tax module](tax.md) owns that issuance; PDV records whether each order is a counter sale or a
 remote order, collects the buyer's CPF and address when Tax requires them, blocks products
 whose tax data is incomplete, hands registered and canceled orders to Tax, prints the DANFE and
 shows each order's invoice status and the actions Tax offers. Issuance starts right after
-registration and never undoes a sale. Establishments on `Scoops Completo` keep the PDV without
+registration and never undoes a sale. Establishments on `Balcato Completo` keep the PDV without
 invoicing.
 
 ## 2. Problem and Opportunity
@@ -36,15 +36,15 @@ flow, service is exposed to incorrect calculations, divergent inventory, inconsi
 and incomplete history.
 
 The opportunity is to let a trained operator assemble and record an ordinary order in up to 60
-seconds without manual price calculation, partial stock write-off or duplicate sales. Scoops can
+seconds without manual price calculation, partial stock write-off or duplicate sales. Balcato can
 differentiate through ice-cream-shop-specific Portion consumption, Resale by product and brand,
 atomic stock validation, automatic application of the greatest-savings Combo combination,
 optional channel pricing and snapshots that survive later registration changes or deletion.
 
 According to their official pages, Brazilian food-service and point-of-sale competitors commonly
-combine POS, inventory, cash, finance, delivery and tax issuance. Scoops does not seek to
+combine POS, inventory, cash, finance, delivery and tax issuance. Balcato does not seek to
 replicate that breadth in the MVP; it adds only tax issuance for the establishment's own sales,
-owned by the Tax module and sold separately through the Billing `Scoops Fiscal` plan:
+owned by the Tax module and sold separately through the Billing `Balcato Fiscal` plan:
 
 | Solution | Audience | Value proposition and features | Public price | Relevant limitation or inference |
 | --- | --- | --- | --- | --- |
@@ -52,7 +52,7 @@ owned by the Tax module and sold separately through the Billing `Scoops Fiscal` 
 | [Saipos](https://saipos.com/sistema/sorveteria) | Ice cream shops and other food establishments | Centralized management, operations, inventory, delivery, scale integration and sales analysis | The official page lists plans starting at R$ 219.90/month. | No limitation was publicly identified. |
 | [Kyte](https://www.kyte.com.br/vender/site-de-pedidos) | Small retail and service businesses | POS, catalog, stock, receipts, credit and cash flow on mobile and computer | PRO at R$49.90/month, GROW at R$69.90/month and PRIME at R$99.90/month | Source-based inference: the official coverage is generalist and does not identify specialization in consumption by size and accompaniment. |
 | [MarketUP](https://suporte.marketup.com/hc/pt-br/articles/360000798983-Aplicativos-MarketUP) | Small businesses, including bars and restaurants | Product registration, sales, cashier, offline mode, ERP and NFC-e | Free according to the official page. | Source-based inference: the official coverage is generalist and does not identify specialized Portion assembly. |
-| [iFood](https://developer.ifood.com.br/pt-BR/docs/guides/modules/catalog/definitions) | Establishments selling through a marketplace and digital menu | Catalogs, products, add-ons, availability and prices by context | Not publicly identified in this source. | It does not replace Scoops' internal operational control; integration is outside the MVP. |
+| [iFood](https://developer.ifood.com.br/pt-BR/docs/guides/modules/catalog/definitions) | Establishments selling through a marketplace and digital menu | Catalogs, products, add-ons, availability and prices by context | Not publicly identified in this source. | It does not replace Balcato' internal operational control; integration is outside the MVP. |
 | Spreadsheet, calculator and manual recording | Small operations without an integrated system | Flexible manual calculation and recording | Variable | Exposes the operation to pricing errors, divergent inventory, duplication and incomplete history. |
 
 The official Consumer page states that its platform combines more than one hundred features and
@@ -60,7 +60,7 @@ serves ice cream shops. The official Saipos page for ice cream shops highlights 
 stock and analysis by channel. Official iFood documentation permits different prices for the same
 item in `Delivery` and `Digital Menu` contexts and describes
 [Combos as structured items](https://developer.ifood.com.br/pt-BR/docs/guides/modules/catalog/guides/combo).
-Scoops instead keeps products as ordinary order lines and applies a Combo as an automatic order
+Balcato instead keeps products as ordinary order lines and applies a Combo as an automatic order
 discount. Although source-based inference suggests product-specific channel pricing is the more
 flexible model used by mature solutions, the confirmed MVP decision is one global percentage per
 channel without product exceptions.
@@ -68,7 +68,7 @@ channel without product exceptions.
 Establishments that must document their counter sales want the NFC-e issued from the
 registered order instead of typing each sale again elsewhere. The [Tax PRD](tax.md) owns that
 problem; PDV only supplies the sale and shows its invoice situation. The Billing PRD owns the
-commercial positioning of `Scoops Fiscal`.
+commercial positioning of `Balcato Fiscal`.
 
 ## 3. Target Audience
 
@@ -127,7 +127,7 @@ who need to assemble and record orders during service.
   fixed price for the Combo, to promote it without changing the product registration.
 - When an order meets more than one offer, I want the system to choose
   automatically the greatest savings, so as not to depend on operator calculations.
-- When I take an order by phone or delivery in a `Scoops Fiscal` establishment, I want to record
+- When I take an order by phone or delivery in a `Balcato Fiscal` establishment, I want to record
   the buyer's CPF and address in the cart, so that the order receives a valid NFC-e.
 - When a buyer asks for their CPF on the note, I want to type it in the cart, so that the note
   carries it without creating a customer record.
@@ -144,7 +144,7 @@ who need to assemble and record orders during service.
   retried registration.
 - Preserve readable commercial and operational history after products, brands, sizes,
   accompaniments, channels or discounts change or are deleted.
-- In `Scoops Fiscal` establishments, hand every registered order to Tax without slowing or
+- In `Balcato Fiscal` establishments, hand every registered order to Tax without slowing or
   blocking registration.
 
 ### Success metrics
@@ -157,7 +157,7 @@ who need to assemble and record orders during service.
   stock write-off from a retry.
 - Displayed and persisted prices, discounts, subtotals and totals use the same calculation and
   rounding rules.
-- Order registration in `Scoops Fiscal` establishments meets the same 3-second goal, because
+- Order registration in `Balcato Fiscal` establishments meets the same 3-second goal, because
   invoice issuance runs in Tax after registration.
 
 ## 5. Requirements
@@ -1570,7 +1570,7 @@ flowchart LR
    - write-off of all stocks.
 7. The system displays `Order #<number> registered successfully`.
 8. The Operator can select `Print order` to print a non-fiscal copy through the local
-   browser or operating-system print dialog. In a `Scoops Fiscal` establishment with invoicing
+   browser or operating-system print dialog. In a `Balcato Fiscal` establishment with invoicing
    active, the Operator first chooses the sale type of PRQ-17, and the invoice continues as Tax
    Journeys E and F.
 9. The system cleans the cart, including the channel and payment method.
@@ -1708,7 +1708,7 @@ contingency, cancellation and the monthly XML files, are in the [Tax PRD](tax.md
 - Integration with iFood, Rappi, WhatsApp, machines or other systems.
 - Automatic import of external orders.
 - Offline operation and later synchronization; the offline contingency of Tax PRQ-06 covers
-  only SEFAZ being unavailable, not Scoops.
+  only SEFAZ being unavailable, not Balcato.
 - Specific price or percentage per `product + channel`.
 - More than one channel or modifier in the same order.
 - Separate manual channel changer.
@@ -1758,7 +1758,7 @@ contingency, cancellation and the monthly XML files, are in the [Tax PRD](tax.md
 - **No payment information:** replaced by a required payment method recorded on every new
   order, without payment processing.
 - **Integrated payment or Pix QR code:** discarded; it would require providers, confirmation
-  webhooks and pending, failed or refunded states outside Scoops' scope.
+  webhooks and pending, failed or refunded states outside Balcato' scope.
 - **Pre-selected payment method:** discarded because Operators who forget to change it would
   record wrong methods.
 - **Optional payment method:** discarded so that every new order has reliable payment data.
@@ -1770,7 +1770,7 @@ contingency, cancellation and the monthly XML files, are in the [Tax PRD](tax.md
 - **Inferring a method for earlier orders:** discarded because it would rewrite history with
   data that was never recorded; those orders show `Not informed`.
 - **Previous rule:** fiscal receipts and NFC-e, SAT, NF-e or other tax integrations were out of
-  scope. Replaced by invoicing for establishments on `Scoops Fiscal`, owned by the Tax module.
+  scope. Replaced by invoicing for establishments on `Balcato Fiscal`, owned by the Tax module.
 - **Invoicing requirements inside PDV:** the earlier fiscal setup, issuance, cancellation and
   entitlement requirements moved to the Tax module, so PDV keeps only the sale type and the
   invoice views; their discarded alternatives are recorded in the Tax PRD.

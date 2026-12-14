@@ -1,7 +1,7 @@
 import {
   BillingAccessPendingStatus,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 import { fiscalMonthlySalesRangeSchema } from '../billing/fiscal-monthly-sales-range-schema.ts'

@@ -1,8 +1,8 @@
 import { Get, HttpStatus, Inject } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
-import { GetBillingAccessUseCase } from '@scoops/core/billing/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
+import { GetBillingAccessUseCase } from '@balcato/core/billing/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
 
 import { BILLING_REPOSITORIES } from '@/billing/constants'
 import { SubscriptionsController } from '@/billing/decorators'

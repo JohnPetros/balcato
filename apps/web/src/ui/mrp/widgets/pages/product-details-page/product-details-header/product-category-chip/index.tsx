@@ -1,4 +1,4 @@
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import { CATEGORY_ICONS, CATEGORY_OUTLINE_CLASSES } from '@/constants'
 import { GlobalBadge } from '@/ui/mrp/widgets/components/global-badge'

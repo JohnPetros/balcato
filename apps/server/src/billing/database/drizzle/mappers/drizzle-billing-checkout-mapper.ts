@@ -1,4 +1,4 @@
-import type { BillingCheckout } from '@scoops/core/billing/domain/entities'
+import type { BillingCheckout } from '@balcato/core/billing/domain/entities'
 
 import type { DrizzleBillingCheckout } from '@/billing/database/drizzle/types'
 

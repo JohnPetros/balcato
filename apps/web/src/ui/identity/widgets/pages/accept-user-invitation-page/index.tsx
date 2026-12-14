@@ -31,13 +31,13 @@ export const AcceptUserInvitationPage = ({
               onClick={() => void handleGoToApp()}
               type='button'
             >
-              Ir para o Scoops
+              Ir para o Balcato
             </Button>
           </div>
         ) : (
           <>
             <p className='text-xs font-extrabold uppercase tracking-[0.16em] text-primary'>
-              Scoops
+              Balcato
             </p>
             <h1 className='mt-3 text-2xl font-black'>Ative seu acesso</h1>
             {state === 'idle' ? (

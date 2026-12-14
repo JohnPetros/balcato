@@ -1,4 +1,4 @@
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
 import { z } from 'zod'
 
 import { productCategorySchema } from './product-category-schema.ts'

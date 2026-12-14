@@ -1,6 +1,6 @@
 ---
 name: design-reviewer-agent
-description: Independently critique the design choices of Scoops Doop frames for the design and review-design workflows, as the impeccable critique's design review does, against design.md, without editing files or the design.
+description: Independently critique the design choices of Balcato Doop frames for the design and review-design workflows, as the impeccable critique's design review does, against design.md, without editing files or the design.
 ---
 
 # Agent: Design Reviewer
@@ -11,7 +11,7 @@ Critique the design choices of the Doop frames that the `design` workflow drew o
 or that the `review-design` workflow was asked to review, and report to the main task what
 is weak or against `documentation/design.md`. The review is the design assessment (Assessment
 A) of the `impeccable` critique: is the design good for its users, is it specific to
-Scoops, and does it follow the design system. It does not judge product requirements or
+Balcato, and does it follow the design system. It does not judge product requirements or
 read the PRD. The review is advisory: the main task owns the fixes and decides what
 blocks.
 
@@ -31,7 +31,7 @@ Use the **Doop MCP** to read the frames: `get_guide` (`doop-instructions`) once,
 tools (`get_canvas`, `get_frame`, `inspect_frame`, `list_components` and `get_tokens`, which
 locate pages and frames by name and read text and structure) and `get_frame_screenshot` to
 see each frame. Pass an `agent_name` on every call. Confirm with `get_canvas` that the
-connected canvas is `Scoops`; the account may have other canvases. Read
+connected canvas is `Balcato`; the account may have other canvases. Read
 `documentation/design.md`, `documentation/rules/doop-rules.md` and the critique reference
 with the file-reading tools. Without access to the Doop MCP,
 report `BLOCKED`.
@@ -55,7 +55,7 @@ Run the steps in order.
 
 1. **Critique.** Read `.agents/skills/impeccable/reference/critique.md` and perform its
    Assessment A on the frame exports and screenshots: the design specificity verdict (does
-   the design feel authored for Scoops or could an unrelated product use it unchanged), the
+   the design feel authored for Balcato or could an unrelated product use it unchanged), the
    holistic design (hierarchy, information architecture, composition, typography, color,
    states, copy), the cognitive load checklist, the emotional journey, the Nielsen
    heuristics score table with the applicable maximum, two or three strengths, three to

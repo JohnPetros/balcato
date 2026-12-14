@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 import type { NotificationDropdownProps } from '@/ui/communication/widgets/components/notification-dropdown'
@@ -22,7 +22,7 @@ vi.mock('@/ui/shared/hooks/use-url-pathname', () => ({
 }))
 
 vi.mock('@/ui/identity/widgets/components/global-search', () => ({
-  GlobalSearch: () => <input aria-label='Buscar no Scoops' />,
+  GlobalSearch: () => <input aria-label='Buscar no Balcato' />,
 }))
 
 vi.mock('../use-app-layout', () => ({

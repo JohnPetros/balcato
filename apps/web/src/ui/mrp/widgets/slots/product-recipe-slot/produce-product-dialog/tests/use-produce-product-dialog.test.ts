@@ -1,6 +1,6 @@
 import { act, renderHook } from '@testing-library/react'
-import type { RecipeDetails } from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { RecipeDetails } from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useProductionPreviewQuery } from '@/ui/mrp/hooks/use-production-preview-query'

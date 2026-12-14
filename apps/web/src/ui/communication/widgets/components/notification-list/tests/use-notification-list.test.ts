@@ -2,7 +2,7 @@ import { createElement } from 'react'
 import { act, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { NotificationFaker } from '@scoops/core/communication/domain/entities/fakers'
+import { NotificationFaker } from '@balcato/core/communication/domain/entities/fakers'
 
 vi.mock('@/ui/communication/hooks/use-mark-notifications-read-action', () => ({
   useMarkNotificationsReadAction: vi.fn(),

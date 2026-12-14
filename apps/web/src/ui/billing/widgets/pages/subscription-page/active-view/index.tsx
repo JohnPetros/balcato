@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
 
 import { ACTIVE_SUBSCRIPTION_COPY } from '@/ui/billing/constants/billing-copy'
 import { FiscalEarlyAccessCard } from '@/ui/billing/widgets/components/fiscal-early-access-card'

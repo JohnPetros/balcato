@@ -1,4 +1,4 @@
-import type { UserAuditRecord } from '@scoops/core/identity/domain/entities'
+import type { UserAuditRecord } from '@balcato/core/identity/domain/entities'
 
 import type { DrizzleUserAuditRecord } from '@/identity/database/drizzle/types/entities'
 

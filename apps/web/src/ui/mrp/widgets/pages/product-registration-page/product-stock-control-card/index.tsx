@@ -2,7 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import type {
   ProductCategory,
   ProductStockControl,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type { UseFormRegister } from 'react-hook-form'
 
 import { Button } from '@/ui/shadcn/button'

@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { AccompanimentRemovalScope } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentRemovalScope } from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

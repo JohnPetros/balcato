@@ -4,7 +4,7 @@ import type { UseFormReset, FieldErrors } from 'react-hook-form'
 import type { useAdjustProductStockAction } from '../../../../hooks/use-adjust-product-stock-action'
 import type { UseStockAdjustmentDialogProps } from './use-stock-adjustment-dialog'
 import type { useStockAdjustmentTelemetry } from './use-stock-adjustment-telemetry'
-import type { stockAdjustmentFormSchema } from '@scoops/validation'
+import type { stockAdjustmentFormSchema } from '@balcato/validation'
 import type { z } from 'zod'
 
 type FormValues = z.infer<typeof stockAdjustmentFormSchema>

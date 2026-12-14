@@ -51,7 +51,7 @@ function renderCard(overrides?: Partial<ReturnType<typeof useFiscalEarlyAccessCa
   useFiscalEarlyAccessCardMock.mockReturnValue(fakeCard(overrides))
   render(<FiscalEarlyAccessCard />)
 
-  return screen.getByRole('region', { name: 'Plano Scoops Fiscal' })
+  return screen.getByRole('region', { name: 'Plano Balcato Fiscal' })
 }
 
 describe('FiscalEarlyAccessCard', () => {
@@ -67,10 +67,10 @@ describe('FiscalEarlyAccessCard', () => {
   it('shows the planned offer with the request action when there is no request', () => {
     const card = renderCard()
 
-    expect(within(card).getByRole('heading', { name: 'Scoops Fiscal' })).toBeDefined()
+    expect(within(card).getByRole('heading', { name: 'Balcato Fiscal' })).toBeDefined()
     expect(within(card).getByText('Em breve')).toBeDefined()
     expect(card.textContent).toContain(
-      'Tudo do Scoops Completo, mais a emissão de NFC-e das suas vendas no balcão e por entrega.',
+      'Tudo do Balcato Completo, mais a emissão de NFC-e das suas vendas no balcão e por entrega.',
     )
     expect(card.textContent).toContain('1.000 notas por ciclo')
     expect(card.textContent).toContain('Preço previsto')

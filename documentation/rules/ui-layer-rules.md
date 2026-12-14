@@ -816,7 +816,7 @@ return {
 
 A service for a public, credential-free third-party read endpoint receives a second
 `AxiosRestClient` created in the same hook without credentials (see
-`provision-layer-rules.md`); every Scoops service keeps the credentialed client above.
+`provision-layer-rules.md`); every Balcato service keeps the credentialed client above.
 
 Keep `RestContextValue` aligned with the services returned by the provider and use
 `ReturnType<typeof ServiceFactory>` instead of duplicating service interfaces.

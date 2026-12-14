@@ -107,7 +107,7 @@ changes, present the full revised draft and ask again.
 Only after approval:
 
 ```bash
-gh api --method POST "repos/JohnPetros/scoops/git/refs" \
+gh api --method POST "repos/JohnPetros/balcato/git/refs" \
   -f ref="refs/heads/release/vX.Y.Z" \
   -f sha="$head_sha"
 

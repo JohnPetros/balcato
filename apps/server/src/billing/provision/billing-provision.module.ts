@@ -1,5 +1,5 @@
 import { Module } from '@nestjs/common'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import { BILLING_PROVIDERS } from '@/billing/constants'
 import { AsaasBillingProvider } from '@/billing/provision/asaas-billing-provider'

@@ -1,7 +1,7 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
-import { PaymentMethodType } from '@scoops/core/billing/domain/structures'
-import { BadRequestError, ConflictError } from '@scoops/core/shared/domain/errors'
+import { PaymentMethodType } from '@balcato/core/billing/domain/structures'
+import { BadRequestError, ConflictError } from '@balcato/core/shared/domain/errors'
 
 import {
   ASAAS_REJECTED_DATA_MESSAGE,

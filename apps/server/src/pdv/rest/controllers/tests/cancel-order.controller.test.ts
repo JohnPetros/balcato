@@ -1,8 +1,8 @@
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { StockTransactionType } from '@scoops/core/mrp/domain/structures'
-import { ProductStockAlertStateEnteredEvent } from '@scoops/core/mrp/domain/events'
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { StockTransactionType } from '@balcato/core/mrp/domain/structures'
+import { ProductStockAlertStateEnteredEvent } from '@balcato/core/mrp/domain/events'
+import { AppError } from '@balcato/core/shared/domain/errors'
 
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
 import {

@@ -30,7 +30,7 @@ export class RestFixture {
       app = moduleRef.createNestApplication()
       const testApp = new App(app)
       testApp.configureTrustProxy(
-        moduleRef.get(EnvProvider).get('SCOOPS_SERVER_TRUSTED_PROXIES'),
+        moduleRef.get(EnvProvider).get('BALCATO_SERVER_TRUSTED_PROXIES'),
       )
       testApp.configureHttpTelemetry(moduleRef.get(SentryTelemetry))
       app.use((request: { headers: { origin?: string } }, _response, next) => {

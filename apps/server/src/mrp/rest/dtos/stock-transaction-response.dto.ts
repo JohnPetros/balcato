@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { ProductUnit, StockTransactionType } from '@scoops/core/mrp/domain/structures'
+import { ProductUnit, StockTransactionType } from '@balcato/core/mrp/domain/structures'
 
 export class StockTransactionResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string

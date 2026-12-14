@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createElement, type PropsWithChildren } from 'react'
 
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
-import { NotificationFaker } from '@scoops/core/communication/domain/entities/fakers'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
+import { NotificationFaker } from '@balcato/core/communication/domain/entities/fakers'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { showNotificationToast } from '@/ui/shared/notifications'

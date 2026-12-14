@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 
 import {
   ASAAS_UNAVAILABLE_RESUME_MESSAGE,

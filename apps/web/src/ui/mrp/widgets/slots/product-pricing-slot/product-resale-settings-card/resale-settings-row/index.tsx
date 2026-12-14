@@ -1,4 +1,4 @@
-import type { ResalePricing } from '@scoops/core/mrp/domain/structures'
+import type { ResalePricing } from '@balcato/core/mrp/domain/structures'
 
 import { Badge } from '@/ui/shadcn/badge'
 import { Button } from '@/ui/shadcn/button'

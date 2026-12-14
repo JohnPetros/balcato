@@ -2,7 +2,7 @@ import type {
   ComboListParams,
   SalesCatalogListParams,
   SaleItemKind,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 const DISCOUNTS_ROOT = ['pdv', 'discounts'] as const
 

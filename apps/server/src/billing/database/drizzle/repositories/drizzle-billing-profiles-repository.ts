@@ -2,9 +2,9 @@ import type {
   BillingProfile,
   BillingProfileCreate,
   BillingProfileUpdate,
-} from '@scoops/core/billing/domain/entities'
-import type { BillingProfilesRepository } from '@scoops/core/billing/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/billing/domain/entities'
+import type { BillingProfilesRepository } from '@balcato/core/billing/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

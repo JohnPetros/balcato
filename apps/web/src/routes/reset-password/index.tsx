@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { resetPasswordSchema } from '@scoops/validation'
+import { resetPasswordSchema } from '@balcato/validation'
 
 import { ResetPasswordPage } from '@/ui/identity/widgets/pages/reset-password-page'
 

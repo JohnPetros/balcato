@@ -6,16 +6,16 @@ import type { EventPayload, InngestFunction } from 'inngest'
 import type {
   EmailMessage,
   NotificationCreate,
-} from '@scoops/core/communication/domain/structures'
-import type { EmailProvider } from '@scoops/core/communication/interfaces'
-import type { NotificationsRepository } from '@scoops/core/communication/interfaces'
-import type { User } from '@scoops/core/identity/domain/entities'
+} from '@balcato/core/communication/domain/structures'
+import type { EmailProvider } from '@balcato/core/communication/interfaces'
+import type { NotificationsRepository } from '@balcato/core/communication/interfaces'
+import type { User } from '@balcato/core/identity/domain/entities'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ServerAuthProvider } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ServerAuthProvider } from '@balcato/core/identity/interfaces'
 import type { InngestJob } from '@/shared/messaging/inngest/inngest-job'
 
 import { CommunicationModule } from '@/communication/communication.module'
@@ -137,19 +137,19 @@ export class CommunicationModuleFixture {
     timeoutMs?: number,
   ): Promise<CommunicationModuleFixture> {
     const originalEmailEnvironment = {
-      serverAppMode: process.env.SCOOPS_SERVER_APP_MODE,
-      provider: process.env.SCOOPS_EMAIL_PROVIDER,
+      serverAppMode: process.env.BALCATO_SERVER_APP_MODE,
+      provider: process.env.BALCATO_EMAIL_PROVIDER,
       host: process.env.SMTP_HOST,
       port: process.env.SMTP_PORT,
-      from: process.env.SCOOPS_EMAIL_SENDER,
-      teamAlertEmail: process.env.SCOOPS_TEAM_ALERT_EMAIL,
+      from: process.env.BALCATO_EMAIL_SENDER,
+      teamAlertEmail: process.env.BALCATO_TEAM_ALERT_EMAIL,
     }
-    process.env.SCOOPS_SERVER_APP_MODE = 'test'
-    process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
+    process.env.BALCATO_SERVER_APP_MODE = 'test'
+    process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
     process.env.SMTP_HOST = '127.0.0.1'
     process.env.SMTP_PORT = '54325'
-    process.env.SCOOPS_EMAIL_SENDER = 'no-reply@scoops.local'
-    process.env.SCOOPS_TEAM_ALERT_EMAIL = `team-alert-${randomUUID()}@example.com`
+    process.env.BALCATO_EMAIL_SENDER = 'no-reply@balcato.local'
+    process.env.BALCATO_TEAM_ALERT_EMAIL = `team-alert-${randomUUID()}@example.com`
 
     let restFixture: RestFixture | undefined
     const inngestFixture = new InngestFixture({
@@ -262,10 +262,10 @@ export class CommunicationModuleFixture {
     ]
     await this.get(IdentitySeeder).run({
       establishments: [
-        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Balcato Centro' }),
         EstablishmentFaker.fake({
           id: ids.foreignEstablishmentId,
-          name: 'Scoops Foreign',
+          name: 'Balcato Foreign',
         }),
       ],
       users,
@@ -381,21 +381,21 @@ export class CommunicationModuleFixture {
     readonly teamAlertEmail: string | undefined
   }) {
     CommunicationModuleFixture.restoreEnvironmentVariable(
-      'SCOOPS_SERVER_APP_MODE',
+      'BALCATO_SERVER_APP_MODE',
       environment.serverAppMode,
     )
     CommunicationModuleFixture.restoreEnvironmentVariable(
-      'SCOOPS_EMAIL_PROVIDER',
+      'BALCATO_EMAIL_PROVIDER',
       environment.provider,
     )
     CommunicationModuleFixture.restoreEnvironmentVariable('SMTP_HOST', environment.host)
     CommunicationModuleFixture.restoreEnvironmentVariable('SMTP_PORT', environment.port)
     CommunicationModuleFixture.restoreEnvironmentVariable(
-      'SCOOPS_EMAIL_SENDER',
+      'BALCATO_EMAIL_SENDER',
       environment.from,
     )
     CommunicationModuleFixture.restoreEnvironmentVariable(
-      'SCOOPS_TEAM_ALERT_EMAIL',
+      'BALCATO_TEAM_ALERT_EMAIL',
       environment.teamAlertEmail,
     )
   }
@@ -433,11 +433,11 @@ export class CommunicationModuleFixture {
   }
 
   managerRequestAuthorization(): string {
-    return `scoops.session_token=${CommunicationModuleFixture.accounts.managerToken}`
+    return `balcato.session_token=${CommunicationModuleFixture.accounts.managerToken}`
   }
 
   foreignManagerRequestAuthorization(): string {
-    return `scoops.session_token=${CommunicationModuleFixture.accounts.foreignManagerToken}`
+    return `balcato.session_token=${CommunicationModuleFixture.accounts.foreignManagerToken}`
   }
 }
 

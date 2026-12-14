@@ -55,7 +55,7 @@ describe('Resend Ice Cream Shop Confirmation Use Case', () => {
     attempts.findPendingByTokenHash.mockResolvedValue(attempt)
     const establishment = EstablishmentFaker.fake({
       id: 'establishment-id',
-      name: 'Scoops',
+      name: 'Balcato',
     })
     establishments.findById.mockResolvedValue(establishment)
     provider.prepareOnboardingConfirmation.mockResolvedValue(
@@ -75,7 +75,7 @@ describe('Resend Ice Cream Shop Confirmation Use Case', () => {
         confirmationRedirectBaseUrl: 'http://localhost/onboarding/confirm',
       }),
     ).resolves.toEqual({
-      establishmentName: 'Scoops',
+      establishmentName: 'Balcato',
       managerName: attempt.name,
       email: attempt.email,
       expiresAt: attempt.expiresAt,

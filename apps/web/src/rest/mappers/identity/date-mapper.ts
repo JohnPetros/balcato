@@ -1,4 +1,4 @@
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { AppError } from '@balcato/core/shared/domain/errors'
 
 export const IdentityDateMapper = (value: string, fallbackMessage: string): Date => {
   if (typeof value !== 'string') throw new AppError(fallbackMessage)

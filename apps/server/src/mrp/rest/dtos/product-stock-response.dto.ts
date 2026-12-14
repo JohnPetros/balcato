@@ -5,7 +5,7 @@ import {
   ProductStockControl,
   ProductUnit,
   StockSituation,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 export class ProductResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string

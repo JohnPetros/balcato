@@ -3,9 +3,9 @@ import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { SalesChannelStatus } from '@scoops/core/pdv/domain/structures'
-import { salesChannelFormSchema } from '@scoops/validation'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { SalesChannelStatus } from '@balcato/core/pdv/domain/structures'
+import { salesChannelFormSchema } from '@balcato/validation'
 
 import { useCreateSalesChannelAction } from '@/ui/pdv/hooks/use-create-sales-channel-action'
 import { useUpdateSalesChannelAction } from '@/ui/pdv/hooks/use-update-sales-channel-action'

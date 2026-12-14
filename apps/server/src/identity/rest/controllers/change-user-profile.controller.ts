@@ -1,8 +1,8 @@
 import { Body, HttpStatus, Inject, Param, ParseUUIDPipe, Patch } from '@nestjs/common'
 import { ApiBody, ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { UserDetails } from '@scoops/core/identity/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { ChangeUserProfileUseCase } from '@scoops/core/identity/use-cases'
+import type { UserDetails } from '@balcato/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { ChangeUserProfileUseCase } from '@balcato/core/identity/use-cases'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { CurrentAccount, RequiredProfiles, UsersController } from '@/identity/decorators'
@@ -10,8 +10,8 @@ import { UserDetailsResponseDto } from '@/identity/rest/dtos'
 import { ZodValidationPipe } from '@/shared/rest/pipes/zod-validation.pipe'
 import { DatetimeProvider } from '@/shared/provision/datetime/datetime-provider'
 import { ErrorResponseDto } from '@/shared/rest/dtos'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
 import { changeUserProfileSchema } from '@/identity/rest/schemas/change-user-profile-schema'
 
 type RequestBody = Omit<

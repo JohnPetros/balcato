@@ -1,17 +1,17 @@
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
 import {
   BillingCheckoutStatus,
   BillingHolderType,
   BrazilianState,
   PaymentMethodType,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import type {
   BillingAcceptancesRepository,
   BillingCheckoutsRepository,
   BillingProfilesRepository,
-} from '@scoops/core/billing/interfaces'
-import { billingCheckoutResponseSchema } from '@scoops/validation'
+} from '@balcato/core/billing/interfaces'
+import { billingCheckoutResponseSchema } from '@balcato/validation'
 import { eq } from 'drizzle-orm'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -60,7 +60,7 @@ describe('Start Billing Checkout Controller [POST /subscriptions/checkout]', () 
     acceptances = fixture.get<BillingAcceptancesRepository>(
       BILLING_REPOSITORIES.acceptances,
     )
-    webAppUrl = fixture.get(EnvProvider).get('SCOOPS_WEB_APP_URL')
+    webAppUrl = fixture.get(EnvProvider).get('BALCATO_WEB_APP_URL')
   })
 
   beforeEach(async () => {
@@ -298,7 +298,7 @@ describe('Start Billing Checkout Controller [POST /subscriptions/checkout]', () 
           cancelUrl: `${webAppUrl}/subscription?checkout=cancelled`,
           expiredUrl: `${webAppUrl}/subscription?checkout=expired`,
         },
-        items: [{ name: 'Scoops Completo', quantity: 1, value: 99.9 }],
+        items: [{ name: 'Balcato Completo', quantity: 1, value: 99.9 }],
         subscription: { cycle: 'MONTHLY', nextDueDate: '2026-06-05' },
       })
       expect(attempt).toMatchObject({

@@ -23,10 +23,10 @@ export class SharedMessagingModuleFixture {
   static async register<Job extends InngestJob>(options: {
     readonly inngestJob: InngestJobType<Job>
   }): Promise<SharedMessagingModuleFixture> {
-    const originalServerAppMode = process.env.SCOOPS_SERVER_APP_MODE
-    const originalEmailProvider = process.env.SCOOPS_EMAIL_PROVIDER
-    process.env.SCOOPS_SERVER_APP_MODE = 'test'
-    process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
+    const originalServerAppMode = process.env.BALCATO_SERVER_APP_MODE
+    const originalEmailProvider = process.env.BALCATO_EMAIL_PROVIDER
+    process.env.BALCATO_SERVER_APP_MODE = 'test'
+    process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
 
     let restFixture: RestFixture | undefined
     const inngestFixture = new InngestFixture({
@@ -133,11 +133,11 @@ export class SharedMessagingModuleFixture {
     originalEmailProvider: string | undefined,
   ) {
     SharedMessagingModuleFixture.restoreEnvironmentVariable(
-      'SCOOPS_SERVER_APP_MODE',
+      'BALCATO_SERVER_APP_MODE',
       originalServerAppMode,
     )
     SharedMessagingModuleFixture.restoreEnvironmentVariable(
-      'SCOOPS_EMAIL_PROVIDER',
+      'BALCATO_EMAIL_PROVIDER',
       originalEmailProvider,
     )
   }

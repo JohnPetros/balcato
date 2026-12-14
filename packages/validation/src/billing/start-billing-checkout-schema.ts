@@ -1,4 +1,4 @@
-import { PaymentMethodType } from '@scoops/core/billing/domain/structures'
+import { PaymentMethodType } from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 export const startBillingCheckoutSchema = z.object({

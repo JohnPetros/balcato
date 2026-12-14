@@ -1,6 +1,6 @@
-import type { FiscalEarlyAccessRequestSummary } from '@scoops/core/billing/domain/structures'
-import { AppError } from '@scoops/core/shared/domain/errors'
-import { fiscalEarlyAccessRequestResponseSchema } from '@scoops/validation'
+import type { FiscalEarlyAccessRequestSummary } from '@balcato/core/billing/domain/structures'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import { fiscalEarlyAccessRequestResponseSchema } from '@balcato/validation'
 
 export const fiscalEarlyAccessRequestMapper = (
   value: unknown,

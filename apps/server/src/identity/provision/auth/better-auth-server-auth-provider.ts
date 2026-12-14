@@ -4,14 +4,14 @@ import {
   OnboardingConfirmationPreparedEvent,
   PasswordRecoveryPreparedEvent,
   UserInvitationPreparedEvent,
-} from '@scoops/core/identity/domain/events'
+} from '@balcato/core/identity/domain/events'
 import {
   AuthenticationAccountUnavailableError,
   AuthenticationMessageRateLimitedError,
-} from '@scoops/core/identity/domain/errors'
-import { BadRequestError } from '@scoops/core/shared/domain/errors'
-import type { AuthUser } from '@scoops/core/identity/domain/structures'
-import type { ServerAuthProvider } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/errors'
+import { BadRequestError } from '@balcato/core/shared/domain/errors'
+import type { AuthUser } from '@balcato/core/identity/domain/structures'
+import type { ServerAuthProvider } from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
 import type { BetterAuthInstance } from '@/identity/provision/auth/better-auth'
@@ -19,9 +19,9 @@ import { hashPassword } from '@/identity/provision/auth/better-auth-password'
 import { BetterAuthSecurityControls } from '@/identity/provision/auth/better-auth-security-controls'
 
 const IDENTITY_TOKEN_PREFIXES = {
-  onboarding: 'scoops:onboarding:',
-  invitation: 'scoops:invitation:',
-  recovery: 'scoops:recovery:',
+  onboarding: 'balcato:onboarding:',
+  invitation: 'balcato:invitation:',
+  recovery: 'balcato:recovery:',
 } as const
 
 const SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000

@@ -3,8 +3,8 @@ import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
 import type {
   OrderPreviewFacts,
   OrderPreviewInput,
-} from '@scoops/core/pdv/domain/structures'
-import type { OrderPreviewTokenService } from '@scoops/core/pdv/interfaces'
+} from '@balcato/core/pdv/domain/structures'
+import type { OrderPreviewTokenService } from '@balcato/core/pdv/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { EnvProvider } from '@/shared/provision/env/env-provider'
@@ -27,7 +27,7 @@ export class NodePreviewTokenService implements OrderPreviewTokenService {
   private readonly secret: string
 
   constructor(@Inject(EnvProvider) envProvider: EnvProvider) {
-    this.secret = envProvider.get('SCOOPS_PDV_PREVIEW_TOKEN_SECRET')
+    this.secret = envProvider.get('BALCATO_PDV_PREVIEW_TOKEN_SECRET')
   }
 
   issue(input: OrderPreviewInput, establishmentId: string, facts: OrderPreviewFacts) {

@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { NotificationCursor } from '@scoops/core/communication/domain/structures'
+import type { NotificationCursor } from '@balcato/core/communication/domain/structures'
 
 export class NotificationCursorResponseDto {
   @ApiProperty({ format: 'date-time' }) occurredAt!: Date

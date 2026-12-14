@@ -1,12 +1,12 @@
 import { useEffect, useState } from 'react'
 
-import { ProductStockControl } from '@scoops/core/mrp/domain/structures'
+import { ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import {
   SaleItemKind,
   SalesCatalogAvailability,
   type SalesCatalogListItem,
   type SalesCatalogProduct,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 import { useEffectiveSearch } from '@/ui/pdv/hooks/use-effective-search'
 import { useOrderCatalogQuery } from '@/ui/pdv/hooks/use-order-catalog-query'

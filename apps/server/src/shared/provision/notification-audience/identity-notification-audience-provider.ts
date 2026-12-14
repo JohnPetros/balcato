@@ -1,5 +1,5 @@
-import type { NotificationAudienceProvider } from '@scoops/core/communication/interfaces'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
+import type { NotificationAudienceProvider } from '@balcato/core/communication/interfaces'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
 import { Injectable } from '@nestjs/common'
 
 @Injectable()

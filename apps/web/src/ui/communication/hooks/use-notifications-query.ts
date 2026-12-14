@@ -1,6 +1,6 @@
 import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query'
 
-import type { NotificationCursor } from '@scoops/core/communication/domain/structures'
+import type { NotificationCursor } from '@balcato/core/communication/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

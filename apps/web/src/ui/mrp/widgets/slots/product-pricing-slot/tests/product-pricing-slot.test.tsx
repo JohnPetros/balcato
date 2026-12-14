@@ -1,8 +1,8 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { ProductPricingSlot } from '../index'
 import { useProductPricingSlot } from '../use-product-pricing-slot'

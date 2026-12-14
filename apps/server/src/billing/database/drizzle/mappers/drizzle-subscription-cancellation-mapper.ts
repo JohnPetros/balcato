@@ -1,4 +1,4 @@
-import type { SubscriptionCancellation } from '@scoops/core/billing/domain/entities'
+import type { SubscriptionCancellation } from '@balcato/core/billing/domain/entities'
 
 import type { DrizzleSubscriptionCancellation } from '@/billing/database/drizzle/types'
 

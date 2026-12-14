@@ -1,6 +1,6 @@
-import type { StockTransaction } from '@scoops/core/mrp/domain/entities'
-import { StockTransactionType } from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { StockTransaction } from '@balcato/core/mrp/domain/entities'
+import { StockTransactionType } from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 
 import type { DrizzleStockTransaction } from '../types'
 

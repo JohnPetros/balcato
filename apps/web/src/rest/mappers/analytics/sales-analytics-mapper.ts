@@ -1,4 +1,4 @@
-import type { SalesAnalytics } from '@scoops/core/analytics/domain/structures'
+import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 
 export type SalesAnalyticsJson = Omit<
   SalesAnalytics,

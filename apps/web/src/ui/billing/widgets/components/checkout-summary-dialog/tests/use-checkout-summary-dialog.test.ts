@@ -1,12 +1,12 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { PaymentMethodType } from '@scoops/core/billing/domain/structures'
+import { PaymentMethodType } from '@balcato/core/billing/domain/structures'
 import {
   AppError,
   BadRequestError,
   ConflictError,
   ServiceUnavailableError,
-} from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/shared/domain/errors'
 
 import {
   ASAAS_REJECTED_DATA_MESSAGE,

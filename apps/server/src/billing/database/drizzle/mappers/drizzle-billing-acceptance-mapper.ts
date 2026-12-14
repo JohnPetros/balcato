@@ -1,4 +1,4 @@
-import type { BillingAcceptance } from '@scoops/core/billing/domain/entities'
+import type { BillingAcceptance } from '@balcato/core/billing/domain/entities'
 
 import type { DrizzleBillingAcceptance } from '@/billing/database/drizzle/types'
 

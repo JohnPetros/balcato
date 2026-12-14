@@ -1,19 +1,19 @@
 import { randomUUID } from 'node:crypto'
 
 import { and, asc, eq, inArray, lte, lt, sql } from 'drizzle-orm'
-import type { Event } from '@scoops/core/shared/domain/events'
+import type { Event } from '@balcato/core/shared/domain/events'
 import type {
   EventsRepository,
   EventsRepositoryListener,
   OutboxEvent,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 import { Inject, Injectable, Optional } from '@nestjs/common'
 
 import { DrizzleClient } from '@/shared/database/drizzle/drizzle-client'
 import { eventModel } from '@/shared/database/drizzle/models/event-model'
 import type { DrizzleExecutor } from '@/shared/database/drizzle/drizzle-repository'
 
-const EVENTS_CHANNEL = 'scoops_events'
+const EVENTS_CHANNEL = 'balcato_events'
 const MAX_RESERVATION_BATCH_SIZE = 100
 const MAX_ATTEMPTS = 10
 const UUID_PATTERN =

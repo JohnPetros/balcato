@@ -2,7 +2,7 @@ import {
   BillingAccessLevel,
   BillingAccessPendingStatus,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 export const billingAccessResponseSchema = z.object({

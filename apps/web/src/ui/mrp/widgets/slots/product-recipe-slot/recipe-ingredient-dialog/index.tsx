@@ -1,4 +1,4 @@
-import type { RecipeIngredientDetails } from '@scoops/core/mrp/domain/structures'
+import type { RecipeIngredientDetails } from '@balcato/core/mrp/domain/structures'
 import { Button } from '@/ui/shadcn/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter } from '@/ui/shadcn/dialog'
 import { Input } from '@/ui/shadcn/input'

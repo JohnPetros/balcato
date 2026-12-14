@@ -1,11 +1,11 @@
 import type { FormEvent } from 'react'
 import { act, renderHook } from '@testing-library/react'
-import { SubscriptionCancellationReason } from '@scoops/core/billing/domain/structures'
+import { SubscriptionCancellationReason } from '@balcato/core/billing/domain/structures'
 import {
   AppError,
   ConflictError,
   ServiceUnavailableError,
-} from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/shared/domain/errors'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {

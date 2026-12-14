@@ -1,4 +1,4 @@
-import { seedEnvSchema } from '@scoops/validation'
+import { seedEnvSchema } from '@balcato/validation'
 import { z } from 'zod'
 
 export type SeedEnv = z.infer<typeof seedEnvSchema>

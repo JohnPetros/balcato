@@ -1,8 +1,8 @@
 import type {
   ProductCategory,
   ProductCatalogPage,
-} from '@scoops/core/mrp/domain/structures'
-import { ProductSortDirection } from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
+import { ProductSortDirection } from '@balcato/core/mrp/domain/structures'
 
 import { CATEGORY_ICONS, CATEGORY_OUTLINE_CLASSES } from '@/constants'
 import { Badge } from '@/ui/shadcn/badge'

@@ -1,4 +1,4 @@
-import type { PaymentMethodSnapshot } from '@scoops/core/billing/domain/structures'
+import type { PaymentMethodSnapshot } from '@balcato/core/billing/domain/structures'
 import {
   index,
   jsonb,

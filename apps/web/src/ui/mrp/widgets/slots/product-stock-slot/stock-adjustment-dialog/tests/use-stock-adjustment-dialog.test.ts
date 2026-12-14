@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BrandFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { BrandFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { useAdjustProductStockAction } from '@/ui/mrp/hooks/use-adjust-product-stock-action'
 

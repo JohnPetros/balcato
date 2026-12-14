@@ -1,10 +1,10 @@
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
 import type {
   SalesChannelCreate,
   SalesChannelUpdate,
-} from '@scoops/core/pdv/domain/structures'
-import type { SalesChannelsRepository } from '@scoops/core/pdv/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/pdv/domain/structures'
+import type { SalesChannelsRepository } from '@balcato/core/pdv/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { and, asc, eq, ilike, sql, type SQL } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

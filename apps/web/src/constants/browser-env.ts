@@ -1,18 +1,18 @@
-import { browserEnvSchema } from '@scoops/validation'
+import { browserEnvSchema } from '@balcato/validation'
 
 const DEFAULT_SERVER_APP_URL = 'http://localhost:4444'
 const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '::1']
 
 const BROWSER_ENV_INPUT = {
-  scoopsServerAppUrl: alignLoopbackServerAppUrl(
-    import.meta.env.VITE_SCOOPS_SERVER_APP_URL ?? getDefaultServerAppUrl(),
+  balcatoServerAppUrl: alignLoopbackServerAppUrl(
+    import.meta.env.VITE_BALCATO_SERVER_APP_URL ?? getDefaultServerAppUrl(),
   ),
-  scoopsServerApiPrefix: import.meta.env.VITE_SCOOPS_SERVER_API_PREFIX ?? '',
-  scoopsWebAppMode:
-    import.meta.env.VITE_SCOOPS_WEB_APP_MODE ??
+  balcatoServerApiPrefix: import.meta.env.VITE_BALCATO_SERVER_API_PREFIX ?? '',
+  balcatoWebAppMode:
+    import.meta.env.VITE_BALCATO_WEB_APP_MODE ??
     (import.meta.env.MODE === 'test' ? 'test' : 'dev'),
   sentryDsn: import.meta.env.VITE_SENTRY_DSN,
-  scoopsReleaseSha: import.meta.env.VITE_SCOOPS_RELEASE_SHA,
+  balcatoReleaseSha: import.meta.env.VITE_BALCATO_RELEASE_SHA,
   posthogEnabled: import.meta.env.VITE_POSTHOG_ENABLED,
   posthogProjectToken: import.meta.env.VITE_POSTHOG_PROJECT_TOKEN,
   posthogApiHost: import.meta.env.VITE_POSTHOG_API_HOST,
@@ -64,7 +64,7 @@ export function parseBrowserEnv(
   input: unknown,
 ): ParsedBrowserEnv | ParsedBrowserEnvWithMonitoring {
   const browserEnvInput = Object(input)
-  const hasExplicitMode = 'scoopsWebAppMode' in browserEnvInput
+  const hasExplicitMode = 'balcatoWebAppMode' in browserEnvInput
   const environment = parseEnvironment(browserEnvInput, hasExplicitMode)
   return toParsedBrowserEnv(environment, hasExplicitMode)
 }
@@ -72,7 +72,7 @@ export function parseBrowserEnv(
 function assertValidServerAppUrl(url: URL): void {
   if (isValidServerAppUrl(url)) return
   throw new Error(
-    'VITE_SCOOPS_SERVER_APP_URL must be an exact HTTP loopback or HTTPS API origin.',
+    'VITE_BALCATO_SERVER_APP_URL must be an exact HTTP loopback or HTTPS API origin.',
   )
 }
 
@@ -80,17 +80,17 @@ function toParsedBrowserEnv(
   environment: ReturnType<typeof parseEnvironment>,
   hasExplicitMode: boolean,
 ): ParsedBrowserEnv | ParsedBrowserEnvWithMonitoring {
-  const { scoopsServerAppUrl, scoopsServerApiPrefix, ...monitoringEnv } = environment
-  const url = new URL(scoopsServerAppUrl)
+  const { balcatoServerAppUrl, balcatoServerApiPrefix, ...monitoringEnv } = environment
+  const url = new URL(balcatoServerAppUrl)
   assertValidServerAppUrl(url)
-  const parsedUrls = toParsedServerUrls(url, scoopsServerApiPrefix)
+  const parsedUrls = toParsedServerUrls(url, balcatoServerApiPrefix)
   return hasExplicitMode ? { ...parsedUrls, ...monitoringEnv } : parsedUrls
 }
 
 function toParsedServerUrls(url: URL, apiPrefix: string): ParsedBrowserEnv {
   return {
-    scoopsServerAppUrl: url.origin,
-    scoopsServerRestUrl: `${url.origin}${apiPrefix}`,
+    balcatoServerAppUrl: url.origin,
+    balcatoServerRestUrl: `${url.origin}${apiPrefix}`,
   }
 }
 
@@ -119,9 +119,9 @@ function browserEnvironmentInputWithMode(
 ) {
   return {
     ...browserEnvInput,
-    scoopsWebAppMode: hasExplicitMode
-      ? browserEnvInput.scoopsWebAppMode
-      : BROWSER_ENV_INPUT.scoopsWebAppMode,
+    balcatoWebAppMode: hasExplicitMode
+      ? browserEnvInput.balcatoWebAppMode
+      : BROWSER_ENV_INPUT.balcatoWebAppMode,
   }
 }
 
@@ -132,25 +132,25 @@ function formatBrowserEnvironmentIssueNames(
 }
 
 type ParsedBrowserEnv = {
-  scoopsServerAppUrl: string
-  scoopsServerRestUrl: string
+  balcatoServerAppUrl: string
+  balcatoServerRestUrl: string
 }
 
 type ParsedBrowserEnvWithMonitoring = ParsedBrowserEnv & {
-  scoopsWebAppMode: string
+  balcatoWebAppMode: string
   sentryDsn: string | undefined
-  scoopsReleaseSha: string | undefined
+  balcatoReleaseSha: string | undefined
   posthogEnabled: boolean
   posthogProjectToken: string | undefined
   posthogApiHost: string | undefined
 }
 
 const BROWSER_SETTING_NAMES: Readonly<Record<string, string>> = {
-  scoopsServerAppUrl: 'VITE_SCOOPS_SERVER_APP_URL',
-  scoopsServerApiPrefix: 'VITE_SCOOPS_SERVER_API_PREFIX',
-  scoopsWebAppMode: 'VITE_SCOOPS_WEB_APP_MODE',
+  balcatoServerAppUrl: 'VITE_BALCATO_SERVER_APP_URL',
+  balcatoServerApiPrefix: 'VITE_BALCATO_SERVER_API_PREFIX',
+  balcatoWebAppMode: 'VITE_BALCATO_WEB_APP_MODE',
   sentryDsn: 'VITE_SENTRY_DSN',
-  scoopsReleaseSha: 'VITE_SCOOPS_RELEASE_SHA',
+  balcatoReleaseSha: 'VITE_BALCATO_RELEASE_SHA',
   posthogEnabled: 'VITE_POSTHOG_ENABLED',
   posthogProjectToken: 'VITE_POSTHOG_PROJECT_TOKEN',
   posthogApiHost: 'VITE_POSTHOG_API_HOST',

@@ -1,9 +1,12 @@
 import { useRef, useState, type BaseSyntheticEvent } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
-import type { ProductStockControl, ProductUnit } from '@scoops/core/mrp/domain/structures'
-import { productRegistrationFormSchema } from '@scoops/validation'
+import type {
+  ProductStockControl,
+  ProductUnit,
+} from '@balcato/core/mrp/domain/structures'
+import { productRegistrationFormSchema } from '@balcato/validation'
 import { useForm } from 'react-hook-form'
 import type { FieldErrors } from 'react-hook-form'
 import type { z } from 'zod'

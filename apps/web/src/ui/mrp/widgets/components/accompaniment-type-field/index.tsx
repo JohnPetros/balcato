@@ -1,4 +1,4 @@
-import type { AccompanimentTypeListItem } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentTypeListItem } from '@balcato/core/mrp/domain/structures'
 
 import { Label } from '@/ui/shadcn/label'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'

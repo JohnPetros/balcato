@@ -2,10 +2,10 @@ import type {
   Subscription,
   SubscriptionCreate,
   SubscriptionUpdate,
-} from '@scoops/core/billing/domain/entities'
-import type { SubscriptionStatus } from '@scoops/core/billing/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/entities'
+import type { SubscriptionStatus } from '@balcato/core/billing/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
 import { and, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

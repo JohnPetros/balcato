@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
-import { PaymentMethodType } from '@scoops/core/billing/domain/structures'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
+import { PaymentMethodType } from '@balcato/core/billing/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
@@ -92,7 +92,7 @@ describe('CheckoutSummaryDialog', () => {
     renderDialog({ timeZone: 'America/Sao_Paulo' })
 
     const dialog = screen.getByRole('dialog', { name: CHECKOUT_SUMMARY_COPY.title })
-    expect(within(dialog).getByText('Scoops Completo')).toBeDefined()
+    expect(within(dialog).getByText('Balcato Completo')).toBeDefined()
     expect(normalizeSpaces(dialog.textContent)).toContain('R$ 99,90/mês')
     expect(normalizeSpaces(dialog.textContent)).toContain('5 jul · R$ 99,90')
     expect(

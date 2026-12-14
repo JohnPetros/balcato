@@ -4,7 +4,7 @@ import type { SubscriptionCancellation } from '#billing/domain/entities/subscrip
 import { BillingAccessStrategy } from '#billing/domain/strategies/billing-access-strategy.ts'
 import { SubscriptionCancellationStrategy } from '#billing/domain/strategies/subscription-cancellation-strategy.ts'
 import { BillingCheckoutStatus } from '#billing/domain/structures/billing-checkout-status.ts'
-import { ScoopsCompletePlan } from '#billing/domain/structures/billing-plan.ts'
+import { BalcatoCompletePlan } from '#billing/domain/structures/billing-plan.ts'
 import { SubscriptionStatus } from '#billing/domain/structures/subscription-status.ts'
 import type { SubscriptionSummary } from '#billing/domain/structures/subscription-summary.ts'
 import type { BusinessRuleStrategy } from '#shared/domain/strategies/business-rule-strategy.ts'
@@ -33,9 +33,9 @@ export class SubscriptionSummaryStrategy
 
     return {
       status,
-      planCode: ScoopsCompletePlan.code,
-      planName: ScoopsCompletePlan.name,
-      monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+      planCode: BalcatoCompletePlan.code,
+      planName: BalcatoCompletePlan.name,
+      monthlyPrice: BalcatoCompletePlan.monthlyPrice,
       trialStartedAt: subscription?.trialStartedAt,
       trialEndsAt: subscription?.trialEndsAt,
       trialUsedByEmail: this.isTrialUsedByEmail(subscription),

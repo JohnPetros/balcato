@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import type { BillingProfileUpdate } from '@scoops/core/billing/domain/entities'
+import type { BillingProfileUpdate } from '@balcato/core/billing/domain/entities'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

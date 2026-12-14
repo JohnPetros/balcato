@@ -1,5 +1,5 @@
-import type { MrpDatabase, MrpDatabaseRepositories } from '@scoops/core/mrp/interfaces'
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { MrpDatabase, MrpDatabaseRepositories } from '@balcato/core/mrp/interfaces'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentTypesRepository,
   BrandsRepository,
@@ -9,7 +9,7 @@ import type {
   ProductSizesRepository,
   ResaleConfigurationsRepository,
   StockBalancesRepository,
-} from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/interfaces'
 import {
   ProductCategory,
   ProductSortDirection,
@@ -17,16 +17,16 @@ import {
   ProductStatus,
   ProductStockControl,
   type ProductCatalogPage,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type {
   SaleItemKind,
   SalesCatalogAccompaniment,
   SalesCatalogBrand,
   SalesCatalogProduct,
   SalesCatalogSize,
-} from '@scoops/core/pdv/domain/structures'
-import type { SalesCatalogProvider } from '@scoops/core/pdv/interfaces'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/pdv/domain/structures'
+import type { SalesCatalogProvider } from '@balcato/core/pdv/interfaces'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
 import { Injectable } from '@nestjs/common'
 
 const CATALOG_BATCH_SIZE = 50

@@ -1,15 +1,15 @@
-import { OrderPaymentMethod } from '@scoops/core/pdv/domain/structures'
+import { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 import type {
   CartLineInput,
   SalesCatalogAccompaniment,
   SalesCatalogBrand,
   SalesCatalogProduct,
   SalesCatalogSize,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 import { showWarningToast } from '@/ui/shared/notifications'
 
-const STORAGE_KEY_PREFIX = 'scoops.pdv.new-sale-cart'
+const STORAGE_KEY_PREFIX = 'balcato.pdv.new-sale-cart'
 const STORAGE_VERSION = 2
 const PREVIOUS_STORAGE_VERSION = 1
 

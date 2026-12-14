@@ -11,9 +11,9 @@ export const resolveAuthSession = createServerFn({ method: 'GET' }).handler(
   async (): Promise<AuthSessionResolution> => {
     const http = TanstackServerFunctionHttp()
     const controller = ResolveAuthSessionController({
-      serverRestUrl: BROWSER_ENV.scoopsServerRestUrl,
-      serverAppUrl: BROWSER_ENV.scoopsServerAppUrl,
-      isPlaywrightAuthMockEnabled: process.env.SCOOPS_PLAYWRIGHT_MOCK_SSR_AUTH === '1',
+      serverRestUrl: BROWSER_ENV.balcatoServerRestUrl,
+      serverAppUrl: BROWSER_ENV.balcatoServerAppUrl,
+      isPlaywrightAuthMockEnabled: process.env.BALCATO_PLAYWRIGHT_MOCK_SSR_AUTH === '1',
     })
     const response = await controller.handle(http)
 

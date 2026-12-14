@@ -1,4 +1,4 @@
-import type { StockTransactionType } from '@scoops/core/mrp/domain/structures'
+import type { StockTransactionType } from '@balcato/core/mrp/domain/structures'
 
 import { useSignedQuantity } from './use-signed-quantity'
 

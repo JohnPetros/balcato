@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { AccompanimentTypeFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { AccompanimentTypeFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccompanimentTypesPage } from '../index'

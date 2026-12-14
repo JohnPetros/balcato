@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   type SubscriptionSummary,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

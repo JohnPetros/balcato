@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'

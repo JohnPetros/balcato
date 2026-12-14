@@ -5,7 +5,7 @@ import {
   SubscriptionStatus,
   type BillingAccess,
   type BillingAccessStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 export class BillingAccessResponseDto {
   @ApiProperty({ enum: Object.values(BillingAccessLevel) }) level!: BillingAccessLevel

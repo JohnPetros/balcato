@@ -105,7 +105,7 @@ describe('CheckoutReturnMessage', () => {
         role: 'status',
         tone: 'success',
         title: 'Pagamento confirmado',
-        description: 'Sua assinatura do Scoops Completo está ativa.',
+        description: 'Sua assinatura do Balcato Completo está ativa.',
         actionLabel: undefined,
       }),
     )

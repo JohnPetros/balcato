@@ -1,5 +1,5 @@
 @baseUrl = http://localhost:4444
-@sessionCookie = scoops.session_token=<token>
+@sessionCookie = balcato.session_token=<token>
 
 ### Get the current shop's access level and status (any profile)
 GET {{baseUrl}}/subscriptions/access
@@ -59,12 +59,12 @@ Accept: application/json
 Cookie: {{sessionCookie}}
 Origin: http://localhost:4000
 
-### Get the shop's Scoops Fiscal early-access request (Manager only, 404 when none)
+### Get the shop's Balcato Fiscal early-access request (Manager only, 404 when none)
 GET {{baseUrl}}/subscriptions/fiscal-early-access-request
 Accept: application/json
 Cookie: {{sessionCookie}}
 
-### Request Scoops Fiscal early access (Manager only, 201 new, 200 already requested)
+### Request Balcato Fiscal early access (Manager only, 201 new, 200 already requested)
 POST {{baseUrl}}/subscriptions/fiscal-early-access-request
 Accept: application/json
 Content-Type: application/json

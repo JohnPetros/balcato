@@ -1,4 +1,4 @@
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import { CATEGORY_ICONS } from '@/constants/product-category-icons'
 import { Button } from '@/ui/shadcn/button'

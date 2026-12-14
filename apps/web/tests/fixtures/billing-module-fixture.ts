@@ -7,11 +7,11 @@ import {
   BillingCheckoutStatus,
   PaymentMethodStatus,
   PaymentMethodType,
-  ScoopsCompletePlan,
+  BalcatoCompletePlan,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
-export const BILLING_ACCESS_HEADER = 'x-scoops-playwright-billing-access'
+export const BILLING_ACCESS_HEADER = 'x-balcato-playwright-billing-access'
 
 // A reserved host: the stub answers it, so a test can never reach the real Asaas.
 export const ASAAS_CARD_CHECKOUT_URL =
@@ -334,9 +334,9 @@ export function subscriptionSummaryResponse(
 ): BillingSubscriptionSummaryJson {
   return {
     status: billingAccessResponse(state).status,
-    planCode: ScoopsCompletePlan.code,
-    planName: ScoopsCompletePlan.name,
-    monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+    planCode: BalcatoCompletePlan.code,
+    planName: BalcatoCompletePlan.name,
+    monthlyPrice: BalcatoCompletePlan.monthlyPrice,
     ...(hasTrialDates(state)
       ? { trialStartedAt: state.trialStartedAt, trialEndsAt: state.trialEndsAt }
       : {}),

@@ -1,11 +1,11 @@
 ---
-description: Page ownership, frame naming and component placement rules for the Scoops Doop canvas, plus the helper that opens the canvas in a dedicated Chrome profile.
+description: Page ownership, frame naming and component placement rules for the Balcato Doop canvas, plus the helper that opens the canvas in a dedicated Chrome profile.
 ---
 
 # Doop Design File Rules
 
 This document defines page ownership, frame naming and component placement in
-the `Scoops` Doop canvas (`https://doop.design/c/ams11lLQ8a`). It complements
+the `Balcato` Doop canvas (`https://doop.design/c/ams11lLQ8a`). It complements
 [`design.md`](../design.md) (approved references and tokens).
 
 ## Opening Doop
@@ -17,7 +17,7 @@ pnpm doop
 pnpm doop <url>
 ```
 
-`scripts/open-doop.mjs` starts a dedicated Chrome instance with a `Scoops`
+`scripts/open-doop.mjs` starts a dedicated Chrome instance with a `Balcato`
 profile and background-throttling disabled, so its tabs never sleep. The profile
 keeps its own Doop login. When the profile is already open, the page opens in a
 new window of it, and the script warns when the open window lacks the keep-awake
@@ -26,7 +26,7 @@ Linux, macOS and WSL (where it starts the Windows Chrome).
 
 ## Canvas pages
 
-The `Scoops` canvas has one page for each business module, a shared page, and two pages
+The `Balcato` canvas has one page for each business module, a shared page, and two pages
 for the design reference and the presentation. A page is a small board: it holds the
 frames of one module, so it loads fast. Put every frame on the page that owns it and read
 page IDs through the Doop MCP (`get_canvas`) instead of hard-coding them. Every Doop MCP
@@ -49,7 +49,7 @@ object, so the rules below replace both. Drawing or changing frames follows the 
 workflow and reviewing them the `review-design` workflow
 (`documentation/prompts/design-prompt.md`, `documentation/prompts/review-design-prompt.md`).
 
-- Draw every frame with HTML that uses the tokens of the `scoops-design-system`
+- Draw every frame with HTML that uses the tokens of the `balcato-design-system`
   guideline (`var(--color-*)`, `var(--font-body)`) and never a raw hex value that a
   token already covers.
 - Use Lucide icons through the `doop.design/icons/iconify/lucide` URLs.

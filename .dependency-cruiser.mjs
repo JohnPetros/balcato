@@ -46,8 +46,8 @@ const workspaceRules = {
       comment: 'Validation may consume Core only through domain structure contracts.',
       from: { path: '^src/' },
       to: {
-        path: '^@scoops/core/',
-        pathNot: '^@scoops/core/[^/]+/domain/structures$',
+        path: '^@balcato/core/',
+        pathNot: '^@balcato/core/[^/]+/domain/structures$',
       },
     },
     {
@@ -56,7 +56,7 @@ const workspaceRules = {
       comment: 'Validation may depend on Zod but not on other external packages.',
       from: { path: '^src/' },
       to: {
-        pathNot: ['^src/', '^@scoops/core/', '^zod$', 'node_modules/zod/'],
+        pathNot: ['^src/', '^@balcato/core/', '^zod$', 'node_modules/zod/'],
       },
     },
   ],
@@ -141,8 +141,7 @@ const workspaceRules = {
     {
       name: 'server-shared-global-search-mrp-boundary',
       severity: 'error',
-      comment:
-        'The shared MRP search adapter may import only MRP repository tokens.',
+      comment: 'The shared MRP search adapter may import only MRP repository tokens.',
       from: {
         path: '^src/shared/provision/global-search/mrp-global-search-provider\\.ts$',
       },
@@ -154,8 +153,7 @@ const workspaceRules = {
     {
       name: 'server-shared-global-search-pdv-boundary',
       severity: 'error',
-      comment:
-        'The shared PDV search adapter may import only PDV repository tokens.',
+      comment: 'The shared PDV search adapter may import only PDV repository tokens.',
       from: {
         path: '^src/shared/provision/global-search/pdv-global-search-provider\\.ts$',
       },
@@ -227,7 +225,7 @@ const workspaceRules = {
           'node_modules/inngest/',
           'node_modules/postgres/',
           '^(?:@nestjs/|drizzle-orm(?:/|$)|inngest(?:/|$)|postgres$)',
-          '^@scoops/core/[^/]+/use-cases$',
+          '^@balcato/core/[^/]+/use-cases$',
           '(?:^|/)packages/core/src/[^/]+/use-cases/',
         ],
       },

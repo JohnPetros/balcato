@@ -1,8 +1,8 @@
-import type { PostalCodeAddress } from '@scoops/core/billing/domain/structures'
-import type { PostalCodeService as IPostalCodeService } from '@scoops/core/billing/interfaces'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import type { RestClient } from '@scoops/core/shared/interfaces'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { PostalCodeAddress } from '@balcato/core/billing/domain/structures'
+import type { PostalCodeService as IPostalCodeService } from '@balcato/core/billing/interfaces'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import type { RestClient } from '@balcato/core/shared/interfaces'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { postalCodeAddressMapper } from '@/rest/mappers/billing'
 

@@ -3,12 +3,12 @@ import type { ReactNode } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   AccompanimentPortionDetails,
   AccompanimentPortionsPage,
   GlobalAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { ROUTES } from '@/constants/routes'
 import type { ProductAccompanimentDialogProps } from '@/ui/mrp/widgets/components/product-accompaniment-dialog'

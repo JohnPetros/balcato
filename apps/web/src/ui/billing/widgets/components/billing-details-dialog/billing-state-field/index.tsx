@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import { BrazilianState } from '@scoops/core/billing/domain/structures'
+import { BrazilianState } from '@balcato/core/billing/domain/structures'
 
 import { BILLING_DETAILS_DIALOG_COPY } from '@/ui/billing/constants/billing-copy'
 import { Label } from '@/ui/shadcn/label'

@@ -1,7 +1,7 @@
 import {
   BillingProviderEventType,
   type BillingProviderEventType as BillingProviderEventTypeValue,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const billingProviderEventTypeModel = pgEnum(

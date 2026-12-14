@@ -1,5 +1,5 @@
-import type { BillingProviderEvent } from '@scoops/core/billing/domain/structures'
-import type { BillingProviderEventsRepository } from '@scoops/core/billing/interfaces'
+import type { BillingProviderEvent } from '@balcato/core/billing/domain/structures'
+import type { BillingProviderEventsRepository } from '@balcato/core/billing/interfaces'
 import { Injectable } from '@nestjs/common'
 
 import { DrizzleBillingProviderEventMapper } from '@/billing/database/drizzle/mappers/drizzle-billing-provider-event-mapper'

@@ -1,4 +1,4 @@
-import type { StockTransaction } from '@scoops/core/mrp/domain/entities'
+import type { StockTransaction } from '@balcato/core/mrp/domain/entities'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'

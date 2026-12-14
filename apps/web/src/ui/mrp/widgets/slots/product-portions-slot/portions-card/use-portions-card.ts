@@ -3,7 +3,7 @@ import { useId, useRef } from 'react'
 import type {
   AccompanimentPortionsPage,
   GlobalAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import type { PortionsEmptyStateVariant } from '../portions-empty-state'
 

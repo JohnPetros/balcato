@@ -206,7 +206,7 @@ export function checkComplexity({ root = ROOT_DIRECTORY, scope, base, head }) {
   const changes = listChanges(root, mergeBase, head).filter(
     ({ headPath }) => headPath && isProductionSource(headPath, scope),
   )
-  const directory = mkdtempSync(join(tmpdir(), 'scoops-complexity-'))
+  const directory = mkdtempSync(join(tmpdir(), 'balcato-complexity-'))
   const analysis = { directory, thresholds: readThresholds(root) }
   const result = { mergeBase, files: changes.length, violations: [], warnings: [] }
   try {

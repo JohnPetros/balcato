@@ -2,8 +2,8 @@ import { type FormEvent, useEffect, useRef, useState } from 'react'
 import type {
   SubscriptionCancellationReason,
   SubscriptionSummary,
-} from '@scoops/core/billing/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/billing/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 
 import {
   ASAAS_UNAVAILABLE_CANCEL_MESSAGE,

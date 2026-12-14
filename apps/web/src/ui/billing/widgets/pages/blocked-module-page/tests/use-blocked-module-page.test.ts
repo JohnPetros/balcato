@@ -6,12 +6,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   BillingAccessLevel,
   BillingAccessPendingStatus,
-  ScoopsCompletePlan,
+  BalcatoCompletePlan,
   type SubscriptionSummary,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/billing/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { type BlockedModule, ROUTES } from '@/constants/routes'
 import { RestContext } from '@/ui/shared/contexts/rest-context'
@@ -74,9 +74,9 @@ describe('useBlockedModulePage', () => {
       new RestResponse({
         body: {
           status: SubscriptionStatus.Blocked,
-          planCode: ScoopsCompletePlan.code,
-          planName: ScoopsCompletePlan.name,
-          monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+          planCode: BalcatoCompletePlan.code,
+          planName: BalcatoCompletePlan.name,
+          monthlyPrice: BalcatoCompletePlan.monthlyPrice,
           trialStartedAt: new Date('2026-06-02T02:00:00.000Z'),
           trialEndsAt: new Date('2026-06-16T02:00:00.000Z'),
           trialUsedByEmail: false,
@@ -139,7 +139,7 @@ describe('useBlockedModulePage', () => {
       role: 'alert',
       title: 'Produtos está bloqueado',
       description:
-        'O teste da sua loja terminou em 15 de junho de 2026 sem pagamento confirmado. Assine o Scoops Completo para voltar a usar Pedidos, Nova venda, Produtos, Canais de venda, Descontos e Dashboard. Seus dados continuam guardados.',
+        'O teste da sua loja terminou em 15 de junho de 2026 sem pagamento confirmado. Assine o Balcato Completo para voltar a usar Pedidos, Nova venda, Produtos, Canais de venda, Descontos e Dashboard. Seus dados continuam guardados.',
       footnote: 'Continuam disponíveis: Assinatura e Minha conta.',
     })
     expect(result.current.panel?.actions.map(({ route }) => route)).toEqual([
@@ -163,7 +163,7 @@ describe('useBlockedModulePage', () => {
 
     expect(result.current.view).toBe('manager')
     expect(result.current.panel?.description).toBe(
-      'A assinatura da sua loja terminou em 15 de julho de 2026 após o cancelamento. Assine o Scoops Completo para voltar a usar Pedidos, Nova venda, Produtos, Canais de venda, Descontos e Dashboard. Seus dados continuam guardados.',
+      'A assinatura da sua loja terminou em 15 de julho de 2026 após o cancelamento. Assine o Balcato Completo para voltar a usar Pedidos, Nova venda, Produtos, Canais de venda, Descontos e Dashboard. Seus dados continuam guardados.',
     )
     // The date follows the Asaas calendar, so the shop's timezone is not needed.
     expect(getEstablishmentSettingsMock).not.toHaveBeenCalled()
@@ -336,7 +336,7 @@ describe('useBlockedModulePage', () => {
       role: 'status',
       title: 'Estamos preparando seu período de teste',
       description:
-        'Isso leva só alguns instantes. Esta página se atualiza sozinha e Pedidos abre assim que os 14 dias do Scoops Completo estiverem liberados.',
+        'Isso leva só alguns instantes. Esta página se atualiza sozinha e Pedidos abre assim que os 14 dias do Balcato Completo estiverem liberados.',
     })
     expect(result.current.panel?.actions.map(({ route }) => route)).toEqual(routes)
     expect(getCurrentSubscriptionMock).not.toHaveBeenCalled()

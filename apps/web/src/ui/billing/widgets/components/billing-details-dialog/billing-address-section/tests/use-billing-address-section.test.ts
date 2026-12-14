@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { createElement, type PropsWithChildren } from 'react'
 import { FormProvider, useForm, type UseFormReturn } from 'react-hook-form'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BILLING_DETAILS_DIALOG_COPY } from '@/ui/billing/constants/billing-copy'

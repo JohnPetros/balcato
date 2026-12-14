@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'

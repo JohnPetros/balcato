@@ -12,7 +12,7 @@ export const LandingOrderPreview = () => (
       />
       <img
         src='/images/landing/order-preview-desktop.png'
-        alt='Prévia de um pedido no Scoops, com dados ilustrativos'
+        alt='Prévia de um pedido no Balcato, com dados ilustrativos'
         width={624}
         height={568}
         fetchPriority='high'
@@ -21,7 +21,7 @@ export const LandingOrderPreview = () => (
       />
     </picture>
     <figcaption className='text-xs leading-normal text-primary-foreground'>
-      Pedido no Scoops. Dados ilustrativos.
+      Pedido no Balcato. Dados ilustrativos.
     </figcaption>
   </figure>
 )

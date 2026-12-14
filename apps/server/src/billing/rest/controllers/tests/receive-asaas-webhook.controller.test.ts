@@ -2,8 +2,8 @@ import {
   BillingCheckoutStatus,
   PaymentMethodType,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import type { BillingCheckoutsRepository } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/structures'
+import type { BillingCheckoutsRepository } from '@balcato/core/billing/interfaces'
 import { eq } from 'drizzle-orm'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -197,7 +197,7 @@ describe('Receive Asaas Webhook Controller [POST /billing/webhooks/asaas]', () =
             cancelUrl: 'http://127.0.0.1:4000/subscription?checkout=cancelled',
             expiredUrl: 'http://127.0.0.1:4000/subscription?checkout=expired',
           },
-          items: [{ name: 'Scoops Completo', quantity: 1, value: 99.9 }],
+          items: [{ name: 'Balcato Completo', quantity: 1, value: 99.9 }],
           customer: 'cus_000001',
           subscription: { cycle: 'MONTHLY', endDate: null, nextDueDate: '2026-07-05' },
           externalReference: attempt.id,

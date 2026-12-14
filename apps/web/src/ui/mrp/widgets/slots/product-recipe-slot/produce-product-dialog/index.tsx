@@ -1,5 +1,5 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { RecipeDetails } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { RecipeDetails } from '@balcato/core/mrp/domain/structures'
 import { Button } from '@/ui/shadcn/button'
 import { Dialog, DialogClose, DialogContent, DialogFooter } from '@/ui/shadcn/dialog'
 import { Input } from '@/ui/shadcn/input'

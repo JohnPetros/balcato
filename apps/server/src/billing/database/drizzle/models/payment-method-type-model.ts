@@ -1,7 +1,7 @@
 import {
   PaymentMethodType,
   type PaymentMethodType as PaymentMethodTypeValue,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const paymentMethodTypeModel = pgEnum(

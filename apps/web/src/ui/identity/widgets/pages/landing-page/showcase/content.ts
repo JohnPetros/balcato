@@ -10,7 +10,7 @@ export const SHOWCASE_PANELS = [
       },
       {
         title: 'Combos automáticos',
-        description: 'O Scoops aplica a combinação de ofertas com maior economia.',
+        description: 'O Balcato aplica a combinação de ofertas com maior economia.',
       },
       {
         title: 'Estoque conectado',

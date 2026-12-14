@@ -3,19 +3,19 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { createElement, type PropsWithChildren } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
 import {
   BillingAccessLevel,
   BillingAccessPendingStatus,
   BillingCheckoutStatus,
   PaymentMethodStatus,
   PaymentMethodType,
-  ScoopsCompletePlan,
+  BalcatoCompletePlan,
   type SubscriptionSummary,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/billing/domain/structures'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { ROUTES } from '@/constants/routes'
 import { RestContext } from '@/ui/shared/contexts/rest-context'
@@ -82,9 +82,9 @@ describe('useSubscriptionPage', () => {
   ): SubscriptionSummary {
     return {
       status: SubscriptionStatus.Trial,
-      planCode: ScoopsCompletePlan.code,
-      planName: ScoopsCompletePlan.name,
-      monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+      planCode: BalcatoCompletePlan.code,
+      planName: BalcatoCompletePlan.name,
+      monthlyPrice: BalcatoCompletePlan.monthlyPrice,
       // 02:00 UTC is still the previous day in the shop's timezone.
       trialStartedAt: new Date('2026-06-02T02:00:00.000Z'),
       trialEndsAt: new Date('2026-06-16T02:00:00.000Z'),
@@ -230,7 +230,7 @@ describe('useSubscriptionPage', () => {
     await settle()
 
     expect(result.current.view).toBe('trial')
-    expect(result.current.trialView?.planName).toBe('Scoops Completo')
+    expect(result.current.trialView?.planName).toBe('Balcato Completo')
     expect(result.current.trialView?.monthlyPrice.replace(/\s/, ' ')).toBe('R$ 99,90')
     expect(result.current.trialView?.endDate).toBe('15 de junho de 2026')
     expect(result.current.statusPill).toEqual({
@@ -693,7 +693,7 @@ describe('useSubscriptionPage', () => {
           'Ao manter a assinatura, a renovação de 15 de julho volta a valer no cartão •••• 4242. Nada é cobrado agora.',
         shortResumeNote:
           'A renovação de 15 de julho volta a valer. Nada é cobrado agora.',
-        planName: 'Scoops Completo',
+        planName: 'Balcato Completo',
         shouldFocusAccessEnd: false,
       })
       expect(result.current.activeView).toBeUndefined()
@@ -1007,7 +1007,7 @@ describe('useSubscriptionPage', () => {
       expect(result.current.summaryDialog).toMatchObject({
         open: true,
         billingProfile: profile,
-        monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+        monthlyPrice: BalcatoCompletePlan.monthlyPrice,
         initialPaymentMethod: PaymentMethodType.Card,
         trialEndsAt: new Date('2026-06-16T02:00:00.000Z'),
         timeZone: 'America/Sao_Paulo',

@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { useProductRemovalImpactQuery } from '@/ui/mrp/hooks/use-product-removal-impact-query'
 import { useRemoveProductAction } from '@/ui/mrp/hooks/use-remove-product-action'

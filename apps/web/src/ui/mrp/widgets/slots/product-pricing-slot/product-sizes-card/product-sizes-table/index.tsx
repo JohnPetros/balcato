@@ -1,4 +1,4 @@
-import type { ProductSizePricing } from '@scoops/core/mrp/domain/structures'
+import type { ProductSizePricing } from '@balcato/core/mrp/domain/structures'
 
 import { Table, TableBody, TableHead, TableHeader, TableRow } from '@/ui/shadcn/table'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'

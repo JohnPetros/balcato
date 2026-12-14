@@ -5,16 +5,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import {
   BillingAccessPendingStatus,
-  ScoopsCompletePlan,
+  BalcatoCompletePlan,
   type SubscriptionSummary,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/billing/domain/structures'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
 import {
   EstablishmentTimezone,
   UserProfile,
-} from '@scoops/core/identity/domain/structures'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/identity/domain/structures'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
@@ -44,9 +44,9 @@ function subscriptionSummary(
 ): SubscriptionSummary {
   return {
     status: SubscriptionStatus.Trial,
-    planCode: ScoopsCompletePlan.code,
-    planName: ScoopsCompletePlan.name,
-    monthlyPrice: ScoopsCompletePlan.monthlyPrice,
+    planCode: BalcatoCompletePlan.code,
+    planName: BalcatoCompletePlan.name,
+    monthlyPrice: BalcatoCompletePlan.monthlyPrice,
     trialStartedAt: new Date(TRIAL_ENDS_AT.getTime() - 14 * DAY_IN_MS),
     trialEndsAt: TRIAL_ENDS_AT,
     trialUsedByEmail: false,

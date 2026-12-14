@@ -6,9 +6,9 @@ import type {
   ProductAccompaniment,
   ProductSize,
   ResaleConfiguration,
-} from '@scoops/core/mrp/domain/entities'
-import type { ProductSalesConfigurationSource } from '@scoops/core/mrp/domain/structures'
-import type { ProductSalesConfigurationSourcesRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/domain/entities'
+import type { ProductSalesConfigurationSource } from '@balcato/core/mrp/domain/structures'
+import type { ProductSalesConfigurationSourcesRepository } from '@balcato/core/mrp/interfaces'
 import { and, asc, eq, inArray } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

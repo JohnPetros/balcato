@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 import { renderHook, cleanup } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 

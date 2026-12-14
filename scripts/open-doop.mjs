@@ -1,6 +1,6 @@
 // Opens Doop in a dedicated Chrome instance whose tabs never sleep.
 // Usage: node scripts/open-doop.mjs [url]
-// It always uses the Scoops profile, which keeps its own Doop login.
+// It always uses the Balcato profile, which keeps its own Doop login.
 import { execFileSync, spawn } from 'node:child_process'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -9,7 +9,7 @@ import { setTimeout as sleep } from 'node:timers/promises'
 import { fileURLToPath } from 'node:url'
 
 const defaultUrl = 'https://doop.design/c/ams11lLQ8a'
-const profileName = 'Scoops'
+const profileName = 'Balcato'
 const keepAwakeFlags = [
   '--disable-background-timer-throttling',
   '--disable-renderer-backgrounding',

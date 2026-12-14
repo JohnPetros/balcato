@@ -1,8 +1,8 @@
 import { createHash } from 'node:crypto'
 import { Injectable, Optional } from '@nestjs/common'
 import { eq, sql } from 'drizzle-orm'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
-import { ResolveAuthenticatedUserUseCase } from '@scoops/core/identity/use-cases'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
+import { ResolveAuthenticatedUserUseCase } from '@balcato/core/identity/use-cases'
 
 import { betterAuthMessageQuotaModel } from '@/identity/database/drizzle/models/better-auth-message-quota-model'
 import { betterAuthSignInAttemptModel } from '@/identity/database/drizzle/models/better-auth-sign-in-attempt-model'

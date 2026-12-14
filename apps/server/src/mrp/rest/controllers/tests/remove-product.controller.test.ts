@@ -1,5 +1,5 @@
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import { ProductCategory, ProductStockControl } from '@scoops/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import {
   afterAll,

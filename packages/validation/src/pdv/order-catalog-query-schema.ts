@@ -1,4 +1,4 @@
-import { SaleItemKind } from '@scoops/core/pdv/domain/structures'
+import { SaleItemKind } from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 const optionalSearchSchema = z

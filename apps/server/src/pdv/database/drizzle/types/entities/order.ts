@@ -1,6 +1,6 @@
 import type { InferSelectModel } from 'drizzle-orm'
 
-import type { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import type { OrderStatus } from '@balcato/core/pdv/domain/structures'
 
 import type { orderModel } from '@/pdv/database/drizzle/models/order-model'
 

@@ -1,4 +1,4 @@
-import { SalesCatalogAvailability } from '@scoops/core/pdv/domain/structures'
+import { SalesCatalogAvailability } from '@balcato/core/pdv/domain/structures'
 
 import { Badge } from '@/ui/shadcn/badge'
 import { SalesCatalogAvailabilityPill } from '@/ui/pdv/widgets/components/sales-catalog-availability-pill'

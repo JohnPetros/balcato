@@ -1,11 +1,11 @@
-import type { GlobalSearchHit } from '@scoops/core/identity/domain/structures'
-import type { GlobalSearchProviderInput } from '@scoops/core/identity/domain/structures'
-import type { PdvGlobalSearchProvider } from '@scoops/core/identity/interfaces'
+import type { GlobalSearchHit } from '@balcato/core/identity/domain/structures'
+import type { GlobalSearchProviderInput } from '@balcato/core/identity/domain/structures'
+import type { PdvGlobalSearchProvider } from '@balcato/core/identity/interfaces'
 import type {
   DiscountsRepository,
   OrdersRepository,
   SalesChannelsRepository,
-} from '@scoops/core/pdv/interfaces'
+} from '@balcato/core/pdv/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { PDV_REPOSITORIES } from '@/pdv/constants'

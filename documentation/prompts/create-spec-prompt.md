@@ -371,7 +371,7 @@ several restrictions apply.
 
 #### Design Contract — conditional
 
-For design-backed UI, the design source is the Doop canvas `Scoops`. Define the Design
+For design-backed UI, the design source is the Doop canvas `Balcato`. Define the Design
 Contract in `spec.md`: do not create a design handoff file or save design screenshots. Name
 every frame by page and frame name as `documentation/rules/doop-rules.md` defines, and record
 the required frames and states, exact viewports, responsive behavior, implementation
@@ -429,7 +429,7 @@ frame and state needs a planned implementation comparison and evidence target.
 
 ### 3. Technical Contract
 
-Organize this section by affected Scoops workspace, then its actual technical layers.
+Organize this section by affected Balcato workspace, then its actual technical layers.
 Omit unchanged workspaces and layers instead of adding “No changes” sections. Preserve an
 unchanged dependency or integration guarantee briefly within the affected layer that consumes
 it. Describe ownership, existing integration surfaces and proposed runtime/data flow.

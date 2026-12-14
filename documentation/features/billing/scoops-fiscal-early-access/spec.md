@@ -68,7 +68,7 @@ scheduled cancellation, blocked) and the request dialog.
 | Q3A | `POST` answers `201` with a new request and `200` with the existing one. The dialog shows **Sent** or **Already sent** from that status. |
 | Q4A | The WhatsApp field reuses the Brazilian phone rule (area code ≥ 11, 10 or 11 digits, landlines accepted) and is optional: an empty value means "not given". The web masks it as `(00) 00000-0000`. |
 | Q5A | The comment is optional, at most 500 characters: "Use no máximo 500 caracteres.". |
-| Q6A | The team address is the server setting `SCOOPS_TEAM_ALERT_EMAIL`, default `scoops.app.team@gmail.com` in every environment. |
+| Q6A | The team address is the server setting `SCOOPS_TEAM_ALERT_EMAIL`, default `balcato.team@gmail.com` in every environment. |
 | Q7A | The email holds everything: shop name, the Manager's name and email, both answers, WhatsApp, comment, access state and the date and time in São Paulo. Subject: `Novo pedido de acesso antecipado ao Scoops Fiscal — <shop name>`. Its footer drops the "se você não solicitou" line. |
 | Q8A | While the card checks for a request it shows a quiet "Verificando sua solicitação…" status in the action area. If the check fails it shows "Não foi possível verificar sua solicitação." and `Tentar novamente` as quiet status text, never an alert. |
 | Q9A | Answers stay while the dialog is open, including after a failed send. Closing and reopening the dialog starts empty. |
@@ -325,7 +325,7 @@ throws `NotFoundError('Solicitação não encontrada.')`.
 - `fiscalEarlyAccessRequestedEventSchema` (Communication consumer): the full event payload.
 - `fiscalEarlyAccessFormSchema` (web): the form's string fields, with the FR-04 messages for a
   missing answer ("Escolha uma resposta para enviar.", "Escolha uma faixa para enviar.").
-- `serverEnvSchema` gains `SCOOPS_TEAM_ALERT_EMAIL: z.string().email().default('scoops.app.team@gmail.com')`.
+- `serverEnvSchema` gains `SCOOPS_TEAM_ALERT_EMAIL: z.string().email().default('balcato.team@gmail.com')`.
 
 ### packages/email
 
@@ -600,7 +600,7 @@ stored access state and the not-found message. Mapped ACs: AC-07, AC-08, AC-09, 
 - **Prerequisites:** `docker compose ps` healthy, including the Inngest Dev Server; migration 0036
   applied with `pnpm --filter server db:migration:apply`; server at `http://localhost:4444` and web
   at `http://localhost:4000` running; Mailpit at `http://localhost:54324`; seed account
-  `scoops.app.team+manager@gmail.com` (trial shop) exists, password from
+  `balcato.team+manager@gmail.com` (trial shop) exists, password from
   `SCOOPS_SEED_USER_PASSWORD`; the trial shop has no request
   (`delete from billing_fiscal_early_access_requests where establishment_id = '<trial shop id>'`).
 - **Viewport and frame:** 1440 × 900 against the Trial / Fiscal coming soon / Desktop and the dialog
@@ -611,7 +611,7 @@ stored access state and the not-found message. Mapped ACs: AC-07, AC-08, AC-09, 
 3. Press `Esc`; check focus returns to the button; reopen and check it is empty.
 4. Choose answers with arrow keys, type a WhatsApp number and a comment, and send.
 5. Check the **Sent** result and its announcement; close it; check the card shows the sent state.
-6. Open Mailpit and check one email to `scoops.app.team@gmail.com` with the FR-12 subject and fields.
+6. Open Mailpit and check one email to `balcato.team@gmail.com` with the FR-12 subject and fields.
 7. Repeat 2–5 at 390 px and 320 px for a fresh request (delete the row first), checking no
    horizontal scroll.
 
@@ -629,7 +629,7 @@ Evaluation.
 ### MV-02 — Blocked Manager sends a request
 
 - **Acceptance:** AC-01, AC-08.
-- **Prerequisites:** as MV-01 with `scoops.app.team+manager.blocked@gmail.com` (blocked shop), no
+- **Prerequisites:** as MV-01 with `balcato.team+manager.blocked@gmail.com` (blocked shop), no
   request for that shop.
 - **Viewport and frame:** 1440 × 900, Blocked / Fiscal coming soon / Desktop; 390 × 844, Mobile.
 

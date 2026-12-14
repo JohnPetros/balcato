@@ -1,4 +1,4 @@
-import type { Brand } from '@scoops/core/mrp/domain/entities'
+import type { Brand } from '@balcato/core/mrp/domain/entities'
 
 import type { DrizzleBrand } from '../types'
 

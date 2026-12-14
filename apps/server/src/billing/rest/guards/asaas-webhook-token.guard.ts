@@ -1,7 +1,7 @@
 import { createHash, timingSafeEqual } from 'node:crypto'
 
 import { CanActivate, Inject, Injectable, type ExecutionContext } from '@nestjs/common'
-import { AuthorizationError } from '@scoops/core/shared/domain/errors'
+import { AuthorizationError } from '@balcato/core/shared/domain/errors'
 
 import { EnvProvider } from '@/shared/provision/env/env-provider'
 

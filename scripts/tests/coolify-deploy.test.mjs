@@ -170,7 +170,7 @@ test('deployImage times out when the deployment never settles', async () => {
 
 test('toDockerEnvFile writes app variables and masks only the long values', () => {
   const envs = [
-    { key: 'SCOOPS_SERVER_APP_MODE', value: 'stg', is_preview: false },
+    { key: 'BALCATO_SERVER_APP_MODE', value: 'stg', is_preview: false },
     { key: 'BETTER_AUTH_SECRET', value: 'a-long-secret=$value', is_preview: false },
     { key: 'BETTER_AUTH_SECRET', value: 'preview-secret-value', is_preview: true },
     { key: 'DATABASE_URL', value: 'postgres://internal/db', is_preview: false },
@@ -179,7 +179,7 @@ test('toDockerEnvFile writes app variables and masks only the long values', () =
 
   assert.deepEqual(toDockerEnvFile(envs, ['DATABASE_URL']), {
     content:
-      'SCOOPS_SERVER_APP_MODE=stg\nBETTER_AUTH_SECRET=a-long-secret=$value\nSENTRY_DSN=\n',
+      'BALCATO_SERVER_APP_MODE=stg\nBETTER_AUTH_SECRET=a-long-secret=$value\nSENTRY_DSN=\n',
     maskedValues: ['a-long-secret=$value'],
   })
 })

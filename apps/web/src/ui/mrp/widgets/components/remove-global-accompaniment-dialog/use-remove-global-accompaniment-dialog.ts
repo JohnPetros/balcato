@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import { AccompanimentRemovalScope } from '@scoops/core/mrp/domain/structures'
+import { AccompanimentRemovalScope } from '@balcato/core/mrp/domain/structures'
 
 import { useRemoveGlobalAccompanimentAction } from '@/ui/mrp/hooks/use-remove-global-accompaniment-action'
 import { useRemoveProductAccompanimentAction } from '@/ui/mrp/hooks/use-remove-product-accompaniment-action'

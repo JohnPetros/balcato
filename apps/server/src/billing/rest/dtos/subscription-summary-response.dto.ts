@@ -5,7 +5,7 @@ import {
   SubscriptionStatus,
   type BillingAccessStatus,
   type SubscriptionSummary,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 
 import { LatestBillingCheckoutResponseDto } from '@/billing/rest/dtos/latest-billing-checkout-response.dto'
 import { PaymentMethodResponseDto } from '@/billing/rest/dtos/payment-method-response.dto'

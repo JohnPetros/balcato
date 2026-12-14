@@ -8,7 +8,7 @@ export const Route = createFileRoute('/health')({
     handlers: {
       GET: async ({ request }) => {
         const http = TanstackHttp(request)
-        const controller = CheckHealthController(process.env.SCOOPS_WEB_APP_MODE)
+        const controller = CheckHealthController(process.env.BALCATO_WEB_APP_MODE)
         const response = await controller.handle(http)
 
         return http.sendResponse(response)

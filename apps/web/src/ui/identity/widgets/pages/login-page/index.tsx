@@ -32,7 +32,7 @@ export const LoginPage = ({ returnTo }: LoginPageProps) => {
             id='login-title'
             className='text-[32px] font-extrabold leading-9 tracking-[-1.2px] text-foreground sm:text-[36px] sm:leading-[39px]'
           >
-            Entre no Scoops
+            Entre no Balcato
           </h1>
           <p className='text-[15px] font-medium leading-[23px] text-muted-foreground'>
             Use seu e-mail e sua senha para acessar a sorveteria.
@@ -118,7 +118,7 @@ export const LoginPage = ({ returnTo }: LoginPageProps) => {
             aria-busy={isPending}
           >
             <Icon className='size-4' name='arrow' />
-            {isPending ? 'Entrando…' : 'Entrar no Scoops'}
+            {isPending ? 'Entrando…' : 'Entrar no Balcato'}
           </Button>
         </form>
       </section>

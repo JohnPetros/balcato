@@ -1,7 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useEffect } from 'react'
 
-import { productPricingSearchSchema } from '@scoops/validation'
+import { productPricingSearchSchema } from '@balcato/validation'
 
 import { ProductPricingSlot } from '@/ui/mrp/widgets/slots/product-pricing-slot'
 

@@ -1,7 +1,7 @@
 import { PostHog, type CaptureResult, type Properties } from 'posthog-js'
 
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import type {
   AttemptHandle,
   ProductTelemetryEvent,
@@ -10,18 +10,19 @@ import type {
   ProductTelemetryStatusClass,
   ProductTelemetryWorkflow,
   WorkflowHandle,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 import {
   featureVisitedTelemetrySchema,
   productTelemetryIdentityLinkSchema,
   productTelemetryWorkflowPayloadSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
 import { BROWSER_ENV } from '@/constants'
 
-const ANONYMOUS_ID_STORAGE_KEY = 'scoops.product-telemetry.anonymous-id.v1'
-const INVALIDATION_STORAGE_KEY = 'scoops.product-telemetry.invalidation.v1'
-const ONBOARDING_TIMING_STORAGE_KEY_PREFIX = 'scoops.product-telemetry.onboarding-timing.'
+const ANONYMOUS_ID_STORAGE_KEY = 'balcato.product-telemetry.anonymous-id.v1'
+const INVALIDATION_STORAGE_KEY = 'balcato.product-telemetry.invalidation.v1'
+const ONBOARDING_TIMING_STORAGE_KEY_PREFIX =
+  'balcato.product-telemetry.onboarding-timing.'
 const ONBOARDING_LIFETIME_MS = 7 * 24 * 60 * 60 * 1000
 const IDENTIFY_PROPERTY_KEYS = [
   'token',
@@ -263,7 +264,7 @@ function isBrowserEnvironment(): boolean {
 }
 
 function isSupportedWebEnvironment(browserEnv: typeof BROWSER_ENV): boolean {
-  return browserEnv.scoopsWebAppMode === 'stg' || browserEnv.scoopsWebAppMode === 'prod'
+  return browserEnv.balcatoWebAppMode === 'stg' || browserEnv.balcatoWebAppMode === 'prod'
 }
 
 function hasPostHogCredentials(browserEnv: typeof BROWSER_ENV): boolean {
@@ -341,7 +342,7 @@ function initializePostHogClient(
 }
 
 function createInvalidationChannel(onInvalidation: (marker: string) => void) {
-  const channel = new BroadcastChannel('scoops.product-telemetry.identity.v1')
+  const channel = new BroadcastChannel('balcato.product-telemetry.identity.v1')
   channel.addEventListener('message', (event: MessageEvent<unknown>) => {
     receiveChannelInvalidation(event.data, onInvalidation)
   })
@@ -880,7 +881,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     return {
       event,
       schema_version: 1,
-      environment: this.browserEnv.scoopsWebAppMode,
+      environment: this.browserEnv.balcatoWebAppMode,
     }
   }
   private emitEvent(

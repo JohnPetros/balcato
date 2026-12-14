@@ -2,8 +2,8 @@ import type {
   ComboDetails,
   DiscountStatus,
   DiscountType,
-} from '@scoops/core/pdv/domain/structures'
-import type { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+} from '@balcato/core/pdv/domain/structures'
+import type { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 
 import { Badge } from '@/ui/shadcn/badge'
 import { Button } from '@/ui/shadcn/button'

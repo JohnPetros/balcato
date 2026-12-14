@@ -1,12 +1,12 @@
 import { Body, HttpCode, HttpStatus, Inject, Post, Res } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { AcceptUserInvitationUseCase } from '@scoops/core/identity/use-cases'
+import { AcceptUserInvitationUseCase } from '@balcato/core/identity/use-cases'
 import type {
   IdentityDatabase,
   OnboardingIdentifierProvider,
   OnboardingTokenProvider,
   UserAccessIdentityProvider,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_REPOSITORIES, IDENTITY_PROVIDERS } from '@/identity/constants'
 import { RegistrationAttemptsController } from '@/identity/decorators'

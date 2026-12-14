@@ -1,4 +1,4 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 
 import { Icon } from '@/ui/shared/widgets/components/icon'
 

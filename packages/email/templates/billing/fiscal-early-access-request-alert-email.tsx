@@ -16,7 +16,7 @@ export type FiscalEarlyAccessRequestAlertEmailProps = {
 }
 
 const notProvided = 'Não informado'
-const footer = 'Esta é uma mensagem automática do Scoops.'
+const footer = 'Esta é uma mensagem automática do Balcato.'
 
 const headingStyle = {
   color: '#111827',
@@ -59,7 +59,7 @@ export const FiscalEarlyAccessRequestAlertEmail = Object.assign(
     return (
       <EmailLayout
         footer={footer}
-        preview={`${props.establishmentName} pediu acesso antecipado ao Scoops Fiscal`}
+        preview={`${props.establishmentName} pediu acesso antecipado ao Balcato Fiscal`}
       >
         <Heading as='h1' style={headingStyle}>
           Novo pedido de acesso antecipado
@@ -98,7 +98,7 @@ export const renderFiscalEarlyAccessRequestAlertEmail = async (
   props: FiscalEarlyAccessRequestAlertEmailProps,
 ) => {
   return {
-    subject: `Novo pedido de acesso antecipado ao Scoops Fiscal — ${props.establishmentName}`,
+    subject: `Novo pedido de acesso antecipado ao Balcato Fiscal — ${props.establishmentName}`,
     html: await render(<FiscalEarlyAccessRequestAlertEmail {...props} />),
   }
 }

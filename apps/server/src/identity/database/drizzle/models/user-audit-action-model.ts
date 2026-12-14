@@ -1,7 +1,7 @@
 import {
   UserAuditAction,
   type UserAuditAction as UserAuditActionValue,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const USER_AUDIT_ACTION_VALUES = Object.values(UserAuditAction) as [

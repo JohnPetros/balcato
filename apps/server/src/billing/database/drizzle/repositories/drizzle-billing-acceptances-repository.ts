@@ -1,8 +1,8 @@
 import type {
   BillingAcceptance,
   BillingAcceptanceCreate,
-} from '@scoops/core/billing/domain/entities'
-import type { BillingAcceptancesRepository } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/entities'
+import type { BillingAcceptancesRepository } from '@balcato/core/billing/interfaces'
 import { desc, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

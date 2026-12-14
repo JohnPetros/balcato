@@ -3,7 +3,7 @@ import { useEffect, useMemo } from 'react'
 import type {
   ProductTelemetryFieldName,
   WorkflowHandle,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 
 import type { useProductionPreviewQuery } from '@/ui/mrp/hooks/use-production-preview-query'
 import type { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'

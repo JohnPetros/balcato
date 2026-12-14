@@ -1,7 +1,7 @@
 import type {
   ProductRecipeDetails,
   RecipeIngredientDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Icon } from '@/ui/shared/widgets/components/icon'

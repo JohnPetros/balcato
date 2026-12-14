@@ -2,17 +2,17 @@ import { z } from 'zod'
 
 const browserEnvObjectSchema = z
   .object({
-    scoopsServerAppUrl: z.url(),
-    scoopsServerApiPrefix: z.string().regex(/^$|^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/, {
+    balcatoServerAppUrl: z.url(),
+    balcatoServerApiPrefix: z.string().regex(/^$|^\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/, {
       message: 'O prefixo da API do servidor deve estar vazio ou começar com uma barra.',
     }),
-    scoopsWebAppMode: z.enum(['dev', 'test', 'stg', 'prod']),
+    balcatoWebAppMode: z.enum(['dev', 'test', 'stg', 'prod']),
     sentryDsn: z
       .string()
       .optional()
       .transform((value) => (value === '' ? undefined : value))
       .pipe(z.url().optional()),
-    scoopsReleaseSha: z
+    balcatoReleaseSha: z
       .string()
       .optional()
       .transform((value) => (value === '' ? undefined : value))
@@ -33,20 +33,20 @@ function validateBrowserSentryConfiguration(
   environment: BrowserEnvBase,
   context: z.RefinementCtx,
 ) {
-  if (!['stg', 'prod'].includes(environment.scoopsWebAppMode)) return
+  if (!['stg', 'prod'].includes(environment.balcatoWebAppMode)) return
 
-  if (environment.scoopsWebAppMode === 'prod' && !environment.sentryDsn) {
+  if (environment.balcatoWebAppMode === 'stg' && !environment.sentryDsn) {
     context.addIssue({
       code: 'custom',
       path: ['sentryDsn'],
-      message: 'Sentry DSN is required in production',
+      message: 'Sentry DSN is required in staging',
     })
   }
 
-  if (!environment.scoopsReleaseSha) {
+  if (!environment.balcatoReleaseSha) {
     context.addIssue({
       code: 'custom',
-      path: ['scoopsReleaseSha'],
+      path: ['balcatoReleaseSha'],
       message: 'A full Git SHA is required in deployed modes',
     })
   }
@@ -91,7 +91,7 @@ function validateBrowserPosthogConfiguration(
   environment: z.infer<typeof browserEnvTelemetrySchema>,
   context: z.RefinementCtx,
 ): void {
-  if (!isDeployedMode(environment.scoopsWebAppMode)) return
+  if (!isDeployedMode(environment.balcatoWebAppMode)) return
 
   validatePosthogEnablement(environment.posthogEnabled, context)
 

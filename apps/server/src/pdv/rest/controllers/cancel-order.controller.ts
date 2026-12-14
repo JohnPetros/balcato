@@ -8,11 +8,11 @@ import {
   Patch,
 } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { PdvDatabase } from '@scoops/core/pdv/interfaces'
-import { CancelOrderUseCase } from '@scoops/core/pdv/use-cases'
-import { cancelOrderSchema, type CancelOrderInput } from '@scoops/validation'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { PdvDatabase } from '@balcato/core/pdv/interfaces'
+import { CancelOrderUseCase } from '@balcato/core/pdv/use-cases'
+import { cancelOrderSchema, type CancelOrderInput } from '@balcato/validation'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { PDV_REPOSITORIES } from '@/pdv/constants'
@@ -32,7 +32,7 @@ export class CancelOrderController {
     @Inject(DatetimeProvider) datetimeProvider: DatetimeProvider,
     @Optional()
     @Inject(PDV_PROVIDERS.stockProvider)
-    stockProvider?: import('@scoops/core/pdv/interfaces').StockProvider,
+    stockProvider?: import('@balcato/core/pdv/interfaces').StockProvider,
   ) {
     this.useCase = new CancelOrderUseCase(database, datetimeProvider, stockProvider)
   }

@@ -3,41 +3,41 @@ import 'reflect-metadata'
 import { randomUUID } from 'node:crypto'
 import { NestFactory } from '@nestjs/core'
 import type { INestApplicationContext } from '@nestjs/common'
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { AppError } from '@balcato/core/shared/domain/errors'
 import {
   NotificationKind,
   type NotificationCreate,
-} from '@scoops/core/communication/domain/structures'
+} from '@balcato/core/communication/domain/structures'
 import {
   EstablishmentStatus,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type {
   ProductAccompanimentsRepository,
   ProductsRepository,
   ProductSizesRepository,
-} from '@scoops/core/mrp/interfaces'
-import type { OrderCreate } from '@scoops/core/pdv/domain/entities'
+} from '@balcato/core/mrp/interfaces'
+import type { OrderCreate } from '@balcato/core/pdv/domain/entities'
 import {
   OrderPaymentMethod,
   SaleItemKind,
   type ComboCreate,
-} from '@scoops/core/pdv/domain/structures'
-import type { SalesChannelsRepository } from '@scoops/core/pdv/interfaces'
+} from '@balcato/core/pdv/domain/structures'
+import type { SalesChannelsRepository } from '@balcato/core/pdv/interfaces'
 
 import { AppModule } from '@/app.module'
 import {
   BillingPlanCode,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import type { TrialEmailHashProvider } from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/domain/structures'
+import type { TrialEmailHashProvider } from '@balcato/core/billing/interfaces'
 import { BILLING_PROVIDERS } from '@/billing/constants'
 import { BillingSeeder, type BillingSeed } from '@/billing/database/billing-seeder'
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
@@ -56,26 +56,26 @@ const SEED_TIMESTAMP = new Date('2026-01-01T00:00:00.000Z')
 const SEED_USERS = {
   manager: {
     id: '3d2396d2-b747-45cb-bb4a-89b25ed6b457',
-    email: 'scoops.app.team+manager@gmail.com',
-    name: 'Scoops Manager',
+    email: 'balcato.team+manager@gmail.com',
+    name: 'Balcato Manager',
     profile: UserProfile.Manager,
   },
   operator: {
     id: '6fe71e88-eedc-44f8-aae5-3439b5495e8f',
-    email: 'scoops.app.team+operator@gmail.com',
-    name: 'Scoops Operator',
+    email: 'balcato.team+operator@gmail.com',
+    name: 'Balcato Operator',
     profile: UserProfile.Operator,
   },
   blockedManager: {
     id: '9a0c4c1e-5d0a-4b7e-9d2f-1f6a3c8b2e41',
-    email: 'scoops.app.team+manager.blocked@gmail.com',
-    name: 'Scoops Blocked Manager',
+    email: 'balcato.team+manager.blocked@gmail.com',
+    name: 'Balcato Blocked Manager',
     profile: UserProfile.Manager,
   },
   blockedOperator: {
     id: 'c3f7a9d2-2b6e-4f18-8a54-7e0d1b9c6a35',
-    email: 'scoops.app.team+operator.blocked@gmail.com',
-    name: 'Scoops Blocked Operator',
+    email: 'balcato.team+operator.blocked@gmail.com',
+    name: 'Balcato Blocked Operator',
     profile: UserProfile.Operator,
   },
 } as const
@@ -847,7 +847,7 @@ async function seedDatabase() {
     app = await NestFactory.createApplicationContext(AppModule, {
       logger: ['error', 'warn'],
     })
-    const { SCOOPS_SEED_USER_PASSWORD: seedUserPassword } = parseSeedEnv()
+    const { BALCATO_SEED_USER_PASSWORD: seedUserPassword } = parseSeedEnv()
     const auth = app.get<BetterAuthInstance>(IDENTITY_PROVIDERS.betterAuth)
     const identitySeeder = app.get(IdentitySeeder)
     const billingSeeder = app.get(BillingSeeder)
@@ -865,7 +865,7 @@ async function seedDatabase() {
       establishments: [
         {
           id: SEED_ESTABLISHMENT_ID,
-          name: 'Scoops Seed Establishment',
+          name: 'Balcato Seed Establishment',
           status: EstablishmentStatus.Active,
           timeZone: 'America/Sao_Paulo',
           createdAt: SEED_TIMESTAMP,
@@ -873,7 +873,7 @@ async function seedDatabase() {
         },
         {
           id: SEED_BLOCKED_ESTABLISHMENT_ID,
-          name: 'Scoops Blocked Establishment',
+          name: 'Balcato Blocked Establishment',
           status: EstablishmentStatus.Active,
           timeZone: 'America/Sao_Paulo',
           createdAt: SEED_TIMESTAMP,

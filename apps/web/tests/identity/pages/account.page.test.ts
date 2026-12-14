@@ -104,7 +104,7 @@ test.describe('AccountPage', () => {
     await page.setViewportSize({ width: 1280, height: 720 })
     await page.goto('/account')
     await expect(page.getByRole('heading', { name: 'Minha conta' })).toBeVisible()
-    const input = page.getByRole('combobox', { name: 'Buscar no Scoops' })
+    const input = page.getByRole('combobox', { name: 'Buscar no Balcato' })
     await input.fill('delivery')
     await expect(page.getByRole('group', { name: 'Páginas' })).toBeVisible()
     await expect(page.getByRole('group', { name: 'Produtos' })).toBeVisible()
@@ -152,14 +152,14 @@ test.describe('AccountPage', () => {
     await expect(page).toHaveURL(/\/products\/product-1/)
 
     await page.goto('/account')
-    const pageSearch = page.getByRole('combobox', { name: 'Buscar no Scoops' })
+    const pageSearch = page.getByRole('combobox', { name: 'Buscar no Balcato' })
     await pageSearch.fill('delivery')
     await page.getByRole('option', { name: 'Página: Canais de venda' }).click()
     await expect(page).toHaveURL(/\/sales-channels/)
     await expect(page.getByRole('heading', { name: 'Canais de venda' })).toBeVisible()
 
     await page.goto('/account')
-    const channelSearch = page.getByRole('combobox', { name: 'Buscar no Scoops' })
+    const channelSearch = page.getByRole('combobox', { name: 'Buscar no Balcato' })
     await channelSearch.fill('delivery')
     const channelOption = page.getByRole('option', {
       name: 'Canal de venda: Delivery próprio, Ativo',
@@ -174,7 +174,7 @@ test.describe('AccountPage', () => {
 
     await page.goto('/account')
     await page.setViewportSize({ width: 320, height: 700 })
-    const mobileInput = page.getByRole('combobox', { name: 'Buscar no Scoops' })
+    const mobileInput = page.getByRole('combobox', { name: 'Buscar no Balcato' })
     await mobileInput.fill('delivery')
     await expect(
       page.getByRole('option', { name: 'Página: Canais de venda' }),
@@ -285,13 +285,13 @@ test.describe('AccountPage', () => {
         body: JSON.stringify({
           establishment: {
             id: 'browser-establishment-id',
-            name: 'Scoops Central',
+            name: 'Balcato Central',
             status: 'active',
             createdAt: '2026-01-01T00:00:00.000Z',
           },
           responsibleManager: {
             id: 'browser-manager-id',
-            name: 'Scoops Manager',
+            name: 'Balcato Manager',
           },
         }),
       })

@@ -1,4 +1,4 @@
-import { SubscriptionStatus } from '@scoops/core/billing/domain/structures'
+import { SubscriptionStatus } from '@balcato/core/billing/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 

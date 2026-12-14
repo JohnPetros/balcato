@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 
 import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 import type { IconName } from '@/ui/shared/widgets/components/icon/types/icon-name'
 
 export type PreviewShellProps = {
@@ -18,8 +19,10 @@ export const PreviewShell = ({ kind, children }: PreviewShellProps) => (
   <div className='flex h-[540px] min-w-[800px] overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-sm'>
     <div className='flex w-44 shrink-0 flex-col border-r border-border bg-card p-5'>
       <div className='mb-10 flex items-center gap-2 text-primary'>
-        <Icon name='ice-cream-cone' className='size-6' />
-        <span className='text-xl font-extrabold italic'>Scoops</span>
+        <span className='grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground'>
+          <BrandMark />
+        </span>
+        <span className='text-xl font-extrabold italic'>Balcato</span>
       </div>
       <div className='space-y-2 text-xs font-bold'>
         {MENU_ITEMS.map((item) => (

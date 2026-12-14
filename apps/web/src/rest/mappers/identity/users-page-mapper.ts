@@ -1,7 +1,7 @@
-import { AppError } from '@scoops/core/shared/domain/errors'
-import type { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
-import { UsersPage } from '@scoops/core/identity/domain/structures'
-import type { UsersSummary } from '@scoops/core/identity/domain/structures'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import type { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
+import { UsersPage } from '@balcato/core/identity/domain/structures'
+import type { UsersSummary } from '@balcato/core/identity/domain/structures'
 
 import {
   UserSummaryMapper,

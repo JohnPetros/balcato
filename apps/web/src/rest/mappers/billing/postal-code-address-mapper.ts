@@ -1,5 +1,5 @@
-import type { PostalCodeAddress } from '@scoops/core/billing/domain/structures'
-import { postalCodeLookupResponseSchema } from '@scoops/validation'
+import type { PostalCodeAddress } from '@balcato/core/billing/domain/structures'
+import { postalCodeLookupResponseSchema } from '@balcato/validation'
 
 export const postalCodeAddressMapper = (
   value: unknown,

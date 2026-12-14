@@ -1,4 +1,4 @@
-import { BillingHolderType } from '@scoops/core/billing/domain/structures'
+import { BillingHolderType } from '@balcato/core/billing/domain/structures'
 import { z } from 'zod'
 
 import { brazilianStateSchema } from './brazilian-state-schema.ts'

@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductAccompanimentFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductAccompanimentFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { RemoveProductAccompanimentDialog } from '../index'
 import { useRemoveProductAccompanimentDialog } from '../use-remove-product-accompaniment-dialog'

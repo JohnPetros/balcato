@@ -1,8 +1,8 @@
 import type {
   ChargesRepository,
   FiscalDocumentsRepository,
-} from '@scoops/core/billing/interfaces'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/billing/interfaces'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
 
 // Temporary: renewal changes (#86) and PRQ-10 and PRQ-11 replace these two classes.
 abstract class UnavailableBillingRepository {

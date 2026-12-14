@@ -1,4 +1,4 @@
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { Account } from '@balcato/core/identity/domain/entities'
 
 export type UserMenuProps = {
   account: Account

@@ -1,9 +1,9 @@
 const { sentryWebpackPlugin } = require('@sentry/webpack-plugin')
 
 const bundledWorkspacePackages = [
-  '@scoops/core',
-  '@scoops/email',
-  '@scoops/validation',
+  '@balcato/core',
+  '@balcato/email',
+  '@balcato/validation',
   'better-auth',
   'better-call',
   'rou3',
@@ -11,9 +11,9 @@ const bundledWorkspacePackages = [
 
 module.exports = (options) => {
   const [nodeExternals] = options.externals
-  const sentryAppMode = process.env.SCOOPS_SERVER_APP_MODE
-  // Only production reports to Sentry; staging builds skip the source-map upload.
-  const isSentryBuild = sentryAppMode === 'prod'
+  const sentryAppMode = process.env.BALCATO_SERVER_APP_MODE
+  // Only staging reports to Sentry; production builds skip the source-map upload.
+  const isSentryBuild = sentryAppMode === 'stg'
   const plugins = [...(options.plugins ?? [])]
 
   if (isSentryBuild) {
@@ -21,18 +21,18 @@ module.exports = (options) => {
       ['SENTRY_ORG', process.env.SENTRY_ORG],
       ['SENTRY_PROJECT', process.env.SENTRY_PROJECT],
       ['SENTRY_AUTH_TOKEN', process.env.SENTRY_AUTH_TOKEN],
-      ['SCOOPS_RELEASE_SHA', process.env.SCOOPS_RELEASE_SHA],
+      ['BALCATO_RELEASE_SHA', process.env.BALCATO_RELEASE_SHA],
     ].filter(([, value]) => !value)
 
     if (missingSettings.length > 0) {
       throw new Error(
-        `Production server builds require ${missingSettings.map(([name]) => name).join(', ')}.`,
+        `Staging server builds require ${missingSettings.map(([name]) => name).join(', ')}.`,
       )
     }
 
-    if (!/^[a-f0-9]{40}$/i.test(process.env.SCOOPS_RELEASE_SHA ?? '')) {
+    if (!/^[a-f0-9]{40}$/i.test(process.env.BALCATO_RELEASE_SHA ?? '')) {
       throw new Error(
-        'SCOOPS_RELEASE_SHA must be a full Git commit SHA in production builds.',
+        'BALCATO_RELEASE_SHA must be a full Git commit SHA in staging builds.',
       )
     }
 
@@ -41,7 +41,7 @@ module.exports = (options) => {
         org: process.env.SENTRY_ORG,
         project: process.env.SENTRY_PROJECT,
         authToken: process.env.SENTRY_AUTH_TOKEN,
-        release: { name: process.env.SCOOPS_RELEASE_SHA },
+        release: { name: process.env.BALCATO_RELEASE_SHA },
         sourcemaps: { filesToDeleteAfterUpload: ['**/*.map'] },
         errorHandler: (error) => {
           throw error

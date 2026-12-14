@@ -4,8 +4,8 @@ import type { UseFormReturn } from 'react-hook-form'
 import type {
   AccompanimentPortionCandidate,
   LinkAccompanimentPortionsInput,
-} from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 
 import { useLinkAccompanimentPortionsAction } from '@/ui/mrp/hooks/use-link-accompaniment-portions-action'
 

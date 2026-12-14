@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const { browserEnv, requestHeaders, setResponseHeader, logWebWarning } = vi.hoisted(
   () => ({
     browserEnv: {
-      scoopsServerAppUrl: 'https://scoops.test',
-      scoopsServerRestUrl: 'https://scoops.test/api/server',
+      balcatoServerAppUrl: 'https://balcato.test',
+      balcatoServerRestUrl: 'https://balcato.test/api/server',
     },
     requestHeaders: new Map<string, string>(),
     setResponseHeader: vi.fn(),
@@ -37,7 +37,7 @@ import { resolveBillingAccess } from '@/server/billing/resolve-billing-access'
 
 const ACCESS = { level: 'full', status: 'trial' }
 const SESSION_COOKIE =
-  'scoops.session_token=token; Path=/; HttpOnly; SameSite=Lax; Secure'
+  'balcato.session_token=token; Path=/; HttpOnly; SameSite=Lax; Secure'
 
 function jsonResponse(body: unknown, status = 200, cookies: string[] = []) {
   const headers = new Headers({ 'Content-Type': 'application/json' })
@@ -57,7 +57,7 @@ function resolve() {
 
 function override(status: number, body: unknown = null) {
   requestHeaders.set(
-    'x-scoops-playwright-billing-access',
+    'x-balcato-playwright-billing-access',
     encodeURIComponent(JSON.stringify({ status, body })),
   )
 }
@@ -65,10 +65,10 @@ function override(status: number, body: unknown = null) {
 describe('Resolve Billing Access Controller', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    vi.stubEnv('SCOOPS_PLAYWRIGHT_MOCK_SSR_AUTH', '')
+    vi.stubEnv('BALCATO_PLAYWRIGHT_MOCK_SSR_AUTH', '')
     requestHeaders.clear()
-    requestHeaders.set('cookie', 'scoops.session_token=token')
-    requestHeaders.set('host', 'scoops.test')
+    requestHeaders.set('cookie', 'balcato.session_token=token')
+    requestHeaders.set('host', 'balcato.test')
   })
 
   afterEach(() => {
@@ -81,8 +81,8 @@ describe('Resolve Billing Access Controller', () => {
 
     await expect(resolve()).resolves.toEqual(ACCESS)
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://scoops.test/api/server/subscriptions/access',
-      { headers: { Cookie: 'scoops.session_token=token' } },
+      'https://balcato.test/api/server/subscriptions/access',
+      { headers: { Cookie: 'balcato.session_token=token' } },
     )
   })
 
@@ -139,7 +139,7 @@ describe('Resolve Billing Access Controller', () => {
 
   describe('with the Playwright SSR override enabled', () => {
     beforeEach(() => {
-      vi.stubEnv('SCOOPS_PLAYWRIGHT_MOCK_SSR_AUTH', '1')
+      vi.stubEnv('BALCATO_PLAYWRIGHT_MOCK_SSR_AUTH', '1')
     })
 
     it('resolves the overridden access without calling the server', async () => {

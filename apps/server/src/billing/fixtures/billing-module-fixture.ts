@@ -6,30 +6,30 @@ import type {
   FiscalEarlyAccessRequest,
   Subscription,
   SubscriptionCancellation,
-} from '@scoops/core/billing/domain/entities'
+} from '@balcato/core/billing/domain/entities'
 import {
   FiscalEarlyAccessRequestFaker,
   SubscriptionCancellationFaker,
   SubscriptionFaker,
-} from '@scoops/core/billing/domain/entities/fakers'
+} from '@balcato/core/billing/domain/entities/fakers'
 import {
   PaymentMethodStatus,
   PaymentMethodType,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import type {
   FiscalEarlyAccessRequestsRepository,
   SubscriptionCancellationsRepository,
   SubscriptionChangeLock,
   SubscriptionsRepository,
   TrialEligibilitiesRepository,
-} from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/interfaces'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 import { eq, sql } from 'drizzle-orm'
 import type { EventPayload, InngestFunction } from 'inngest'
 
@@ -75,11 +75,11 @@ const ASAAS_TEST_CREDENTIALS = {
 } as const
 
 const TEST_ENVIRONMENT = {
-  SCOOPS_SERVER_APP_MODE: 'test',
-  SCOOPS_EMAIL_PROVIDER: 'smtp',
+  BALCATO_SERVER_APP_MODE: 'test',
+  BALCATO_EMAIL_PROVIDER: 'smtp',
   // The Server CI value, so stored hashes can be asserted against known vectors.
-  SCOOPS_BILLING_TRIAL_EMAIL_HASH_SECRET:
-    'scoops-ci-billing-trial-email-hash-secret-at-least-32-characters',
+  BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET:
+    'balcato-ci-billing-trial-email-hash-secret-at-least-32-characters',
   ASAAS_API_KEY: ASAAS_TEST_CREDENTIALS.apiKey,
   ASAAS_WEBHOOK_TOKEN: ASAAS_TEST_CREDENTIALS.webhookToken,
 } as const
@@ -461,10 +461,10 @@ export class BillingModuleFixture {
     const ids = BillingModuleFixture.accounts
     await this.restFixture.get<IdentitySeeder>(IdentitySeeder).run({
       establishments: [
-        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Balcato Centro' }),
         EstablishmentFaker.fake({
           id: ids.foreignEstablishmentId,
-          name: 'Scoops Foreign',
+          name: 'Balcato Foreign',
         }),
       ],
       users: [

@@ -81,7 +81,7 @@ describe('Correct Ice Cream Shop Onboarding Email Use Case', () => {
       ...changes,
     }))
     establishments.findById.mockResolvedValue(
-      EstablishmentFaker.fake({ id: 'establishment-id', name: 'Scoops' }),
+      EstablishmentFaker.fake({ id: 'establishment-id', name: 'Balcato' }),
     )
     useCase = new CorrectIceCreamShopOnboardingEmailUseCase(
       database,
@@ -99,7 +99,7 @@ describe('Correct Ice Cream Shop Onboarding Email Use Case', () => {
         password: 'password123',
         confirmationRedirectBaseUrl: 'http://localhost/onboarding/confirm',
       }),
-    ).resolves.toMatchObject({ establishmentName: 'Scoops', email: 'new@example.com' })
+    ).resolves.toMatchObject({ establishmentName: 'Balcato', email: 'new@example.com' })
     expect(provider.replacePendingIdentity).toHaveBeenCalledWith({
       providerSubject: 'old-subject',
       email: 'new@example.com',

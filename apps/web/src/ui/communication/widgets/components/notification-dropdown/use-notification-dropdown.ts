@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 
 import { useRecentNotificationsQuery } from '@/ui/communication/hooks/use-recent-notifications-query'
 import { useOptionalNotificationShellContext } from '@/ui/communication/hooks/use-notification-shell-context'

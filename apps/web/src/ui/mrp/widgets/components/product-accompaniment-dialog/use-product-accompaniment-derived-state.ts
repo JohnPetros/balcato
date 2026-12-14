@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import type {
   ProductAccompanimentCandidate,
   ProductAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import {
   getBaselinePrice,

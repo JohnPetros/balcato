@@ -1,5 +1,5 @@
-import type { Account } from '@scoops/core/identity/domain/entities'
-import type { AuthSession } from '@scoops/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import type { AuthSession } from '@balcato/core/identity/domain/structures'
 import type { Request } from 'express'
 
 export type AuthenticatedRequest = Request & {

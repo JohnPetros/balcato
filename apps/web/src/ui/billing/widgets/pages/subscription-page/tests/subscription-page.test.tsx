@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { BillingProfileFaker } from '@scoops/core/billing/domain/entities/fakers'
+import { BillingProfileFaker } from '@balcato/core/billing/domain/entities/fakers'
 import {
   PaymentMethodStatus,
   PaymentMethodType,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ROUTES } from '@/constants/routes'
@@ -173,7 +173,7 @@ describe('SubscriptionPage', () => {
     return {
       endDate: '15 de junho de 2026',
       monthlyPrice: 'R$ 99,90',
-      planName: 'Scoops Completo',
+      planName: 'Balcato Completo',
       progress: fakeTrialProgress(),
       onSubscribe: handleSubscribeMock,
       ...overrides,
@@ -200,7 +200,7 @@ describe('SubscriptionPage', () => {
       }),
       isLoadingBillingProfile: false,
       monthlyPrice: 'R$ 99,90',
-      planName: 'Scoops Completo',
+      planName: 'Balcato Completo',
       onEditBillingData: handleEditBillingDataMock,
     }
   }
@@ -213,7 +213,7 @@ describe('SubscriptionPage', () => {
       blockedView: {
         monthlyPrice: 'R$ 99,90',
         openCheckout,
-        planName: 'Scoops Completo',
+        planName: 'Balcato Completo',
         title,
         onSubscribe: handleSubscribeMock,
       },
@@ -422,7 +422,7 @@ describe('SubscriptionPage', () => {
 
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('Assinatura')
     expect(screen.getByText('Em teste até 15 de junho')).toBeDefined()
-    expect(screen.getByRole('heading', { name: 'Scoops Completo' })).toBeDefined()
+    expect(screen.getByRole('heading', { name: 'Balcato Completo' })).toBeDefined()
     expect(screen.getByText('R$ 99,90')).toBeDefined()
     expect(screen.getByText(/sem taxa de adesão, cancelamento/)).toBeDefined()
     expect(screen.getByText('15 de junho de 2026')).toBeDefined()
@@ -970,13 +970,13 @@ describe('SubscriptionPage', () => {
     [
       'trial',
       () => fakeSubscriptionPage(),
-      () => screen.getByRole('heading', { name: 'Scoops Completo' }),
+      () => screen.getByRole('heading', { name: 'Balcato Completo' }),
       undefined,
     ],
     [
       'pending initial payment',
       () => fakePendingPage(),
-      () => screen.getByRole('heading', { name: 'Scoops Completo' }),
+      () => screen.getByRole('heading', { name: 'Balcato Completo' }),
       () => screen.getByRole('region', { name: 'Forma de pagamento' }),
     ],
     [
@@ -986,7 +986,7 @@ describe('SubscriptionPage', () => {
           { type: PaymentMethodType.Card, status: PaymentMethodStatus.Active },
           'R$ 99,90 no cartão',
         ),
-      () => screen.getByRole('heading', { name: 'Scoops Completo' }),
+      () => screen.getByRole('heading', { name: 'Balcato Completo' }),
       () => screen.getByRole('region', { name: 'Forma de pagamento' }),
     ],
     [
@@ -1002,12 +1002,12 @@ describe('SubscriptionPage', () => {
       undefined,
     ],
   ])(
-    'places the Scoops Fiscal card in the %s view',
+    'places the Balcato Fiscal card in the %s view',
     (_view, fakePage, getPrevious, getNext) => {
       useSubscriptionPageMock.mockReturnValue(fakePage())
 
       render(<SubscriptionPage />)
-      const card = screen.getByRole('region', { name: 'Plano Scoops Fiscal' })
+      const card = screen.getByRole('region', { name: 'Plano Balcato Fiscal' })
 
       expect(getPrevious().compareDocumentPosition(card)).toBe(
         Node.DOCUMENT_POSITION_FOLLOWING,
@@ -1026,7 +1026,7 @@ describe('SubscriptionPage', () => {
   )
 
   it.each(['loading', 'error', 'preparing'] as const)(
-    'shows no Scoops Fiscal card in the %s view',
+    'shows no Balcato Fiscal card in the %s view',
     (view) => {
       useSubscriptionPageMock.mockReturnValue(
         fakeSubscriptionPage({ view, statusPill: undefined, trialView: undefined }),
@@ -1034,7 +1034,7 @@ describe('SubscriptionPage', () => {
 
       render(<SubscriptionPage />)
 
-      expect(screen.queryByRole('region', { name: 'Plano Scoops Fiscal' })).toBeNull()
+      expect(screen.queryByRole('region', { name: 'Plano Balcato Fiscal' })).toBeNull()
     },
   )
 

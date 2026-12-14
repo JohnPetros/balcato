@@ -1,4 +1,4 @@
-import type { BillingProfile } from '@scoops/core/billing/domain/entities'
+import type { BillingProfile } from '@balcato/core/billing/domain/entities'
 
 import { BILLING_DATA_TITLE } from '@/ui/billing/constants/billing-copy'
 import { cn } from '@/ui/shared/lib/utils'

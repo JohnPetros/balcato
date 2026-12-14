@@ -1,4 +1,4 @@
-import { SalesCatalogAvailability } from '@scoops/core/pdv/domain/structures'
+import { SalesCatalogAvailability } from '@balcato/core/pdv/domain/structures'
 
 export type EffectiveAvailabilityInput = {
   availability?: SalesCatalogAvailability

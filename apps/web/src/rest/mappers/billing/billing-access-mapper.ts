@@ -1,6 +1,6 @@
-import type { BillingAccess } from '@scoops/core/billing/domain/structures'
-import { AppError } from '@scoops/core/shared/domain/errors'
-import { billingAccessResponseSchema } from '@scoops/validation'
+import type { BillingAccess } from '@balcato/core/billing/domain/structures'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import { billingAccessResponseSchema } from '@balcato/validation'
 
 export const billingAccessMapper = (value: unknown): BillingAccess => {
   const result = billingAccessResponseSchema.safeParse(value)

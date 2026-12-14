@@ -10,7 +10,7 @@ import {
   type SalesCatalogListItem,
   type SalesCatalogProduct,
   type SalesCatalogSize,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 import { useComboProductsQuery } from '@/ui/pdv/hooks/use-combo-products-query'
 import { useEffectiveSearch } from '@/ui/pdv/hooks/use-effective-search'

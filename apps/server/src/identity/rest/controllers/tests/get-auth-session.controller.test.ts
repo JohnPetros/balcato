@@ -1,16 +1,16 @@
-import type { Establishment, User } from '@scoops/core/identity/domain/entities'
+import type { Establishment, User } from '@balcato/core/identity/domain/entities'
 import {
   EstablishmentStatus,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { getTrustedOrigins } from '@/identity/provision/auth'
 import { EnvProvider } from '@/shared/provision/env/env-provider'
 import type {
   EstablishmentsRepository,
   UsersRepository,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -158,8 +158,8 @@ describe('Get Auth Session Controller [GET /auth/session]', () => {
   it('keeps the Better Auth session read the web makes unlimited while sign-in stays rate limited', async () => {
     const auth = fixture.app.get(IDENTITY_PROVIDERS.betterAuth)
     const envProvider = fixture.app.get(EnvProvider)
-    const baseUrl = envProvider.get('SCOOPS_SERVER_APP_URL')
-    const origin = getTrustedOrigins(envProvider.get('SCOOPS_WEB_APP_URL'))[0] ?? ''
+    const baseUrl = envProvider.get('BALCATO_SERVER_APP_URL')
+    const origin = getTrustedOrigins(envProvider.get('BALCATO_WEB_APP_URL'))[0] ?? ''
 
     const sessionStatuses: number[] = []
     for (let call = 0; call < 130; call += 1) {

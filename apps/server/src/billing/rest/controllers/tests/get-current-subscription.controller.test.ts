@@ -1,13 +1,13 @@
-import type { Subscription } from '@scoops/core/billing/domain/entities'
-import { BillingCheckoutFaker } from '@scoops/core/billing/domain/entities/fakers'
+import type { Subscription } from '@balcato/core/billing/domain/entities'
+import { BillingCheckoutFaker } from '@balcato/core/billing/domain/entities/fakers'
 import {
   BillingCheckoutStatus,
   PaymentMethodStatus,
   PaymentMethodType,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import type { BillingCheckoutsRepository } from '@scoops/core/billing/interfaces'
-import { subscriptionSummaryResponseSchema } from '@scoops/validation'
+} from '@balcato/core/billing/domain/structures'
+import type { BillingCheckoutsRepository } from '@balcato/core/billing/interfaces'
+import { subscriptionSummaryResponseSchema } from '@balcato/validation'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -18,8 +18,8 @@ import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
 const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
 
 const PLAN = {
-  planCode: 'scoops-complete',
-  planName: 'Scoops Completo',
+  planCode: 'balcato-complete',
+  planName: 'Balcato Completo',
   monthlyPrice: 99.9,
 }
 

@@ -60,12 +60,12 @@ export const GlobalSearch = () => {
           aria-autocomplete='list'
           aria-controls={listboxId}
           aria-expanded={isOpen}
-          aria-label='Buscar no Scoops'
+          aria-label='Buscar no Balcato'
           className='h-10 min-w-0 flex-1 border-0 bg-transparent px-0 text-sm font-medium shadow-none placeholder:text-muted-foreground focus:!border-0 focus:!outline-none focus:!ring-0 focus-visible:!border-0 focus-visible:!outline-none focus-visible:!ring-0'
           maxLength={101}
           onChange={(event) => handleChange(event.currentTarget.value)}
           onKeyDown={handleKeyDown}
-          placeholder='Buscar no Scoops...'
+          placeholder='Buscar no Balcato...'
           role='combobox'
           value={input}
         />

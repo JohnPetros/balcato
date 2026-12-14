@@ -1,8 +1,8 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { SalesChannelStatus } from '@scoops/core/pdv/domain/structures'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { SalesChannelStatus } from '@balcato/core/pdv/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useReactivateSalesChannelAction } from '@/ui/pdv/hooks/use-reactivate-sales-channel-action'
 import { useSalesChannelsQuery } from '@/ui/pdv/hooks/use-sales-channels-query'

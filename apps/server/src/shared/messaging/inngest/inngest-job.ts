@@ -1,5 +1,5 @@
-import { AppError } from '@scoops/core/shared/domain/errors'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 import type { InngestFunction } from 'inngest'
 
 import { InngestClient } from '@/shared/messaging/inngest/inngest-client'

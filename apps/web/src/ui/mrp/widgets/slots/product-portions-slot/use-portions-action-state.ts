@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { AccompanimentPortionDetails } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionDetails } from '@balcato/core/mrp/domain/structures'
 
 export type ProductPortionsAction =
   | { kind: 'link' | 'make-global' | 'edit-global' | 'remove-global' | 'make-individual' }

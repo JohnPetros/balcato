@@ -2,7 +2,7 @@
 
 ## 1. Executive Summary
 
-MRP, presented as Scoops Stock, is the operational module for products, categories, brands,
+MRP, presented as Balcato Stock, is the operational module for products, categories, brands,
 inventory, recipes, production, and accompaniments. It gives Managers a unified view of the
 `product → brand → recipe → production → stock` cycle so they can identify constraints before
 production, understand current recipe cost, maintain reliable balances, and expose products and
@@ -12,7 +12,7 @@ Products, brands, recipes, productions, balances, and stock transactions are iso
 establishment. Product-dependent quantities inherit the product stock unit; the current approved
 experience presents weight quantities in grams.
 
-For establishments on the Billing `Scoops Fiscal` plan, MRP tells the [Tax module](tax.md) which
+For establishments on the Billing `Balcato Fiscal` plan, MRP tells the [Tax module](tax.md) which
 items the establishment sells, and hosts Tax's required tax-profile field in product registration
 and its `Tax data` card in the product's Settings tab. Tax owns tax profiles, product tax data and
 item codes; MRP stores none of them and applies no tax rule.
@@ -27,10 +27,10 @@ and balance controls also make automatic stock consumption difficult to explain.
 The opportunity is to make MRP the authoritative operational source for catalog, stock, recipes,
 production, and accompaniments. By recalculating cost and capacity from current product and brand
 facts, preserving an immutable movement history, and applying production stock changes atomically,
-Scoops can surface constraints before they cause delays or lost sales and provide PDV with stable
+Balcato can surface constraints before they cause delays or lost sales and provide PDV with stable
 product and availability boundaries.
 
-On `Scoops Fiscal`, every NFC-e item needs tax codes for the product sold. The
+On `Balcato Fiscal`, every NFC-e item needs tax codes for the product sold. The
 [Tax PRD](tax.md) owns that classification; MRP only has to report its sellable items reliably and
 let the Manager reach a product's tax data from the product page.
 
@@ -40,7 +40,7 @@ let the Manager reach a product's tax data from the product page.
 
 - **Manager:** manages products, categories, brands, balances, recipes, production,
   accompaniments, and product-dependent commercial configuration for one establishment. On
-  `Scoops Fiscal`, the Manager also picks a product's tax profile from the product's own pages,
+  `Balcato Fiscal`, the Manager also picks a product's tax profile from the product's own pages,
   as defined by Tax.
 
 ### Secondary audience
@@ -68,7 +68,7 @@ let the Manager reach a product's tax data from the product page.
   sale.
 - When recording production, I want ingredient consumption and finished-product input to commit
   together, so that a partial failure cannot corrupt inventory.
-- When I register a sellable product on `Scoops Fiscal`, I want to pick its tax profile in the
+- When I register a sellable product on `Balcato Fiscal`, I want to pick its tax profile in the
   same form, so that the product can be sold as soon as it is saved.
 
 ## 4. Objectives and Success Metrics
@@ -80,7 +80,7 @@ let the Manager reach a product's tax data from the product page.
 - Preserve establishment isolation across catalog, inventory, recipes, production, and history.
 - Provide PDV with current product, availability, accompaniment, and commercial-configuration
   facts while keeping sales rules in PDV.
-- On `Scoops Fiscal`, give Tax current sellable-item facts and let Managers reach a product's tax
+- On `Balcato Fiscal`, give Tax current sellable-item facts and let Managers reach a product's tax
   data from its page, without MRP storing tax data.
 
 Success is measured by:
@@ -157,7 +157,7 @@ PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
   active size exists. Any invalid size rejects the whole registration and nothing is saved; the
   product and its sizes are created together or not at all. Registration creates no sizes for a
   product that is not a Portion.
-- While the establishment is on `Scoops Fiscal`, the registration of a Portion, a Resale or an
+- While the establishment is on `Balcato Fiscal`, the registration of a Portion, a Resale or an
   Accompaniment with a price above zero requires a tax profile, which Tax validates before the
   product is saved and assigns right after it is created, as defined in Tax PRQ-04 and in PRQ-11.
   A missing or invalid profile rejects the registration so that nothing is saved.
@@ -184,10 +184,10 @@ PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
   discarding entered values. Size names must be unique within the registration without case
   sensitivity. Rows typed before Portion is unselected are kept, neither validated nor sent, and
   return if Portion is selected again. The section stacks its fields on narrow screens.
-- On `Scoops Fiscal`, when Portion, Resale or a priced Accompaniment is selected, a `Tax data`
+- On `Balcato Fiscal`, when Portion, Resale or a priced Accompaniment is selected, a `Tax data`
   section appears before the Stock section with a required `Tax profile` select and the note that
   the product can be sold and invoiced only with it. The error for a missing profile appears beside
-  the field. The section is absent on `Scoops Completo` and for products without
+  the field. The section is absent on `Balcato Completo` and for products without
   those categories, and a choice made before the categories change is kept and returned like the
   size rows.
 - Categories appear as selectable cards with checkboxes and dependency guidance. Selecting
@@ -427,7 +427,7 @@ PRQ-09, PRQ-10, and PRQ-11.
   Accompaniment and Resale retains the Resale Prices tab without an Accompaniment price field.
 - Settings contains Basic Information, read-only Stock Control with editable negative-stock
   policy, Categories, Internal Notes, and Danger Zone. Product removal is available from the
-  Danger Zone rather than from the header. On `Scoops Fiscal`, Settings also contains the
+  Danger Zone rather than from the header. On `Balcato Fiscal`, Settings also contains the
   `Tax data` card hosted under PRQ-11, before Internal Notes; no new tab is added.
 - Operators see authorized product facts in a read-only presentation. Editable fields, status
   controls, stock-policy controls, creation shortcuts, and the Danger Zone are hidden.
@@ -859,22 +859,22 @@ and `Tax data` card in PRQ-01 and PRQ-05.
   decide which products need tax data.
 - **Changes:** creating, renaming, deactivating or removing a product, size or brand, and changing
   categories or accompaniment prices, update the sellable-item facts that Tax reads.
-- **Hosting:** on `Scoops Fiscal`, product registration hosts Tax's required tax-profile field, and
+- **Hosting:** on `Balcato Fiscal`, product registration hosts Tax's required tax-profile field, and
   the product's Settings tab hosts Tax's `Tax data` card. MRP stores none of their values and
   applies none of their rules.
 - **Independence:** MRP registration and edits never depend on Tax; a Tax failure never rejects or
-  reverts an MRP change. The one exception is product registration on `Scoops Fiscal`, which is
+  reverts an MRP change. The one exception is product registration on `Balcato Fiscal`, which is
   refused while Tax cannot validate the required tax profile (Tax PRQ-04).
-- **Plan visibility:** the hosted field and card appear only on `Scoops Fiscal`.
+- **Plan visibility:** the hosted field and card appear only on `Balcato Fiscal`.
 - **Multi-tenancy:** sellable-item facts belong exclusively to one establishment.
 
 #### Experience
 
-- On `Scoops Fiscal`, the Settings tab of an invoiceable product shows the `Tax data` card, as
+- On `Balcato Fiscal`, the Settings tab of an invoiceable product shows the `Tax data` card, as
   defined in Tax PRQ-04; a product that is not invoiceable shows a short note that it needs no tax
-  data. On `Scoops Completo` the card is absent.
+  data. On `Balcato Completo` the card is absent.
 - Operators see the card read-only.
-- On `Scoops Fiscal`, a category change or a first Accompaniment price above zero that makes a
+- On `Balcato Fiscal`, a category change or a first Accompaniment price above zero that makes a
   product invoiceable without a profile states, before saving, that the product will be blocked
   from sale until it gets one.
 - The registration section is described in PRQ-01.
@@ -1096,7 +1096,7 @@ Tax consumes the sellable-item facts of PRQ-11 and provides the registration pro
 
 ### Journey K — Manager registers a product with its tax profile
 
-1. On `Scoops Fiscal`, the Manager registers a Portion, a Resale or a priced Accompaniment.
+1. On `Balcato Fiscal`, the Manager registers a Portion, a Resale or a priced Accompaniment.
 2. The `Tax data` section requires a `Tax profile`.
 3. The Manager picks a profile and registers the product:
    - Success: the product is created with its profile and can be sold at once.

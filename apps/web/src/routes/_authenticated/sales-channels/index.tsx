@@ -2,7 +2,7 @@ import { createFileRoute } from '@tanstack/react-router'
 import {
   salesChannelsSearchSchema,
   type SalesChannelAdjustmentFilter,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
 import { requireModuleAccessMiddleware } from '@/middlewares/require-module-access-middleware'
 import { SalesChannelsPage } from '@/ui/pdv/widgets/pages/sales-channels-page'

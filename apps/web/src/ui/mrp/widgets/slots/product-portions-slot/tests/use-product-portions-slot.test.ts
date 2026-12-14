@@ -1,13 +1,13 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   AccompanimentPortionDetails,
   AccompanimentPortionsPage,
   GlobalAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { productStockRoute } from '@/constants/routes'
 import { useAccompanimentPortionsQuery } from '@/ui/mrp/hooks/use-accompaniment-portions-query'

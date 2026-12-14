@@ -2,7 +2,7 @@ import {
   BillingAccessPendingStatus,
   type BillingAccessStatus,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 const BILLING_ACCESS_STATUSES: BillingAccessStatus[] = [

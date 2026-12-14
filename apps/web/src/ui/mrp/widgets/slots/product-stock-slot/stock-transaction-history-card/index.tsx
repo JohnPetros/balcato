@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 
 import { HistoryFilters } from './history-filters'
 import { HistoryHeader } from './history-header'

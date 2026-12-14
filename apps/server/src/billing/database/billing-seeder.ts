@@ -1,7 +1,7 @@
 import type {
   SubscriptionCreate,
   TrialEligibilityCreate,
-} from '@scoops/core/billing/domain/entities'
+} from '@balcato/core/billing/domain/entities'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { BILLING_REPOSITORIES } from '@/billing/constants'
@@ -15,7 +15,7 @@ import type {
   SubscriptionChangeLock,
   SubscriptionsRepository,
   TrialEligibilitiesRepository,
-} from '@scoops/core/billing/interfaces'
+} from '@balcato/core/billing/interfaces'
 
 export type BillingSeed = {
   subscriptions: SubscriptionCreate[]

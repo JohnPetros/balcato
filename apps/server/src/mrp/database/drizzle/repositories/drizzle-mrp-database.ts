@@ -1,5 +1,5 @@
-import type { MrpDatabase, MrpDatabaseRepositories } from '@scoops/core/mrp/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { MrpDatabase, MrpDatabaseRepositories } from '@balcato/core/mrp/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { DrizzleClient } from '@/shared/database/drizzle/drizzle-client'

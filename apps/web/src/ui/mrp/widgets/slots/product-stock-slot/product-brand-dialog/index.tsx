@@ -1,4 +1,4 @@
-import type { ProductBrandStock, ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { ProductBrandStock, ProductUnit } from '@balcato/core/mrp/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import {

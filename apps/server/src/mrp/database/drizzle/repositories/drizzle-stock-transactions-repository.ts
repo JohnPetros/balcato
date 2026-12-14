@@ -1,6 +1,6 @@
-import type { StockTransaction } from '@scoops/core/mrp/domain/entities'
-import type { StockTransactionListParams } from '@scoops/core/mrp/domain/structures'
-import type { StockTransactionsRepository } from '@scoops/core/mrp/interfaces'
+import type { StockTransaction } from '@balcato/core/mrp/domain/entities'
+import type { StockTransactionListParams } from '@balcato/core/mrp/domain/structures'
+import type { StockTransactionsRepository } from '@balcato/core/mrp/interfaces'
 import { and, count, desc, eq, gte, lte, type SQL } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

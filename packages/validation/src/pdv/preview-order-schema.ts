@@ -1,4 +1,4 @@
-import { SaleItemKind } from '@scoops/core/pdv/domain/structures'
+import { SaleItemKind } from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 const quantitySchema = z.number().finite().int().min(1).max(999)

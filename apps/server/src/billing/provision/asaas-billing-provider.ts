@@ -1,4 +1,4 @@
-import type { BillingCheckout } from '@scoops/core/billing/domain/entities'
+import type { BillingCheckout } from '@balcato/core/billing/domain/entities'
 import {
   type BillingCheckoutRequest,
   type BillingProviderCustomer,
@@ -9,14 +9,14 @@ import {
   type PaymentMethodSnapshot,
   PaymentMethodStatus,
   PaymentMethodType,
-  ScoopsCompletePlan,
-} from '@scoops/core/billing/domain/structures'
-import type { BillingProvider } from '@scoops/core/billing/interfaces'
+  BalcatoCompletePlan,
+} from '@balcato/core/billing/domain/structures'
+import type { BillingProvider } from '@balcato/core/billing/interfaces'
 import {
   BadRequestError,
   ServiceUnavailableError,
-} from '@scoops/core/shared/domain/errors'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/domain/errors'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import type { EnvProvider } from '@/shared/provision/env/env-provider'
 
@@ -370,7 +370,7 @@ export class AsaasBillingProvider implements BillingProvider {
         cancelUrl: request.returnUrls.cancelled,
         expiredUrl: request.returnUrls.expired,
       },
-      items: [{ name: ScoopsCompletePlan.name, quantity: 1, value: request.amount }],
+      items: [{ name: BalcatoCompletePlan.name, quantity: 1, value: request.amount }],
       subscription: {
         cycle: 'MONTHLY',
         nextDueDate: this.formatBusinessDate(request.firstDueDate),
@@ -403,7 +403,7 @@ export class AsaasBillingProvider implements BillingProvider {
             cycle: 'MONTHLY',
             value: request.amount,
             nextDueDate: this.formatBusinessDate(request.firstDueDate),
-            description: ScoopsCompletePlan.name,
+            description: BalcatoCompletePlan.name,
             externalReference: request.checkoutId,
           },
         }),
@@ -912,7 +912,7 @@ export class AsaasBillingProvider implements BillingProvider {
         headers: {
           accept: 'application/json',
           'content-type': 'application/json',
-          'user-agent': 'Scoops',
+          'user-agent': 'Balcato',
           access_token: this.apiKey,
         },
         body: request.body === undefined ? undefined : JSON.stringify(request.body),

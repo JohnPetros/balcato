@@ -1,6 +1,6 @@
-import type { Brand, BrandCreate, BrandUpdate } from '@scoops/core/mrp/domain/entities'
-import type { BrandsRepository } from '@scoops/core/mrp/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { Brand, BrandCreate, BrandUpdate } from '@balcato/core/mrp/domain/entities'
+import type { BrandsRepository } from '@balcato/core/mrp/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { and, asc, count, eq, exists, sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 
