@@ -1,4 +1,8 @@
-# Balcato
+<p align="center">
+  <img src="documentation/brand/balcato-mark.svg" alt="Balcato logo" width="96" height="96">
+</p>
+
+<h1 align="center">Balcato</h1>
 
 Balcato is a multi-tenant SaaS for ice cream and açaí shops. It covers the
 administrative and day-to-day work of an establishment: access and onboarding,
