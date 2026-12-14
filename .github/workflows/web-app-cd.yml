@@ -64,9 +64,9 @@ jobs:
       # /api/auth and /api/server to BALCATO_SERVER_APP_URL.
       BALCATO_WEB_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
       VITE_BALCATO_WEB_APP_MODE: ${{ inputs.environment == 'production' && 'prod' || 'stg' }}
-      VITE_BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://scoops.com.br' || 'https://web-staging.scoops.com.br' }}
+      VITE_BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://balcato.com.br' || 'https://web-staging.scoops.com.br' }}
       VITE_BALCATO_SERVER_API_PREFIX: /api/server
-      BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://server.scoops.com.br' || 'https://server-staging.scoops.com.br' }}
+      BALCATO_SERVER_APP_URL: ${{ inputs.environment == 'production' && 'https://server.balcato.com.br' || 'https://server-staging.scoops.com.br' }}
       # Only staging reports to Sentry.
       SENTRY_DSN: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_WEB_STAGING_DSN || '' }}
       VITE_SENTRY_DSN: ${{ (inputs.environment || 'staging') == 'staging' && secrets.SENTRY_WEB_STAGING_DSN || '' }}
