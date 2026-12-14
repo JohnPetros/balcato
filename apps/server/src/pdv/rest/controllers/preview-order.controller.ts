@@ -1,15 +1,15 @@
 import { Body, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import type {
   DiscountsRepository,
   OrderPreviewTokenService,
   SalesCatalogProvider,
   SalesChannelsRepository,
-} from '@scoops/core/pdv/interfaces'
-import { PreviewOrderUseCase } from '@scoops/core/pdv/use-cases'
-import { previewOrderSchema } from '@scoops/validation'
+} from '@balcato/core/pdv/interfaces'
+import { PreviewOrderUseCase } from '@balcato/core/pdv/use-cases'
+import { previewOrderSchema } from '@balcato/validation'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { PDV_PROVIDERS, PDV_REPOSITORIES } from '@/pdv/constants'

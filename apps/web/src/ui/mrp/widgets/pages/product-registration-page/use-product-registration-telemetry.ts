@@ -4,11 +4,11 @@ import type { FieldErrors } from 'react-hook-form'
 import type {
   ProductTelemetryFieldName,
   WorkflowHandle,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 import {
   ProductCategory,
   type RegisterProductInput,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import type {
   BrandDraft,

@@ -1,8 +1,13 @@
 import { Module } from '@nestjs/common'
 import { ScheduleModule } from '@nestjs/schedule'
-import { serverEnvSchema } from '@scoops/validation'
+import { serverEnvSchema } from '@balcato/validation'
 
 import { BillingModule } from '@/billing/billing.module'
+import {
+  ApplyBillingProviderEventJob,
+  ExpireBillingCheckoutJob,
+  StartTrialJob,
+} from '@/billing/messaging/inngest/jobs'
 import { CommunicationModule } from '@/communication/communication.module'
 import { CreateInProductNotificationsJob } from '@/communication/messaging/inngest/jobs'
 import { IdentityModule } from '@/identity/identity.module'
@@ -13,6 +18,7 @@ import { InngestModule } from '@/shared/messaging/inngest/inngest.module'
 import { ProvisionModule } from '@/shared/provision/provision.module'
 import { SharedModule } from '@/shared/shared.module'
 import {
+  SendFiscalEarlyAccessAlertEmailJob,
   SendInvitationEmailJob,
   SendOnboardingConfirmationEmailJob,
   SendPasswordRecoveryEmailJob,
@@ -22,7 +28,7 @@ import { RevalidateCombosForProductJob } from '@/pdv/messaging/inngest/jobs'
 import { SharedMessagingModule } from '@/shared/messaging/shared-messaging.module'
 import { AnalyticsModule } from '@/analytics/analytics.module'
 
-serverEnvSchema.shape.SCOOPS_SERVER_APP_MODE.parse(process.env.SCOOPS_SERVER_APP_MODE)
+serverEnvSchema.shape.BALCATO_SERVER_APP_MODE.parse(process.env.BALCATO_SERVER_APP_MODE)
 
 @Module({
   imports: [
@@ -42,9 +48,13 @@ serverEnvSchema.shape.SCOOPS_SERVER_APP_MODE.parse(process.env.SCOOPS_SERVER_APP
         SendInvitationEmailJob,
         SendOnboardingConfirmationEmailJob,
         SendPasswordRecoveryEmailJob,
+        SendFiscalEarlyAccessAlertEmailJob,
         CreateInProductNotificationsJob,
         ExpireIceCreamShopOnboardingsJob,
         RevalidateCombosForProductJob,
+        StartTrialJob,
+        ApplyBillingProviderEventJob,
+        ExpireBillingCheckoutJob,
       ],
     }),
   ],

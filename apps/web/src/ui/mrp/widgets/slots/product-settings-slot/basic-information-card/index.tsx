@@ -1,5 +1,5 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import { ProductStatus, type ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import { ProductStatus, type ProductUnit } from '@balcato/core/mrp/domain/structures'
 
 import { Input } from '@/ui/shadcn/input'
 import {

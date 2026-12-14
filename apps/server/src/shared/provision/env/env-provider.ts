@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common'
-import { serverEnvSchema } from '@scoops/validation'
+import { serverEnvSchema } from '@balcato/validation'
 import { z } from 'zod'
 
 export const envSchema = serverEnvSchema

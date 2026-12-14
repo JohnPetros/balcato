@@ -19,8 +19,8 @@ export async function createApp(): Promise<INestApplication> {
   const app = new App(nestApp)
 
   const openApiConfig = new DocumentBuilder()
-    .setTitle('Scoops REST API')
-    .setDescription('HTTP API for the Scoops platform')
+    .setTitle('Balcato REST API')
+    .setDescription('HTTP API for the Balcato platform')
     .setVersion('1.0')
     .build()
   const openApiDocument = SwaggerModule.createDocument(app.instance, openApiConfig)
@@ -29,7 +29,8 @@ export async function createApp(): Promise<INestApplication> {
 
   const envProvider = app.instance.get(EnvProvider)
   app.configureHttpApp(app.instance.get(IDENTITY_PROVIDERS.betterAuth), {
-    trustedOrigins: getTrustedOrigins(envProvider.get('SCOOPS_WEB_APP_URL')),
+    trustedOrigins: getTrustedOrigins(envProvider.get('BALCATO_WEB_APP_URL')),
+    trustedProxies: envProvider.get('BALCATO_SERVER_TRUSTED_PROXIES'),
     isAllowedRoute: isAllowedBetterAuthRoute,
     telemetry: app.instance.get(SentryTelemetry),
   })
@@ -43,7 +44,7 @@ async function bootstrap() {
   const app = await createApp()
   const envProvider = app.get(EnvProvider)
 
-  await app.listen(envProvider.get('PORT') ?? envProvider.get('SCOOPS_SERVER_APP_PORT'))
+  await app.listen(envProvider.get('PORT') ?? envProvider.get('BALCATO_SERVER_APP_PORT'))
 }
 
 void bootstrap()

@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { AppError } from '@balcato/core/shared/domain/errors'
 
 import { AnalyticsContext } from '@/ui/shared/contexts/analytics-context'
 

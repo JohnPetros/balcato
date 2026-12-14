@@ -1,4 +1,4 @@
-import type { AccompanimentPortionDetails } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionDetails } from '@balcato/core/mrp/domain/structures'
 
 import { Table, TableBody, TableCaption } from '@/ui/shadcn/table'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'

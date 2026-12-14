@@ -1,9 +1,9 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import { ProductStockControl } from '@scoops/core/mrp/domain/structures'
-import type { MrpDatabase, MrpDatabaseRepositories } from '@scoops/core/mrp/interfaces'
-import type { OrderCostComponentSnapshot } from '@scoops/core/pdv/domain/structures'
-import type { OrderCostProvider } from '@scoops/core/pdv/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import { ProductStockControl } from '@balcato/core/mrp/domain/structures'
+import type { MrpDatabase, MrpDatabaseRepositories } from '@balcato/core/mrp/interfaces'
+import type { OrderCostComponentSnapshot } from '@balcato/core/pdv/domain/structures'
+import type { OrderCostProvider } from '@balcato/core/pdv/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { Injectable } from '@nestjs/common'
 
 @Injectable()

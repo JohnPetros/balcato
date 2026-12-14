@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
 
 import { ROUTES } from '@/constants/routes'
 import { Avatar } from '@/ui/shared/widgets/components/avatar'

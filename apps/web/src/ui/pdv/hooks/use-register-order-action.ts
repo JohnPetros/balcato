@@ -3,8 +3,8 @@ import { useMutation } from '@tanstack/react-query'
 import type {
   OrderRegistrationInput,
   OrderRegistrationResult,
-} from '@scoops/core/pdv/domain/structures'
-import type { RestResponse } from '@scoops/core/shared/responses/rest-response'
+} from '@balcato/core/pdv/domain/structures'
+import type { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

@@ -1,6 +1,6 @@
-import { ProductSalesConfigurationChangedEvent } from '@scoops/core/mrp/domain/events'
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import { ProductCategory, ProductStatus } from '@scoops/core/mrp/domain/structures'
+import { ProductSalesConfigurationChangedEvent } from '@balcato/core/mrp/domain/events'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import { ProductCategory, ProductStatus } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 

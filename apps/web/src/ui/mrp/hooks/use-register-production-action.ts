@@ -20,9 +20,9 @@ export const useRegisterProductionAction = (productId: string) => {
 }
 
 type ProductionRequestInput =
-  import('@scoops/core/mrp/domain/structures').ProductionRequest
+  import('@balcato/core/mrp/domain/structures').ProductionRequest
 type ProductionAttempt =
-  import('@scoops/core/shared/interfaces').AttemptHandle<'production'>
+  import('@balcato/core/shared/interfaces').AttemptHandle<'production'>
 
 type ProductionMutationVariables = {
   attempt?: ProductionAttempt

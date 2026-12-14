@@ -1,25 +1,25 @@
-import type { InProductNotificationFact } from '@scoops/core/communication/domain/structures'
-import { NotificationKind } from '@scoops/core/communication/domain/structures'
+import type { InProductNotificationFact } from '@balcato/core/communication/domain/structures'
+import { NotificationKind } from '@balcato/core/communication/domain/structures'
 import {
   UserInactivatedEvent,
   UserInvitationAcceptedEvent,
   UserProfileUpdatedEvent,
   UserReactivatedEvent,
-} from '@scoops/core/identity/domain/events'
-import { ProductStockAlertStateEnteredEvent } from '@scoops/core/mrp/domain/events'
+} from '@balcato/core/identity/domain/events'
+import { ProductStockAlertStateEnteredEvent } from '@balcato/core/mrp/domain/events'
 import type {
   NotificationAudienceProvider,
   NotificationsRepository,
-} from '@scoops/core/communication/interfaces'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
-import { CreateInProductNotificationsUseCase } from '@scoops/core/communication/use-cases'
+} from '@balcato/core/communication/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
+import { CreateInProductNotificationsUseCase } from '@balcato/core/communication/use-cases'
 import {
   productStockAlertStateEnteredEventSchema,
   userInactivatedEventSchema,
   userInvitationAcceptedEventSchema,
   userProfileUpdatedEventSchema,
   userReactivatedEventSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'
 import { Inject, Injectable } from '@nestjs/common'
 import { eventType, type Handler, type InngestFunction } from 'inngest'
 

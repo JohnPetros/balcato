@@ -2,9 +2,9 @@ import { Inject, Injectable, Optional } from '@nestjs/common'
 import type {
   EmailDelivery,
   EmailMessage,
-} from '@scoops/core/communication/domain/structures'
-import { EmailDeliveryUnavailableError } from '@scoops/core/communication/domain/errors'
-import type { EmailProvider } from '@scoops/core/communication/interfaces'
+} from '@balcato/core/communication/domain/structures'
+import { EmailDeliveryUnavailableError } from '@balcato/core/communication/domain/errors'
+import type { EmailProvider } from '@balcato/core/communication/interfaces'
 import nodemailer from 'nodemailer'
 
 import { EnvProvider } from '@/shared/provision/env/env-provider'
@@ -27,11 +27,11 @@ export class SmtpEmailProvider implements EmailProvider {
         port: envProvider.get('SMTP_PORT'),
         secure: false,
       })
-    this.sender = envProvider.get('SCOOPS_EMAIL_SENDER')
+    this.sender = envProvider.get('BALCATO_EMAIL_SENDER')
   }
 
   async send(message: EmailMessage): Promise<EmailDelivery> {
-    const messageId = `<${message.idempotencyKey}@scoops.local>`
+    const messageId = `<${message.idempotencyKey}@balcato.local>`
 
     try {
       const result = await this.transport.sendMail({

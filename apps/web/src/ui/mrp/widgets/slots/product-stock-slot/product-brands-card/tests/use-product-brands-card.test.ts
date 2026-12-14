@@ -1,6 +1,6 @@
 import { renderHook } from '@testing-library/react'
-import { BrandFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import { BrandFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 import { describe, expect, it } from 'vitest'
 
 import { useProductBrandsCard } from '../use-product-brands-card'

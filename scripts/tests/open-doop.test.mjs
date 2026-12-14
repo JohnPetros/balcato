@@ -9,15 +9,15 @@ import {
 test('readUserDataDirectory reads quoted and unquoted flags', () => {
   assert.equal(
     readUserDataDirectory(
-      'chrome --user-data-dir=/home/me/.config/chrome-scoops --new-window',
+      'chrome --user-data-dir=/home/me/.config/chrome-balcato --new-window',
     ),
-    '/home/me/.config/chrome-scoops',
+    '/home/me/.config/chrome-balcato',
   )
   assert.equal(
     readUserDataDirectory(
-      'chrome "--user-data-dir=C:\\Users\\me\\Chrome Scoops" --new-window',
+      'chrome "--user-data-dir=C:\\Users\\me\\Chrome Balcato" --new-window',
     ),
-    'C:\\Users\\me\\Chrome Scoops',
+    'C:\\Users\\me\\Chrome Balcato',
   )
   assert.equal(
     readUserDataDirectory('chrome --user-data-dir="/path with space/profile" --flag'),
@@ -43,7 +43,7 @@ test('isTransientInteropError detects the WSL vsock timeout', () => {
   assert.equal(isTransientInteropError(new Error('boom')), false)
 })
 
-const profile = '/home/me/.config/chrome-scoops'
+const profile = '/home/me/.config/chrome-balcato'
 
 test('filterInstances keeps only main processes of the profile', () => {
   const processes = [
@@ -66,12 +66,12 @@ test('filterInstances compares directories case-sensitively on Linux', () => {
 })
 
 test('filterInstances ignores directory case for Windows paths', () => {
-  const windowsProfile = 'C:\\Users\\me\\AppData\\Local\\ChromeScoops'
+  const windowsProfile = 'C:\\Users\\me\\AppData\\Local\\ChromeBalcato'
   const processes = [
     {
       pid: 1,
       commandLine:
-        '"chrome.exe" "--user-data-dir=c:\\users\\ME\\appdata\\local\\chromescoops"',
+        '"chrome.exe" "--user-data-dir=c:\\users\\ME\\appdata\\local\\chromebalcato"',
     },
   ]
   assert.equal(filterInstances(processes, windowsProfile, true).length, 1)

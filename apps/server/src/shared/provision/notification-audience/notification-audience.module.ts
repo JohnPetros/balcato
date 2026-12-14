@@ -1,4 +1,4 @@
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
 import { Module } from '@nestjs/common'
 
 import { COMMUNICATION_PROVIDERS } from '@/communication/constants'

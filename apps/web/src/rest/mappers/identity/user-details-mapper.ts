@@ -1,5 +1,5 @@
-import type { UserDetails } from '@scoops/core/identity/domain/structures'
-import { AppError } from '@scoops/core/shared/domain/errors'
+import type { UserDetails } from '@balcato/core/identity/domain/structures'
+import { AppError } from '@balcato/core/shared/domain/errors'
 
 import {
   UserAuditRecordMapper,

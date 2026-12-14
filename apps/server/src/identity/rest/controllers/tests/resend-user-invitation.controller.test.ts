@@ -1,13 +1,13 @@
-import type { RegistrationAttemptsRepository } from '@scoops/core/identity/interfaces'
+import type { RegistrationAttemptsRepository } from '@balcato/core/identity/interfaces'
 import {
   UserFaker,
   UserRegistrationAttemptFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import {
   RegistrationAttemptType,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'

@@ -4,11 +4,11 @@ const { browserEnv, sentry } = vi.hoisted(() => {
   const scope = { setLevel: vi.fn(), setTag: vi.fn() }
   return {
     browserEnv: {
-      scoopsServerAppUrl: 'https://scoops.test',
-      scoopsServerRestUrl: 'https://scoops.test/api/server',
-      scoopsWebAppMode: 'prod',
+      balcatoServerAppUrl: 'https://balcato.test',
+      balcatoServerRestUrl: 'https://balcato.test/api/server',
+      balcatoWebAppMode: 'stg',
       sentryDsn: 'https://public@o1.ingest.sentry.io/1' as string | undefined,
-      scoopsReleaseSha: 'a'.repeat(40),
+      balcatoReleaseSha: 'a'.repeat(40),
     },
     sentry: {
       withScope: vi.fn((callback: (value: typeof scope) => void) => callback(scope)),
@@ -31,7 +31,7 @@ vi.mock('@tanstack/react-start', () => ({
 
 vi.mock('@tanstack/react-start/server', () => ({
   getRequestHeader: (name: string) =>
-    name === 'cookie' ? 'scoops.session_token=session-token' : undefined,
+    name === 'cookie' ? 'balcato.session_token=session-token' : undefined,
   setResponseHeader: vi.fn(),
 }))
 
@@ -43,12 +43,12 @@ const location = { pathname: '/dashboard', searchStr: '' }
 describe('requireAuthMiddleware', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    browserEnv.scoopsWebAppMode = 'prod'
+    browserEnv.balcatoWebAppMode = 'stg'
     browserEnv.sentryDsn = 'https://public@o1.ingest.sentry.io/1'
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
   })
 
-  it('reports an unavailable auth session to Sentry in production', async () => {
+  it('reports an unavailable auth session to Sentry in staging', async () => {
     await expect(requireAuthMiddleware({ location })).rejects.toBeInstanceOf(
       AuthRouteUnavailableError,
     )
@@ -58,8 +58,8 @@ describe('requireAuthMiddleware', () => {
     )
   })
 
-  it('does not report to Sentry on staging, even with a DSN configured', async () => {
-    browserEnv.scoopsWebAppMode = 'stg'
+  it('does not report to Sentry in production, even with a DSN configured', async () => {
+    browserEnv.balcatoWebAppMode = 'prod'
 
     await expect(requireAuthMiddleware({ location })).rejects.toBeInstanceOf(
       AuthRouteUnavailableError,
@@ -68,7 +68,7 @@ describe('requireAuthMiddleware', () => {
     expect(sentry.captureMessage).not.toHaveBeenCalled()
   })
 
-  it('does not report to Sentry in production without a DSN', async () => {
+  it('does not report to Sentry in staging without a DSN', async () => {
     browserEnv.sentryDsn = undefined
 
     await expect(requireAuthMiddleware({ location })).rejects.toBeInstanceOf(

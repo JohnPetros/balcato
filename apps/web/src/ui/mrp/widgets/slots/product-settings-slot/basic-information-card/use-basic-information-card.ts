@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { ProductStatus, ProductUnit } from '@scoops/core/mrp/domain/structures'
-import { productSettingsFormSchema } from '@scoops/validation'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { ProductStatus, ProductUnit } from '@balcato/core/mrp/domain/structures'
+import { productSettingsFormSchema } from '@balcato/validation'
 
 import {
   type ProductSettingsField,

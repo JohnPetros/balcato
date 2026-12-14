@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanup, render, screen } from '@testing-library/react'
 
-import { NotificationFaker } from '@scoops/core/communication/domain/entities/fakers'
-import { NotificationKind } from '@scoops/core/communication/domain/structures'
+import { NotificationFaker } from '@balcato/core/communication/domain/entities/fakers'
+import { NotificationKind } from '@balcato/core/communication/domain/structures'
 
 import { NOTIFICATION_PRESENTATION } from '@/ui/communication/constants'
 

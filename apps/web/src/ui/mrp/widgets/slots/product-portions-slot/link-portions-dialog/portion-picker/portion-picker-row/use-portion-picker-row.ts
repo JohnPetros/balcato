@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from 'react'
 
-import type { AccompanimentPortionCandidate } from '@scoops/core/mrp/domain/structures'
-import { ProductStatus } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionCandidate } from '@balcato/core/mrp/domain/structures'
+import { ProductStatus } from '@balcato/core/mrp/domain/structures'
 
 export type UsePortionPickerRowProps = {
   candidate: AccompanimentPortionCandidate

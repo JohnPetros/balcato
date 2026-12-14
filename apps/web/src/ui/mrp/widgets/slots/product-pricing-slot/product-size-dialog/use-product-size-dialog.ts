@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 
-import { productSizeFormSchema } from '@scoops/validation'
+import { productSizeFormSchema } from '@balcato/validation'
 import type {
   ProductSizePricing,
   RegisterProductSizeInput,
   UpdateProductSizeInput,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useRegisterProductSizeAction } from '@/ui/mrp/hooks/use-register-product-size-action'
 import { useUpdateProductSizeAction } from '@/ui/mrp/hooks/use-update-product-size-action'

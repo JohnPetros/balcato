@@ -1,10 +1,10 @@
 import { Body, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { GetIceCreamShopOnboardingUseCase } from '@scoops/core/identity/use-cases'
+import { GetIceCreamShopOnboardingUseCase } from '@balcato/core/identity/use-cases'
 import type {
   IdentityDatabase,
   OnboardingTokenProvider,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { RegistrationAttemptsController } from '@/identity/decorators'
@@ -18,7 +18,7 @@ type RequestBody = Parameters<GetIceCreamShopOnboardingUseCase['execute']>[0]
 
 @RegistrationAttemptsController()
 export class GetIceCreamShopOnboardingController {
-  // Pending onboarding uses a one-time Scoops token, never a provider access token.
+  // Pending onboarding uses a one-time Balcato token, never a provider access token.
   private readonly useCase: GetIceCreamShopOnboardingUseCase
 
   constructor(

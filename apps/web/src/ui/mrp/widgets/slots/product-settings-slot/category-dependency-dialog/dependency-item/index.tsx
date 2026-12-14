@@ -1,4 +1,4 @@
-import type { ProductCategoryDependency } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategoryDependency } from '@balcato/core/mrp/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Icon } from '@/ui/shared/widgets/components/icon'

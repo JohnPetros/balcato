@@ -1,4 +1,4 @@
-import type { AnalyticsInterval } from '@scoops/core/analytics/domain/structures'
+import type { AnalyticsInterval } from '@balcato/core/analytics/domain/structures'
 
 export class AnalyticsIntervalResponseDto implements AnalyticsInterval {
   timeZone!: string

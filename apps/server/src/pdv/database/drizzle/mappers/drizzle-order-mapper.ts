@@ -1,5 +1,5 @@
-import type { Order } from '@scoops/core/pdv/domain/entities'
-import { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import type { Order } from '@balcato/core/pdv/domain/entities'
+import { OrderStatus } from '@balcato/core/pdv/domain/structures'
 import type {
   AccompanimentSnapshot,
   BrandSnapshot,
@@ -8,7 +8,7 @@ import type {
   OrderLine,
   ProductSizeSnapshot,
   ProductSnapshot,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 import type {
   DrizzleOrder,
@@ -22,7 +22,7 @@ import type {
   DrizzleOrderLineCostComponent,
   DrizzleOrderStockRestoration,
 } from '@/pdv/database/drizzle/types'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 
 export class DrizzleOrderMapper {
   static toDomain(

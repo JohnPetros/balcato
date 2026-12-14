@@ -1,8 +1,9 @@
 import type { Page } from '@playwright/test'
 
+import { billingAccessHeaders } from './billing-module-fixture'
 import { accountResponse } from './identity-data-fixtures'
 
-const SESSION_COOKIE = 'scoops.session_token'
+const SESSION_COOKIE = 'balcato.session_token'
 
 export type IdentityModuleFixture = {
   mockAnonymousProvider: () => Promise<void>
@@ -12,6 +13,7 @@ export type IdentityModuleFixture = {
   mockSessionWithoutAccount: () => Promise<void>
   mockOperatorSession: () => Promise<void>
   mockOperatorAccount: () => Promise<void>
+  mockOperatorSignIn: () => Promise<void>
 }
 
 export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
@@ -20,7 +22,9 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
 
   const setSsrAuth = async (status: number, body: unknown) => {
     await page.context().setExtraHTTPHeaders({
-      'x-scoops-playwright-auth': encodeURIComponent(JSON.stringify({ status, body })),
+      // Default for extra pages and contexts; billingFixture overrides it per page.
+      ...billingAccessHeaders(),
+      'x-balcato-playwright-auth': encodeURIComponent(JSON.stringify({ status, body })),
     })
   }
 
@@ -30,7 +34,7 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
       isOperator
         ? {
             id: 'browser-operator-id',
-            name: 'Scoops Operator',
+            name: 'Balcato Operator',
             email: 'operator@example.com',
             profile: 'operator',
           }
@@ -74,7 +78,7 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
 
   return {
     async mockAnonymousProvider() {
-      if (process.env.SCOOPS_RUN_REAL_INTEGRATION === '1') return
+      if (process.env.BALCATO_RUN_REAL_INTEGRATION === '1') return
 
       await setSsrAuth(401, { account: null, session: null })
       await mockBrowserAuthRoutes()
@@ -144,13 +148,32 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
       ])
     },
 
+    // The in-app login form signs the Operator in without a reload or navigation.
+    async mockOperatorSignIn() {
+      await page.route('**/api/auth/sign-in/email*', async (route) => {
+        sessionMode = 'operator'
+        await setSsrAuth(200, sessionResponse())
+        await route.fulfill({
+          contentType: 'application/json',
+          status: 200,
+          headers: {
+            'set-cookie': `${SESSION_COOKIE}=browser-operator-session; Path=/; HttpOnly; SameSite=Lax`,
+          },
+          body: JSON.stringify({
+            user: { id: 'browser-operator-id', email: 'operator@example.com' },
+            session: { id: 'better-auth-operator-session-id' },
+          }),
+        })
+      })
+    },
+
     async mockOperatorAccount() {
       sessionMode = 'operator'
       await mockBrowserAuthRoutes()
       await setSsrAuth(200, {
         ...accountResponse({
           id: 'browser-operator-id',
-          name: 'Scoops Operator',
+          name: 'Balcato Operator',
           email: 'operator@example.com',
           profile: 'operator',
         }),

@@ -6,7 +6,7 @@ import {
   AuthVisualLayout,
   type AuthVisualLayoutVariant,
 } from '@/ui/identity/widgets/layouts/auth-visual-layout'
-import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 
 export type AuthLayoutProps = PropsWithChildren<{
   headerAction?: {
@@ -28,13 +28,10 @@ export const AuthLayout = ({
         <header className='flex items-center justify-between gap-6'>
           <div className='flex shrink-0 items-center gap-3'>
             <div className='flex size-10 items-center justify-center rounded-[10px] bg-primary'>
-              <Icon
-                className='size-[22px] text-primary-foreground'
-                name='ice-cream-bowl'
-              />
+              <BrandMark className='text-primary-foreground' />
             </div>
             <span className='text-xl font-black italic tracking-[-0.5px] text-primary'>
-              Scoops
+              Balcato
             </span>
           </div>
           <div className='hidden shrink-0 items-center gap-1.5 text-[13px] font-medium text-muted-foreground sm:flex'>

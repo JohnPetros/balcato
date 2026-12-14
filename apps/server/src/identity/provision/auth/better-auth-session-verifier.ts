@@ -4,8 +4,8 @@ import { fromNodeHeaders } from 'better-auth/node'
 import {
   AuthenticationProviderUnavailableError,
   AuthenticationSessionExpiredError,
-} from '@scoops/core/identity/domain/errors'
-import type { AuthSession, AuthUser } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/errors'
+import type { AuthSession, AuthUser } from '@balcato/core/identity/domain/structures'
 import type { Response } from 'express'
 import type { IncomingHttpHeaders } from 'node:http'
 

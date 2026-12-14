@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import type { AccompanimentPortionListParams } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionListParams } from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

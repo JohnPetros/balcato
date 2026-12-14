@@ -1,16 +1,19 @@
 import { Get, Inject, Query } from '@nestjs/common'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { GetSalesAnalyticsUseCase } from '@scoops/core/analytics/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { GetSalesAnalyticsUseCase } from '@balcato/core/analytics/use-cases'
 import type {
   AnalyticsContextProvider,
   AnalyticsSalesFactsProvider,
-} from '@scoops/core/analytics/interfaces'
-import type { DatetimeProvider } from '@scoops/core/shared/interfaces'
-import { analyticsPeriodQuerySchema, type AnalyticsPeriodQuery } from '@scoops/validation'
+} from '@balcato/core/analytics/interfaces'
+import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
+import {
+  analyticsPeriodQuerySchema,
+  type AnalyticsPeriodQuery,
+} from '@balcato/validation'
 import { AnalyticsController } from '@/analytics/decorators/analytics-controller'
 import { ANALYTICS_PROVIDERS } from '@/analytics/constants'
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { ZodValidationPipe } from '@/shared/rest/pipes'
 import { SalesAnalyticsResponseDto } from '../dtos'
 

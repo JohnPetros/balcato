@@ -1,4 +1,4 @@
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 import { randomUUID } from 'node:crypto'
 import { ScheduleModule, SchedulerRegistry } from '@nestjs/schedule'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -20,10 +20,10 @@ describe('Reprocess Events Job', () => {
   let recordJobRun: ReturnType<typeof vi.spyOn>
 
   beforeAll(async () => {
-    originalServerAppMode = process.env.SCOOPS_SERVER_APP_MODE
-    originalEmailProvider = process.env.SCOOPS_EMAIL_PROVIDER
-    process.env.SCOOPS_SERVER_APP_MODE = 'test'
-    process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
+    originalServerAppMode = process.env.BALCATO_SERVER_APP_MODE
+    originalEmailProvider = process.env.BALCATO_EMAIL_PROVIDER
+    process.env.BALCATO_SERVER_APP_MODE = 'test'
+    process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
 
     const inngestClient = {
       createFunction: vi.fn(() => ({})),
@@ -50,8 +50,8 @@ describe('Reprocess Events Job', () => {
   afterAll(async () => {
     vi.restoreAllMocks()
     await fixture?.close()
-    restoreEnvironmentVariable('SCOOPS_SERVER_APP_MODE', originalServerAppMode)
-    restoreEnvironmentVariable('SCOOPS_EMAIL_PROVIDER', originalEmailProvider)
+    restoreEnvironmentVariable('BALCATO_SERVER_APP_MODE', originalServerAppMode)
+    restoreEnvironmentVariable('BALCATO_EMAIL_PROVIDER', originalEmailProvider)
   })
 
   it('registers the every-minute Nest cron', () => {

@@ -1,5 +1,5 @@
-@baseUrl = http://localhost:3336
-@sessionCookie = scoops.session_token=replace-with-local-session
+@baseUrl = http://localhost:4444
+@sessionCookie = balcato.session_token=replace-with-local-session
 @lastEventId = 55000000-0000-4000-8000-000000000004
 
 ### List notifications with defaults

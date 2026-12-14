@@ -7,6 +7,7 @@ import {
 } from '@/ui/shadcn/dropdown-menu'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 import { cn } from '@/ui/shared/lib/utils'
 
 export const LandingNavigation = () => (
@@ -16,13 +17,13 @@ export const LandingNavigation = () => (
   >
     <Anchor
       route='root'
-      aria-label='Scoops — início'
+      aria-label='Balcato — início'
       className='flex shrink-0 items-center gap-3'
     >
-      <span className='grid size-10 place-items-center rounded-lg bg-primary'>
-        <Icon name='ice-cream-cone' className='size-[22px]' />
+      <span className='grid size-10 place-items-center rounded-lg bg-primary text-primary-foreground'>
+        <BrandMark />
       </span>
-      <span className='text-xl font-black italic tracking-tight'>Scoops</span>
+      <span className='text-xl font-black italic tracking-tight'>Balcato</span>
     </Anchor>
     <nav aria-label='Navegação da landing' className='hidden items-center gap-8 md:flex'>
       <Anchor route='login' className='py-3 text-sm font-bold hover:underline'>

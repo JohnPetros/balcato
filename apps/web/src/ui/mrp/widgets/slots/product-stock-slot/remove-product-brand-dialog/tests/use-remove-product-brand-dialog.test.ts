@@ -1,8 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BrandFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { BrandFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { useRemoveProductBrandAction } from '@/ui/mrp/hooks/use-remove-product-brand-action'
 import { showErrorToast } from '@/ui/shared/notifications'

@@ -1,10 +1,10 @@
 import { Body, HttpCode, HttpStatus, Inject, Post, Res } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { ConfirmIceCreamShopOnboardingUseCase } from '@scoops/core/identity/use-cases'
+import { ConfirmIceCreamShopOnboardingUseCase } from '@balcato/core/identity/use-cases'
 import type {
   IdentityDatabase,
   OnboardingIdentityProvider,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { RegistrationAttemptsController } from '@/identity/decorators'

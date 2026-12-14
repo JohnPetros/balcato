@@ -2,9 +2,9 @@ import { Inject, Injectable, Logger, Optional } from '@nestjs/common'
 import type {
   EmailMessage,
   EmailDelivery,
-} from '@scoops/core/communication/domain/structures'
-import { EmailDeliveryUnavailableError } from '@scoops/core/communication/domain/errors'
-import type { EmailProvider } from '@scoops/core/communication/interfaces'
+} from '@balcato/core/communication/domain/structures'
+import { EmailDeliveryUnavailableError } from '@balcato/core/communication/domain/errors'
+import type { EmailProvider } from '@balcato/core/communication/interfaces'
 import { Resend } from 'resend'
 
 import { EnvProvider } from '@/shared/provision/env/env-provider'
@@ -25,7 +25,7 @@ export class ResendEmailProvider implements EmailProvider {
     // a real key only when Resend is selected, while local SMTP mode keeps this adapter unused.
     this.client =
       client ?? new Resend(envProvider.get('RESEND_API_KEY') ?? 're_placeholder')
-    this.sender = envProvider.get('SCOOPS_EMAIL_SENDER')
+    this.sender = envProvider.get('BALCATO_EMAIL_SENDER')
   }
 
   async send(message: EmailMessage): Promise<EmailDelivery> {

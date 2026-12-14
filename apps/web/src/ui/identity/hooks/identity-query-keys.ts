@@ -2,7 +2,7 @@ import type {
   UserProfile,
   UserStatus,
   UsersListParams,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 export type UsersQueryInput = Omit<UsersListParams, 'establishmentId' | 'excludeUserId'>
 

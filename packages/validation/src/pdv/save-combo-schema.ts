@@ -1,4 +1,7 @@
-import { DiscountComponentKind, DiscountStatus } from '@scoops/core/pdv/domain/structures'
+import {
+  DiscountComponentKind,
+  DiscountStatus,
+} from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 import { nameSchema } from '../identity/name-schema.ts'

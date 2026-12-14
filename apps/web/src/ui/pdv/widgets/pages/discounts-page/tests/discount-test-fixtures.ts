@@ -1,4 +1,4 @@
-import type { ComboDetails } from '@scoops/core/pdv/domain/structures'
+import type { ComboDetails } from '@balcato/core/pdv/domain/structures'
 
 export const makeComboDetails = (
   overrides: Partial<ComboDetails['combo']> = {},

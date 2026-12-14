@@ -10,7 +10,7 @@ export function getRouter() {
     scrollRestoration: true,
     defaultViewTransition: {
       types: ({ fromLocation, pathChanged }) =>
-        fromLocation && pathChanged ? ['scoops-route'] : false,
+        fromLocation && pathChanged ? ['balcato-route'] : false,
     },
     defaultPreload: 'intent',
     defaultPreloadStaleTime: 0,

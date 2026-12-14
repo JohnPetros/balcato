@@ -1,4 +1,4 @@
-Guidance for AI coding agents working in this repository (Scoops).
+Guidance for AI coding agents working in this repository (Balcato).
 
 ## Tool availability and usage
 
@@ -31,24 +31,29 @@ such as `checkout-flow-tester`, `catalog-schema-explorer`, or
 
 ### Doop MCP
 
-Use the Doop MCP for the `Scoops` canvas: frame inspection or editing,
+Use the Doop MCP for the `Balcato` canvas: frame inspection or editing,
 design-system work, component and token reading, design-to-code implementation, and
 visual validation tied to those designs. Drawing or changing frames follows the
 `design` workflow and critiquing them the `review-design` workflow.
 
-- Work only through the Doop MCP. The Doop canvas `Scoops`
+- Work only through the Doop MCP. The Doop canvas `Balcato`
   (https://doop.design/c/ams11lLQ8a) is the visual source; follow
   [`documentation/rules/doop-rules.md`](documentation/rules/doop-rules.md) for pages,
   frame names and components.
 - Pass an `agent_name` on every Doop call. Read `get_guide` with the topic
   `doop-instructions` once per session, and with the topic `components` before the
   first component change of a task. Confirm with `get_canvas` that the connected
-  canvas is `Scoops`; the account may have other canvases.
+  canvas is `Balcato`; the account may have other canvases.
 - Locate pages and frames by name instead of hardcoding IDs.
 - Use the canvas's components (`list_components`) and tokens (`get_tokens`), do
   not change existing components without a request, and verify every change by
   capturing the affected frames with `get_frame_screenshot`.
 - Draw a dialog as a standalone frame, never as a full page with a backdrop.
+
+Always update the Doop frames first. Before changing production code that alters what a
+screen or dialog shows (layout, text, state or message, including loading and error
+states and small copy changes), draw or edit the affected frames, without waiting to be
+asked. The steps below for product-behavior changes still apply before the frame edit.
 
 Before modifying a Doop frame, classify the request as either a visual-only change or a
 product-behavior change. A change to actors, permissions, workflow, states, validation,
@@ -74,7 +79,7 @@ When implementing a design from the Doop canvas:
 
 1. Read `documentation/design.md` and the applicable UI rules first.
 2. Inspect the named frames and the canvas components and tokens through the Doop MCP.
-3. Map the frame's values to existing Scoops tokens instead of introducing parallel
+3. Map the frame's values to existing Balcato tokens instead of introducing parallel
    hardcoded colors, spacing, typography, radii, or shadows.
 4. Implement the smallest coherent screen or component boundary.
 5. Validate the result with the Playwright CLI when the application can be run
@@ -166,7 +171,7 @@ deployed environment unless the task requests it.
    `docker compose ps` and verify the relevant health endpoints before running the
    Playwright CLI flow. Default local endpoints are PostgreSQL at
    `postgresql://postgres:postgres@localhost:54322/postgres`, the server at
-   `http://localhost:3336`, the web app at `http://localhost:4000`, and Mailpit
+   `http://localhost:4444`, the web app at `http://localhost:4000`, and Mailpit
    at `http://localhost:54324`.
    For authenticated flows, verify that the local Manager and Operator seed
    accounts exist, then sign in through the Playwright CLI. If they do not exist,

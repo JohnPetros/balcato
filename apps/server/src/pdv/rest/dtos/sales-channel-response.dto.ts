@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import { SalesChannelStatus } from '@scoops/core/pdv/domain/structures'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import { SalesChannelStatus } from '@balcato/core/pdv/domain/structures'
 
 export class SalesChannelResponseDto {
   @ApiProperty({ format: 'uuid' }) id!: string

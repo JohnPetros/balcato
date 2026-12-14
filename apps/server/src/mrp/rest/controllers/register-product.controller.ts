@@ -1,9 +1,9 @@
 import { Body, HttpStatus, Inject, Post } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { RegisterProductUseCase } from '@scoops/core/mrp/use-cases'
-import type { MrpDatabase } from '@scoops/core/mrp/interfaces'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import { RegisterProductUseCase } from '@balcato/core/mrp/use-cases'
+import type { MrpDatabase } from '@balcato/core/mrp/interfaces'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
 
 import { MRP_REPOSITORIES } from '@/mrp/constants'
 import { MrpController } from '@/mrp/decorators'

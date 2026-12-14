@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { forgotPasswordFormSchema } from '@scoops/validation'
+import { forgotPasswordFormSchema } from '@balcato/validation'
 import { useForm } from 'react-hook-form'
 import type { z } from 'zod'
 

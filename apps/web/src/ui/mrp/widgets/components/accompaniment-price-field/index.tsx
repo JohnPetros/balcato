@@ -1,6 +1,6 @@
 import type { UseFormRegisterReturn } from 'react-hook-form'
 
-import type { ProductPricingDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
 import { Label } from '@/ui/shadcn/label'
 

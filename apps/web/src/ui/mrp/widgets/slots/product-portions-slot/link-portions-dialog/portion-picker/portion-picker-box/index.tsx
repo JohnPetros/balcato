@@ -1,6 +1,6 @@
 import type { KeyboardEvent } from 'react'
 
-import type { AccompanimentPortionCandidate } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionCandidate } from '@balcato/core/mrp/domain/structures'
 
 import { PortionPickerList } from '../portion-picker-list'
 import { PortionPickerSearch } from '../portion-picker-search'

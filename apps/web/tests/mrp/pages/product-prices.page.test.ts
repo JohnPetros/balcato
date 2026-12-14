@@ -1,4 +1,4 @@
-import { ProductFaker, ProductSizeFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker, ProductSizeFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { expect, test } from '../../playwright'
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
-import type { AttemptHandle, WorkflowHandle } from '@scoops/core/shared/interfaces'
-import type { PendingIceCreamShopOnboarding } from '@scoops/core/identity/domain/structures'
+import type { AttemptHandle, WorkflowHandle } from '@balcato/core/shared/interfaces'
+import type { PendingIceCreamShopOnboarding } from '@balcato/core/identity/domain/structures'
 
 import { saveOnboardingSession } from '@/ui/identity/storage/onboarding-session-storage'
 import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'

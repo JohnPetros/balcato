@@ -1,5 +1,5 @@
-import type { EstablishmentTimezone } from '@scoops/core/identity/domain/structures'
-import { EstablishmentTimezone as Timezones } from '@scoops/core/identity/domain/structures'
+import type { EstablishmentTimezone } from '@balcato/core/identity/domain/structures'
+import { EstablishmentTimezone as Timezones } from '@balcato/core/identity/domain/structures'
 import { Button } from '@/ui/shadcn/button'
 import {
   Dialog,

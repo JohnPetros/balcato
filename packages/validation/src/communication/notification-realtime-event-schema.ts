@@ -1,4 +1,4 @@
-import { NotificationKind } from '@scoops/core/communication/domain/structures'
+import { NotificationKind } from '@balcato/core/communication/domain/structures'
 import { z } from 'zod'
 
 const notificationSchema = z.strictObject({

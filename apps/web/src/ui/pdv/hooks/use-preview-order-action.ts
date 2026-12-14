@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query'
 
-import type { OrderPreview, OrderPreviewInput } from '@scoops/core/pdv/domain/structures'
-import type { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { OrderPreview, OrderPreviewInput } from '@balcato/core/pdv/domain/structures'
+import type { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

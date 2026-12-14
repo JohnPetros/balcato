@@ -1,7 +1,7 @@
 import { useState } from 'react'
 
-import type { Combo } from '@scoops/core/pdv/domain/entities'
-import type { DiscountStatus } from '@scoops/core/pdv/domain/structures'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
+import type { DiscountStatus } from '@balcato/core/pdv/domain/structures'
 
 import { useInactivateComboAction } from '@/ui/pdv/hooks/use-inactivate-combo-action'
 import { useReactivateComboAction } from '@/ui/pdv/hooks/use-reactivate-combo-action'

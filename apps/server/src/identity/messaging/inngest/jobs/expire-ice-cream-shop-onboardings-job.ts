@@ -1,13 +1,13 @@
 import { Inject, Injectable } from '@nestjs/common'
 import { cron, type InngestFunction } from 'inngest'
-import { ExpireIceCreamShopOnboardingsUseCase } from '@scoops/core/identity/use-cases'
+import { ExpireIceCreamShopOnboardingsUseCase } from '@balcato/core/identity/use-cases'
 import type {
   IdentityDatabase,
   OnboardingIdentityProvider,
   OnboardingIdentifierProvider,
   UserAccessIdentityProvider,
-} from '@scoops/core/identity/interfaces'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/identity/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { InngestClient } from '@/shared/messaging/inngest/inngest-client'

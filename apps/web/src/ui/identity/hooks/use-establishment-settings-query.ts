@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
@@ -10,13 +10,14 @@ export const establishmentSettingsQueryKey = [
   'establishment-settings',
 ] as const
 
-export const useEstablishmentSettingsQuery = () => {
+export const useEstablishmentSettingsQuery = ({ isEnabled = true } = {}) => {
   const { identityService } = useRestContext()
   const { retryLocalAccess } = useAuthContext()
   const { ensureSuccessfulResponse, toActionError } = useActionUtils()
 
   const query = useQuery({
     queryKey: establishmentSettingsQueryKey,
+    enabled: isEnabled,
     queryFn: async () => {
       try {
         const response = await identityService.getEstablishmentSettings()

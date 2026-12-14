@@ -1,9 +1,9 @@
 import { Get, HttpStatus, Inject, Query as QueryParameter } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { AccompanimentTypesRepository } from '@scoops/core/mrp/interfaces'
-import { ListAccompanimentTypesUseCase } from '@scoops/core/mrp/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { AccompanimentTypesRepository } from '@balcato/core/mrp/interfaces'
+import { ListAccompanimentTypesUseCase } from '@balcato/core/mrp/use-cases'
 import { z } from 'zod'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'

@@ -1,10 +1,10 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import type {
   AnalyticsContextProvider,
   AnalyticsStockFactsProvider,
-} from '@scoops/core/analytics/interfaces'
-import type { DatetimeProvider } from '@scoops/core/shared/interfaces'
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/analytics/interfaces'
+import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
 import { describe, expect, it, vi } from 'vitest'
 import { GetStockAttentionController } from '@/analytics/rest/controllers/get-stock-attention.controller'
 import { MrpAnalyticsStockFactsProvider } from '@/shared/provision/analytics/mrp-analytics-stock-facts-provider'

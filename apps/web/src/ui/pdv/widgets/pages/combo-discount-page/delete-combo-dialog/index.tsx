@@ -1,4 +1,4 @@
-import type { Combo } from '@scoops/core/pdv/domain/entities'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
 
 import { Button } from '@/ui/shadcn/button'
 import {

@@ -1,10 +1,10 @@
 import { cleanup, render, screen } from '@testing-library/react'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import {
   ProductCategory,
   ProductStockControl,
   ProductStatus,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ProductDetailsHeader } from '../index'

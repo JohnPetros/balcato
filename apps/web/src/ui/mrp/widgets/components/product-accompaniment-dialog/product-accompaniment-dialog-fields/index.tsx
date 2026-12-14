@@ -1,4 +1,4 @@
-import type { ProductAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import { AccompanimentBrandField } from '@/ui/mrp/widgets/components/accompaniment-brand-field'
 import { AccompanimentCostEstimate } from '@/ui/mrp/widgets/components/accompaniment-cost-estimate'

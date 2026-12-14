@@ -1,21 +1,21 @@
 export const BillingPlanCode = {
-  Complete: 'scoops-complete',
+  Complete: 'balcato-complete',
 } as const
 
 export type BillingPlanCode = (typeof BillingPlanCode)[keyof typeof BillingPlanCode]
 
 export type BillingPlan = {
   readonly code: BillingPlanCode
-  readonly name: 'Scoops Completo'
-  readonly monthlyPrice: 59.9
+  readonly name: 'Balcato Completo'
+  readonly monthlyPrice: 99.9
   readonly currency: 'BRL'
   readonly interval: 'monthly'
 }
 
-export const ScoopsCompletePlan: BillingPlan = {
+export const BalcatoCompletePlan: BillingPlan = {
   code: BillingPlanCode.Complete,
-  name: 'Scoops Completo',
-  monthlyPrice: 59.9,
+  name: 'Balcato Completo',
+  monthlyPrice: 99.9,
   currency: 'BRL',
   interval: 'monthly',
 }

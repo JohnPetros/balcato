@@ -1,14 +1,15 @@
 import { Get, HttpStatus, Inject, Query as QueryParameter } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { globalSearchQuerySchema } from '@scoops/validation'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import { globalSearchQuerySchema } from '@balcato/validation'
+import type { Account } from '@balcato/core/identity/domain/entities'
 import type {
+  BillingAccessProvider,
   IdentityGlobalSearchProvider,
   MrpGlobalSearchProvider,
   PdvGlobalSearchProvider,
-} from '@scoops/core/identity/interfaces'
-import { SearchGlobalUseCase } from '@scoops/core/identity/use-cases'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/interfaces'
+import { SearchGlobalUseCase } from '@balcato/core/identity/use-cases'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
 import {
@@ -31,8 +32,15 @@ export class SearchGlobalController {
     mrpProvider: MrpGlobalSearchProvider,
     @Inject(IDENTITY_PROVIDERS.globalSearchPdv)
     pdvProvider: PdvGlobalSearchProvider,
+    @Inject(IDENTITY_PROVIDERS.globalSearchBilling)
+    billingAccessProvider: BillingAccessProvider,
   ) {
-    this.useCase = new SearchGlobalUseCase(identityProvider, mrpProvider, pdvProvider)
+    this.useCase = new SearchGlobalUseCase(
+      identityProvider,
+      mrpProvider,
+      pdvProvider,
+      billingAccessProvider,
+    )
   }
 
   @Get()

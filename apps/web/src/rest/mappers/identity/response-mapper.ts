@@ -1,6 +1,6 @@
-import type { PendingIceCreamShopOnboarding } from '@scoops/core/identity/domain/structures'
-import type { UserDetails } from '@scoops/core/identity/domain/structures'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { PendingIceCreamShopOnboarding } from '@balcato/core/identity/domain/structures'
+import type { UserDetails } from '@balcato/core/identity/domain/structures'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import {
   PendingIceCreamShopOnboardingMapper,

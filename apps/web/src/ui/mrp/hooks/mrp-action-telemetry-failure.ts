@@ -1,8 +1,8 @@
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 import type {
   ProductTelemetryFailureCode,
   ProductTelemetryStatusClass,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 
 export type MrpActionTelemetryFailure = {
   failureCode: Exclude<ProductTelemetryFailureCode, 'insufficient_stock'>

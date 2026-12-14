@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { ProductUnit } from '@balcato/core/mrp/domain/structures'
 
 export class SalesCatalogAccompanimentResponseDto {
   @ApiProperty({ format: 'uuid' })

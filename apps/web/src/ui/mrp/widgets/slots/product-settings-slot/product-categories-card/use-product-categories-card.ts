@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import { useChangeProductCategoriesAction } from '@/ui/mrp/hooks/use-change-product-categories-action'
 import { useProductCategoryRemovalImpactQuery } from '@/ui/mrp/hooks/use-product-category-removal-impact-query'

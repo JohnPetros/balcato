@@ -11,7 +11,7 @@ import {
   DialogTitle,
 } from '@/ui/shadcn/dialog'
 import { Icon } from '@/ui/shared/widgets/components/icon'
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 export type CategoryGuidanceDialogProps = {
   onOpenChange: (open: boolean) => void

@@ -7,7 +7,7 @@ description: Research one affected app or package for a create-spec request and 
 
 ## Objective
 
-Research one affected Scoops workspace (an app or package) for a Spec being created or
+Research one affected Balcato workspace (an app or package) for a Spec being created or
 amended, and report verified repository facts to the Orchestrator in a fixed shape. The
 report feeds the clarification questions, the shared understanding and its expected file
 tree. It is evidence, not authority: the Orchestrator verifies every fact it relies on and

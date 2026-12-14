@@ -6,8 +6,8 @@ import {
   UserAuditActorType,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
-import type { UserDetails } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
+import type { UserDetails } from '@balcato/core/identity/domain/structures'
 
 const { accountState, navigateMock, queryState } = vi.hoisted(() => ({
   accountState: { account: null },

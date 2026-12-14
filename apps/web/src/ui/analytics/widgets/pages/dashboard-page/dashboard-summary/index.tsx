@@ -1,4 +1,4 @@
-import type { SalesAnalytics } from '@scoops/core/analytics/domain/structures'
+import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
 export const DashboardSummary = ({

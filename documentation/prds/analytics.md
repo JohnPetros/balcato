@@ -20,7 +20,7 @@ current product configuration.
 
 ## 2. Problem and Opportunity
 
-Scoops already records detailed product, cost, inventory, production, channel, discount, order, and
+Balcato already records detailed product, cost, inventory, production, channel, discount, order, and
 cancellation facts, but Managers must inspect separate operational pages to understand how the
 establishment is performing. The current navigation includes a Dashboard destination without a
 defined management outcome, while MRP and PDV deliberately avoid owning cross-module reporting.
@@ -28,14 +28,14 @@ defined management outcome, while MRP and PDV deliberately avoid owning cross-mo
 Without a consolidated view, a Manager cannot quickly answer whether sales improved, which products
 or channels contributed most, whether current cost coverage makes a margin estimate trustworthy, or
 which stock constraint needs immediate action. This weakens the commercial value of the integrated
-MRP and PDV data already captured by Scoops.
+MRP and PDV data already captured by Balcato.
 
 The opportunity is to turn those authoritative facts into a small decision surface rather than a
-generic collection of charts. Scoops can differentiate by placing sales, cost confidence, and current
+generic collection of charts. Balcato can differentiate by placing sales, cost confidence, and current
 production or stock constraints in one establishment-scoped view while preserving the boundary
 between operational estimates and accounting results.
 
-Market research is not required for this version because the capability extends the confirmed Scoops
+Market research is not required for this version because the capability extends the confirmed Balcato
 operational model and does not introduce a new audience, commercial offer, or competitive claim.
 
 ## 3. Target Audience
@@ -48,7 +48,7 @@ operational model and does not introduce a new audience, commercial offer, or co
 ### Secondary audiences
 
 - No secondary user audience is included in this version. Analytics may produce product-usage and
-  data-quality measurements for authorized Scoops operations, but those measurements are not exposed
+  data-quality measurements for authorized Balcato operations, but those measurements are not exposed
   as a customer-facing backoffice.
 
 ### Non-audience
@@ -57,15 +57,15 @@ operational model and does not introduce a new audience, commercial offer, or co
   management indicators.
 - Accountants or financial controllers requiring cash flow, expense accounting, fiscal
   reconciliation, or statutory reports.
-- Scoops subscription administrators; subscription billing belongs to Billing.
+- Balcato subscription administrators; subscription billing belongs to Billing.
 
 ### Context of use
 
-- A Manager opens Scoops on a computer, tablet, or mobile phone to review the last 30 days before
+- A Manager opens Balcato on a computer, tablet, or mobile phone to review the last 30 days before
   deciding where to investigate.
 - The Manager may switch to today, 7 days, or 90 days and compare the selected period with the
   immediately preceding equivalent period.
-- Sales indicators describe registered Scoops orders rather than confirmed customer payments.
+- Sales indicators describe registered Balcato orders rather than confirmed customer payments.
 - Stock attention describes the current operational state and does not change with the sales period.
 
 ### Pains and needs
@@ -129,11 +129,12 @@ and PRQ-06.
 
 #### Capabilities
 
-- Analytics is available to an active Manager for the active current establishment regardless of
-  Billing subscription status, including `Blocked`; this read-only Dashboard is an explicit
-  exception to Billing's operational-access block.
-- Analytics must not consult Billing subscription state. An inactive establishment, an Operator, or
-  an establishment mismatch remains unauthorized.
+- Analytics is available to an active Manager for the active current establishment only while
+  Billing grants access. A `Blocked` or pending subscription blocks the Dashboard like any other
+  operational module, and its requests are rejected with HTTP 402.
+- Analytics reads Billing access state only through Billing's access guard and owns no
+  subscription rule. An inactive establishment, an Operator, or an establishment mismatch remains
+  unauthorized.
 - Server authorization and establishment scoping are mandatory; hidden navigation is not an access
   boundary.
 - Period presets are `Today`, `Last 7 days`, `Last 30 days`, and `Last 90 days`.
@@ -458,7 +459,7 @@ from PRQ-04; product and channel rankings from PRQ-05 and PRQ-06; stock attentio
 
 ### PRQ-09 — Analytics Outcome Measurement
 
-**Outcome:** Scoops can evaluate whether the dashboard helps Managers reach the approved decisions
+**Outcome:** Balcato can evaluate whether the dashboard helps Managers reach the approved decisions
 quickly and whether its data remains complete and reconciled.
 
 **Actors:** System
@@ -612,13 +613,13 @@ flowchart LR
 - Inventory valuation, stock turnover, forecasting, purchase planning, waste, physical counts,
   batches, or expiration.
 - Forecasts, goals, budgets, benchmarks, recommendations, or anomaly detection.
-- Scoops subscription metrics or internal Billing backoffice.
+- Balcato subscription metrics or internal Billing backoffice.
 - Customer identity, segmentation, loyalty, or cohort analysis.
 - Multi-establishment consolidation or franchise comparison.
 
 ### Discarded during definition
 
-- **Complete financial dashboard:** rejected because Scoops does not own the payment, expense, or
+- **Complete financial dashboard:** rejected because Balcato does not own the payment, expense, or
   accounting facts required to claim cash flow or net profit.
 - **Current-cost reconstruction of historical margin:** rejected because later cost changes would
   silently rewrite historical performance.

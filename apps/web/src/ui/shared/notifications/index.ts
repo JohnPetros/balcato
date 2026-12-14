@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { toast } from 'sonner'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 
 import { NotificationToast } from '@/ui/communication/widgets/components/notification-toast'
 

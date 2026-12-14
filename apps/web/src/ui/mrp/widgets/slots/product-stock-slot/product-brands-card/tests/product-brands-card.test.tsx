@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { BrandFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductBrandStock } from '@scoops/core/mrp/domain/structures'
+import { BrandFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductBrandStock } from '@balcato/core/mrp/domain/structures'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 

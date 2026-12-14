@@ -1,17 +1,17 @@
-import type { ProductCreate } from '@scoops/core/mrp/domain/structures'
+import type { ProductCreate } from '@balcato/core/mrp/domain/structures'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
-import type { ComboCreate } from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
+import type { ComboCreate } from '@balcato/core/pdv/domain/structures'
 
 import { PdvModuleFixture } from '@/pdv/fixtures/pdv-module-fixture'
 
 const firstProductId = '51000000-0000-4000-8000-000000000001'
 const secondProductId = '51000000-0000-4000-8000-000000000002'
-export const SCOOPS_SESSION_COOKIE_NAME = 'scoops.session_token'
+export const BALCATO_SESSION_COOKIE_NAME = 'balcato.session_token'
 
 export function comboCreate(overrides: Partial<ComboCreate> = {}): ComboCreate {
   return {

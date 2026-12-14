@@ -162,3 +162,38 @@ export {
   salesChannelsSearchSchema,
   type SalesChannelAdjustmentFilter,
 } from './web/sales-channels-search-schema.ts'
+export { establishmentActivatedEventSchema } from './billing/establishment-activated-event-schema.ts'
+export { billingAccessResponseSchema } from './billing/billing-access-response-schema.ts'
+export { subscriptionSummaryResponseSchema } from './billing/subscription-summary-response-schema.ts'
+export { cpfSchema } from './billing/cpf-schema.ts'
+export { cnpjSchema } from './billing/cnpj-schema.ts'
+export { brazilianPhoneSchema } from './billing/brazilian-phone-schema.ts'
+export { postalCodeSchema } from './billing/postal-code-schema.ts'
+export { postalCodeLookupResponseSchema } from './billing/postal-code-lookup-response-schema.ts'
+export { brazilianStateSchema } from './billing/brazilian-state-schema.ts'
+export { billingAddressSchema } from './billing/billing-address-schema.ts'
+export { saveBillingProfileSchema } from './billing/save-billing-profile-schema.ts'
+export { startBillingCheckoutSchema } from './billing/start-billing-checkout-schema.ts'
+export { cancelSubscriptionSchema } from './billing/cancel-subscription-schema.ts'
+export { asaasWebhookPayloadSchema } from './billing/asaas-webhook-payload-schema.ts'
+export { billingProfileResponseSchema } from './billing/billing-profile-response-schema.ts'
+export { httpUrlSchema } from './billing/http-url-schema.ts'
+export { billingCheckoutResponseSchema } from './billing/billing-checkout-response-schema.ts'
+export { billingCheckoutStartedEventSchema } from './billing/billing-checkout-started-event-schema.ts'
+export { billingProviderEventReceivedEventSchema } from './billing/billing-provider-event-received-event-schema.ts'
+export { billingDetailsFormSchema } from './web/billing-details-form-schema.ts'
+export {
+  subscriptionSearchSchema,
+  type SubscriptionSearch,
+} from './web/subscription-search-schema.ts'
+export {
+  blockedModuleSearchSchema,
+  type BlockedModuleSearch,
+} from './web/blocked-module-search-schema.ts'
+export { fiscalNfceIssuanceSchema } from './billing/fiscal-nfce-issuance-schema.ts'
+export { fiscalMonthlySalesRangeSchema } from './billing/fiscal-monthly-sales-range-schema.ts'
+export { optionalBrazilianPhoneSchema } from './billing/optional-brazilian-phone-schema.ts'
+export { requestFiscalEarlyAccessSchema } from './billing/request-fiscal-early-access-schema.ts'
+export { fiscalEarlyAccessRequestResponseSchema } from './billing/fiscal-early-access-request-response-schema.ts'
+export { fiscalEarlyAccessRequestedEventSchema } from './communication/fiscal-early-access-requested-event-schema.ts'
+export { fiscalEarlyAccessFormSchema } from './web/fiscal-early-access-form-schema.ts'

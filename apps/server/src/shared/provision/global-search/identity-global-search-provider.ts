@@ -1,7 +1,7 @@
-import type { GlobalSearchHit } from '@scoops/core/identity/domain/structures'
-import type { GlobalSearchProviderInput } from '@scoops/core/identity/domain/structures'
-import type { IdentityGlobalSearchProvider } from '@scoops/core/identity/interfaces'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
+import type { GlobalSearchHit } from '@balcato/core/identity/domain/structures'
+import type { GlobalSearchProviderInput } from '@balcato/core/identity/domain/structures'
+import type { IdentityGlobalSearchProvider } from '@balcato/core/identity/interfaces'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'

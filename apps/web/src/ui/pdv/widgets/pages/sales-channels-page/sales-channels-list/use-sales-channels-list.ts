@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { SalesChannelAdjustmentFilter } from '@scoops/validation'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { SalesChannelAdjustmentFilter } from '@balcato/validation'
 
 export type UseSalesChannelsListResult = {
   filteredChannels: readonly SalesChannel[]

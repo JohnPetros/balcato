@@ -1,6 +1,6 @@
-import type { StockBalance } from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { StockBalancesRepository } from '@scoops/core/mrp/interfaces'
+import type { StockBalance } from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { StockBalancesRepository } from '@balcato/core/mrp/interfaces'
 import { and, count, eq, exists, gte, isNull, sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

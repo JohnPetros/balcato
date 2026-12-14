@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, renderHook } from '@testing-library/react'
 
-import { UserProfile, UserStatus } from '@scoops/core/identity/domain/structures'
+import { UserProfile, UserStatus } from '@balcato/core/identity/domain/structures'
 
 const {
   accountState,

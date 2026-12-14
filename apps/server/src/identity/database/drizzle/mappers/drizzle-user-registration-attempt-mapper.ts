@@ -1,4 +1,4 @@
-import type { UserRegistrationAttempt } from '@scoops/core/identity/domain/entities'
+import type { UserRegistrationAttempt } from '@balcato/core/identity/domain/entities'
 
 import type { DrizzleUserRegistrationAttempt } from '@/identity/database/drizzle/types/entities'
 

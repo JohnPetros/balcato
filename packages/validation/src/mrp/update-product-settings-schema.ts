@@ -1,4 +1,4 @@
-import { ProductStatus } from '@scoops/core/mrp/domain/structures'
+import { ProductStatus } from '@balcato/core/mrp/domain/structures'
 import { z } from 'zod'
 
 export const updateProductSettingsSchema = z

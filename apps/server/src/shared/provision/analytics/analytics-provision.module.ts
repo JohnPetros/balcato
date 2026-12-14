@@ -1,6 +1,6 @@
 import { DynamicModule, InjectionToken, Module, Provider, Type } from '@nestjs/common'
-import { ListStockAttentionUseCase } from '@scoops/core/mrp/use-cases'
-import type { EstablishmentsRepository } from '@scoops/core/identity/interfaces'
+import { ListStockAttentionUseCase } from '@balcato/core/mrp/use-cases'
+import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
 
 import { ANALYTICS_PROVIDERS } from '@/analytics/constants'
 import { IdentityAnalyticsContextProvider } from './identity-analytics-context-provider'

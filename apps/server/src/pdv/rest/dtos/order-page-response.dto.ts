@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { Order } from '@scoops/core/pdv/domain/entities'
-import type { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+import type { Order } from '@balcato/core/pdv/domain/entities'
+import type { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 
 import { OrderResponseDto } from '@/pdv/rest/dtos/order-response.dto'
 

@@ -1,7 +1,7 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
-import type { Establishment } from '@scoops/core/identity/domain/entities'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
+import type { Establishment } from '@balcato/core/identity/domain/entities'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
 import { describe, expect, it, vi } from 'vitest'
 import { ChangeEstablishmentTimezoneController } from '@/identity/rest/controllers/change-establishment-timezone.controller'
 
@@ -9,7 +9,7 @@ describe('ChangeEstablishmentTimezoneController', () => {
   it('returns the updated timezone settings for a Manager', async () => {
     const establishment: Establishment = {
       id: 'establishment-1',
-      name: 'Scoops',
+      name: 'Balcato',
       status: 'active',
       timeZone: 'America/Sao_Paulo',
       createdAt: new Date('2026-01-01T00:00:00.000Z'),

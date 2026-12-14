@@ -529,6 +529,6 @@ test.describe('SalesChannelsPage', () => {
   }) => {
     await page.goto('/sales-channels')
     await expect(page).toHaveURL(/\/login\?returnTo=%2Fsales-channels/)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 })

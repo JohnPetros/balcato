@@ -2,10 +2,11 @@ import type {
   Subscription,
   SubscriptionCreate,
   SubscriptionUpdate,
-} from '@scoops/core/billing/domain/entities'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
-import { eq } from 'drizzle-orm'
+} from '@balcato/core/billing/domain/entities'
+import type { SubscriptionStatus } from '@balcato/core/billing/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
+import { and, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 
 import { DrizzleRepository } from '@/shared/database/drizzle/drizzle-repository'
@@ -82,9 +83,22 @@ export class DrizzleSubscriptionsRepository
     return record ? DrizzleSubscriptionMapper.toDomain(record) : undefined
   }
 
+  async findByProviderCustomerId(
+    providerCustomerId: string,
+  ): Promise<Subscription | undefined> {
+    const [record] = await this.database
+      .select()
+      .from(subscriptionModel)
+      .where(eq(subscriptionModel.providerCustomerId, providerCustomerId))
+      .limit(1)
+
+    return record ? DrizzleSubscriptionMapper.toDomain(record) : undefined
+  }
+
   async replace(
     establishmentId: string,
     changes: SubscriptionUpdate,
+    options?: { expectedStatus?: SubscriptionStatus },
   ): Promise<Subscription> {
     try {
       const [record] = await this.database
@@ -103,7 +117,14 @@ export class DrizzleSubscriptionsRepository
           paymentMethod: changes.paymentMethod,
           updatedAt: new Date(),
         })
-        .where(eq(subscriptionModel.establishmentId, establishmentId))
+        .where(
+          and(
+            eq(subscriptionModel.establishmentId, establishmentId),
+            options?.expectedStatus
+              ? eq(subscriptionModel.status, options.expectedStatus)
+              : undefined,
+          ),
+        )
         .returning()
 
       if (!record) throw new ConflictError('A assinatura não foi encontrada.')

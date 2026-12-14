@@ -8,10 +8,10 @@ import {
   ProductStockControl,
   StockTransactionType,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
-import { ProductStockAlertStateEnteredEvent } from '@scoops/core/mrp/domain/events'
-import { AppError, ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
-import type { OrderPreviewFacts } from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
+import { ProductStockAlertStateEnteredEvent } from '@balcato/core/mrp/domain/events'
+import { AppError, ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
+import type { OrderPreviewFacts } from '@balcato/core/pdv/domain/structures'
 import { eq } from 'drizzle-orm'
 
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
@@ -1012,7 +1012,7 @@ function signLegacyPreviewToken(claims: PreviewTokenClaimsForTest): string {
   const encodedClaims = Buffer.from(JSON.stringify(legacyClaims), 'utf8').toString(
     'base64url',
   )
-  const secret = process.env.SCOOPS_PDV_PREVIEW_TOKEN_SECRET
+  const secret = process.env.BALCATO_PDV_PREVIEW_TOKEN_SECRET
   if (!secret) throw new Error('The preview token secret is not configured.')
   const signature = createHmac('sha256', secret).update(encodedClaims).digest('base64url')
   return `${encodedClaims}.${signature}`

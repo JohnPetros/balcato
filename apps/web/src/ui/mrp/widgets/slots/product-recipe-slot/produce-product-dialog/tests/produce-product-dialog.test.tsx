@@ -2,8 +2,8 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductionPreview } from '@scoops/core/mrp/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductionPreview } from '@balcato/core/mrp/domain/structures'
 
 import { ProduceProductDialog } from '..'
 import { useProduceProductDialog } from '../use-produce-product-dialog'

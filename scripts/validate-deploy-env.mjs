@@ -22,24 +22,29 @@ const SCHEMA_MODULES = {
 
 // Settings whose schema defaults point at local services, so a deploy must set them.
 const REQUIRED_SETTINGS = {
-  server: ['SCOOPS_SERVER_APP_MODE', 'SCOOPS_SERVER_APP_URL', 'SCOOPS_WEB_APP_URL'],
+  server: [
+    'BALCATO_SERVER_APP_MODE',
+    'BALCATO_SERVER_APP_URL',
+    'BALCATO_WEB_APP_URL',
+    'ASAAS_API_URL',
+  ],
   web: [
-    'SCOOPS_WEB_APP_MODE',
-    'VITE_SCOOPS_WEB_APP_MODE',
-    'VITE_SCOOPS_SERVER_APP_URL',
-    'VITE_SCOOPS_SERVER_API_PREFIX',
-    'SCOOPS_SERVER_APP_URL',
+    'BALCATO_WEB_APP_MODE',
+    'VITE_BALCATO_WEB_APP_MODE',
+    'VITE_BALCATO_SERVER_APP_URL',
+    'VITE_BALCATO_SERVER_API_PREFIX',
+    'BALCATO_SERVER_APP_URL',
   ],
 }
 
 const HTTPS_SETTINGS = {
-  server: ['SCOOPS_SERVER_APP_URL', 'SCOOPS_WEB_APP_URL'],
-  web: ['VITE_SCOOPS_SERVER_APP_URL', 'SCOOPS_SERVER_APP_URL'],
+  server: ['BALCATO_SERVER_APP_URL', 'BALCATO_WEB_APP_URL'],
+  web: ['VITE_BALCATO_SERVER_APP_URL', 'BALCATO_SERVER_APP_URL'],
 }
 
 const MODE_SETTINGS = {
-  server: ['SCOOPS_SERVER_APP_MODE'],
-  web: ['SCOOPS_WEB_APP_MODE', 'VITE_SCOOPS_WEB_APP_MODE'],
+  server: ['BALCATO_SERVER_APP_MODE'],
+  web: ['BALCATO_WEB_APP_MODE', 'VITE_BALCATO_WEB_APP_MODE'],
 }
 
 // Server secrets live only in Coolify, so the server file holds a subset of its
@@ -47,13 +52,25 @@ const MODE_SETTINGS = {
 // complete, because the web build reads every setting from the workflow.
 const PARTIAL_APPS = new Set(['server'])
 
+// The schema runs its cross-field checks (such as the Asaas URL per mode) only when
+// every required setting parses, so the secrets that live only in Coolify get a
+// valid stand-in while absent. Issues about absent names are dropped afterwards.
+const SERVER_SECRET_STAND_INS = {
+  BALCATO_PDV_PREVIEW_TOKEN_SECRET: 'x'.repeat(32),
+  BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET: 'x'.repeat(32),
+  BETTER_AUTH_SECRET: 'x'.repeat(32),
+  ASAAS_API_KEY: 'x',
+  ASAAS_WEBHOOK_TOKEN: 'x'.repeat(32),
+  RESEND_API_KEY: 'x',
+}
+
 // The Vite config maps these settings onto the browser schema the same way.
 const BROWSER_SETTING_NAMES = {
-  scoopsServerAppUrl: 'VITE_SCOOPS_SERVER_APP_URL',
-  scoopsServerApiPrefix: 'VITE_SCOOPS_SERVER_API_PREFIX',
-  scoopsWebAppMode: 'VITE_SCOOPS_WEB_APP_MODE',
+  balcatoServerAppUrl: 'VITE_BALCATO_SERVER_APP_URL',
+  balcatoServerApiPrefix: 'VITE_BALCATO_SERVER_API_PREFIX',
+  balcatoWebAppMode: 'VITE_BALCATO_WEB_APP_MODE',
   sentryDsn: 'VITE_SENTRY_DSN',
-  scoopsReleaseSha: 'VITE_SCOOPS_RELEASE_SHA',
+  balcatoReleaseSha: 'VITE_BALCATO_RELEASE_SHA',
   posthogEnabled: 'VITE_POSTHOG_ENABLED',
   posthogProjectToken: 'VITE_POSTHOG_PROJECT_TOKEN',
   posthogApiHost: 'VITE_POSTHOG_API_HOST',
@@ -102,7 +119,7 @@ function findWebMismatches(env, releaseSha) {
   if ((env.VITE_SENTRY_DSN ?? '') !== (env.SENTRY_DSN ?? '')) {
     issues.push('VITE_SENTRY_DSN must equal SENTRY_DSN')
   }
-  for (const name of ['SCOOPS_RELEASE_SHA', 'VITE_SCOOPS_RELEASE_SHA']) {
+  for (const name of ['BALCATO_RELEASE_SHA', 'VITE_BALCATO_RELEASE_SHA']) {
     if (env[name] !== releaseSha) issues.push(`${name} must be the release SHA`)
   }
   return issues
@@ -112,7 +129,11 @@ function findSchemaIssues(app, env, releaseSha, schema) {
   const input =
     app === 'web'
       ? toBrowserEnv(env)
-      : { ...env, SCOOPS_RELEASE_SHA: env.SCOOPS_RELEASE_SHA ?? releaseSha }
+      : {
+          ...SERVER_SECRET_STAND_INS,
+          ...env,
+          BALCATO_RELEASE_SHA: env.BALCATO_RELEASE_SHA ?? releaseSha,
+        }
   const result = schema.safeParse(input)
   if (result.success) return []
 

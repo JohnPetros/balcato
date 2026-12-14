@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import { ProductStockControl, ProductUnit } from '@scoops/core/mrp/domain/structures'
-import type { ProductAccompanimentCandidate } from '@scoops/core/mrp/domain/structures'
+import { ProductStockControl, ProductUnit } from '@balcato/core/mrp/domain/structures'
+import type { ProductAccompanimentCandidate } from '@balcato/core/mrp/domain/structures'
 
 import { ProductAccompanimentCandidateGlobalResponseDto } from './product-accompaniment-candidate-global-response.dto'
 

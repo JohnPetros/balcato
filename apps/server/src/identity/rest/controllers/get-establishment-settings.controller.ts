@@ -1,9 +1,9 @@
 import { Get, HttpStatus, Inject } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { GetEstablishmentSettingsUseCase } from '@scoops/core/identity/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
+import { GetEstablishmentSettingsUseCase } from '@balcato/core/identity/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import {

@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { z } from 'zod'
 
-import type { ProductUnit } from '@scoops/core/mrp/domain/structures'
-import type { productSettingsSearchSchema } from '@scoops/validation'
+import type { ProductUnit } from '@balcato/core/mrp/domain/structures'
+import type { productSettingsSearchSchema } from '@balcato/validation'
 
 import { useProductSettingsQuery } from '@/ui/mrp/hooks/use-product-settings-query'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'

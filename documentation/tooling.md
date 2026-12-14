@@ -1,10 +1,10 @@
 ---
-description: Developer tooling used in the Scoops monorepo for installation, local development, validation, testing, database work, messaging, and local infrastructure.
+description: Developer tooling used in the Balcato monorepo for installation, local development, validation, testing, database work, messaging, and local infrastructure.
 ---
 
 # Tooling
 
-This document describes how to install, run, validate, and test the Scoops
+This document describes how to install, run, validate, and test the Balcato
 monorepo. For application architecture and runtime technology choices, see
 [`architecture.md`](./architecture.md).
 
@@ -43,8 +43,8 @@ Run a command in one workspace with `--filter`:
 ```bash
 pnpm --filter web dev
 pnpm --filter server dev
-pnpm --filter @scoops/core check:types
-pnpm --filter @scoops/validation check:types
+pnpm --filter @balcato/core check:types
+pnpm --filter @balcato/validation check:types
 ```
 
 ## Package management with pnpm
@@ -65,14 +65,14 @@ pnpm --filter server add <package>
 Add the local core package to an application with the workspace protocol:
 
 ```bash
-pnpm --filter server add @scoops/core@workspace:*
+pnpm --filter server add @balcato/core@workspace:*
 ```
 
 Add the shared Validation package only to a workspace that consumes its schemas:
 
 ```bash
-pnpm --filter web add @scoops/validation@workspace:*
-pnpm --filter server add @scoops/validation@workspace:*
+pnpm --filter web add @balcato/validation@workspace:*
+pnpm --filter server add @balcato/validation@workspace:*
 ```
 
 Commit `pnpm-lock.yaml` whenever dependency declarations change. Use pnpm for
@@ -130,16 +130,16 @@ Each workspace owns its TypeScript configuration and version:
 - `packages/validation` uses bundler resolution, no emit, a root package export,
   and source-backed ESM imports with explicit `.ts` extensions internally.
 - `packages/email` uses NodeNext resolution, JSX, strict no-emit checks, and
-  the public `@scoops/email/templates` export.
+  the public `@balcato/email/templates` export.
 
 Run type checks independently:
 
 ```bash
 pnpm --filter web check:types
 pnpm --filter server check:types
-pnpm --filter @scoops/core check:types
-pnpm --filter @scoops/validation check:types
-pnpm --filter @scoops/email check:types
+pnpm --filter @balcato/core check:types
+pnpm --filter @balcato/validation check:types
+pnpm --filter @balcato/email check:types
 ```
 
 ## Linting and formatting with Biome
@@ -166,8 +166,8 @@ Check each workspace's source:
 ```bash
 pnpm --filter web check:lint
 pnpm --filter server check:lint
-pnpm --filter @scoops/core check:lint
-pnpm --filter @scoops/validation check:lint
+pnpm --filter @balcato/core check:lint
+pnpm --filter @balcato/validation check:lint
 ```
 
 ## Complexity analysis with CodeMultiVitals
@@ -210,11 +210,11 @@ pnpm check:complexity
 Run the same gate for one workspace:
 
 ```bash
-pnpm --filter @scoops/core check:complexity
-pnpm --filter @scoops/validation check:complexity
+pnpm --filter @balcato/core check:complexity
+pnpm --filter @balcato/validation check:complexity
 pnpm --filter server check:complexity
 pnpm --filter web check:complexity
-pnpm --filter @scoops/email check:complexity
+pnpm --filter @balcato/email check:complexity
 ```
 
 Fetch `origin` first so the comparison is current. Use `--base <git-ref>` to
@@ -282,8 +282,8 @@ Run one boundary independently:
 ```bash
 pnpm --filter web check:architecture
 pnpm --filter server check:architecture
-pnpm --filter @scoops/core check:architecture
-pnpm --filter @scoops/validation check:architecture
+pnpm --filter @balcato/core check:architecture
+pnpm --filter @balcato/validation check:architecture
 ```
 
 ## Testing
@@ -397,7 +397,7 @@ pnpm --filter server test:jobs
 The Core package uses Vitest for use-case unit tests:
 
 ```bash
-pnpm --filter @scoops/core test
+pnpm --filter @balcato/core test
 ```
 
 ### Core mutation tests
@@ -416,9 +416,9 @@ pure export barrels are also excluded. Web and Server do not have mutation suite
 Run against changed eligible Core use cases locally, or preview the selected scope:
 
 ```bash
-pnpm --filter @scoops/core test:mutation
-pnpm --filter @scoops/core test:mutation --dry-run
-pnpm --filter @scoops/core test:mutation --base origin/main
+pnpm --filter @balcato/core test:mutation
+pnpm --filter @balcato/core test:mutation --dry-run
+pnpm --filter @balcato/core test:mutation --base origin/main
 ```
 
 Use `--files` with exact eligible package-relative use-case paths to select a scope explicitly;
@@ -431,15 +431,15 @@ is needed for their effect on use cases, name the affected eligible use cases wi
 `--files`.
 
 ```bash
-pnpm --filter @scoops/core test:mutation --files src/pdv/use-cases/update-sales-channel-use-case.ts
-pnpm --filter @scoops/core test:mutation --all
-pnpm --filter @scoops/core test:mutation --all --force
+pnpm --filter @balcato/core test:mutation --files src/pdv/use-cases/update-sales-channel-use-case.ts
+pnpm --filter @balcato/core test:mutation --all
+pnpm --filter @balcato/core test:mutation --all --force
 ```
 
 To reproduce one CI shard locally:
 
 ```bash
-pnpm --filter @scoops/core test:mutation --all --shard 1/4 --force
+pnpm --filter @balcato/core test:mutation --all --shard 1/4 --force
 ```
 
 `--shard N/M` requires `--all`, with a one-based index. Eligible files are assigned
@@ -542,7 +542,7 @@ pnpm test:coverage
 Run one workspace independently:
 
 ```bash
-pnpm --filter @scoops/core test:coverage
+pnpm --filter @balcato/core test:coverage
 pnpm --filter server test:coverage
 pnpm --filter web test:coverage
 ```
@@ -618,8 +618,8 @@ PostHog collection uses the build-time variables in `apps/web/.env.example`:
 `VITE_POSTHOG_ENABLED`, `VITE_POSTHOG_PROJECT_TOKEN`, and
 `VITE_POSTHOG_API_HOST`. Local development and tests force collection off. Deployed
 builds default to off; when enabled, the project token and exact HTTPS API origin
-are required and validated before bundling. Use separate PostHog projects for
-staging and production. The project token is browser-visible and must not be an
+are required and validated before bundling. Only staging enables PostHog;
+production builds keep it off. The project token is browser-visible and must not be an
 admin or personal API key. Configure the project's **Discard IP data** privacy
 setting before enabling collection. The staging image receives these values as
 build arguments; do not put project values in source code or `.env.example`.
@@ -636,7 +636,7 @@ The server uses NestJS and its CLI:
 | `pnpm --filter server build` | Compile the server into `apps/server/dist`. |
 | `pnpm --filter server prod` | Run the compiled `dist/main` entrypoint. |
 
-The server imports `@scoops/core`, `@scoops/email`, and `@scoops/validation` through
+The server imports `@balcato/core`, `@balcato/email`, and `@balcato/validation` through
 package subpath exports. Its Nest build uses `apps/server/webpack.config.cjs` to
 bundle those workspace packages into the server artifact while leaving normal Node
 dependencies external. This prevents the production Node process from trying to
@@ -690,6 +690,16 @@ docker compose ps
 docker compose logs -f
 ```
 
+The default command does not start MinIO or its initialization container. They belong to
+the `storage` Compose profile; start them only when needed:
+
+```bash
+docker compose --profile storage up -d
+```
+
+As of 2026-12-10, `quay.io` refuses anonymous pulls of both MinIO images, so the `storage`
+profile fails on a machine that does not already have them.
+
 Stop containers without deleting named data volumes:
 
 ```bash
@@ -701,7 +711,7 @@ Default local endpoints are:
 | Service | URL |
 | --- | --- |
 | Web application | `http://localhost:4000` |
-| Server application | `http://localhost:3336` |
+| Server application | `http://localhost:4444` |
 | PostgreSQL | `postgresql://postgres:postgres@localhost:54322/postgres` |
 | Mailpit UI | `http://localhost:54324` |
 | Mailpit SMTP | `localhost:54325` |
@@ -710,6 +720,42 @@ Default local endpoints are:
 | Inngest UI/API | `http://localhost:8298` |
 
 Ports and local credentials can be overridden in the root `.env`.
+
+## Public tunnel with cloudflared
+
+`cloudflared` gives the local server a temporary public HTTPS address. Use it when an
+outside service must call your machine, such as the Asaas Sandbox webhooks during a local
+checkout. Automated tests do not need it, and neither does cancelling or resuming a
+subscription.
+
+Install it on Debian or Ubuntu (amd64), including WSL. Builds for other systems are on the
+[releases page](https://github.com/cloudflare/cloudflared/releases).
+
+```bash
+curl -L -o /tmp/cloudflared.deb https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64.deb
+sudo dpkg -i /tmp/cloudflared.deb
+cloudflared --version
+```
+
+Open a quick tunnel to the server, which needs no Cloudflare account. Replace `4444` if
+you changed `BALCATO_SERVER_APP_PORT`.
+
+```bash
+cloudflared tunnel --url http://localhost:4444
+```
+
+The command prints a `https://<random-name>.trycloudflare.com` address. For Asaas, set the
+Sandbox webhook to that address followed by `/billing/webhooks/asaas`, use the value of
+`ASAAS_WEBHOOK_TOKEN` as its authentication token, and subscribe the events that
+`apps/server/src/billing/provision/asaas-billing-provider.ts` maps. The callback domain and
+`localhost` restrictions are in
+[Billing provider](infrastructure.md#billing-provider).
+
+- The address changes on every start, so update the webhook each time.
+- A 502 answer means the tunnel works but nothing is listening on that port.
+- While the tunnel is open, anyone with the address can reach the local server, including
+  the seed accounts and their known passwords. Do not share it, never open it over a
+  database with real data, and stop it with `Ctrl+C` when you finish.
 
 ## Helper scripts
 
@@ -730,7 +776,7 @@ fallback.
 stale managed definitions, and generates matching Codex, Claude Code, and OpenCode agent
 configuration.
 
-`open-doop.mjs` (`pnpm doop [url]`) opens the Scoops Doop canvas in a dedicated Chrome
+`open-doop.mjs` (`pnpm doop [url]`) opens the Balcato Doop canvas in a dedicated Chrome
 profile with background throttling disabled. See [`doop-rules.md`](rules/doop-rules.md).
 
 `test:scripts` runs the tests under `scripts/tests` with Node's built-in test runner.
@@ -778,8 +824,11 @@ the maintained summary:
   for Email template inputs;
 - `.github/workflows/server-app-ci.yml` (`Server CI`) runs Server code, architecture,
   type, controller test, job test and build checks as parallel jobs for Server,
-  Validation or Core inputs. A coverage job then merges both test reports, failing if
-  either is missing, and enforces the Server floors;
+  Validation or Core inputs. The job tests run in three groups balanced by measured
+  duration, because each one waits on a real Inngest run; the last group runs every
+  job test the others leave out, so a new file is never skipped. A coverage job then
+  merges the controller report and the three job reports, failing if any is missing,
+  and enforces the Server floors;
 - `.github/workflows/web-app-ci.yml` (`Web CI`) runs route generation with Web code,
   architecture, type, widget test with coverage, route test (mocked Playwright, in four
   shards) and build checks in parallel jobs for Web, Validation or Core inputs.
@@ -800,10 +849,10 @@ matching pushes to `main`. Separate
 [`server-app-cd.yml`](../.github/workflows/server-app-cd.yml) and
 [`web-app-cd.yml`](../.github/workflows/web-app-cd.yml) workflows
 deploy matching pushes to `main` to Coolify staging. Merging a release PR into
-`production` runs [`create-release.yml`](../.github/workflows/create-release.yml),
+`production` runs [`release.yml`](../.github/workflows/release.yml),
 which tags the version, publishes the GitHub Release and deploys production. See
 [`infrastructure.md`](./infrastructure.md) for environment topology. New GitHub
-automation must use Scoops-specific workflow names, secrets and environment
+automation must use Balcato-specific workflow names, secrets and environment
 variables.
 
 ## Recommended local validation
@@ -816,9 +865,9 @@ Scope each check to the changed code where its tool allows it, and to the affect
 otherwise:
 
 ```bash
-pnpm --filter @scoops/core exec biome check src/pdv/use-cases/register-order-use-case.ts
-pnpm --filter @scoops/core exec vitest run src/pdv/use-cases/tests/register-order-use-case.test.ts
-pnpm --filter @scoops/core test:mutation --files src/pdv/use-cases/register-order-use-case.ts
+pnpm --filter @balcato/core exec biome check src/pdv/use-cases/register-order-use-case.ts
+pnpm --filter @balcato/core exec vitest run src/pdv/use-cases/tests/register-order-use-case.test.ts
+pnpm --filter @balcato/core test:mutation --files src/pdv/use-cases/register-order-use-case.ts
 
 pnpm --filter web check:types
 pnpm --filter web exec playwright test tests/pdv/pages/orders.page.test.ts

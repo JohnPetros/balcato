@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { Account } from '@balcato/core/identity/domain/entities'
 
 import { useLogoutAction } from '@/ui/identity/hooks/use-logout-action'
 import { showErrorToast } from '@/ui/shared/notifications'

@@ -1,11 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BrandFaker, ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { BrandFaker, ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   ProductBrandStock,
   ProductStockDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useProductStockQuery } from '../../../../hooks/use-product-stock-query'
 import { useSetPrimaryProductBrandAction } from '../../../../hooks/use-set-primary-product-brand-action'

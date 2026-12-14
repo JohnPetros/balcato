@@ -1,21 +1,24 @@
 import type { INestApplication, Type } from '@nestjs/common'
-import type { User, UserRegistrationAttempt } from '@scoops/core/identity/domain/entities'
+import type {
+  User,
+  UserRegistrationAttempt,
+} from '@balcato/core/identity/domain/entities'
 import type { EventPayload, InngestFunction } from 'inngest'
 import type {
   ServerAuthProvider,
   OnboardingIdentifierProvider,
   OnboardingTokenProvider,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 import {
   EstablishmentFaker,
   UserFaker,
   UserRegistrationAttemptFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import {
   EstablishmentStatus,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
@@ -109,8 +112,8 @@ export class IdentityModuleFixture {
         overrides as IdentityJobOverrides<T>,
       )
 
-    const originalWebAppUrl = process.env.SCOOPS_WEB_APP_URL
-    process.env.SCOOPS_WEB_APP_URL ??= 'http://localhost:4000'
+    const originalWebAppUrl = process.env.BALCATO_WEB_APP_URL
+    process.env.BALCATO_WEB_APP_URL ??= 'http://localhost:4000'
     const restFixture = await RestFixture.register(
       {
         imports: [SharedModule, IdentityModule, InngestModule.forRoot({ functions: [] })],
@@ -156,9 +159,9 @@ export class IdentityModuleFixture {
     overrides: IdentityJobOverrides<T>,
   ) {
     const environment = IdentityModuleFixture.captureJobEnvironment()
-    process.env.SCOOPS_WEB_APP_URL ??= 'http://localhost:4000'
-    process.env.SCOOPS_SERVER_APP_MODE = 'test'
-    process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
+    process.env.BALCATO_WEB_APP_URL ??= 'http://localhost:4000'
+    process.env.BALCATO_SERVER_APP_MODE = 'test'
+    process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
     const registration: IdentityJobRegistration = {}
     const inngestFixture = IdentityModuleFixture.createInngestFixture(
       authProvider,
@@ -183,9 +186,9 @@ export class IdentityModuleFixture {
 
   private static captureJobEnvironment(): IdentityEnvironment {
     return {
-      webAppUrl: process.env.SCOOPS_WEB_APP_URL,
-      serverAppMode: process.env.SCOOPS_SERVER_APP_MODE,
-      emailProvider: process.env.SCOOPS_EMAIL_PROVIDER,
+      webAppUrl: process.env.BALCATO_WEB_APP_URL,
+      serverAppMode: process.env.BALCATO_SERVER_APP_MODE,
+      emailProvider: process.env.BALCATO_EMAIL_PROVIDER,
     }
   }
 
@@ -317,12 +320,13 @@ export class IdentityModuleFixture {
   }
 
   private static restoreEnvironment(environment: IdentityEnvironment) {
-    if (environment.webAppUrl === undefined) delete process.env.SCOOPS_WEB_APP_URL
-    else process.env.SCOOPS_WEB_APP_URL = environment.webAppUrl
-    if (environment.serverAppMode === undefined) delete process.env.SCOOPS_SERVER_APP_MODE
-    else process.env.SCOOPS_SERVER_APP_MODE = environment.serverAppMode
-    if (environment.emailProvider === undefined) delete process.env.SCOOPS_EMAIL_PROVIDER
-    else process.env.SCOOPS_EMAIL_PROVIDER = environment.emailProvider
+    if (environment.webAppUrl === undefined) delete process.env.BALCATO_WEB_APP_URL
+    else process.env.BALCATO_WEB_APP_URL = environment.webAppUrl
+    if (environment.serverAppMode === undefined)
+      delete process.env.BALCATO_SERVER_APP_MODE
+    else process.env.BALCATO_SERVER_APP_MODE = environment.serverAppMode
+    if (environment.emailProvider === undefined) delete process.env.BALCATO_EMAIL_PROVIDER
+    else process.env.BALCATO_EMAIL_PROVIDER = environment.emailProvider
   }
 
   get app(): INestApplication {
@@ -452,9 +456,9 @@ export class IdentityModuleFixture {
             emailProvider: this.originalEmailProvider,
           })
         } else if (this.originalWebAppUrl === undefined) {
-          delete process.env.SCOOPS_WEB_APP_URL
+          delete process.env.BALCATO_WEB_APP_URL
         } else {
-          process.env.SCOOPS_WEB_APP_URL = this.originalWebAppUrl
+          process.env.BALCATO_WEB_APP_URL = this.originalWebAppUrl
         }
         const close = this.authProvider as ServerAuthProvider & {
           close?: () => Promise<void>

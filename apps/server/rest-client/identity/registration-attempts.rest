@@ -1,4 +1,4 @@
-@baseUrl = http://localhost:3336
+@baseUrl = http://localhost:4444
 @confirmationToken = replace-with-the-43-character-confirmation-token
 @password = NewPassword123!
 @email = manager@example.com
@@ -9,7 +9,7 @@ POST {{baseUrl}}/registration-attempts/onboarding
 Content-Type: application/json
 
 {
-  "establishmentName": "Scoops Example",
+  "establishmentName": "Balcato Example",
   "managerName": "Maria Manager",
   "email": "{{email}}",
   "password": "{{password}}"

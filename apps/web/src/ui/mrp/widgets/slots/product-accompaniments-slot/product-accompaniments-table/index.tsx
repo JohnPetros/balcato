@@ -1,4 +1,4 @@
-import type { ProductAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import {
   Table,

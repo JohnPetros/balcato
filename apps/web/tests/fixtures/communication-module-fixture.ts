@@ -73,7 +73,7 @@ export const CommunicationModuleFixture = (page: Page): CommunicationModuleFixtu
 
         const requestUrl = new URL(route.request().url())
         const headers = route.request().headers()
-        const authHeader = headers['x-scoops-playwright-auth']
+        const authHeader = headers['x-balcato-playwright-auth']
         let isOperator = (headers.cookie ?? '').includes('browser-operator-session')
         if (authHeader) {
           try {

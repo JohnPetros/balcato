@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import type { ProductsSearch } from '@/ui/mrp/hooks/use-products-query'
 

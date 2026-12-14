@@ -8,7 +8,7 @@ export const LandingPricingCopy = () => (
       Um plano. Sua sorveteria inteira conectada.
     </h2>
     <p data-pricing-enter='1'>
-      Do balcão à produção, todos os recursos do Scoops em uma assinatura mensal.
+      Do balcão à produção, todos os recursos do Balcato em uma assinatura mensal.
     </p>
     <Anchor
       data-pricing-enter='2'

@@ -1,4 +1,4 @@
-import type { StockTransaction } from '@scoops/core/mrp/domain/entities'
+import type { StockTransaction } from '@balcato/core/mrp/domain/entities'
 
 import { Avatar } from '@/ui/shared/widgets/components/avatar'
 

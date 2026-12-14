@@ -126,9 +126,13 @@ jobs:
           - 54325:1025
     env:
       INNGEST_BASE_URL: http://127.0.0.1:8288
-      SCOOPS_PDV_PREVIEW_TOKEN_SECRET: scoops-ci-preview-token-secret-at-least-32-characters
-      BETTER_AUTH_SECRET: scoops-ci-better-auth-secret-at-least-32-characters
-      SCOOPS_EMAIL_SENDER: no-reply@scoops.local
+      BALCATO_PDV_PREVIEW_TOKEN_SECRET: balcato-ci-preview-token-secret-at-least-32-characters
+      BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET: balcato-ci-billing-trial-email-hash-secret-at-least-32-characters
+      BETTER_AUTH_SECRET: balcato-ci-better-auth-secret-at-least-32-characters
+      ASAAS_API_URL: https://api-sandbox.asaas.com/v3
+      ASAAS_API_KEY: balcato-ci-asaas-api-key
+      ASAAS_WEBHOOK_TOKEN: balcato-ci-asaas-webhook-token-at-least-32-characters
+      BALCATO_EMAIL_SENDER: no-reply@balcato.local
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -161,9 +165,33 @@ jobs:
           retention-days: 1
 
   server_job_tests:
-    name: Server job tests
+    name: Server job tests (${{ matrix.group.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        # Groups balanced by measured duration, since each test waits on a real Inngest
+        # run. The last group runs every job test the others leave out, so a new test
+        # file is never skipped; keep its exclusions equal to the files listed above it.
+        group:
+          - name: billing provider events
+            report: jobs-billing-provider-events
+            files: src/billing/messaging/inngest/jobs/tests/apply-billing-provider-event-job.test.ts
+            exclude: ""
+          - name: billing trial and checkout
+            report: jobs-billing-trial-checkout
+            files: >-
+              src/billing/messaging/inngest/jobs/tests/start-trial-job.test.ts
+              src/billing/messaging/inngest/jobs/tests/expire-billing-checkout-job.test.ts
+            exclude: ""
+          - name: other jobs
+            report: jobs-other
+            files: ""
+            exclude: >-
+              --exclude=src/billing/messaging/inngest/jobs/tests/apply-billing-provider-event-job.test.ts
+              --exclude=src/billing/messaging/inngest/jobs/tests/start-trial-job.test.ts
+              --exclude=src/billing/messaging/inngest/jobs/tests/expire-billing-checkout-job.test.ts
     services:
       mailpit:
         image: axllent/mailpit:v1.21
@@ -172,9 +200,13 @@ jobs:
           - 54325:1025
     env:
       INNGEST_BASE_URL: http://127.0.0.1:8288
-      SCOOPS_PDV_PREVIEW_TOKEN_SECRET: scoops-ci-preview-token-secret-at-least-32-characters
-      BETTER_AUTH_SECRET: scoops-ci-better-auth-secret-at-least-32-characters
-      SCOOPS_EMAIL_SENDER: no-reply@scoops.local
+      BALCATO_PDV_PREVIEW_TOKEN_SECRET: balcato-ci-preview-token-secret-at-least-32-characters
+      BALCATO_BILLING_TRIAL_EMAIL_HASH_SECRET: balcato-ci-billing-trial-email-hash-secret-at-least-32-characters
+      BETTER_AUTH_SECRET: balcato-ci-better-auth-secret-at-least-32-characters
+      ASAAS_API_URL: https://api-sandbox.asaas.com/v3
+      ASAAS_API_KEY: balcato-ci-asaas-api-key
+      ASAAS_WEBHOOK_TOKEN: balcato-ci-asaas-webhook-token-at-least-32-characters
+      BALCATO_EMAIL_SENDER: no-reply@balcato.local
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -194,13 +226,23 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run job tests
-        run: pnpm --filter server test:blob --project jobs --outputFile.blob=.vitest-reports/jobs.json
+        env:
+          JOB_TEST_FILES: ${{ matrix.group.files }}
+          JOB_TEST_EXCLUDES: ${{ matrix.group.exclude }}
+          JOB_TEST_REPORT: ${{ matrix.group.report }}
+        # Word splitting is intended: each list holds paths or flags without spaces.
+        # Globbing stays off so Vitest, not the shell, reads the exclude patterns.
+        run: |
+          set -f
+          # shellcheck disable=SC2086
+          pnpm --filter server test:blob --project jobs $JOB_TEST_EXCLUDES \
+            --outputFile.blob=".vitest-reports/$JOB_TEST_REPORT.json" $JOB_TEST_FILES
 
       - name: Upload job test report
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v4
         with:
-          name: server-blob-report-jobs
+          name: server-blob-report-${{ matrix.group.report }}
           path: apps/server/.vitest-reports/
           include-hidden-files: true
           overwrite: true
@@ -242,10 +284,10 @@ jobs:
           pattern: server-blob-report-*
           merge-multiple: true
 
-      - name: Require both suite reports
+      - name: Require every suite report
         run: |
           missing=0
-          for suite in controllers jobs; do
+          for suite in controllers jobs-billing-provider-events jobs-billing-trial-checkout jobs-other; do
             if [[ ! -f "apps/server/.vitest-reports/$suite.json" ]]; then
               echo "::error::Missing $suite suite report. Re-run its test job."
               missing=1

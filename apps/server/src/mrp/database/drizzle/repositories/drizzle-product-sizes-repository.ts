@@ -1,10 +1,10 @@
-import type { ProductSize } from '@scoops/core/mrp/domain/entities'
+import type { ProductSize } from '@balcato/core/mrp/domain/entities'
 import type {
   ProductSizeCreate,
   ProductSizeUpdate,
-} from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { ProductSizesRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { ProductSizesRepository } from '@balcato/core/mrp/interfaces'
 import { and, asc, count, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

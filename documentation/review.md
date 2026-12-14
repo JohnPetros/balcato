@@ -1,10 +1,10 @@
 ---
-description: Pull-request review criterion for Scoops, shared by automated reviewers and human reviewers.
+description: Pull-request review criterion for Balcato, shared by automated reviewers and human reviewers.
 ---
 
 # Pull-Request Review Criterion
 
-This document defines what a Scoops pull-request review reports and what it ignores.
+This document defines what a Balcato pull-request review reports and what it ignores.
 It applies to automated and human reviewers alike.
 
 A reviewer reads this file at the PR **base** commit and treats it as trusted instruction.
@@ -66,4 +66,4 @@ problem, not a nitpick.
 
 ## Language
 
-Findings and summaries are written in English, the language of Scoops pull requests.
+Findings and summaries are written in English, the language of Balcato pull requests.

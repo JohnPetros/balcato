@@ -1,11 +1,11 @@
-import type { GlobalSearchHit } from '@scoops/core/identity/domain/structures'
-import type { GlobalSearchProviderInput } from '@scoops/core/identity/domain/structures'
-import type { MrpGlobalSearchProvider } from '@scoops/core/identity/interfaces'
+import type { GlobalSearchHit } from '@balcato/core/identity/domain/structures'
+import type { GlobalSearchProviderInput } from '@balcato/core/identity/domain/structures'
+import type { MrpGlobalSearchProvider } from '@balcato/core/identity/interfaces'
 import {
   ProductSortDirection,
   ProductSortField,
-} from '@scoops/core/mrp/domain/structures'
-import type { ProductsRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/domain/structures'
+import type { ProductsRepository } from '@balcato/core/mrp/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { MRP_REPOSITORIES } from '@/mrp/constants'

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import type {
   IceCreamShopOnboardingInput,
   IceCreamShopOnboardingRegistration,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 import { IdentityService } from '@/rest/services/identity-service'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

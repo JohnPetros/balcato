@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 
-import type { PendingIceCreamShopOnboarding } from '@scoops/core/identity/domain/structures'
+import type { PendingIceCreamShopOnboarding } from '@balcato/core/identity/domain/structures'
 
 import {
   OnboardingDetailList,

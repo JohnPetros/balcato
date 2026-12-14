@@ -1,4 +1,4 @@
-import type { AnalyticsPeriod } from '@scoops/core/analytics/domain/structures'
+import type { AnalyticsPeriod } from '@balcato/core/analytics/domain/structures'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
 const periods: readonly [AnalyticsPeriod, string][] = [

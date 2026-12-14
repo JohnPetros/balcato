@@ -1,4 +1,4 @@
-import type { ProductAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import { GlobalBadge } from '@/ui/mrp/widgets/components/global-badge'
 import { Button } from '@/ui/shadcn/button'

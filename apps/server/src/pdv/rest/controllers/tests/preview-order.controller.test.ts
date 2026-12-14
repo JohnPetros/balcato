@@ -5,7 +5,7 @@ import {
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
 import {

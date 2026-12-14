@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { ComboDetails } from '@scoops/core/pdv/domain/structures'
-import type { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+import type { ComboDetails } from '@balcato/core/pdv/domain/structures'
+import type { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 
 import { ComboResponseDto } from '@/pdv/rest/dtos/combo-response.dto'
 

@@ -1,4 +1,4 @@
-import type { Establishment } from '@scoops/core/identity/domain/entities'
+import type { Establishment } from '@balcato/core/identity/domain/entities'
 
 import {
   toEstablishmentTimezone,

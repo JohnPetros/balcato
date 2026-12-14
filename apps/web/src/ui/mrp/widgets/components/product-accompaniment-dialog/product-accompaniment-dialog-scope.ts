@@ -1,7 +1,7 @@
 import type {
   GlobalAccompanimentDetails,
   ProductAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 export type ProductAccompanimentDialogMode =
   | 'portion'

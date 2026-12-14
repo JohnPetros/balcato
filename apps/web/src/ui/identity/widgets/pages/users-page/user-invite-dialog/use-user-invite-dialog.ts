@@ -2,9 +2,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 
-import { userInviteFormSchema } from '@scoops/validation'
+import { userInviteFormSchema } from '@balcato/validation'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 type UseUserInviteDialogInput = {
   open: boolean

@@ -1,5 +1,5 @@
-import type { Combo } from '@scoops/core/pdv/domain/entities'
-import type { DiscountStatus } from '@scoops/core/pdv/domain/structures'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
+import type { DiscountStatus } from '@balcato/core/pdv/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import {

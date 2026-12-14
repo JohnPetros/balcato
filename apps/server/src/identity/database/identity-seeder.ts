@@ -2,15 +2,15 @@ import type {
   EstablishmentCreate,
   UserCreate,
   UserRegistrationAttemptCreate,
-} from '@scoops/core/identity/domain/entities'
+} from '@balcato/core/identity/domain/entities'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
-import type { EstablishmentsRepository } from '@scoops/core/identity/interfaces'
-import type { RegistrationAttemptsRepository } from '@scoops/core/identity/interfaces'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
-import type { UserAuditRecordsRepository } from '@scoops/core/identity/interfaces'
-import type { EstablishmentAuditRecordsRepository } from '@scoops/core/identity/interfaces'
+import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
+import type { RegistrationAttemptsRepository } from '@balcato/core/identity/interfaces'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
+import type { UserAuditRecordsRepository } from '@balcato/core/identity/interfaces'
+import type { EstablishmentAuditRecordsRepository } from '@balcato/core/identity/interfaces'
 
 export type IdentitySeed = {
   establishments: EstablishmentCreate[]

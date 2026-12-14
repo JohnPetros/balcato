@@ -4,14 +4,14 @@ import {
   OnboardingConfirmationPreparedEvent,
   PasswordRecoveryPreparedEvent,
   UserInvitationPreparedEvent,
-} from '@scoops/core/identity/domain/events'
-import type { AuthSession, AuthUser } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/events'
+import type { AuthSession, AuthUser } from '@balcato/core/identity/domain/structures'
 import {
   AuthenticationAccountUnavailableError,
   AuthenticationSessionExpiredError,
-} from '@scoops/core/identity/domain/errors'
-import { BadRequestError } from '@scoops/core/shared/domain/errors'
-import type { ServerAuthProvider } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/errors'
+import { BadRequestError } from '@balcato/core/shared/domain/errors'
+import type { ServerAuthProvider } from '@balcato/core/identity/interfaces'
 import type { Response } from 'express'
 
 type VerifiedFixtureSession = {
@@ -297,8 +297,8 @@ export class BetterAuthFixture implements ServerAuthProvider {
     const cookie = headers.cookie
       ?.split(';')
       .map((part) => part.trim())
-      .find((part) => part.startsWith('scoops.session_token='))
-    const token = cookie?.slice('scoops.session_token='.length)
+      .find((part) => part.startsWith('balcato.session_token='))
+    const token = cookie?.slice('balcato.session_token='.length)
     const userId = token ? this.sessions.get(token) : undefined
     const user = userId ? this.users.get(userId) : undefined
     if (!token || !user) throw new AuthenticationSessionExpiredError()
@@ -326,11 +326,11 @@ export class BetterAuthFixture implements ServerAuthProvider {
 
   expireSession(response: Response) {
     if (this.latestSessionToken) this.sessions.delete(this.latestSessionToken)
-    response.setHeader('Set-Cookie', 'scoops.session_token=; Max-Age=0; Path=/')
+    response.setHeader('Set-Cookie', 'balcato.session_token=; Max-Age=0; Path=/')
   }
 
   cookieFor(sessionToken = this.latestSessionToken) {
-    return `scoops.session_token=${sessionToken}`
+    return `balcato.session_token=${sessionToken}`
   }
 
   clear() {

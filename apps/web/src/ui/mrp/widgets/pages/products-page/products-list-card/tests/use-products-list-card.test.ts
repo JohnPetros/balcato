@@ -2,7 +2,7 @@ import { act, renderHook } from '@testing-library/react'
 import {
   ProductSortDirection,
   ProductSortField,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { describe, expect, it, vi } from 'vitest'
 
 import { useProductsListCard } from '../use-products-list-card'

@@ -1,4 +1,4 @@
-import { StockTransactionType } from '@scoops/core/mrp/domain/structures'
+import { StockTransactionType } from '@balcato/core/mrp/domain/structures'
 import { z } from 'zod'
 
 export const stockTransactionListSchema = z

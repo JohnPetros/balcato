@@ -7,7 +7,7 @@ import type { PdvFixture } from '../../fixtures/pdv-module-fixture'
 const PRODUCT_ID = 'product-portion'
 const SIZE_ID = 'size-medium'
 const INITIAL_PAGE_READY_TIMEOUT_MS = 30_000
-const CART_STORAGE_KEY = 'scoops.pdv.new-sale-cart.browser-establishment-id'
+const CART_STORAGE_KEY = 'balcato.pdv.new-sale-cart.browser-establishment-id'
 
 const product = {
   productId: PRODUCT_ID,

@@ -26,10 +26,10 @@ RUN pnpm install --frozen-lockfile
 
 FROM dependencies AS build
 
-ARG SCOOPS_SERVER_APP_MODE
+ARG BALCATO_SERVER_APP_MODE
 ARG SENTRY_ORG
 ARG SENTRY_PROJECT
-ARG SCOOPS_RELEASE_SHA
+ARG BALCATO_RELEASE_SHA
 
 COPY . .
 
@@ -43,10 +43,10 @@ RUN apt-get update \
   && apt-get install -y --no-install-recommends curl \
   && rm -rf /var/lib/apt/lists/*
 
-ARG SCOOPS_RELEASE_SHA
+ARG BALCATO_RELEASE_SHA
 
 ENV NODE_ENV=production
-ENV SCOOPS_RELEASE_SHA=$SCOOPS_RELEASE_SHA
+ENV BALCATO_RELEASE_SHA=$BALCATO_RELEASE_SHA
 
 COPY --from=build /app /app
 

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { BasicInformationCard } from '../index'
 import { useBasicInformationCard } from '../use-basic-information-card'

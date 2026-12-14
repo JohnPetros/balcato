@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import { ProductCategory, ProductStatus } from '@scoops/core/mrp/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import { ProductCategory, ProductStatus } from '@balcato/core/mrp/domain/structures'
 
 import { productStockRoute } from '@/constants/routes'
 import { useGlobalAccompanimentQuery } from '@/ui/mrp/hooks/use-global-accompaniment-query'

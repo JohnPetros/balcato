@@ -1,4 +1,4 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 import { Badge } from '@/ui/shadcn/badge'
 import { TooltipProvider } from '@/ui/shadcn/tooltip'
 

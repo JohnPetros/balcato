@@ -1,4 +1,4 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { Avatar } from '@/ui/shared/widgets/components/avatar'
 import { Icon } from '@/ui/shared/widgets/components/icon'

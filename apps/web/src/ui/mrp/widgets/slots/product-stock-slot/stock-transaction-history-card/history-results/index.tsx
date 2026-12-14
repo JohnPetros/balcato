@@ -1,4 +1,4 @@
-import type { StockTransactionPage } from '@scoops/core/mrp/domain/structures'
+import type { StockTransactionPage } from '@balcato/core/mrp/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Pagination } from '@/ui/shared/widgets/components/pagination'

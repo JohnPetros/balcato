@@ -1,8 +1,18 @@
 import { ConsoleLogger, Injectable, type LoggerService } from '@nestjs/common'
 import * as Sentry from '@sentry/nestjs'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 export const TELEMETRY = Symbol('TELEMETRY')
+
+const PROVIDER_OPERATIONS: readonly string[] = [
+  'saveCustomer',
+  'createCheckout',
+  'cancelCheckout',
+  'findCheckoutPayment',
+  'findPaymentMethod',
+  'cancelSubscription',
+  'resumeSubscription',
+]
 
 @Injectable()
 export class SentryTelemetry
@@ -51,8 +61,8 @@ export class SentryTelemetry
     }
 
     this.runSafely(() => {
-      Sentry.metrics.count('scoops.api.request.outcome', 1, { attributes })
-      Sentry.metrics.distribution('scoops.api.request.duration', input.durationMs, {
+      Sentry.metrics.count('balcato.api.request.outcome', 1, { attributes })
+      Sentry.metrics.distribution('balcato.api.request.duration', input.durationMs, {
         unit: 'millisecond',
         attributes,
       })
@@ -70,8 +80,25 @@ export class SentryTelemetry
     }
 
     this.runSafely(() => {
-      Sentry.metrics.count('scoops.job.run.outcome', 1, { attributes })
-      Sentry.metrics.distribution('scoops.job.run.duration', input.durationMs, {
+      Sentry.metrics.count('balcato.job.run.outcome', 1, { attributes })
+      Sentry.metrics.distribution('balcato.job.run.duration', input.durationMs, {
+        unit: 'millisecond',
+        attributes,
+      })
+    })
+  }
+
+  recordProviderCall(
+    input: Parameters<TelemetryProvider['recordProviderCall']>[0],
+  ): void {
+    const attributes = this.toProviderCallAttributes(input)
+    const durationMs = Number.isFinite(input.durationMs)
+      ? Math.max(0, input.durationMs)
+      : 0
+
+    this.runSafely(() => {
+      Sentry.metrics.count('balcato.provider.call.outcome', 1, { attributes })
+      Sentry.metrics.distribution('balcato.provider.call.duration', durationMs, {
         unit: 'millisecond',
         attributes,
       })
@@ -166,6 +193,23 @@ export class SentryTelemetry
     if (context.errorClass) safeAttributes.error_class = errorClass
 
     return safeAttributes
+  }
+
+  private toProviderCallAttributes(
+    input: Parameters<TelemetryProvider['recordProviderCall']>[0],
+  ): Record<string, string> {
+    const attributes: Record<string, string> = {
+      dependency: input.dependency === 'billing-provider' ? input.dependency : 'unknown',
+      operation: PROVIDER_OPERATIONS.includes(input.operation)
+        ? input.operation
+        : 'unknown',
+      outcome: input.outcome === 'success' ? 'success' : 'failure',
+    }
+
+    if (input.errorClass !== undefined)
+      attributes.error_class = getSafeErrorClass(input.errorClass)
+
+    return attributes
   }
 
   private logKnownNestWarning(message: unknown): boolean {

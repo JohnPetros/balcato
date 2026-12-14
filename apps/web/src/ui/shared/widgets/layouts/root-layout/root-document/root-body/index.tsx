@@ -6,7 +6,7 @@ import { Toaster } from 'sonner'
 import { RouteTransitionStatus } from '@/ui/shared/widgets/components/route-transition-status'
 
 const TOASTER_PROPS = {
-  containerAriaLabel: 'Notificações do Scoops',
+  containerAriaLabel: 'Notificações do Balcato',
   expand: true,
   position: 'top-right',
   richColors: true,

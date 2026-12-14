@@ -1,10 +1,10 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import type { ProductUnit } from '@scoops/core/mrp/domain/structures'
+import type { ProductUnit } from '@balcato/core/mrp/domain/structures'
 import {
   SalesCatalogAvailability,
   type SalesCatalogListItem,
   type SalesCatalogProduct,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 import { SalesCatalogBrandResponseDto } from '@/pdv/rest/dtos/sales-catalog-brand-response.dto'
 import { SalesCatalogSizeResponseDto } from '@/pdv/rest/dtos/sales-catalog-size-response.dto'

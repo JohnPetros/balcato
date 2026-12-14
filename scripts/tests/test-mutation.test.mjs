@@ -20,7 +20,7 @@ import {
 } from '../test-mutation.mjs'
 
 function createRepository(t) {
-  const root = mkdtempSync(join(tmpdir(), 'scoops-mutation-'))
+  const root = mkdtempSync(join(tmpdir(), 'balcato-mutation-'))
   t.after(() => rmSync(root, { recursive: true, force: true }))
   const cwd = join(root, 'packages/core')
   function write(path, contents = 'export const value = 1\n') {

@@ -1,7 +1,7 @@
 import type {
   AccompanimentPortionDetails,
   AccompanimentPortionsPage,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { Pagination } from '@/ui/shared/widgets/components/pagination'
 

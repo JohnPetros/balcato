@@ -1,7 +1,7 @@
 import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common'
 import { drizzle, type PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import postgres, { type Sql } from 'postgres'
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { AppError } from '@balcato/core/shared/domain/errors'
 
 import { EnvProvider } from '@/shared/provision/env/env-provider'
 import * as schema from '@/shared/database/drizzle/schema'

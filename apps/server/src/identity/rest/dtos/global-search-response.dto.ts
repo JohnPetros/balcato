@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { GlobalSearchResults } from '@scoops/core/identity/domain/structures'
+import type { GlobalSearchResults } from '@balcato/core/identity/domain/structures'
 
 import { GlobalSearchHitResponseDto } from '@/identity/rest/dtos/global-search-hit-response.dto'
 

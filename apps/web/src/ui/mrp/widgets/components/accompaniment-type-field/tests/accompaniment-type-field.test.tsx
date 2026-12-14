@@ -1,7 +1,7 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { AccompanimentTypeFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { AccompanimentTypeFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { ROUTES } from '@/constants/routes'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'

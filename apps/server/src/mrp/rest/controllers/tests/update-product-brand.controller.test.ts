@@ -1,4 +1,4 @@
-import { ProductCategory, ProductStockControl } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'

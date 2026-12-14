@@ -1,8 +1,8 @@
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { Account } from '@balcato/core/identity/domain/entities'
 import type {
   AuthCredentials,
   AuthSession,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 export type AuthStatus =
   | 'resolving'

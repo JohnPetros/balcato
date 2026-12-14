@@ -1,4 +1,4 @@
-import type { ProductPricingDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
 export type PriceSuggestionProps = {
   mode?: ProductPricingDetails['mode']

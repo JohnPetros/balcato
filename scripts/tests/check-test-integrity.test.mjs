@@ -22,7 +22,7 @@ async function createRepositoryFixture({
   testPathRules = [],
   testContent = "test('keeps the contract', () => expect(true).toBe(true))\n",
 }) {
-  const repositoryRoot = await mkdtemp(path.join(tmpdir(), 'scoops-test-integrity-'))
+  const repositoryRoot = await mkdtemp(path.join(tmpdir(), 'balcato-test-integrity-'))
   await runGit(['init', '--initial-branch=main'], repositoryRoot)
   await runGit(['config', 'user.email', 'test@example.com'], repositoryRoot)
   await runGit(['config', 'user.name', 'Test Integrity'], repositoryRoot)

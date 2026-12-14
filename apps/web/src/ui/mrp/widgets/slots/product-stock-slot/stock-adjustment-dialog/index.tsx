@@ -1,5 +1,5 @@
-import type { ProductUnit } from '@scoops/core/mrp/domain/structures'
-import type { WorkflowHandle } from '@scoops/core/shared/interfaces'
+import type { ProductUnit } from '@balcato/core/mrp/domain/structures'
+import type { WorkflowHandle } from '@balcato/core/shared/interfaces'
 
 import { Button } from '@/ui/shadcn/button'
 import {

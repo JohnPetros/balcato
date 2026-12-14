@@ -4,8 +4,8 @@ import type {
   Product,
   Production,
   StockTransaction,
-} from '@scoops/core/mrp/domain/entities'
-import type { MrpService as MrpRestService } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/domain/entities'
+import type { MrpService as MrpRestService } from '@balcato/core/mrp/interfaces'
 import type {
   ProductCatalogPage,
   ProductCatalogRow,
@@ -43,10 +43,10 @@ import type {
   GlobalAccompanimentDetails,
   LinkAccompanimentPortionsInput,
   UpdateGlobalAccompanimentInput,
-} from '@scoops/core/mrp/domain/structures'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
-import type { RestClient } from '@scoops/core/shared/interfaces'
-import { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+} from '@balcato/core/mrp/domain/structures'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
+import type { RestClient } from '@balcato/core/shared/interfaces'
+import { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 
 type ProductJson = Omit<Product, 'createdAt' | 'updatedAt'> & {
   createdAt: string

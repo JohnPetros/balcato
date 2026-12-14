@@ -1,8 +1,8 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { IdentityModuleFixture } from '@/identity/fixtures/identity-module-fixture'
@@ -23,7 +23,7 @@ describe('Get Establishment Settings Controller [GET /establishments/current]', 
     await fixture.resetDatabase()
     await fixture.seeder.run({
       establishments: [
-        EstablishmentFaker.fake({ id: establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: establishmentId, name: 'Balcato Centro' }),
       ],
       users: [
         UserFaker.fake({
@@ -63,7 +63,7 @@ describe('Get Establishment Settings Controller [GET /establishments/current]', 
     expect(response.body).toEqual({
       establishment: {
         id: establishmentId,
-        name: 'Scoops Centro',
+        name: 'Balcato Centro',
         status: 'active',
         timeZone: 'America/Sao_Paulo',
         createdAt: '2026-01-01T00:00:00.000Z',

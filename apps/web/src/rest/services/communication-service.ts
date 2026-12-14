@@ -1,10 +1,10 @@
 import type {
   NotificationListParams,
   NotificationPage,
-} from '@scoops/core/communication/domain/structures'
-import type { CommunicationService as CommunicationRestService } from '@scoops/core/communication/interfaces'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
-import type { RestClient } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/communication/domain/structures'
+import type { CommunicationService as CommunicationRestService } from '@balcato/core/communication/interfaces'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
+import type { RestClient } from '@balcato/core/shared/interfaces'
 
 import {
   NotificationPageMapper,

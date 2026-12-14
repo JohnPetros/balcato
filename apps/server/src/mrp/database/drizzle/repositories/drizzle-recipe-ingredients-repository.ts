@@ -1,10 +1,10 @@
-import type { RecipeIngredient } from '@scoops/core/mrp/domain/entities'
+import type { RecipeIngredient } from '@balcato/core/mrp/domain/entities'
 import type {
   RecipeIngredientCreate,
   RecipeIngredientUpdate,
-} from '@scoops/core/mrp/domain/structures'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import type { RecipeIngredientsRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/domain/structures'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import type { RecipeIngredientsRepository } from '@balcato/core/mrp/interfaces'
 import { and, count, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

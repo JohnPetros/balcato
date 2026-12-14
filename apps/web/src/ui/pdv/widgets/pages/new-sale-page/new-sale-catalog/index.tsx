@@ -1,7 +1,7 @@
 import type {
   SaleItemKind,
   SalesCatalogProduct,
-} from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Input } from '@/ui/shadcn/input'

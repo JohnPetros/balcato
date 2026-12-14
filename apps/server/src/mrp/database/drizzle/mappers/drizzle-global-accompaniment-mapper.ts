@@ -1,4 +1,4 @@
-import type { GlobalAccompaniment } from '@scoops/core/mrp/domain/entities'
+import type { GlobalAccompaniment } from '@balcato/core/mrp/domain/entities'
 
 import type { DrizzleGlobalAccompaniment } from '../types'
 

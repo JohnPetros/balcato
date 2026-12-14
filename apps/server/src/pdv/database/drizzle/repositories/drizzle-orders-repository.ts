@@ -1,14 +1,14 @@
-import type { Order, OrderCreate } from '@scoops/core/pdv/domain/entities'
-import { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import type { Order, OrderCreate } from '@balcato/core/pdv/domain/entities'
+import { OrderStatus } from '@balcato/core/pdv/domain/structures'
 import type {
   DiscountComponent,
   OrderCancellation,
   OrderLine,
   OrderListParams,
-} from '@scoops/core/pdv/domain/structures'
-import type { OrdersRepository } from '@scoops/core/pdv/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
-import { PaginationResponse } from '@scoops/core/shared/responses/pagination-response'
+} from '@balcato/core/pdv/domain/structures'
+import type { OrdersRepository } from '@balcato/core/pdv/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
+import { PaginationResponse } from '@balcato/core/shared/responses/pagination-response'
 import {
   and,
   asc,

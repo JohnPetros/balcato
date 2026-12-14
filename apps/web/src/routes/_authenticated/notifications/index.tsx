@@ -1,5 +1,5 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { notificationsSearchSchema } from '@scoops/validation'
+import { notificationsSearchSchema } from '@balcato/validation'
 
 import { NotificationsPage } from '@/ui/communication/widgets/pages/notifications-page'
 

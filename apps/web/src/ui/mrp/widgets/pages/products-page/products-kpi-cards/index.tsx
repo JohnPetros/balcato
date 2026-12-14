@@ -1,4 +1,4 @@
-import type { ProductCatalogPage } from '@scoops/core/mrp/domain/structures'
+import type { ProductCatalogPage } from '@balcato/core/mrp/domain/structures'
 
 import { Card } from '@/ui/shadcn/card'
 import { Skeleton } from '@/ui/shadcn/skeleton'

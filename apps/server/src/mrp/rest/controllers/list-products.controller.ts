@@ -1,8 +1,8 @@
 import { Get, Inject, Query as QueryParameter } from '@nestjs/common'
-import { ListProductsUseCase } from '@scoops/core/mrp/use-cases'
-import type { ProductsRepository } from '@scoops/core/mrp/interfaces'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import { ListProductsUseCase } from '@balcato/core/mrp/use-cases'
+import type { ProductsRepository } from '@balcato/core/mrp/interfaces'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
 import { z } from 'zod'
 
 import { MRP_REPOSITORIES } from '@/mrp/constants'

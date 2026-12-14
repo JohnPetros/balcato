@@ -32,7 +32,7 @@ export const SentryBrowser = ({
 
       sentry.init({
         ...configuration,
-        tracePropagationTargets: [getApiOriginPattern(browserEnv.scoopsServerAppUrl)],
+        tracePropagationTargets: [getApiOriginPattern(browserEnv.balcatoServerAppUrl)],
         integrations: [
           sentry.tanstackRouterBrowserTracingIntegration(router),
           sentry.replayIntegration({
@@ -121,14 +121,14 @@ function scrubBrowserSpan<
   const statusCode = getSafeStatusCode(span.attributes['http.response.status_code'])
   const attributes: Record<string, string | number | boolean> = {
     'sentry.op': 'web.operation',
-    'scoops.route_template': route,
-    'scoops.runtime': 'browser',
+    'balcato.route_template': route,
+    'balcato.runtime': 'browser',
   }
 
   if (method) attributes['http.request.method'] = method
   if (statusCode !== undefined) {
     attributes['http.response.status_code'] = statusCode
-    attributes['scoops.status_class'] = `${Math.floor(statusCode / 100)}xx`
+    attributes['balcato.status_class'] = `${Math.floor(statusCode / 100)}xx`
   }
 
   return {

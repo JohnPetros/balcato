@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
-import type { OrderListParams } from '@scoops/core/pdv/domain/structures'
+import type { OrderListParams } from '@balcato/core/pdv/domain/structures'
 
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

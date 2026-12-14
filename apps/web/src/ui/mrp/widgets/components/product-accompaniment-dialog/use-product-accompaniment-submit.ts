@@ -1,4 +1,4 @@
-import type { ProductAccompanimentDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductAccompanimentDetails } from '@balcato/core/mrp/domain/structures'
 
 import { useLinkAccompanimentPortionsAction } from '@/ui/mrp/hooks/use-link-accompaniment-portions-action'
 import { useLinkProductAccompanimentAction } from '@/ui/mrp/hooks/use-link-product-accompaniment-action'

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ProductStockControlCard, type ProductStockControlCardProps } from '..'

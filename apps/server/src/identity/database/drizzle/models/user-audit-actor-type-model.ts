@@ -1,7 +1,7 @@
 import {
   UserAuditActorType,
   type UserAuditActorType as UserAuditActorTypeValue,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const userAuditActorTypeModel = pgEnum(

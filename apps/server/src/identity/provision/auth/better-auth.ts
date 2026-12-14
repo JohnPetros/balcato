@@ -15,7 +15,7 @@ import { BetterAuthSecurityControls } from '@/identity/provision/auth/better-aut
 import { createBetterAuthRateLimitStorage } from '@/identity/provision/auth/better-auth-rate-limit-storage'
 import type { Database } from '@/shared/database/drizzle/drizzle-client'
 import type { EnvProvider } from '@/shared/provision/env/env-provider'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
 
 const betterAuthDatabaseSchema = {
   account: betterAuthAccountModel,
@@ -53,14 +53,14 @@ export function createBetterAuth(
   identityDatabase: IdentityDatabase,
   securityControls = new BetterAuthSecurityControls(identityDatabase, database),
 ) {
-  const mode = envProvider.get('SCOOPS_SERVER_APP_MODE')
-  const serverAppUrl = envProvider.get('SCOOPS_SERVER_APP_URL')
-  const webAppUrl = envProvider.get('SCOOPS_WEB_APP_URL')
+  const mode = envProvider.get('BALCATO_SERVER_APP_MODE')
+  const serverAppUrl = envProvider.get('BALCATO_SERVER_APP_URL')
+  const webAppUrl = envProvider.get('BALCATO_WEB_APP_URL')
   const trustedOrigins = getTrustedOrigins(webAppUrl)
   const secure = mode === 'stg' || mode === 'prod'
 
   return betterAuth({
-    appName: 'Scoops',
+    appName: 'Balcato',
     baseURL: serverAppUrl,
     basePath: '/api/auth',
     secret: envProvider.get('BETTER_AUTH_SECRET'),
@@ -71,7 +71,7 @@ export function createBetterAuth(
     }),
     advanced: {
       database: { generateId: 'uuid' },
-      cookiePrefix: 'scoops',
+      cookiePrefix: 'balcato',
       useSecureCookies: secure,
     },
     defaultCookieAttributes: {
@@ -107,6 +107,7 @@ export function createBetterAuth(
     rateLimit: {
       enabled: true,
       customStorage: createBetterAuthRateLimitStorage(database),
+      customRules: { '/get-session': false },
     },
     user: {
       changeEmail: { enabled: false },

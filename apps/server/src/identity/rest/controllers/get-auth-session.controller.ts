@@ -2,7 +2,7 @@ import { Get, HttpStatus } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
 
 import { AuthController, CurrentAccount } from '@/identity/decorators'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { Account } from '@balcato/core/identity/domain/entities'
 import { AccountResponseDto } from '@/identity/rest/dtos/account-response.dto'
 import { ErrorResponseDto } from '@/shared/rest/dtos'
 

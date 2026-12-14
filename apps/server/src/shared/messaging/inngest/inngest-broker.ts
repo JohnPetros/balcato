@@ -11,7 +11,7 @@ import type {
   EventsRepository,
   EventsRepositoryListener,
   OutboxEvent,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 
 import { InngestClient } from '@/shared/messaging/inngest/inngest-client'
 import { EVENTS_REPOSITORY } from '@/shared/database/drizzle/events/events-repository-token'

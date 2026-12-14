@@ -1,5 +1,5 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
-import { ProductCategory, ProductUnit } from '@scoops/core/mrp/domain/structures'
+import { ProductCategory, ProductUnit } from '@balcato/core/mrp/domain/structures'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { productDetailsRoute } from '@/constants/routes'

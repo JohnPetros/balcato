@@ -1,4 +1,4 @@
-import { OrderPaymentMethod } from '@scoops/core/pdv/domain/structures'
+import { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 export const orderPaymentMethodSchema = z.enum(OrderPaymentMethod, {

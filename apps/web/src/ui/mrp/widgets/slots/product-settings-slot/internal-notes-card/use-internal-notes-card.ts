@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import { productSettingsFormSchema } from '@scoops/validation'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import { productSettingsFormSchema } from '@balcato/validation'
 
 import { useUpdateProductSettingsAction } from '@/ui/mrp/hooks/use-update-product-settings-action'
 

@@ -58,7 +58,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check code
-        run: pnpm --filter @scoops/core check:lint
+        run: pnpm --filter @balcato/core check:lint
 
   core_architecture:
     name: Core architecture
@@ -84,7 +84,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check architecture
-        run: pnpm --filter @scoops/core check:architecture
+        run: pnpm --filter @balcato/core check:architecture
 
   core_types:
     name: Core types
@@ -110,7 +110,7 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Check types
-        run: pnpm --filter @scoops/core check:types
+        run: pnpm --filter @balcato/core check:types
 
   core_coverage:
     name: Core tests and coverage
@@ -140,7 +140,7 @@ jobs:
 
       - name: Run tests with coverage
         id: coverage
-        run: pnpm --filter @scoops/core test:coverage
+        run: pnpm --filter @balcato/core test:coverage
 
       - name: Write Core coverage report
         if: always() && hashFiles('packages/core/coverage/coverage-summary.json') != ''
@@ -435,7 +435,7 @@ jobs:
         id: complexity
         run: |
           node --test scripts/tests/check-complexity.test.mjs scripts/tests/comment-complexity-report.test.mjs
-          pnpm --filter @scoops/core check:complexity --base HEAD^1 --output "$GITHUB_WORKSPACE/complexity-report.md"
+          pnpm --filter @balcato/core check:complexity --base HEAD^1 --output "$GITHUB_WORKSPACE/complexity-report.md"
 
       - name: Publish Core complexity on pull request
         if: ${{ !cancelled() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && steps.complexity.outputs.findings != '' }}

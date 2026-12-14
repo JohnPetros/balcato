@@ -1,4 +1,4 @@
-import type { SalesCatalogListItem } from '@scoops/core/pdv/domain/structures'
+import type { SalesCatalogListItem } from '@balcato/core/pdv/domain/structures'
 
 import { CATEGORY_ICONS } from '@/constants/product-category-icons'
 import { CATEGORY_SOFT_CLASSES } from '@/constants/product-category-colors'

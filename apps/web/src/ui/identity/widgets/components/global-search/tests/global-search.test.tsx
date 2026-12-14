@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import type { GlobalSearchResults } from '@scoops/core/identity/domain/structures'
+import type { GlobalSearchResults } from '@balcato/core/identity/domain/structures'
 
 import { GlobalSearch } from '..'
 import { useGlobalSearch } from '../use-global-search'
@@ -61,7 +61,7 @@ describe('GlobalSearch', () => {
     useGlobalSearchMock.mockReturnValue(createView() as never)
     render(<GlobalSearch />)
 
-    expect(screen.getByRole('combobox', { name: 'Buscar no Scoops' })).toBeTruthy()
+    expect(screen.getByRole('combobox', { name: 'Buscar no Balcato' })).toBeTruthy()
     expect(screen.getByRole('group', { name: 'Páginas' })).toBeTruthy()
     expect(screen.getByRole('group', { name: 'Pedidos' })).toBeTruthy()
     expect(screen.getByRole('option', { name: 'Página: Pedidos' })).toBeTruthy()
@@ -142,7 +142,7 @@ describe('GlobalSearch', () => {
     const view = createView()
     useGlobalSearchMock.mockReturnValue(view as never)
     render(<GlobalSearch />)
-    const input = screen.getByRole('combobox', { name: 'Buscar no Scoops' })
+    const input = screen.getByRole('combobox', { name: 'Buscar no Balcato' })
     fireEvent.change(input, { target: { value: 'pedidos' } })
     fireEvent.keyDown(input, { key: 'ArrowDown' })
     expect(view.handleChange).toHaveBeenCalledWith('pedidos')

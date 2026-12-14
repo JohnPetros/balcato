@@ -1,4 +1,4 @@
-import type { DiscountType } from '@scoops/core/pdv/domain/structures'
+import type { DiscountType } from '@balcato/core/pdv/domain/structures'
 
 export type DiscountTypeDialogHookProps = {
   onChoose: (type: DiscountType) => void

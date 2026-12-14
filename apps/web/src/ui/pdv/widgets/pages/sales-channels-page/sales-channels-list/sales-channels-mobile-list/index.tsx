@@ -1,4 +1,4 @@
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
 
 import { Badge } from '@/ui/shadcn/badge'
 

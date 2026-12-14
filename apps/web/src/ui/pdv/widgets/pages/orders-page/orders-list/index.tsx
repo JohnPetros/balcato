@@ -1,5 +1,5 @@
-import type { Order } from '@scoops/core/pdv/domain/entities'
-import { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import type { Order } from '@balcato/core/pdv/domain/entities'
+import { OrderStatus } from '@balcato/core/pdv/domain/structures'
 
 import { Badge } from '@/ui/shadcn/badge'
 import { Button } from '@/ui/shadcn/button'

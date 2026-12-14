@@ -37,7 +37,7 @@ describe('LoginPage', () => {
     )
     expect(screen.getByLabelText('Senha').getAttribute('type')).toBe('password')
 
-    const form = screen.getByRole('button', { name: 'Entrar no Scoops' }).closest('form')
+    const form = screen.getByRole('button', { name: 'Entrar no Balcato' }).closest('form')
     if (!form) throw new Error('Missing login form')
     fireEvent.submit(form)
 

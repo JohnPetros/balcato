@@ -1,5 +1,5 @@
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { SalesChannelAdjustmentFilter } from '@scoops/validation'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { SalesChannelAdjustmentFilter } from '@balcato/validation'
 
 import { Card, CardContent, CardFooter } from '@/ui/shadcn/card'
 import { useFormatDecimal } from '@/ui/shared/hooks/use-format-decimal'

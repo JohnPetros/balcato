@@ -1,4 +1,4 @@
-import type { SaleItemKind } from '@scoops/core/pdv/domain/structures'
+import type { SaleItemKind } from '@balcato/core/pdv/domain/structures'
 
 import { discountQueryKeys } from '@/ui/pdv/hooks/discount-query-keys'
 import { useCatalogQuery } from '@/ui/pdv/hooks/use-catalog-query'

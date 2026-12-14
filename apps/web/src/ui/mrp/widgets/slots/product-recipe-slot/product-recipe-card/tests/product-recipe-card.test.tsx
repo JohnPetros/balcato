@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductRecipeDetails } from '@scoops/core/mrp/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductRecipeDetails } from '@balcato/core/mrp/domain/structures'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ProductRecipeCard } from '../index'

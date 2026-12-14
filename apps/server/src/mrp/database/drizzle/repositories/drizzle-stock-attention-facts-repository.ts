@@ -1,5 +1,5 @@
-import type { StockAttentionFactsRepository } from '@scoops/core/mrp/interfaces'
-import type { StockAttentionSourceFact } from '@scoops/core/mrp/domain/structures'
+import type { StockAttentionFactsRepository } from '@balcato/core/mrp/interfaces'
+import type { StockAttentionSourceFact } from '@balcato/core/mrp/domain/structures'
 import { and, asc, eq, exists, gt, inArray } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

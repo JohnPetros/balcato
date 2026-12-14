@@ -22,7 +22,7 @@ test.describe('ShopSettingsPage', () => {
       await route.fulfill({
         contentType: 'application/json',
         status: 200,
-        body: JSON.stringify(establishmentSettingsJson({ name: 'Scoops Jardins' })),
+        body: JSON.stringify(establishmentSettingsJson({ name: 'Balcato Jardins' })),
       })
     })
     await page.goto('/shop-settings')
@@ -30,7 +30,7 @@ test.describe('ShopSettingsPage', () => {
       page.getByRole('heading', { name: 'Sorveteria', exact: true }),
     ).toBeVisible()
     await expect(
-      page.getByRole('heading', { name: 'Scoops Central', exact: true }),
+      page.getByRole('heading', { name: 'Balcato Central', exact: true }),
     ).toBeVisible()
     await expect(page.getByText('America/Sao_Paulo')).toBeVisible()
     await page.setViewportSize({ width: 1551, height: 1050 })
@@ -38,15 +38,15 @@ test.describe('ShopSettingsPage', () => {
     await page
       .getByRole('dialog')
       .getByRole('textbox', { name: 'Nome da loja' })
-      .fill('Scoops Jardins')
+      .fill('Balcato Jardins')
     await page
       .getByRole('dialog')
       .getByRole('button', { name: 'Salvar alteração' })
       .click()
     await expect(
-      page.getByRole('heading', { name: 'Scoops Jardins', exact: true }),
+      page.getByRole('heading', { name: 'Balcato Jardins', exact: true }),
     ).toBeVisible()
-    expect(body?.name).toBe('Scoops Jardins')
+    expect(body?.name).toBe('Balcato Jardins')
   })
 
   test('denies an anonymous visitor', async ({ page }) => {

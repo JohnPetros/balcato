@@ -4,7 +4,7 @@ import {
   UserAuditActorType,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import { UserResponseDto } from '@/identity/rest/dtos/user-response.dto'
 
 export class UserSummaryResponseDto {

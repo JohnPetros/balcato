@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const { browserEnv, requestHeaders, setResponseHeader, logWebWarning } = vi.hoisted(
   () => ({
     browserEnv: {
-      scoopsServerAppUrl: 'https://scoops.test',
-      scoopsServerRestUrl: 'https://scoops.test/api/server',
+      balcatoServerAppUrl: 'https://balcato.test',
+      balcatoServerRestUrl: 'https://balcato.test/api/server',
     },
     requestHeaders: new Map<string, string>(),
     setResponseHeader: vi.fn(),
@@ -40,17 +40,17 @@ const ACCOUNT = {
   establishmentId: 'establishment-1',
   establishmentName: 'Sorveteria Central',
   name: 'Maria',
-  email: 'maria@scoops.test',
+  email: 'maria@balcato.test',
   profile: 'manager',
 }
-const USER = { id: 'user-1', email: 'maria@scoops.test' }
+const USER = { id: 'user-1', email: 'maria@balcato.test' }
 const SESSION = {
   sessionId: 'session-1',
   createdAt: '2026-11-29T10:00:00.000Z',
   expiresAt: '2026-11-30T10:00:00.000Z',
   absoluteExpiresAt: '2026-12-06T10:00:00.000Z',
 }
-const SESSION_COOKIE = 'scoops.session_token=token; Path=/; HttpOnly; SameSite=Lax'
+const SESSION_COOKIE = 'balcato.session_token=token; Path=/; HttpOnly; SameSite=Lax'
 
 function jsonResponse(body: unknown, status = 200, cookies: string[] = []) {
   const headers = new Headers({ 'Content-Type': 'application/json' })
@@ -76,10 +76,10 @@ function resolve() {
 describe('Resolve Auth Session Controller', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    browserEnv.scoopsServerAppUrl = 'https://scoops.test'
+    browserEnv.balcatoServerAppUrl = 'https://balcato.test'
     requestHeaders.clear()
-    requestHeaders.set('cookie', 'scoops.session_token=token')
-    requestHeaders.set('host', 'scoops.test')
+    requestHeaders.set('cookie', 'balcato.session_token=token')
+    requestHeaders.set('host', 'balcato.test')
   })
 
   afterEach(() => {
@@ -109,13 +109,13 @@ describe('Resolve Auth Session Controller', () => {
       },
     })
     expect(fetchMock).toHaveBeenCalledWith(
-      'https://scoops.test/api/server/auth/session',
+      'https://balcato.test/api/server/auth/session',
       {
-        headers: { Cookie: 'scoops.session_token=token' },
+        headers: { Cookie: 'balcato.session_token=token' },
       },
     )
-    expect(fetchMock).toHaveBeenCalledWith('https://scoops.test/api/auth/get-session', {
-      headers: { Cookie: 'scoops.session_token=token' },
+    expect(fetchMock).toHaveBeenCalledWith('https://balcato.test/api/auth/get-session', {
+      headers: { Cookie: 'balcato.session_token=token' },
     })
   })
 
@@ -147,9 +147,9 @@ describe('Resolve Auth Session Controller', () => {
       jsonResponse({ account: ACCOUNT }, 200, [
         allowed,
         'other_cookie=value; Path=/; HttpOnly; SameSite=Lax; Secure',
-        `${SESSION_COOKIE}; Secure; Domain=scoops.test`,
+        `${SESSION_COOKIE}; Secure; Domain=balcato.test`,
         SESSION_COOKIE,
-        'scoops.session_token=token; Path=/; SameSite=Lax; Secure',
+        'balcato.session_token=token; Path=/; SameSite=Lax; Secure',
         `${SESSION_COOKIE}; Secure; Priority=High`,
       ]),
       jsonResponse({ session: SESSION, user: USER }, 200, [allowed]),
@@ -171,15 +171,15 @@ describe('Resolve Auth Session Controller', () => {
   })
 
   it('validates session cookie lifetimes on a loopback API origin', async () => {
-    browserEnv.scoopsServerAppUrl = 'http://localhost:3336'
-    const expired = 'scoops.session_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'
-    const pastExpiry = `scoops.session_token=; Path=/; HttpOnly; SameSite=Lax; Expires=${new Date(0).toUTCString()}`
+    browserEnv.balcatoServerAppUrl = 'http://localhost:4444'
+    const expired = 'balcato.session_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0'
+    const pastExpiry = `balcato.session_token=; Path=/; HttpOnly; SameSite=Lax; Expires=${new Date(0).toUTCString()}`
     stubServer(
       jsonResponse({ account: ACCOUNT }, 200, [
         SESSION_COOKIE,
         expired,
         pastExpiry,
-        'scoops.session_token=; Path=/; HttpOnly; SameSite=Lax',
+        'balcato.session_token=; Path=/; HttpOnly; SameSite=Lax',
         `${SESSION_COOKIE}; Max-Age=soon`,
         `${SESSION_COOKIE}; Expires=never`,
         `${SESSION_COOKIE}; Secure`,
@@ -230,12 +230,12 @@ describe('Resolve Auth Session Controller', () => {
 
   describe('with the Playwright SSR auth override enabled', () => {
     beforeEach(() => {
-      vi.stubEnv('SCOOPS_PLAYWRIGHT_MOCK_SSR_AUTH', '1')
+      vi.stubEnv('BALCATO_PLAYWRIGHT_MOCK_SSR_AUTH', '1')
     })
 
     function override(status: number, body: unknown = null) {
       requestHeaders.set(
-        'x-scoops-playwright-auth',
+        'x-balcato-playwright-auth',
         encodeURIComponent(JSON.stringify({ status, body })),
       )
     }

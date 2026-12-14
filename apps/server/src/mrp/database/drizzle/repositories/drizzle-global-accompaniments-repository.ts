@@ -1,10 +1,10 @@
-import type { GlobalAccompaniment } from '@scoops/core/mrp/domain/entities'
+import type { GlobalAccompaniment } from '@balcato/core/mrp/domain/entities'
 import type {
   GlobalAccompanimentCreate,
   GlobalAccompanimentUpdate,
-} from '@scoops/core/mrp/domain/structures'
-import type { GlobalAccompanimentsRepository } from '@scoops/core/mrp/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/mrp/domain/structures'
+import type { GlobalAccompanimentsRepository } from '@balcato/core/mrp/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { and, asc, count, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

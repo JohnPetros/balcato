@@ -1,4 +1,4 @@
-import { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import { OrderStatus } from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 import { orderPaymentMethodSchema } from './order-payment-method-schema.ts'

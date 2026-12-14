@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 
-import type { GlobalSearchHit } from '@scoops/core/identity/domain/structures'
-import type { GlobalSearchResults } from '@scoops/core/identity/domain/structures'
+import type { GlobalSearchHit } from '@balcato/core/identity/domain/structures'
+import type { GlobalSearchResults } from '@balcato/core/identity/domain/structures'
 
 import {
   discountDetailsRoute,

@@ -1,12 +1,12 @@
 ---
 name: increase-test-coverage
-description: Improve Scoops test coverage with behavior-focused tests, test-integrity compliance, preserved thresholds and evidence-backed validation.
+description: Improve Balcato test coverage with behavior-focused tests, test-integrity compliance, preserved thresholds and evidence-backed validation.
 ---
 
 # Increase Test Coverage
 
 Use this workflow for an explicit request to improve automated test coverage in an existing
-Scoops implementation. It is a maintenance workflow, not a replacement for feature
+Balcato implementation. It is a maintenance workflow, not a replacement for feature
 implementation. If the work changes product behavior, authorization, persistence semantics,
 public contracts, runtime architecture or a PRD outcome, stop and route the change through the
 normal Issue/Spec workflow before editing the affected implementation.
@@ -135,7 +135,7 @@ the repository; typical exits are:
 
 ```bash
 pnpm check:test-integrity
-pnpm --filter @scoops/core test:coverage
+pnpm --filter @balcato/core test:coverage
 pnpm --filter server test:coverage
 pnpm --filter web test:coverage
 pnpm test:scripts

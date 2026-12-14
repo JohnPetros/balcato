@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { getPaymentMethodPresentation } from '@/ui/pdv/constants/payment-method-presentation'
 import type { IconName } from '@/ui/shared/widgets/components/icon/types'

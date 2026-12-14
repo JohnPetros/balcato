@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 
-import type { OnboardingTokenProvider } from '@scoops/core/identity/interfaces'
+import type { OnboardingTokenProvider } from '@balcato/core/identity/interfaces'
 import { Injectable } from '@nestjs/common'
 
 @Injectable()

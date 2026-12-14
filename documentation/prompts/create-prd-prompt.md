@@ -1,5 +1,5 @@
 ---
-description: Research, interview, create and refine Scoops PRDs with product outcomes, actors, capability dependencies, user journeys and traceability.
+description: Research, interview, create and refine Balcato PRDs with product outcomes, actors, capability dependencies, user journeys and traceability.
 ---
 
 # Prompt: Create PRD

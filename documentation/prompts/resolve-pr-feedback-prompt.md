@@ -1,6 +1,6 @@
 ---
 name: resolve-pr-feedback
-description: Resolve reviewer comments on an open Scoops pull request, reopening and rerouting its Spec delivery when feedback requires implementation or contract changes.
+description: Resolve reviewer comments on an open Balcato pull request, reopening and rerouting its Spec delivery when feedback requires implementation or contract changes.
 ---
 
 # Resolve Pull Request Feedback

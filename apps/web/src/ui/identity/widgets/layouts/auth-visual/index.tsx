@@ -147,7 +147,7 @@ const visualConfigs: Record<AuthVisualVariant, AuthVisualConfig> = {
       ),
       card(
         'PRÓXIMO PASSO',
-        'Entrar no Scoops',
+        'Entrar no Balcato',
         'arrow',
         'left-[100px] top-[346px]',
         'text-success',
@@ -202,7 +202,7 @@ const visualConfigs: Record<AuthVisualVariant, AuthVisualConfig> = {
     centerIcon: 'key',
     centerIconClass: 'text-primary',
     haloClass: 'bg-primary opacity-10',
-    title: 'Volte ao Scoops com segurança.',
+    title: 'Volte ao Balcato com segurança.',
     subtitle:
       'Informe seu e-mail e siga as instruções recebidas para criar uma nova senha.',
     cards: [
@@ -260,7 +260,7 @@ const visualConfigs: Record<AuthVisualVariant, AuthVisualConfig> = {
     ],
   },
   login: {
-    badge: 'ACESSO AO SCOOPS',
+    badge: 'ACESSO AO BALCATO',
     badgeIcon: 'door-open',
     badgeTextClass: 'text-primary',
     centerIcon: 'door-open',
@@ -360,7 +360,7 @@ const visualConfigs: Record<AuthVisualVariant, AuthVisualConfig> = {
     centerIconClass: 'text-success',
     haloClass: 'bg-success opacity-10',
     title: 'Seu acesso está protegido novamente.',
-    subtitle: 'Entre no Scoops usando a nova senha.',
+    subtitle: 'Entre no Balcato usando a nova senha.',
     cards: [
       card(
         'NOVA SENHA',

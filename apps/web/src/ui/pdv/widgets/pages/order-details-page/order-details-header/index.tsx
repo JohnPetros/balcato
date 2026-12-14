@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import type { OrderStatus } from '@balcato/core/pdv/domain/structures'
 
 import { OrderDetailsBody } from './order-details-body'
 import { useOrderDetailsHeader } from './use-order-details-header'

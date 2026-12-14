@@ -49,11 +49,11 @@ describe('Get Ice Cream Shop Onboarding Use Case', () => {
     })
     attempts.findPendingByTokenHash.mockResolvedValue(attempt)
     establishments.findById.mockResolvedValue(
-      EstablishmentFaker.fake({ id: 'establishment-id', name: 'Scoops' }),
+      EstablishmentFaker.fake({ id: 'establishment-id', name: 'Balcato' }),
     )
     await expect(useCase.execute({ continuationToken: 'continuation' })).resolves.toEqual(
       {
-        establishmentName: 'Scoops',
+        establishmentName: 'Balcato',
         managerName: attempt.name,
         email: attempt.email,
         expiresAt: attempt.expiresAt,

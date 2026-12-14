@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   AccompanimentPortionDetails,
   GlobalAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { ROUTES } from '@/constants/routes'
 import type { ProductAccompanimentDialogProps } from '@/ui/mrp/widgets/components/product-accompaniment-dialog'

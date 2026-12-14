@@ -1,11 +1,11 @@
 import { useCallback } from 'react'
 import { useMutation, useQueryClient, type InfiniteData } from '@tanstack/react-query'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 import type {
   NotificationCursor,
   NotificationPage,
-} from '@scoops/core/communication/domain/structures'
+} from '@balcato/core/communication/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

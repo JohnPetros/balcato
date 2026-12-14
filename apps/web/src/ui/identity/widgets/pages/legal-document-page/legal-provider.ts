@@ -6,6 +6,6 @@ export const LEGAL_PROVIDER: {
 } = {
   legalName: null,
   registration: 'CNPJ 66.779.955/0001-05',
-  supportEmail: 'scoops.app.team@gmail.com',
-  privacyEmail: 'scoops.app.team@gmail.com',
+  supportEmail: 'balcato.team@gmail.com',
+  privacyEmail: 'balcato.team@gmail.com',
 }

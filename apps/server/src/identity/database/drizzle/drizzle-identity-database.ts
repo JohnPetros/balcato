@@ -1,8 +1,8 @@
 import type {
   IdentityDatabase,
   IdentityDatabaseRepositories,
-} from '@scoops/core/identity/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/identity/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { DrizzleEstablishmentsRepository } from '@/identity/database/drizzle/repositories/drizzle-establishments-repository'

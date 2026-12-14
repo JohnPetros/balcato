@@ -1,5 +1,5 @@
 import * as Sentry from '@sentry/nestjs'
-import { serverEnvSchema } from '@scoops/validation'
+import { serverEnvSchema } from '@balcato/validation'
 import { config as loadEnvironment } from 'dotenv'
 
 type SentryInitOptions = NonNullable<Parameters<typeof Sentry.init>[0]>
@@ -28,13 +28,13 @@ let isInitialized = false
 
 export function initializeServerSentry(): void {
   const environment = serverEnvSchema.parse(process.env)
-  const mode = environment.SCOOPS_SERVER_APP_MODE
+  const mode = environment.BALCATO_SERVER_APP_MODE
 
-  // Only production reports to Sentry; staging and local modes stay silent.
-  if (mode !== 'prod' || isInitialized) return
+  // Only staging reports to Sentry; production and local modes stay silent.
+  if (mode !== 'stg' || isInitialized) return
 
   Sentry.init(
-    createServerSentryOptions(environment.SENTRY_DSN, environment.SCOOPS_RELEASE_SHA),
+    createServerSentryOptions(environment.SENTRY_DSN, environment.BALCATO_RELEASE_SHA),
   )
   isInitialized = true
 }
@@ -45,7 +45,7 @@ function createServerSentryOptions(
 ): SentryInitOptions {
   return {
     dsn,
-    environment: 'production',
+    environment: 'staging',
     release,
     tracesSampleRate: 0.1,
     sendDefaultPii: false,

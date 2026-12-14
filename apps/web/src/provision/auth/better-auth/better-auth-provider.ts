@@ -1,16 +1,16 @@
-import type { AuthProvider } from '@scoops/core/identity/interfaces'
+import type { AuthProvider } from '@balcato/core/identity/interfaces'
 import type {
   AuthCredentials,
   AuthSession,
   AuthStateChange,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import {
   AppError,
   BadRequestError,
   ConflictError,
   TooManyRequestsError,
-} from '@scoops/core/shared/domain/errors'
-import { InvalidCredentialsError } from '@scoops/core/identity/domain/errors'
+} from '@balcato/core/shared/domain/errors'
+import { InvalidCredentialsError } from '@balcato/core/identity/domain/errors'
 
 import { BROWSER_ENV } from '@/constants'
 import {
@@ -83,8 +83,8 @@ async function resolveBrowserAuthSession(): Promise<AuthSessionResolution> {
 async function fetchBrowserSessionResponses(): Promise<BrowserSessionResponses> {
   const requestInit = { credentials: 'include' as const }
   return Promise.all([
-    fetch(`${BROWSER_ENV.scoopsServerRestUrl}/auth/session`, requestInit),
-    fetch(`${BROWSER_ENV.scoopsServerAppUrl}/api/auth/get-session`, requestInit),
+    fetch(`${BROWSER_ENV.balcatoServerRestUrl}/auth/session`, requestInit),
+    fetch(`${BROWSER_ENV.balcatoServerAppUrl}/api/auth/get-session`, requestInit),
   ])
 }
 

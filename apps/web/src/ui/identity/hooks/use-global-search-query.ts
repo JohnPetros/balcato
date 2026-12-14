@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'

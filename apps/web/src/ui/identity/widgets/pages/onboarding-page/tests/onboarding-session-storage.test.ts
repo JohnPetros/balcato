@@ -29,7 +29,7 @@ describe('onboardingSessionStorage', () => {
     saveOnboardingSession(validSession)
 
     const stored = JSON.parse(
-      window.sessionStorage.getItem('scoops.identity.onboarding-session') ?? '{}',
+      window.sessionStorage.getItem('balcato.identity.onboarding-session') ?? '{}',
     )
     expect(stored.onboarding.expiresAt).toBe(
       validSession.onboarding.expiresAt.toISOString(),
@@ -53,12 +53,12 @@ describe('onboardingSessionStorage', () => {
 
     for (const value of invalidValues) {
       window.sessionStorage.setItem(
-        'scoops.identity.onboarding-session',
+        'balcato.identity.onboarding-session',
         JSON.stringify(value),
       )
       expect(loadOnboardingSession()).toBeUndefined()
       expect(
-        window.sessionStorage.getItem('scoops.identity.onboarding-session'),
+        window.sessionStorage.getItem('balcato.identity.onboarding-session'),
       ).toBeNull()
     }
   })

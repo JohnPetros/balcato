@@ -8,11 +8,11 @@ import {
   Query,
 } from '@nestjs/common'
 import { ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { MrpDatabase } from '@scoops/core/mrp/interfaces'
-import { AccompanimentRemovalScope } from '@scoops/core/mrp/domain/structures'
-import { RemoveProductAccompanimentUseCase } from '@scoops/core/mrp/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { MrpDatabase } from '@balcato/core/mrp/interfaces'
+import { AccompanimentRemovalScope } from '@balcato/core/mrp/domain/structures'
+import { RemoveProductAccompanimentUseCase } from '@balcato/core/mrp/use-cases'
 import type { z } from 'zod'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'

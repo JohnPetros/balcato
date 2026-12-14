@@ -1,12 +1,12 @@
 import { Body, HttpCode, HttpStatus, Inject, Post } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { emailSchema } from '@scoops/validation'
+import { emailSchema } from '@balcato/validation'
 import { z } from 'zod'
-import { RequestPasswordRecoveryUseCase } from '@scoops/core/identity/use-cases'
+import { RequestPasswordRecoveryUseCase } from '@balcato/core/identity/use-cases'
 import type {
   IdentityDatabase,
   ServerAuthProvider,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 type PasswordRecoveryIdentityProvider = Pick<
   ServerAuthProvider,
   'preparePasswordRecovery' | 'resetPassword'
@@ -41,7 +41,7 @@ export class RequestPasswordRecoveryController {
       datetimeProvider,
       provider,
     )
-    this.recoveryRedirectBaseUrl = `${envProvider.get('SCOOPS_WEB_APP_URL')}/reset-password`
+    this.recoveryRedirectBaseUrl = `${envProvider.get('BALCATO_WEB_APP_URL')}/reset-password`
   }
 
   @Post('password-recovery')

@@ -1,5 +1,5 @@
 import request from 'supertest'
-import { ProductStockAlertStateEnteredEvent } from '@scoops/core/mrp/domain/events'
+import { ProductStockAlertStateEnteredEvent } from '@balcato/core/mrp/domain/events'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
 import type { MrpModuleFixture } from '@/mrp/fixtures/mrp-module-fixture'

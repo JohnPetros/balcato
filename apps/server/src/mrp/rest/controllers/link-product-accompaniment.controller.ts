@@ -8,10 +8,10 @@ import {
   Post,
 } from '@nestjs/common'
 import { ApiBody, ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { MrpDatabase } from '@scoops/core/mrp/interfaces'
-import { LinkProductAccompanimentUseCase } from '@scoops/core/mrp/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { MrpDatabase } from '@balcato/core/mrp/interfaces'
+import { LinkProductAccompanimentUseCase } from '@balcato/core/mrp/use-cases'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { MRP_REPOSITORIES } from '@/mrp/constants'

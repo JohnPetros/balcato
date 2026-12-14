@@ -1,17 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useQueries } from '@tanstack/react-query'
-import { addRecipeIngredientSchema } from '@scoops/validation'
+import { addRecipeIngredientSchema } from '@balcato/validation'
 import { useEffect, useMemo, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 
-import { ProductStockControl } from '@scoops/core/mrp/domain/structures'
+import { ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import type {
   ProductBrandStock,
   ProductCatalogRow,
   ProductStockDetails,
   RecipeIngredientDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { useAddRecipeIngredientAction } from '@/ui/mrp/hooks/use-add-recipe-ingredient-action'
 import { useUpdateRecipeIngredientAction } from '@/ui/mrp/hooks/use-update-recipe-ingredient-action'
 import { useProductStockQuery } from '@/ui/mrp/hooks/use-product-stock-query'

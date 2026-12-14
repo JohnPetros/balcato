@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger'
-import type { OrderRegistrationResult } from '@scoops/core/pdv/domain/structures'
+import type { OrderRegistrationResult } from '@balcato/core/pdv/domain/structures'
 
 import { OrderResponseDto } from '@/pdv/rest/dtos/order-response.dto'
 

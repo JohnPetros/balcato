@@ -1,10 +1,10 @@
 ---
-description: Draw or change the Doop frames a Scoops module PRD needs, have the Design Reviewer review them, fix what it finds and report the review.
+description: Draw or change the Doop frames a Balcato module PRD needs, have the Design Reviewer review them, fix what it finds and report the review.
 ---
 
 # Prompt: Design
 
-Draw or change the frames of the Doop canvas `Scoops` that a module PRD needs, and finish
+Draw or change the frames of the Doop canvas `Balcato` that a module PRD needs, and finish
 only when they are independently reviewed. The main task runs this workflow
 and owns the frames and the decisions; the Design Reviewer only advises. To review frames
 without changing them, use `review-design` (`/review-design`).
@@ -46,7 +46,7 @@ Invoke these skills; do not paraphrase them from memory:
   `reference/craft-floor.md` immediately before drawing. Use its `critique` only through
   the Design Reviewer below; do not run it yourself, so the review stays independent.
 
-Confirm with `get_canvas` that the connected canvas is `Scoops`, and read the existing
+Confirm with `get_canvas` that the connected canvas is `Balcato`, and read the existing
 frames of the module before drawing, so new frames reuse their patterns.
 
 ## Interview

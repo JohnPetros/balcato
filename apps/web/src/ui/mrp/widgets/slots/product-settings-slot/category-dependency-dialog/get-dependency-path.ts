@@ -1,7 +1,7 @@
 import type {
   ProductCategory,
   ProductCategoryDependency,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { productPortionsRoute, ROUTES } from '@/constants/routes'
 

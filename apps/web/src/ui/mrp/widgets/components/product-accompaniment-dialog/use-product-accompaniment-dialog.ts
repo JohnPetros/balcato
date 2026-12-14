@@ -1,7 +1,7 @@
 import type {
   GlobalAccompanimentDetails,
   ProductAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { getScopeState } from './product-accompaniment-dialog-state'
 import type { ProductAccompanimentDialogMode } from './product-accompaniment-dialog-scope'

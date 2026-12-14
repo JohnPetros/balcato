@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { useReactivateSalesChannelAction } from '@/ui/pdv/hooks/use-reactivate-sales-channel-action'
 import { useSalesChannelsQuery } from '@/ui/pdv/hooks/use-sales-channels-query'

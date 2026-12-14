@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SalesCatalogListItem } from '@scoops/core/pdv/domain/structures'
+import type { SalesCatalogListItem } from '@balcato/core/pdv/domain/structures'
 
 import type { UnavailableSalesCatalogAvailability } from '@/ui/pdv/widgets/components/sales-catalog-availability-pill'
 

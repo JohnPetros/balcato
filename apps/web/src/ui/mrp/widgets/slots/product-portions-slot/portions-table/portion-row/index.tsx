@@ -1,4 +1,4 @@
-import type { AccompanimentPortionDetails } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionDetails } from '@balcato/core/mrp/domain/structures'
 
 import { TableCell, TableRow } from '@/ui/shadcn/table'
 

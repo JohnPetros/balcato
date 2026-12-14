@@ -1,4 +1,4 @@
-import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 
 import { COMPACT_PREVIEW_VIEWS } from './views'
 
@@ -14,8 +14,10 @@ export const CompactPreview = ({ kind, activeIndex }: CompactPreviewProps) => {
     <div className='w-full overflow-hidden rounded-2xl border border-border bg-card text-foreground shadow-sm'>
       <div className='flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3'>
         <span className='flex items-center gap-1 text-base font-extrabold italic text-primary'>
-          <Icon name='ice-cream-cone' className='size-5' />
-          Scoops
+          <span className='grid size-5 shrink-0 place-items-center rounded-[5px] bg-primary text-primary-foreground'>
+            <BrandMark />
+          </span>
+          Balcato
         </span>
         <span className='text-xs font-medium text-muted-foreground'>
           Dados ilustrativos

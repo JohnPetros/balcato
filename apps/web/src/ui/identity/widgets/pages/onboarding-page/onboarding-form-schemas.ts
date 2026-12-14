@@ -1,14 +1,14 @@
 export {
   onboardingEmailCorrectionFormSchema,
   onboardingRegistrationFormSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
 import type { z } from 'zod'
 
 import type {
   onboardingEmailCorrectionFormSchema,
   onboardingRegistrationFormSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
 export type OnboardingRegistrationFormValues = z.infer<
   typeof onboardingRegistrationFormSchema

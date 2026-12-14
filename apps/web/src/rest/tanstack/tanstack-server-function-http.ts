@@ -1,5 +1,5 @@
-import type { Http } from '@scoops/core/shared/interfaces'
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import type { Http } from '@balcato/core/shared/interfaces'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 import { getRequestHeader, setResponseHeader } from '@tanstack/react-start/server'
 
 type ParsedSessionCookie = {
@@ -7,7 +7,7 @@ type ParsedSessionCookie = {
   attributes: Map<string, string | true>
 }
 
-const SESSION_COOKIE_NAME = 'scoops.session_token'
+const SESSION_COOKIE_NAME = 'balcato.session_token'
 
 const ALLOWED_SESSION_COOKIE_ATTRIBUTES = new Set([
   'domain',

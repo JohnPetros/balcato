@@ -1,8 +1,8 @@
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductPricingDetails } from '@scoops/core/mrp/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
 import { useSaveProductResaleConfigurationAction } from '@/ui/mrp/hooks/use-save-product-resale-configuration-action'
 

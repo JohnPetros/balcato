@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import type { GlobalSearchHit } from '@scoops/core/identity/domain/structures'
-import type { GlobalSearchPageKey } from '@scoops/core/identity/domain/structures'
+import type { GlobalSearchHit } from '@balcato/core/identity/domain/structures'
+import type { GlobalSearchPageKey } from '@balcato/core/identity/domain/structures'
 
 export class GlobalSearchHitResponseDto {
   @ApiProperty({

@@ -1,8 +1,8 @@
 import type {
   AccompanimentTypeCreate,
   ProductCreate,
-} from '@scoops/core/mrp/domain/structures'
-import { ProductCategory, ProductStockControl } from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import type {
   AccompanimentTypesRepository,
   BrandsRepository,
@@ -17,8 +17,8 @@ import type {
   ResaleConfigurationsRepository,
   StockBalancesRepository,
   StockTransactionsRepository,
-} from '@scoops/core/mrp/interfaces'
-import { AppError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/mrp/interfaces'
+import { AppError } from '@balcato/core/shared/domain/errors'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { MRP_REPOSITORIES } from '@/mrp/constants'

@@ -46,8 +46,8 @@ const workspaceRules = {
       comment: 'Validation may consume Core only through domain structure contracts.',
       from: { path: '^src/' },
       to: {
-        path: '^@scoops/core/',
-        pathNot: '^@scoops/core/[^/]+/domain/structures$',
+        path: '^@balcato/core/',
+        pathNot: '^@balcato/core/[^/]+/domain/structures$',
       },
     },
     {
@@ -56,7 +56,7 @@ const workspaceRules = {
       comment: 'Validation may depend on Zod but not on other external packages.',
       from: { path: '^src/' },
       to: {
-        pathNot: ['^src/', '^@scoops/core/', '^zod$', 'node_modules/zod/'],
+        pathNot: ['^src/', '^@balcato/core/', '^zod$', 'node_modules/zod/'],
       },
     },
   ],
@@ -71,7 +71,7 @@ const workspaceRules = {
           '^src/shared/database/drizzle/schema\\.ts$',
           '^src/shared/database/seed\\.ts$',
           '^src/shared/provision/notification-audience/notification-audience\\.module\\.ts$',
-          '^src/shared/provision/global-search/(?:global-search-provision\\.module|identity-global-search-provider|mrp-global-search-provider|pdv-global-search-provider)\\.ts$',
+          '^src/shared/provision/global-search/(?:global-search-provision\\.module|billing-global-search-provider|identity-global-search-provider|mrp-global-search-provider|pdv-global-search-provider)\\.ts$',
         ],
       },
       to: { path: '^src/(?:billing|communication|identity|mrp|pdv)/' },
@@ -97,7 +97,7 @@ const workspaceRules = {
       name: 'server-shared-global-search-module-boundary',
       severity: 'error',
       comment:
-        'The shared global-search provider module may import only its three owning database modules and Identity provider tokens.',
+        'The shared global-search provider module may import only its four owning database modules, Identity provider tokens and Billing constants.',
       from: {
         path: '^src/shared/provision/global-search/global-search-provision\\.module\\.ts$',
       },
@@ -106,9 +106,23 @@ const workspaceRules = {
         pathNot: [
           '^src/identity/constants(?:/|\\.ts$)',
           '^src/identity/database/identity-database\\.module\\.ts$',
+          '^src/billing/database/billing-database\\.module\\.ts$',
+          '^src/billing/constants(?:/|\\.ts$)',
           '^src/mrp/database/mrp-database\\.module\\.ts$',
           '^src/pdv/database/pdv-database\\.module\\.ts$',
         ],
+      },
+    },
+    {
+      name: 'server-shared-global-search-billing-boundary',
+      severity: 'error',
+      comment: 'The shared Billing access adapter may import only Billing tokens.',
+      from: {
+        path: '^src/shared/provision/global-search/billing-global-search-provider\\.ts$',
+      },
+      to: {
+        path: '^src/(?:billing|communication|identity|mrp|pdv)/',
+        pathNot: '^src/billing/constants(?:/|\\.ts$)',
       },
     },
     {
@@ -127,8 +141,7 @@ const workspaceRules = {
     {
       name: 'server-shared-global-search-mrp-boundary',
       severity: 'error',
-      comment:
-        'The shared MRP search adapter may import only MRP repository tokens.',
+      comment: 'The shared MRP search adapter may import only MRP repository tokens.',
       from: {
         path: '^src/shared/provision/global-search/mrp-global-search-provider\\.ts$',
       },
@@ -140,8 +153,7 @@ const workspaceRules = {
     {
       name: 'server-shared-global-search-pdv-boundary',
       severity: 'error',
-      comment:
-        'The shared PDV search adapter may import only PDV repository tokens.',
+      comment: 'The shared PDV search adapter may import only PDV repository tokens.',
       from: {
         path: '^src/shared/provision/global-search/pdv-global-search-provider\\.ts$',
       },
@@ -193,6 +205,9 @@ const workspaceRules = {
         path: `^src/(?:${['billing', 'communication', 'identity', 'mrp', 'pdv']
           .filter((module) => module !== owner)
           .join('|')})/`,
+        ...(owner === 'billing'
+          ? { pathNot: '^src/identity/decorators(?:/|\\.ts$)' }
+          : {}),
       },
     })),
   ],
@@ -210,7 +225,7 @@ const workspaceRules = {
           'node_modules/inngest/',
           'node_modules/postgres/',
           '^(?:@nestjs/|drizzle-orm(?:/|$)|inngest(?:/|$)|postgres$)',
-          '^@scoops/core/[^/]+/use-cases$',
+          '^@balcato/core/[^/]+/use-cases$',
           '(?:^|/)packages/core/src/[^/]+/use-cases/',
         ],
       },

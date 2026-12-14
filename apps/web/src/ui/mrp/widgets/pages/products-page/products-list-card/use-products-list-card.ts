@@ -2,7 +2,7 @@ import {
   ProductSortDirection,
   ProductSortField,
   type ProductSortField as ProductSortFieldType,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import type { ProductsSearch } from '@/ui/mrp/hooks/use-products-query'
 

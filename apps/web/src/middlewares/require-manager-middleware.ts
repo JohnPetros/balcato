@@ -1,6 +1,6 @@
 import { isRedirect, redirect } from '@tanstack/react-router'
 
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { ROUTES } from '@/constants/routes'
 import { resolveAuthSession } from '@/server/auth/resolve-auth-session'

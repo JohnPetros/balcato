@@ -1,4 +1,4 @@
-import type { EstablishmentAuditRecord } from '@scoops/core/identity/domain/entities'
+import type { EstablishmentAuditRecord } from '@balcato/core/identity/domain/entities'
 
 import type { DrizzleEstablishmentAuditRecord } from '@/identity/database/drizzle/types/entities'
 

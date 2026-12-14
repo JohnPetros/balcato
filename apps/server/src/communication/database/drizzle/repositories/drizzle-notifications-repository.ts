@@ -2,8 +2,8 @@ import type {
   NotificationCreate,
   NotificationListParams,
   NotificationPage,
-} from '@scoops/core/communication/domain/structures'
-import type { NotificationsRepository } from '@scoops/core/communication/interfaces'
+} from '@balcato/core/communication/domain/structures'
+import type { NotificationsRepository } from '@balcato/core/communication/interfaces'
 import { and, count, desc, eq, gte, inArray, isNull, lt, lte, or, sql } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

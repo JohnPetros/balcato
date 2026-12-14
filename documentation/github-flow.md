@@ -1,15 +1,15 @@
 ---
-description: How Scoops changes move through GitHub, from branch and pull request to staging, release PR and production.
+description: How Balcato changes move through GitHub, from branch and pull request to staging, release PR and production.
 ---
 
 # GitHub Flow
 
-This document defines how Scoops changes move through GitHub: branching,
+This document defines how Balcato changes move through GitHub: branching,
 commits, pull requests, review, CI, staging and production releases. The
 environments and deploy mechanics behind it are in
 [`infrastructure.md`](infrastructure.md).
 
-Scoops uses a **trunk-based flow with a release branch** and two permanent
+Balcato uses a **trunk-based flow with a release branch** and two permanent
 branches:
 
 - `main` is the integration branch. Every change reaches it through a pull
@@ -37,7 +37,7 @@ Rules:
 - start every working branch from the latest `origin/main`;
 - open every regular pull request against `main`, never against a personal or
   intermediate branch;
-- do not create production tags or GitHub Releases by hand: `create-release.yml`
+- do not create production tags or GitHub Releases by hand: `release.yml`
   creates them after a release PR merges.
 
 ---
@@ -150,6 +150,11 @@ the final CI gate and calls `implement-spec` for corrections. Merge into `main` 
 resolved, the required CI passes, the branch has no conflicts with `main`, and
 any skipped validation or known risk is written in the PR.
 
+A push to `main` deploys staging, so a PR that adds a required server secret
+must not merge until that secret exists in Coolify for staging. Production needs
+it before the release PR that carries the change merges. The secret list is in
+[`infrastructure.md`](infrastructure.md).
+
 ---
 
 ## Continuous integration
@@ -177,7 +182,8 @@ A push to `main` that touches the Server or its packages runs
 `web-app-cd.yml`, both against the `staging` GitHub environment. Each run builds
 the image, pushes `stg-<sha>` to GHCR, validates and syncs the runtime settings
 to Coolify, and deploys. The Server run applies the Drizzle migrations first.
-The staging database is never reseeded by CD.
+After each Server release, the run resets the staging database to the seed
+data, so anything created in staging lasts only until the next Server deploy.
 
 Validate the change in staging (`web-staging.scoops.com.br`) before it goes into
 a release.
@@ -205,7 +211,7 @@ shows the draft for approval before creating the branch and the PR.
 
 ### Merge and production deployment
 
-Merging the release PR runs `create-release.yml`, which:
+Merging the release PR runs `release.yml`, which:
 
 1. checks the title and the branch, and that the merged `production` tree equals
    the release branch tree;
@@ -215,16 +221,16 @@ Merging the release PR runs `create-release.yml`, which:
    App, both against the `production` GitHub environment with `prod-<sha>`
    images.
 
-The deploys are called from `create-release.yml` rather than triggered by the
+The deploys are called from `release.yml` rather than triggered by the
 published release, because events created with the workflow's `GITHUB_TOKEN`
-never start other workflows. Release runs share the `scoops-production-release`
+never start other workflows. Release runs share the `balcato-production-release`
 concurrency group, and each app's production deploy has its own group, so two
 releases never deploy at the same time.
 
 ### Correcting an open release PR
 
 The version lives in both the PR title and the branch name, and
-`create-release.yml` requires them to match. Only the first two problems below
+`release.yml` requires them to match. Only the first two problems below
 can be fixed on the open release PR.
 
 | Problem                                       | Action                                                                                                                                                                   |

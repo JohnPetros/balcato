@@ -1,11 +1,11 @@
 ---
 name: open-pr
-description: Publish or update a Scoops delivery pull request with GitHub Issue and SDD traceability, current validation evidence, and Doop frame coverage.
+description: Publish or update a Balcato delivery pull request with GitHub Issue and SDD traceability, current validation evidence, and Doop frame coverage.
 ---
 
 # Open or Update a Pull Request
 
-Publish one coherent Scoops delivery through GitHub. Use authenticated `gh`, preserve the user's worktree
+Publish one coherent Balcato delivery through GitHub. Use authenticated `gh`, preserve the user's worktree
 and update an existing delivery PR instead of creating a duplicate. The PR title is always a plain
 noun phrase with no Conventional Commit prefix (see `## PR title`).
 
@@ -252,6 +252,11 @@ starts with a lowercase type word followed by an optional scope and a colon (the
 When a command or tool proposes a title with a prefix, override it with this rule.
 
 ## Publish and return
+
+**Always wait for CI.** After every push, wait until all checks on the head SHA reach a final
+result before returning. Never end the turn with checks pending or ask the user to check later.
+If the app is monitoring the Pull Request, rely on its events. Otherwise run
+`gh pr checks <number> --watch` as a background command and continue from its result.
 
 Push the prepared branch and create or update the PR with a title that follows `## PR title`.
 Then obtain the actual delivery metadata:

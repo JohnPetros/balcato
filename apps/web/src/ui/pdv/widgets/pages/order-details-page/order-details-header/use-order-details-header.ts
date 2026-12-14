@@ -1,4 +1,4 @@
-import { OrderStatus } from '@scoops/core/pdv/domain/structures'
+import { OrderStatus } from '@balcato/core/pdv/domain/structures'
 
 import { useFormatDate } from '@/ui/shared/hooks/use-format-date'
 

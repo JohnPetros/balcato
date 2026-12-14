@@ -1,4 +1,4 @@
-import type { ProductSizePricing } from '@scoops/core/mrp/domain/structures'
+import type { ProductSizePricing } from '@balcato/core/mrp/domain/structures'
 
 import { ProductSizeDialog } from '../product-size-dialog'
 import { RemoveProductSizeDialog } from '../remove-product-size-dialog'

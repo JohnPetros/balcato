@@ -1,7 +1,7 @@
 import type {
   ProductAccompanimentDetails,
   ProductAccompanimentsDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Card, CardContent, CardHeader } from '@/ui/shadcn/card'

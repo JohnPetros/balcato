@@ -1,3 +1,5 @@
+import { BillingLegalDocumentVersions } from '@balcato/core/billing/domain/structures'
+
 import { ROUTES } from '../../../src/constants/routes'
 import { expect, test } from '../../playwright'
 
@@ -18,19 +20,19 @@ test.describe('LegalDocumentPage', () => {
     test(`opens ${document.title} directly without authentication`, async ({ page }) => {
       await page.goto(document.route)
       await expect(page).toHaveURL(document.route)
-      await expect(page).toHaveTitle(`${document.title} — Scoops`)
+      await expect(page).toHaveTitle(`${document.title} — Balcato`)
       await expect(
         page.getByRole('heading', { level: 1, name: document.title, exact: true }),
       ).toBeVisible()
       await expect(page.getByText('Minuta para revisão', { exact: true })).toBeVisible()
       await expect(page.getByRole('article')).toContainText('CNPJ 66.779.955/0001-05')
       const contactLinks = page.getByRole('link', {
-        name: 'scoops.app.team@gmail.com',
+        name: 'balcato.team@gmail.com',
         exact: true,
       })
       await expect(contactLinks).toHaveCount(2)
       for (const link of await contactLinks.all()) {
-        await expect(link).toHaveAttribute('href', 'mailto:scoops.app.team@gmail.com')
+        await expect(link).toHaveAttribute('href', 'mailto:balcato.team@gmail.com')
       }
       await expect(
         page
@@ -94,7 +96,7 @@ test.describe('LegalDocumentPage', () => {
     await footer.getByRole('link', { name: 'Termos de uso', exact: true }).click()
     await expect(page).toHaveURL(ROUTES.termsOfUse)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText('Termos de Uso')
-    await expect(page.getByRole('article')).toContainText(/R\$\s*79,90/)
+    await expect(page.getByRole('article')).toContainText(/R\$\s*99,90/)
     await page
       .getByRole('link', { name: 'Leia também a Política de Privacidade' })
       .click()
@@ -104,10 +106,83 @@ test.describe('LegalDocumentPage', () => {
     )
     await page.getByRole('link', { name: 'Leia também os Termos de Uso' }).click()
     await expect(page).toHaveURL(ROUTES.termsOfUse)
-    await page.getByRole('link', { name: 'Scoops — início' }).click()
+    await page.getByRole('link', { name: 'Balcato — início' }).click()
     await expect(page).toHaveURL(ROUTES.root)
     await footer.getByRole('link', { name: 'Privacidade', exact: true }).click()
     await expect(page).toHaveURL(ROUTES.privacyPolicy)
+  })
+
+  test('quotes the current paid price, contracting flow and revision of the Terms of Use', async ({
+    page,
+  }) => {
+    await page.goto(ROUTES.termsOfUse)
+    await expect(
+      page.getByText(
+        `Versão ${BillingLegalDocumentVersions.termsOfUse} · Atualizado em 7 de dezembro de 2026`,
+        { exact: true },
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText('Versão 0.3 — minuta · Atualizado em 7 de dezembro de 2026', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    const planSection = page.getByRole('article').locator('section', {
+      has: page.getByRole('heading', { name: '3. Teste, plano e cobrança', exact: true }),
+    })
+    await expect(planSection.locator('p')).toHaveCount(4)
+    await expect(planSection).toContainText(
+      'O plano Balcato Completo custa R$ 99,90 por mês, com impostos inclusos e sem outras taxas',
+    )
+    await expect(planSection).toContainText(
+      'O pagamento é feito por cartão de crédito ou Pix Automático em página segura do Asaas; o Balcato não recebe números de cartão, códigos de segurança nem credenciais bancárias.',
+    )
+    await expect(planSection).toContainText(
+      'Contratar durante o teste cobra a primeira mensalidade no mesmo dia. A assinatura só é ativada quando o Asaas confirma o pagamento',
+    )
+    await expect(planSection).toContainText(
+      'Recursos de assinatura ainda em implementação, como reembolso pela interface, não devem ser considerados disponíveis apenas por constarem nesta minuta.',
+    )
+    await expect(planSection).not.toContainText(
+      'Quando a contratação paga estiver disponível',
+    )
+    await expect(page.getByRole('article')).toContainText(
+      'O modelo de assinatura previsto permite cancelar a próxima renovação',
+    )
+    await expect(page.getByRole('article')).not.toContainText('79,90')
+  })
+
+  test('describes the paid contracting data, the Asaas processing and the ViaCEP lookup in the Privacy Policy', async ({
+    page,
+  }) => {
+    await page.goto(ROUTES.privacyPolicy)
+    await expect(
+      page.getByText(
+        `Versão ${BillingLegalDocumentVersions.privacyPolicy} · Atualizado em 7 de dezembro de 2026`,
+        { exact: true },
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText('Versão 0.2 — minuta · Atualizado em 7 de dezembro de 2026', {
+        exact: true,
+      }),
+    ).toBeVisible()
+    const article = page.getByRole('article')
+    await expect(article).toContainText(
+      'Contratação paga: titular, CPF/CNPJ, telefone, endereço, e-mail financeiro, referências do Asaas (cliente, assinatura, cobrança e forma de pagamento, como bandeira e últimos quatro dígitos do cartão) e evidências de aceite, incluindo versão dos documentos, usuário, data, horário e IP.',
+    )
+    await expect(article).not.toContainText('Na futura contratação paga')
+    await expect(article).not.toContainText('documentos fiscais da assinatura')
+    await expect(article).toContainText(
+      'O Asaas processa a cobrança da assinatura do Balcato. Para isso, recebe do Balcato os dados de faturamento do titular',
+    )
+    await expect(article).toContainText(
+      'coleta diretamente, em sua página segura, os dados do cartão ou a autorização do Pix Automático, que o Balcato não recebe.',
+    )
+    await expect(article).toContainText(
+      'Ao preencher o CEP do endereço de faturamento, o navegador consulta o serviço ViaCEP (viacep.com.br), que recebe o CEP digitado e o endereço IP do usuário para sugerir o endereço. Nenhum outro dado de faturamento é enviado ao ViaCEP.',
+    )
+    await expect(article).not.toContainText('Asaas é o fornecedor previsto')
   })
 
   for (const profile of ['manager', 'operator'] as const) {

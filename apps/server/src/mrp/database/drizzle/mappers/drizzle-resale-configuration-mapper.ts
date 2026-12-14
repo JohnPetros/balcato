@@ -1,4 +1,4 @@
-import type { ResaleConfiguration } from '@scoops/core/mrp/domain/entities'
+import type { ResaleConfiguration } from '@balcato/core/mrp/domain/entities'
 
 import type { DrizzleResaleConfiguration } from '@/mrp/database/drizzle/types'
 

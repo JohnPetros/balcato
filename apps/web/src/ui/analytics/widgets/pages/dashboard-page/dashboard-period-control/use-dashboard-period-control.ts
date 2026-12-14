@@ -1,4 +1,4 @@
-import type { AnalyticsPeriod } from '@scoops/core/analytics/domain/structures'
+import type { AnalyticsPeriod } from '@balcato/core/analytics/domain/structures'
 
 export const useDashboardPeriodControl = (
   period: AnalyticsPeriod,

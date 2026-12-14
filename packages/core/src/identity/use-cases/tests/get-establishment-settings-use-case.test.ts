@@ -34,7 +34,7 @@ describe('Get Establishment Settings Use Case', () => {
     const actor = AccountFaker.fake({ profile: UserProfile.Manager })
     const establishment = {
       id: actor.establishmentId,
-      name: 'Scoops Centro',
+      name: 'Balcato Centro',
       status: 'active' as const,
       timeZone: EstablishmentTimezone.SaoPaulo,
       createdAt: new Date('2026-01-01T00:00:00.000Z'),

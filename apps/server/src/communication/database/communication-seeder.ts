@@ -1,5 +1,5 @@
-import type { NotificationCreate } from '@scoops/core/communication/domain/structures'
-import type { NotificationsRepository } from '@scoops/core/communication/interfaces'
+import type { NotificationCreate } from '@balcato/core/communication/domain/structures'
+import type { NotificationsRepository } from '@balcato/core/communication/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { COMMUNICATION_REPOSITORIES } from '@/communication/constants'

@@ -5,10 +5,10 @@ import type {
   AttemptHandle,
   ProductTelemetryFieldName,
   WorkflowHandle,
-} from '@scoops/core/shared/interfaces'
+} from '@balcato/core/shared/interfaces'
 
 import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
-import type { stockAdjustmentFormSchema } from '@scoops/validation'
+import type { stockAdjustmentFormSchema } from '@balcato/validation'
 import type { z } from 'zod'
 
 type FormValues = z.infer<typeof stockAdjustmentFormSchema>

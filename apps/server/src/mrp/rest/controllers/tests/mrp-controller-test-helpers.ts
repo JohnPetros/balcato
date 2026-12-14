@@ -1,20 +1,21 @@
 import { eq, sql } from 'drizzle-orm'
 import request from 'supertest'
-import { ProductSalesConfigurationChangedEvent } from '@scoops/core/mrp/domain/events'
+import { expect } from 'vitest'
+import { ProductSalesConfigurationChangedEvent } from '@balcato/core/mrp/domain/events'
 import type {
   AccompanimentType,
   GlobalAccompaniment,
   Product,
   ProductAccompaniment,
   ProductCreate,
-} from '@scoops/core/mrp/domain/entities'
+} from '@balcato/core/mrp/domain/entities'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
   type ProductSalesConfiguration,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
 import { MrpModuleFixture } from '@/mrp/fixtures/mrp-module-fixture'
@@ -55,15 +56,15 @@ export async function resetMrpFixture(
 }
 
 export function managerRequestAuthorization() {
-  return `scoops.session_token=${MrpModuleFixture.accounts.managerToken}`
+  return `balcato.session_token=${MrpModuleFixture.accounts.managerToken}`
 }
 
 export function operatorRequestAuthorization() {
-  return `scoops.session_token=${MrpModuleFixture.accounts.operatorToken}`
+  return `balcato.session_token=${MrpModuleFixture.accounts.operatorToken}`
 }
 
 export function foreignManagerRequestAuthorization() {
-  return `scoops.session_token=${MrpModuleFixture.accounts.foreignManagerToken}`
+  return `balcato.session_token=${MrpModuleFixture.accounts.foreignManagerToken}`
 }
 
 export async function findEvents(fixture: MrpModuleFixture, eventName: string) {
@@ -310,4 +311,15 @@ export async function registerPortionThroughRest(
   )
   if (!product) throw new Error('The registered Portion was not persisted.')
   return product
+}
+
+export function expectPaymentRequired(response: request.Response, path: string) {
+  expect(response.status).toBe(402)
+  expect(response.body).toEqual({
+    statusCode: 402,
+    title: 'Pagamento Necessário',
+    message: expect.any(String),
+    timestamp: expect.any(String),
+    path,
+  })
 }

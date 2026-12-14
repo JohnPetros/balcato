@@ -1,12 +1,12 @@
 import { Get, HttpStatus, Inject, Param, ParseUUIDPipe, Query } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import type {
   ProductsRepository,
   StockTransactionsRepository,
-} from '@scoops/core/mrp/interfaces'
-import { ListStockTransactionsUseCase } from '@scoops/core/mrp/use-cases'
+} from '@balcato/core/mrp/interfaces'
+import { ListStockTransactionsUseCase } from '@balcato/core/mrp/use-cases'
 import { z } from 'zod'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'

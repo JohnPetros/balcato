@@ -1,4 +1,4 @@
-import type { GlobalSearchHit } from '@scoops/core/identity/domain/structures'
+import type { GlobalSearchHit } from '@balcato/core/identity/domain/structures'
 
 import { SearchResultGroups, type GlobalSearchGroup } from '../search-result-groups'
 import { SearchResultState } from '../search-result-state'

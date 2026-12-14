@@ -204,6 +204,11 @@ navigation semantics intact. A toast must not disclose authentication,
 account-existence, tenant or provider details that the existing flow
 intentionally keeps neutral.
 
+A toast is not required when the same surface already shows the failure to the
+user, such as an inline alert driven by the mutation's error state. The catch
+block may then keep a short comment naming that feedback. Do not add a toast
+that only repeats it.
+
 This rule applies to catches in page hooks, feature hooks, contexts, layouts,
 storage helpers and client route middleware. Do not add a second Toaster, call
 Sonner directly from feature widgets, or leave a comment-only catch after the
@@ -808,6 +813,10 @@ return {
   intakeService: IntakeService(restClient),
 }
 ```
+
+A service for a public, credential-free third-party read endpoint receives a second
+`AxiosRestClient` created in the same hook without credentials (see
+`provision-layer-rules.md`); every Balcato service keeps the credentialed client above.
 
 Keep `RestContextValue` aligned with the services returned by the provider and use
 `ReturnType<typeof ServiceFactory>` instead of duplicating service interfaces.

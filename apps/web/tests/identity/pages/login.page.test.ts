@@ -28,7 +28,7 @@ test.describe('LoginPage', () => {
     await page.goto(ROUTES.login)
 
     await expect(page).toHaveURL(/\/login(?:\/?)?(?:\?.*)?$/)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
     await expect(page.getByRole('textbox', { name: 'E-mail' })).toHaveAttribute(
       'autocomplete',
       'email',
@@ -58,7 +58,7 @@ test.describe('LoginPage', () => {
     await page.waitForLoadState('networkidle')
     await page.getByRole('textbox', { name: 'E-mail' }).fill('')
     await page.getByRole('textbox', { name: 'Senha' }).fill('')
-    await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+    await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
 
     await expect(page.getByRole('alert')).toContainText(
       'Informe seu email para continuar.',
@@ -82,7 +82,7 @@ test.describe('LoginPage', () => {
         status: 200,
         headers: {
           'set-cookie':
-            'scoops.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
+            'balcato.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
         },
         body: JSON.stringify(AUTH_SESSION),
       })
@@ -92,7 +92,7 @@ test.describe('LoginPage', () => {
     await page.waitForLoadState('networkidle')
     await page.getByRole('textbox', { name: 'E-mail' }).fill(LOGIN_CREDENTIALS.email)
     await page.getByRole('textbox', { name: 'Senha' }).fill(LOGIN_CREDENTIALS.password)
-    await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+    await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
 
     await expect(page).toHaveURL('/')
     await expect(
@@ -116,7 +116,7 @@ test.describe('LoginPage', () => {
         status: 200,
         headers: {
           'set-cookie':
-            'scoops.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
+            'balcato.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
         },
         body: JSON.stringify(AUTH_SESSION),
       })
@@ -125,7 +125,7 @@ test.describe('LoginPage', () => {
     await page.goto(ROUTES.login)
     await page.getByRole('textbox', { name: 'E-mail' }).fill(LOGIN_CREDENTIALS.email)
     await page.getByRole('textbox', { name: 'Senha' }).fill(LOGIN_CREDENTIALS.password)
-    await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+    await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
 
     await expect(page).toHaveURL(ROUTES.app)
     await expect(
@@ -145,7 +145,7 @@ test.describe('LoginPage', () => {
           status: 200,
           headers: {
             'set-cookie':
-              'scoops.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
+              'balcato.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
           },
           body: JSON.stringify(AUTH_SESSION),
         })
@@ -155,7 +155,7 @@ test.describe('LoginPage', () => {
       await page.waitForLoadState('networkidle')
       await page.getByRole('textbox', { name: 'E-mail' }).fill(LOGIN_CREDENTIALS.email)
       await page.getByRole('textbox', { name: 'Senha' }).fill(LOGIN_CREDENTIALS.password)
-      await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+      await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
 
       await expect(page).toHaveURL(ROUTES.app)
       await expect(
@@ -182,7 +182,7 @@ test.describe('LoginPage', () => {
     await page.waitForLoadState('networkidle')
     await page.getByRole('textbox', { name: 'E-mail' }).fill(LOGIN_CREDENTIALS.email)
     await page.getByRole('textbox', { name: 'Senha' }).fill(LOGIN_CREDENTIALS.password)
-    await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+    await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
 
     await expect(page.getByRole('alert')).toContainText(
       'Não foi possível entrar. Confira seus dados e tente novamente.',

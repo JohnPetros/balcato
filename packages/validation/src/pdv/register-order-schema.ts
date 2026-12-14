@@ -1,4 +1,4 @@
-import { SaleItemKind } from '@scoops/core/pdv/domain/structures'
+import { SaleItemKind } from '@balcato/core/pdv/domain/structures'
 import { z } from 'zod'
 
 import { orderPaymentMethodSchema } from './order-payment-method-schema.ts'

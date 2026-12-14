@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-import type { AuthProvider } from '@scoops/core/identity/interfaces'
+import type { AuthProvider } from '@balcato/core/identity/interfaces'
 import type {
   AuthCredentials,
   AuthSession,
   AuthStateChange,
-} from '@scoops/core/identity/domain/structures'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { InvalidCredentialsError } from '@scoops/core/identity/domain/errors'
-import type { IdentityService } from '@scoops/core/identity/interfaces'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+} from '@balcato/core/identity/domain/structures'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { InvalidCredentialsError } from '@balcato/core/identity/domain/errors'
+import type { IdentityService } from '@balcato/core/identity/interfaces'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 
 import { showWarningToast } from '@/ui/shared/notifications'
 

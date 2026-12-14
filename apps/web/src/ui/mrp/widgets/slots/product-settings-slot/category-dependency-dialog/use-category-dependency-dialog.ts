@@ -1,5 +1,5 @@
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
-import type { ProductCategoryDependency } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
+import type { ProductCategoryDependency } from '@balcato/core/mrp/domain/structures'
 
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'
 

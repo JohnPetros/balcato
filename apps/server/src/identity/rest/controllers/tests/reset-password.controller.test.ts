@@ -1,11 +1,11 @@
-import { UserFaker } from '@scoops/core/identity/domain/entities/fakers'
-import { EstablishmentFaker } from '@scoops/core/identity/domain/entities/fakers'
-import { PasswordRecoveryPreparedEvent } from '@scoops/core/identity/domain/events'
+import { UserFaker } from '@balcato/core/identity/domain/entities/fakers'
+import { EstablishmentFaker } from '@balcato/core/identity/domain/entities/fakers'
+import { PasswordRecoveryPreparedEvent } from '@balcato/core/identity/domain/events'
 import {
   EstablishmentStatus,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -61,7 +61,7 @@ describe('Reset Password Controller [POST /registration-attempts/password-reset]
 
     expect(response.status).toBe(204)
     expect(response.headers['set-cookie']?.[0]).toEqual(
-      expect.stringContaining('scoops.session_token=;'),
+      expect.stringContaining('balcato.session_token=;'),
     )
     expect(response.headers['set-cookie']?.[0]).toEqual(
       expect.stringContaining('Max-Age=0'),
@@ -132,7 +132,7 @@ describe('Reset Password Controller [POST /registration-attempts/password-reset]
 
       expect(response.status).toBe(204)
       expect(response.headers['set-cookie']?.[0]).toMatch(
-        /^scoops\.session_token=; Path=\/; (?:Max-Age=0|Expires=Thu, 01 Jan 1970 00:00:00 GMT); HttpOnly; SameSite=Lax$/,
+        /^balcato\.session_token=; Path=\/; (?:Max-Age=0|Expires=Thu, 01 Jan 1970 00:00:00 GMT); HttpOnly; SameSite=Lax$/,
       )
 
       const replay = await request(app)

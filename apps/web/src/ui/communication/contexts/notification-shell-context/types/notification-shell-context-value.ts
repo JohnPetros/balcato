@@ -1,4 +1,4 @@
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 
 export type NotificationShellContextValue = {
   clearSelectedNotification: () => void

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 
 import { useMarkNotificationsReadAction } from '@/ui/communication/hooks/use-mark-notifications-read-action'
 

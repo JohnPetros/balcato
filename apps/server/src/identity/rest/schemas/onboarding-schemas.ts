@@ -3,4 +3,4 @@ export {
   correctOnboardingEmailSchema,
   onboardingTokenSchema,
   registerIceCreamShopOnboardingSchema,
-} from '@scoops/validation'
+} from '@balcato/validation'

@@ -1,11 +1,11 @@
 import { Get, HttpStatus, Inject, Req, Res } from '@nestjs/common'
 import { ApiHeader, ApiProduces, ApiResponse } from '@nestjs/swagger'
-import type { NotificationAudienceProvider } from '@scoops/core/communication/interfaces'
-import type { NotificationRealtimeSubscriber } from '@scoops/core/communication/interfaces'
+import type { NotificationAudienceProvider } from '@balcato/core/communication/interfaces'
+import type { NotificationRealtimeSubscriber } from '@balcato/core/communication/interfaces'
 import {
   StreamNotificationsUseCase,
   type StreamNotificationsRequest,
-} from '@scoops/core/communication/use-cases'
+} from '@balcato/core/communication/use-cases'
 import type { Response } from 'express'
 import type { Request } from 'express'
 

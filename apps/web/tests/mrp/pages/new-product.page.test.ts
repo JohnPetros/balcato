@@ -925,7 +925,7 @@ test.describe('New product access', () => {
     await page.goto('/products/new')
     await page.waitForURL(/\/login\?returnTo=/)
     expect(new URL(page.url()).searchParams.get('returnTo')).toBe('/products/new')
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 
   test('denies Operators direct product registration access', async ({
@@ -942,7 +942,7 @@ test.describe('New product access', () => {
   })
 })
 
-if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
   test.describe('analytics', () => {
     test.use({
       userAgent:

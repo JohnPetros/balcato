@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { expect, test } from '../../playwright'
 
@@ -129,9 +129,7 @@ test.describe('ProductStockPage', () => {
     await page.goto(`/products/${PRODUCT_ID}/stock`)
     await expect(page).toHaveURL(`/products/${PRODUCT_ID}/stock`)
     await expect(page.getByRole('heading', { name: PRODUCT.name })).toBeVisible()
-    await expect(
-      page.getByRole('row', { name: /Frooty Principal/ }),
-    ).toBeVisible()
+    await expect(page.getByRole('row', { name: /Frooty Principal/ })).toBeVisible()
     await expect(page.getByRole('cell', { name: 'Maria Silva' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Entrada' })).toHaveCount(0)
     await expect(page.getByRole('button', { name: 'Baixa' })).toHaveCount(0)

@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { ProductUnit } from '@scoops/core/mrp/domain/structures'
-import type { ProductUnitChangePreview } from '@scoops/core/mrp/domain/structures'
+import { ProductUnit } from '@balcato/core/mrp/domain/structures'
+import type { ProductUnitChangePreview } from '@balcato/core/mrp/domain/structures'
 
 class ProductUnitChangeAffectedResponseDto {
   @ApiProperty() balances!: number

@@ -1,4 +1,4 @@
-import type { ProductStockDetails } from '@scoops/core/mrp/domain/structures'
+import type { ProductStockDetails } from '@balcato/core/mrp/domain/structures'
 
 import { ProductBrandDialog } from '../product-brand-dialog'
 import { RemoveProductBrandDialog } from '../remove-product-brand-dialog'

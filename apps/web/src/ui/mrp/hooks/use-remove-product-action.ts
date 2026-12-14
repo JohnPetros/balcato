@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { AppError } from '@scoops/core/shared/domain/errors'
-import { HTTP_STATUS_CODE } from '@scoops/core/shared/constants'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'

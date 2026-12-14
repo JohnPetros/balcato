@@ -3,7 +3,7 @@ import {
   type ExecutionContext,
   type NestInterceptor,
 } from '@nestjs/common'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 import request from 'supertest'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -41,10 +41,10 @@ describe('Check Health Controller [GET /health]', () => {
   beforeEach(async () => {
     // This suite disables file isolation, so Sentry may be cached by earlier tests.
     vi.resetModules()
-    originalMode = process.env.SCOOPS_SERVER_APP_MODE
-    originalEmailProvider = process.env.SCOOPS_EMAIL_PROVIDER
-    process.env.SCOOPS_SERVER_APP_MODE = 'test'
-    process.env.SCOOPS_EMAIL_PROVIDER = 'smtp'
+    originalMode = process.env.BALCATO_SERVER_APP_MODE
+    originalEmailProvider = process.env.BALCATO_EMAIL_PROVIDER
+    process.env.BALCATO_SERVER_APP_MODE = 'test'
+    process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
     fixture = await createHealthFixture()
     const { TELEMETRY } = await import(
       '@/shared/provision/telemetry/sentry-telemetry-provider'
@@ -57,10 +57,10 @@ describe('Check Health Controller [GET /health]', () => {
   afterEach(async () => {
     await fixture?.close()
     vi.restoreAllMocks()
-    if (originalMode === undefined) delete process.env.SCOOPS_SERVER_APP_MODE
-    else process.env.SCOOPS_SERVER_APP_MODE = originalMode
-    if (originalEmailProvider === undefined) delete process.env.SCOOPS_EMAIL_PROVIDER
-    else process.env.SCOOPS_EMAIL_PROVIDER = originalEmailProvider
+    if (originalMode === undefined) delete process.env.BALCATO_SERVER_APP_MODE
+    else process.env.BALCATO_SERVER_APP_MODE = originalMode
+    if (originalEmailProvider === undefined) delete process.env.BALCATO_EMAIL_PROVIDER
+    else process.env.BALCATO_EMAIL_PROVIDER = originalEmailProvider
     fixture = undefined
   })
 

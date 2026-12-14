@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { SalesChannelUpdate } from '@scoops/core/pdv/domain/structures'
+import type { SalesChannelUpdate } from '@balcato/core/pdv/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

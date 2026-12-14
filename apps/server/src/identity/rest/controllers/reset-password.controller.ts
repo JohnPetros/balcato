@@ -1,11 +1,11 @@
 import { Body, HttpCode, HttpStatus, Inject, Post, Res } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { resetPasswordSchema } from '@scoops/validation'
-import { ResetPasswordUseCase } from '@scoops/core/identity/use-cases'
+import { resetPasswordSchema } from '@balcato/validation'
+import { ResetPasswordUseCase } from '@balcato/core/identity/use-cases'
 import type {
   IdentityDatabase,
   ServerAuthProvider,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 type PasswordRecoveryIdentityProvider = Pick<
   ServerAuthProvider,
   'preparePasswordRecovery' | 'resetPassword'

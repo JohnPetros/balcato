@@ -1,5 +1,5 @@
-import type { StockAttentionSourceFact } from '@scoops/core/mrp/domain/structures'
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { StockAttentionSourceFact } from '@balcato/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 export class DrizzleStockAttentionSourceFactMapper {
   static toDomain(input: {

@@ -1,19 +1,11 @@
 import { createFileRoute } from '@tanstack/react-router'
+import { subscriptionSearchSchema } from '@balcato/validation'
 
-import { PlaceholderPage } from '@/ui/shared/widgets/pages/placeholder-page'
 import { requireManagerMiddleware } from '@/middlewares/require-manager-middleware'
+import { SubscriptionPage } from '@/ui/billing/widgets/pages/subscription-page'
 
 export const Route = createFileRoute('/_authenticated/subscription/')({
   beforeLoad: requireManagerMiddleware,
-  component: SubscriptionPlaceholderRoute,
+  validateSearch: subscriptionSearchSchema,
+  component: SubscriptionPage,
 })
-
-function SubscriptionPlaceholderRoute() {
-  return (
-    <PlaceholderPage
-      icon='credit-card'
-      title='Assinatura'
-      description='Os dados da assinatura estarão disponíveis aqui em breve.'
-    />
-  )
-}

@@ -5,7 +5,7 @@ test.describe('Playwright CLI health check', () => {
     page,
   }) => {
     const apiOrigin = new URL(
-      process.env.VITE_SCOOPS_SERVER_APP_URL ?? 'http://localhost:3336',
+      process.env.VITE_BALCATO_SERVER_APP_URL ?? 'http://localhost:4444',
     ).origin
     const consoleErrors: string[] = []
     const failedRequests: string[] = []
@@ -54,7 +54,7 @@ test.describe('Playwright CLI health check', () => {
     expect(response).not.toBeNull()
     expect(response?.status()).toBe(200)
     await expect(page).toHaveURL(/\/login(?:\/)?$/)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
 
     const emailInput = page.getByRole('textbox', { name: 'E-mail' })
     const passwordInput = page.getByRole('textbox', { name: 'Senha' })
@@ -64,7 +64,6 @@ test.describe('Playwright CLI health check', () => {
     await emailInput.focus()
     await page.keyboard.press('Tab')
     await expect(passwordInput).toBeFocused()
-
 
     expect(consoleErrors).toEqual([])
     expect(failedRequests).toEqual([])

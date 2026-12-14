@@ -157,7 +157,7 @@ test.describe('OnboardingPage', () => {
     await page.addInitScript(
       ({ continuationToken: token, onboarding: savedOnboarding }) => {
         window.sessionStorage.setItem(
-          'scoops.identity.onboarding-session',
+          'balcato.identity.onboarding-session',
           JSON.stringify({
             version: 1,
             continuationToken: token,

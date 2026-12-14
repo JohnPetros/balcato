@@ -1,16 +1,19 @@
+import { SubscriptionFaker } from '@balcato/core/billing/domain/entities/fakers'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { OrderCreate, SalesChannelCreate } from '@scoops/core/pdv/domain/entities'
-import type { ComboCreate } from '@scoops/core/pdv/domain/structures'
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
-import type { ProductCreate } from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { OrderCreate, SalesChannelCreate } from '@balcato/core/pdv/domain/entities'
+import type { ComboCreate } from '@balcato/core/pdv/domain/structures'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductCreate } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { PdvGlobalSearchProvider } from '@scoops/core/identity/interfaces'
+import type { PdvGlobalSearchProvider } from '@balcato/core/identity/interfaces'
+import { BILLING_REPOSITORIES } from '@/billing/constants'
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
 import { PDV_REPOSITORIES } from '@/pdv/constants'
 import { MRP_REPOSITORIES } from '@/mrp/constants'
@@ -29,6 +32,7 @@ const foreignManagerId = '82000000-0000-0000-0000-000000000002'
 const managerToken = 'global-search-manager-token'
 const operatorToken = 'global-search-operator-token'
 const foreignManagerToken = 'global-search-foreign-manager-token'
+const TRIAL_DURATION_MS = 14 * 24 * 60 * 60 * 1000
 
 function createOrderSeed(input: {
   establishmentId: string
@@ -136,7 +140,7 @@ describe('Search Global Controller [GET /global-search]', () => {
       ...input
     }: ReturnType<typeof ProductFaker.fake>): ProductCreate => input
     const productsRepository = fixture.get<
-      import('@scoops/core/mrp/interfaces').ProductsRepository
+      import('@balcato/core/mrp/interfaces').ProductsRepository
     >(MRP_REPOSITORIES.products)
     await fixture
       .get<MrpSeeder>(MrpSeeder)
@@ -191,12 +195,25 @@ describe('Search Global Controller [GET /global-search]', () => {
       orders: [order, foreignOrder],
     })
     const storedOrderPage = await fixture
-      .get<import('@scoops/core/pdv/interfaces').OrdersRepository>(
+      .get<import('@balcato/core/pdv/interfaces').OrdersRepository>(
         PDV_REPOSITORIES.orders,
       )
       .findMany({ establishmentId, search: 'Historic', page: 1, pageSize: 1 })
     orderId = storedOrderPage.items[0]?.id ?? ''
     expect(orderId).not.toBe('')
+
+    const subscriptions = fixture.get<SubscriptionsRepository>(
+      BILLING_REPOSITORIES.subscriptions,
+    )
+    for (const id of [establishmentId, foreignEstablishmentId]) {
+      await subscriptions.add(
+        SubscriptionFaker.fake({
+          establishmentId: id,
+          trialStartedAt: new Date(),
+          trialEndsAt: new Date(Date.now() + TRIAL_DURATION_MS),
+        }),
+      )
+    }
 
     auth.setUser(managerToken, { id: managerId, email: 'search.manager@example.com' })
     auth.setUser(operatorToken, { id: operatorId, email: 'search.operator@example.com' })
@@ -213,7 +230,7 @@ describe('Search Global Controller [GET /global-search]', () => {
   it('returns authorized, tenant-scoped groups for a Manager', async () => {
     const response = await request(fixture.app.getHttpServer())
       .get('/global-search?q=matching')
-      .set('Cookie', `scoops.session_token=${managerToken}`)
+      .set('Cookie', `balcato.session_token=${managerToken}`)
 
     expect(response.status).toBe(200)
     expect(Object.keys(response.body).sort()).toEqual(
@@ -231,8 +248,56 @@ describe('Search Global Controller [GET /global-search]', () => {
     ).toBe(false)
   })
 
+  it.each(['blocked', 'expired', 'cancelled', 'pending'] as const)(
+    'hides operational records but keeps users and pages for a %s shop',
+    async (state) => {
+      const subscriptions = fixture.get<SubscriptionsRepository>(
+        BILLING_REPOSITORIES.subscriptions,
+      )
+      if (state === 'blocked') {
+        await subscriptions.replace(establishmentId, { status: 'blocked' })
+      }
+      if (state === 'expired') {
+        await subscriptions.replace(establishmentId, {
+          trialEndsAt: new Date(Date.now() - 1),
+        })
+      }
+      if (state === 'cancelled') {
+        await subscriptions.replace(establishmentId, {
+          status: 'cancellation-scheduled',
+          cancellationScheduledAt: new Date(Date.now() - 1),
+        })
+      }
+      if (state === 'pending') await subscriptions.removeAll()
+      const managerCookie = `balcato.session_token=${managerToken}`
+
+      const matching = await request(fixture.app.getHttpServer())
+        .get('/global-search?q=matching')
+        .set('Cookie', managerCookie)
+      const historic = await request(fixture.app.getHttpServer())
+        .get('/global-search?q=Historic')
+        .set('Cookie', managerCookie)
+      const pages = await request(fixture.app.getHttpServer())
+        .get('/global-search?q=Produtos')
+        .set('Cookie', managerCookie)
+
+      expect(matching.status).toBe(200)
+      expect(matching.body).toMatchObject({
+        products: [],
+        orders: [],
+        salesChannels: [],
+        discounts: [],
+        users: [{ kind: 'user', userId: colleagueId, label: 'Matching Colleague' }],
+      })
+      expect(historic.body.orders).toEqual([])
+      expect(pages.body.pages).toEqual([
+        { kind: 'page', pageKey: 'products', label: 'Produtos' },
+      ])
+    },
+  )
+
   it('limits Operator results to scoped orders and matches sequence numbers with or without #', async () => {
-    const operatorCookie = `scoops.session_token=${operatorToken}`
+    const operatorCookie = `balcato.session_token=${operatorToken}`
     const textualResult = await request(fixture.app.getHttpServer())
       .get('/global-search?q=Historic')
       .set('Cookie', operatorCookie)
@@ -266,7 +331,7 @@ describe('Search Global Controller [GET /global-search]', () => {
   it('returns establishment-scoped Operator records without Identity user results', async () => {
     const response = await request(fixture.app.getHttpServer())
       .get('/global-search?q=matching')
-      .set('Cookie', `scoops.session_token=${operatorToken}`)
+      .set('Cookie', `balcato.session_token=${operatorToken}`)
 
     expect(response.status).toBe(200)
     expect(response.body).toMatchObject({
@@ -282,7 +347,7 @@ describe('Search Global Controller [GET /global-search]', () => {
 
   it('treats SQL LIKE metacharacters literally across Operator record providers', async () => {
     const productsRepository = fixture.get<
-      import('@scoops/core/mrp/interfaces').ProductsRepository
+      import('@balcato/core/mrp/interfaces').ProductsRepository
     >(MRP_REPOSITORIES.products)
     const matchingProducts: Record<string, { id: string; name: string }> = {}
     const matchingOrders: Record<string, string> = {}
@@ -362,7 +427,7 @@ describe('Search Global Controller [GET /global-search]', () => {
     for (const character of ['%', '_', '\\']) {
       const response = await request(fixture.app.getHttpServer())
         .get(`/global-search?q=${encodeURIComponent(character)}`)
-        .set('Cookie', `scoops.session_token=${operatorToken}`)
+        .set('Cookie', `balcato.session_token=${operatorToken}`)
 
       expect(response.status).toBe(200)
       expect(response.body.products).toEqual([
@@ -396,7 +461,7 @@ describe('Search Global Controller [GET /global-search]', () => {
     try {
       const response = await request(fixture.app.getHttpServer())
         .get('/global-search?q=matching')
-        .set('Cookie', `scoops.session_token=${managerToken}`)
+        .set('Cookie', `balcato.session_token=${managerToken}`)
 
       expect(response.status).toBe(500)
       expect(response.body).toMatchObject({
@@ -419,10 +484,10 @@ describe('Search Global Controller [GET /global-search]', () => {
     )
     const blank = await request(fixture.app.getHttpServer())
       .get('/global-search?q=%20%20')
-      .set('Cookie', `scoops.session_token=${managerToken}`)
+      .set('Cookie', `balcato.session_token=${managerToken}`)
     const tooLong = await request(fixture.app.getHttpServer())
       .get(`/global-search?q=${'a'.repeat(101)}`)
-      .set('Cookie', `scoops.session_token=${managerToken}`)
+      .set('Cookie', `balcato.session_token=${managerToken}`)
 
     expect(unauthorized.status).toBe(401)
     expect(blank.status).toBe(422)

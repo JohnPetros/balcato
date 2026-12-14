@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { RecipeIngredientDetails } from '@scoops/core/mrp/domain/structures'
+import type { RecipeIngredientDetails } from '@balcato/core/mrp/domain/structures'
 import { useProductRecipeQuery } from '@/ui/mrp/hooks/use-product-recipe-query'
 import { useProductStockQuery } from '@/ui/mrp/hooks/use-product-stock-query'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'

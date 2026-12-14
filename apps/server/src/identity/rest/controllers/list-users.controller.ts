@@ -1,16 +1,16 @@
 import { Get, HttpStatus, Inject, Query as QueryParameter } from '@nestjs/common'
 import { ApiResponse } from '@nestjs/swagger'
-import { ListUsersUseCase } from '@scoops/core/identity/use-cases'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
+import { ListUsersUseCase } from '@balcato/core/identity/use-cases'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { CurrentAccount, RequiredProfiles, UsersController } from '@/identity/decorators'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { UsersPaginationResponseDto } from '@/identity/rest/dtos'
 import { listUsersQuerySchema } from '@/identity/rest/schemas/user-management-schemas'
 import { ErrorResponseDto } from '@/shared/rest/dtos'
 import { ZodValidationPipe } from '@/shared/rest/pipes'
-import type { Account } from '@scoops/core/identity/domain/entities'
+import type { Account } from '@balcato/core/identity/domain/entities'
 
 type QueryInput = Parameters<ListUsersUseCase['execute']>[0]
 type QueryInputWithoutActor = Omit<QueryInput, 'actor'>

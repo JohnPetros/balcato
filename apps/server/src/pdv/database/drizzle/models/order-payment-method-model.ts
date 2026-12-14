@@ -1,4 +1,4 @@
-import type { OrderPaymentMethod } from '@scoops/core/pdv/domain/structures'
+import type { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const orderPaymentMethodModel = pgEnum('pdv_order_payment_method', [

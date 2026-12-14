@@ -1,6 +1,6 @@
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 import { BackLink } from '@/ui/shared/widgets/components/back-link'
-import { Icon } from '@/ui/shared/widgets/components/icon'
+import { BrandMark } from '@/ui/shared/widgets/components/brand-mark'
 import { LegalResponsibleSection } from './responsible-section'
 import type { LegalDocument } from './types/legal-document'
 
@@ -20,11 +20,13 @@ export const LegalDocumentPage = ({ document }: LegalDocumentPageProps) => (
       <div className='mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-5 py-6 md:px-8'>
         <Anchor
           route='root'
-          aria-label='Scoops — início'
+          aria-label='Balcato — início'
           className='flex items-center gap-3 text-xl font-extrabold text-primary italic'
         >
-          <Icon name='ice-cream-cone' className='size-6' />
-          <span>Scoops</span>
+          <span className='grid size-6 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground'>
+            <BrandMark />
+          </span>
+          <span>Balcato</span>
         </Anchor>
         <nav aria-label='Documentos legais' className='flex flex-wrap gap-5 text-sm'>
           <Anchor

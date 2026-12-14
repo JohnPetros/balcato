@@ -4,7 +4,7 @@ description: Run the interview protocol that resolves material decisions with th
 
 # Prompt: Interview
 
-This is the single protocol Scoops workflows use to ask the user questions in small
+This is the single protocol Balcato workflows use to ask the user questions in small
 rounds. It is the grilling protocol that `AGENTS.md` and the SDD workflows refer to, and
 it is mandatory before writing or changing an issue, a PRD or a Spec. A calling prompt links here and adds
 only what is specific to it: the minimum coverage, the impact dimensions, and where

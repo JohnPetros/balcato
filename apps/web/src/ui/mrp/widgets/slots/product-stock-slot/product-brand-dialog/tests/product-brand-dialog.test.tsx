@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ComponentProps } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { BrandFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { BrandFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import { ProductBrandDialog } from '..'
 
 import { useProductBrandDialog } from '../use-product-brand-dialog'

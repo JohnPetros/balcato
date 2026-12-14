@@ -1,12 +1,12 @@
-import { NotificationKind } from '@scoops/core/communication/domain/structures'
-import { ProductStockAlertStateEnteredEvent } from '@scoops/core/mrp/domain/events'
+import { NotificationKind } from '@balcato/core/communication/domain/structures'
+import { ProductStockAlertStateEnteredEvent } from '@balcato/core/mrp/domain/events'
 import {
   UserInactivatedEvent,
   UserInvitationAcceptedEvent,
   UserProfileUpdatedEvent,
   UserReactivatedEvent,
-} from '@scoops/core/identity/domain/events'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+} from '@balcato/core/identity/domain/events'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { CommunicationModuleFixture } from '@/communication/fixtures/communication-module-fixture'

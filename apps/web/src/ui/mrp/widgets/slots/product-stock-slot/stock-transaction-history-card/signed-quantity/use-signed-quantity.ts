@@ -1,4 +1,4 @@
-import type { StockTransactionType } from '@scoops/core/mrp/domain/structures'
+import type { StockTransactionType } from '@balcato/core/mrp/domain/structures'
 
 import { useFormatQuantity } from '@/ui/shared/hooks/use-format-quantity'
 import { cn } from '@/ui/shared/lib/utils'

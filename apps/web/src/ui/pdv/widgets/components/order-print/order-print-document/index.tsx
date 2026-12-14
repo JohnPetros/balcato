@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { OrderPrintBody } from './order-print-body'
 import { useOrderPrintDocument } from './use-order-print-document'

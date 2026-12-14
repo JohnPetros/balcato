@@ -1,4 +1,4 @@
-import type { NotificationCursor } from '@scoops/core/communication/domain/structures'
+import type { NotificationCursor } from '@balcato/core/communication/domain/structures'
 
 export type NotificationBounds = {
   occurredFrom?: Date

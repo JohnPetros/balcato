@@ -1,5 +1,5 @@
-import type { Notification } from '@scoops/core/communication/domain/entities'
-import { NotificationKind } from '@scoops/core/communication/domain/structures'
+import type { Notification } from '@balcato/core/communication/domain/entities'
+import { NotificationKind } from '@balcato/core/communication/domain/structures'
 
 import type { IconName } from '@/ui/shared/widgets/components/icon'
 

@@ -15,12 +15,12 @@
     "check:test-integrity": "node scripts/check-test-integrity.mjs",
     "check:changed": "node scripts/check-changed.mjs",
     "check:complexity": "node scripts/check-complexity.mjs",
-    "test:coverage": "pnpm --filter @scoops/core test:coverage && pnpm --filter server test:coverage && pnpm --filter web test:coverage",
-    "check:architecture": "pnpm --filter @scoops/core check:architecture && pnpm --filter @scoops/validation check:architecture && pnpm --filter server check:architecture && pnpm --filter web check:architecture",
+    "test:coverage": "pnpm --filter @balcato/core test:coverage && pnpm --filter server test:coverage && pnpm --filter web test:coverage",
+    "check:architecture": "pnpm --filter @balcato/core check:architecture && pnpm --filter @balcato/validation check:architecture && pnpm --filter server check:architecture && pnpm --filter web check:architecture",
     "check:spec-implementation": "node scripts/check-spec-implementation.mjs",
     "check-types": "turbo run check-types",
-    "check:lint": "pnpm --filter @scoops/core check:lint && pnpm --filter @scoops/validation check:lint && pnpm --filter server check:lint && pnpm --filter web check:lint",
-    "check:types": "pnpm --filter @scoops/core check:types && pnpm --filter @scoops/validation check:types && pnpm --filter server check:types && pnpm --filter web check:types"
+    "check:lint": "pnpm --filter @balcato/core check:lint && pnpm --filter @balcato/validation check:lint && pnpm --filter server check:lint && pnpm --filter web check:lint",
+    "check:types": "pnpm --filter @balcato/core check:types && pnpm --filter @balcato/validation check:types && pnpm --filter server check:types && pnpm --filter web check:types"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.7",

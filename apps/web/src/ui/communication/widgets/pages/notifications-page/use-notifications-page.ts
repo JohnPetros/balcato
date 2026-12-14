@@ -1,7 +1,7 @@
 import { type MouseEvent, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useRouter, useSearch } from '@tanstack/react-router'
 
-import type { NotificationsSearch } from '@scoops/validation'
+import type { NotificationsSearch } from '@balcato/validation'
 
 import { ROUTES } from '@/constants/routes'
 import { useNotificationsQuery } from '@/ui/communication/hooks/use-notifications-query'

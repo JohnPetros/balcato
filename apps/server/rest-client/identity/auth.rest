@@ -1,4 +1,4 @@
-@sessionCookie = replace-with-scoops-session-cookie
+@sessionCookie = replace-with-balcato-session-cookie
 
 ### Sign in with the seeded Manager account
 POST {{baseUrl}}/api/auth/sign-in/email
@@ -21,7 +21,7 @@ Cookie: {{sessionCookie}}
 Content-Type: application/json
 
 {
-  "name": "Scoops Manager"
+  "name": "Balcato Manager"
 }
 
 ### Sign out the current device

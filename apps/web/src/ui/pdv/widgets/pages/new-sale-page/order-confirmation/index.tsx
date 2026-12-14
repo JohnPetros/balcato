@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { OrderConfirmationBody } from './order-confirmation-body'
 import { useOrderConfirmation } from './use-order-confirmation'

@@ -1,8 +1,8 @@
 import type {
   ComboDetails,
   SalesCatalogListItem,
-} from '@scoops/core/pdv/domain/structures'
-import { SalesCatalogProductFaker } from '@scoops/core/pdv/domain/structures/fakers'
+} from '@balcato/core/pdv/domain/structures'
+import { SalesCatalogProductFaker } from '@balcato/core/pdv/domain/structures/fakers'
 
 export const comboDetails: ComboDetails = {
   combo: {

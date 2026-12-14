@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 
-import type { AccompanimentPortionsPage } from '@scoops/core/mrp/domain/structures'
+import type { AccompanimentPortionsPage } from '@balcato/core/mrp/domain/structures'
 
 import { useAccompanimentPortionsQuery } from '@/ui/mrp/hooks/use-accompaniment-portions-query'
 import { useDebouncedValue } from '@/ui/shared/hooks/use-debounced-value'

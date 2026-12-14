@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 
-import type { UserSummary, UsersPage } from '@scoops/core/identity/domain/structures'
+import type { UserSummary, UsersPage } from '@balcato/core/identity/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

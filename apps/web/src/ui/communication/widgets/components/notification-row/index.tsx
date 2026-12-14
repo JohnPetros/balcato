@@ -1,6 +1,6 @@
 import { createElement } from 'react'
 
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 
 import { NOTIFICATION_PRESENTATION } from '@/ui/communication/constants'
 import { Icon } from '@/ui/shared/widgets/components/icon'

@@ -3,15 +3,15 @@ import type {
   OrderCreate,
   SalesChannel,
   SalesChannelCreate,
-} from '@scoops/core/pdv/domain/entities'
-import type { Combo } from '@scoops/core/pdv/domain/entities'
-import type { ComboCreate } from '@scoops/core/pdv/domain/structures'
+} from '@balcato/core/pdv/domain/entities'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
+import type { ComboCreate } from '@balcato/core/pdv/domain/structures'
 import type {
   DiscountsRepository,
   OrderSequencesRepository,
   OrdersRepository,
   SalesChannelsRepository,
-} from '@scoops/core/pdv/interfaces'
+} from '@balcato/core/pdv/interfaces'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { PDV_REPOSITORIES } from '@/pdv/constants'

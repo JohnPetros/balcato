@@ -1,4 +1,4 @@
-import type { NotificationsSearch } from '@scoops/validation'
+import type { NotificationsSearch } from '@balcato/validation'
 
 import {
   Select,

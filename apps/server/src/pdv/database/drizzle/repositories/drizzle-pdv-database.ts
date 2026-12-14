@@ -1,5 +1,5 @@
-import type { PdvDatabase, PdvDatabaseRepositories } from '@scoops/core/pdv/interfaces'
-import { ConflictError } from '@scoops/core/shared/domain/errors'
+import type { PdvDatabase, PdvDatabaseRepositories } from '@balcato/core/pdv/interfaces'
+import { ConflictError } from '@balcato/core/shared/domain/errors'
 import { Inject, Injectable } from '@nestjs/common'
 
 import { DrizzleClient } from '@/shared/database/drizzle/drizzle-client'

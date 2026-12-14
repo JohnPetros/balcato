@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { ComboUpdate } from '@scoops/core/pdv/domain/structures'
+import type { ComboUpdate } from '@balcato/core/pdv/domain/structures'
 
 import { discountQueryKeys } from '@/ui/pdv/hooks/discount-query-keys'
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'

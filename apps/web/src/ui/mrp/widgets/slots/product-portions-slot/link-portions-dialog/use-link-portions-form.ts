@@ -3,7 +3,7 @@ import { useEffect, useRef } from 'react'
 import { type UseFormReturn, useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 
-import { accompanimentPortionsFormSchema } from '@scoops/validation'
+import { accompanimentPortionsFormSchema } from '@balcato/validation'
 
 export type LinkPortionsFormValues = z.infer<typeof accompanimentPortionsFormSchema>
 

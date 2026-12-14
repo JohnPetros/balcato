@@ -4,7 +4,7 @@ import { orderDetailsRoute } from '@/constants/routes'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'
 import { useSalesChannelsQuery } from '@/ui/pdv/hooks/use-sales-channels-query'
 import { useOrdersQuery } from '@/ui/pdv/hooks/use-orders-query'
-import type { OrdersSearch } from '@scoops/validation'
+import type { OrdersSearch } from '@balcato/validation'
 
 import { hasActiveFilters } from './orders-filters/use-orders-filters'
 

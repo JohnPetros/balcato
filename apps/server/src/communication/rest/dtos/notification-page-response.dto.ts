@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
-import type { NotificationPage } from '@scoops/core/communication/domain/structures'
+import type { NotificationPage } from '@balcato/core/communication/domain/structures'
 
 import { NotificationCursorResponseDto } from './notification-cursor-response.dto'
 import { NotificationResponseDto } from './notification-response.dto'

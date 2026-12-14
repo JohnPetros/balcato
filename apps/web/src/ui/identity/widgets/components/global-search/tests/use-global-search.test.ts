@@ -6,7 +6,7 @@ import { useNavigate } from '@tanstack/react-router'
 import type {
   GlobalSearchHit,
   GlobalSearchResults,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 import { useGlobalSearchQuery } from '@/ui/identity/hooks/use-global-search-query'
 import { useGlobalSearch } from '../use-global-search'

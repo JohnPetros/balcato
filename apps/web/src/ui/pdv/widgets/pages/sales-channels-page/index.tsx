@@ -1,4 +1,4 @@
-import type { SalesChannelAdjustmentFilter } from '@scoops/validation'
+import type { SalesChannelAdjustmentFilter } from '@balcato/validation'
 
 import { Button } from '@/ui/shadcn/button'
 import { Icon } from '@/ui/shared/widgets/components/icon'

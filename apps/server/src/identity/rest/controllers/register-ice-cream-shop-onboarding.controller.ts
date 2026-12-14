@@ -1,12 +1,12 @@
 import { Body, HttpStatus, Inject, Post } from '@nestjs/common'
 import { ApiBody, ApiResponse } from '@nestjs/swagger'
-import { RegisterIceCreamShopUseCase } from '@scoops/core/identity/use-cases'
+import { RegisterIceCreamShopUseCase } from '@balcato/core/identity/use-cases'
 import type {
   OnboardingIdentityProvider,
   OnboardingIdentifierProvider,
   OnboardingTokenProvider,
   IdentityDatabase,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { RegistrationAttemptsController } from '@/identity/decorators'
@@ -45,7 +45,7 @@ export class RegisterIceCreamShopOnboardingController {
       onboardingIdentifierProvider,
       onboardingIdentityProvider,
     )
-    this.confirmationRedirectBaseUrl = `${envProvider.get('SCOOPS_WEB_APP_URL')}/onboarding/confirm`
+    this.confirmationRedirectBaseUrl = `${envProvider.get('BALCATO_WEB_APP_URL')}/onboarding/confirm`
   }
 
   private readonly confirmationRedirectBaseUrl: string

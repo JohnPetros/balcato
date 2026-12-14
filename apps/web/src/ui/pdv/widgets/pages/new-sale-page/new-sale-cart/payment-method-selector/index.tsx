@@ -1,4 +1,4 @@
-import type { OrderPaymentMethod } from '@scoops/core/pdv/domain/structures'
+import type { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 
 import {
   PAYMENT_METHOD_PRESENTATION,

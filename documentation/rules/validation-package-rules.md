@@ -1,5 +1,5 @@
 ---
-description: Rules for owning, composing, exporting, and consuming reusable Zod schemas through @scoops/validation.
+description: Rules for owning, composing, exporting, and consuming reusable Zod schemas through @balcato/validation.
 ---
 
 # Validation Package Rules
@@ -7,7 +7,7 @@ description: Rules for owning, composing, exporting, and consuming reusable Zod 
 These rules apply to `packages/validation` and to any application code that
 defines or consumes a reusable Zod schema.
 
-`@scoops/validation` is the shared runtime-validation boundary for browser
+`@balcato/validation` is the shared runtime-validation boundary for browser
 forms, REST input, route-search parameters, environment configuration, and
 event payloads. It standardizes the shape and syntactic validity of data; it
 does not own authorization or business decisions.
@@ -16,12 +16,12 @@ does not own authorization or business decisions.
 
 - Reusable Zod schemas belong in `packages/validation`, not in `apps/web`,
   `apps/server`, or `packages/core`.
-- `@scoops/validation` may depend on `zod` and `@scoops/core`. It must not
+- `@balcato/validation` may depend on `zod` and `@balcato/core`. It must not
   import either application, React, NestJS, Drizzle, Inngest, provider SDKs,
   browser globals, or `process.env`.
-- `@scoops/core` must never import `@scoops/validation`. Core owns domain
+- `@balcato/core` must never import `@balcato/validation`. Core owns domain
   meaning and remains framework- and validation-library-independent.
-- The web and server applications may import `@scoops/validation` from its
+- The web and server applications may import `@balcato/validation` from its
   package root. Do not use deep imports into `packages/validation/src`.
 - A server compatibility module may re-export a shared schema from its existing
   local path while callers are migrated. It must contain no duplicate schema
@@ -59,7 +59,7 @@ When the domain already exposes a runtime structure, derive the Zod enum from
 that structure:
 
 ```ts
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { z } from 'zod'
 
 export const userProfileSchema = z.enum(UserProfile)
@@ -72,7 +72,7 @@ structure, such as a package-local configuration mode.
 ## Consumer boundaries
 
 - Web forms use React Hook Form with `zodResolver` and a schema imported from
-  `@scoops/validation`. Form state, submit orchestration, field registration,
+  `@balcato/validation`. Form state, submit orchestration, field registration,
   pending state, and toast feedback remain in the web application.
 - Route declarations use shared route-search schemas rather than declaring a
   second local schema.
@@ -93,10 +93,10 @@ When adding or changing a reusable schema:
    literal enum.
 3. Add or update exactly one schema module and its root-barrel export.
 4. Update every affected web and server consumer together; add
-   `@scoops/validation` as a workspace dependency only in packages that import
+   `@balcato/validation` as a workspace dependency only in packages that import
    it.
-5. Run `pnpm --filter @scoops/validation check:lint` and
-   `pnpm --filter @scoops/validation check:types`, followed by the relevant
+5. Run `pnpm --filter @balcato/validation check:lint` and
+   `pnpm --filter @balcato/validation check:types`, followed by the relevant
    consumer checks and tests.
 
 If a schema change changes product-visible validation or an authoritative

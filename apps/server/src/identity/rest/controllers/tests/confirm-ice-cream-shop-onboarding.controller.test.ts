@@ -2,12 +2,12 @@ import type {
   EstablishmentsRepository,
   RegistrationAttemptsRepository,
   UsersRepository,
-} from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/interfaces'
 import {
   EstablishmentStatus,
   RegistrationAttemptStatus,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -55,7 +55,7 @@ describe('Confirm Ice Cream Shop Onboarding Controller [POST /registration-attem
     expect(response.status).toBe(204)
     expect(response.body).toEqual({})
     expect(response.headers['set-cookie']).toEqual([
-      expect.stringContaining(`scoops.session_token=fixture-session-${userId}`),
+      expect.stringContaining(`balcato.session_token=fixture-session-${userId}`),
     ])
 
     const establishmentsRepository = fixture.get<EstablishmentsRepository>(

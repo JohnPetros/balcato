@@ -225,6 +225,48 @@
       "when": 1795372301005,
       "tag": "0031_order_payment_method",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1796417417909,
+      "tag": "0032_trial_eligibilities",
+      "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796686313490,
+      "tag": "0033_billing_checkout",
+      "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1796948531397,
+      "tag": "0034_billing_cancellation",
+      "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1796994779027,
+      "tag": "0035_billing_change_lock",
+      "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797091753714,
+      "tag": "0036_billing_fiscal_early_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1797185181949,
+      "tag": "0037_rename_to_balcato",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import { CATEGORY_OUTLINE_CLASSES } from '@/constants'
 import { Button } from '@/ui/shadcn/button'

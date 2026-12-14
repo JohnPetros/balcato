@@ -5,7 +5,7 @@ import type {
   ProductSortDirection,
   ProductSortField,
   ProductStatus,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

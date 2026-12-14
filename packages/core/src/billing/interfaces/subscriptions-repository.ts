@@ -3,6 +3,7 @@ import type {
   SubscriptionCreate,
   SubscriptionUpdate,
 } from '#billing/domain/entities/subscription.ts'
+import type { SubscriptionStatus } from '#billing/domain/structures/subscription-status.ts'
 
 export interface SubscriptionsRepository {
   add(input: SubscriptionCreate): Promise<Subscription>
@@ -11,6 +12,11 @@ export interface SubscriptionsRepository {
   findByProviderSubscriptionId(
     providerSubscriptionId: string,
   ): Promise<Subscription | undefined>
-  replace(establishmentId: string, changes: SubscriptionUpdate): Promise<Subscription>
+  findByProviderCustomerId(providerCustomerId: string): Promise<Subscription | undefined>
+  replace(
+    establishmentId: string,
+    changes: SubscriptionUpdate,
+    options?: { expectedStatus?: SubscriptionStatus },
+  ): Promise<Subscription>
   removeAll(): Promise<void>
 }

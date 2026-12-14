@@ -1,11 +1,11 @@
 import type {
   AnalyticsAccessContext,
   AnalyticsActor,
-} from '@scoops/core/analytics/domain/structures'
-import type { AnalyticsContextProvider } from '@scoops/core/analytics/interfaces'
-import { EstablishmentStatus } from '@scoops/core/identity/domain/structures'
-import type { EstablishmentsRepository } from '@scoops/core/identity/interfaces'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/analytics/domain/structures'
+import type { AnalyticsContextProvider } from '@balcato/core/analytics/interfaces'
+import { EstablishmentStatus } from '@balcato/core/identity/domain/structures'
+import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
 
 export class IdentityAnalyticsContextProvider implements AnalyticsContextProvider {
   constructor(private readonly establishmentsRepository: EstablishmentsRepository) {}

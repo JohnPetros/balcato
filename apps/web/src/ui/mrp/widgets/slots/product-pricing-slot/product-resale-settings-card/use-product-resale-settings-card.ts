@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-import { resaleConfigurationFormSchema } from '@scoops/validation'
-import type { ProductPricingDetails } from '@scoops/core/mrp/domain/structures'
+import { resaleConfigurationFormSchema } from '@balcato/validation'
+import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
 import { useSaveProductResaleConfigurationAction } from '@/ui/mrp/hooks/use-save-product-resale-configuration-action'
 import { formatDecimal } from '@/ui/shared/hooks/use-format-decimal'

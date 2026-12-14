@@ -1,5 +1,5 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import { useGlobalAccompanimentQuery } from '@/ui/mrp/hooks/use-global-accompaniment-query'
 

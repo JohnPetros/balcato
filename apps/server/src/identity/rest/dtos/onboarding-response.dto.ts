@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger'
 import type {
   IceCreamShopOnboardingRegistration,
   PendingIceCreamShopOnboarding,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 
 export class PendingIceCreamShopOnboardingResponseDto {
   @ApiProperty()

@@ -1,6 +1,6 @@
 import { useState, type Dispatch, type SetStateAction } from 'react'
 
-import type { PendingIceCreamShopOnboarding } from '@scoops/core/identity/domain/structures'
+import type { PendingIceCreamShopOnboarding } from '@balcato/core/identity/domain/structures'
 
 import { useConfirmIceCreamShopOnboardingAction } from '@/ui/identity/hooks/use-confirm-ice-cream-shop-onboarding-action'
 import {

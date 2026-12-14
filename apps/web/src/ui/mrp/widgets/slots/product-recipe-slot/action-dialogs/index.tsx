@@ -1,7 +1,7 @@
 import type {
   ProductRecipeDetails,
   RecipeIngredientDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import { ProduceProductDialog } from '../produce-product-dialog'
 import { RecipeIngredientDialog } from '../recipe-ingredient-dialog'

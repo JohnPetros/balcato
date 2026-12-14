@@ -1,9 +1,9 @@
-import { AppError } from '@scoops/core/shared/domain/errors'
-import type { Notification } from '@scoops/core/communication/domain/entities'
+import { AppError } from '@balcato/core/shared/domain/errors'
+import type { Notification } from '@balcato/core/communication/domain/entities'
 import type {
   NotificationCursor,
   NotificationPage,
-} from '@scoops/core/communication/domain/structures'
+} from '@balcato/core/communication/domain/structures'
 
 export type NotificationJson = Omit<
   Notification,

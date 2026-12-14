@@ -3,8 +3,8 @@ import { useEffect, useState } from 'react'
 import type {
   CartLineInput,
   SalesCatalogProduct,
-} from '@scoops/core/pdv/domain/structures'
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
+} from '@balcato/core/pdv/domain/structures'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
 
 export type ResaleConfigurationDialogProps = {
   initialLine?: CartLineInput

@@ -8,11 +8,11 @@ import {
   Query,
 } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { PdvDatabase } from '@scoops/core/pdv/interfaces'
-import { RemoveComboUseCase } from '@scoops/core/pdv/use-cases'
-import { comboLifecycleSchema } from '@scoops/validation'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { PdvDatabase } from '@balcato/core/pdv/interfaces'
+import { RemoveComboUseCase } from '@balcato/core/pdv/use-cases'
+import { comboLifecycleSchema } from '@balcato/validation'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { PDV_REPOSITORIES } from '@/pdv/constants'

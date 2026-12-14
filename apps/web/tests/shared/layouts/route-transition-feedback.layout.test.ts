@@ -153,7 +153,7 @@ async function holdAuthenticatedRouteNavigation(
       status: 200,
       headers: {
         'set-cookie':
-          'scoops.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
+          'balcato.session_token=browser-manager-session; Path=/; HttpOnly; SameSite=Lax',
       },
       body: JSON.stringify({
         user: { id: 'browser-manager-id', email: 'manager@example.com' },
@@ -179,7 +179,7 @@ async function holdAuthenticatedRouteNavigation(
 
   const emailInput = page.getByRole('textbox', { name: 'E-mail' })
   const passwordInput = page.getByRole('textbox', { name: 'Senha' })
-  const submitButton = page.getByRole('button', { name: 'Entrar no Scoops' })
+  const submitButton = page.getByRole('button', { name: 'Entrar no Balcato' })
   await emailInput.fill('manager@example.com')
   await passwordInput.fill('password123')
   await submitButton.focus()
@@ -228,11 +228,11 @@ for (const viewport of VIEWPORTS) {
     await page.getByRole('menuitem', { name: 'Sair deste dispositivo' }).click()
 
     expect(new URL(page.url()).pathname).toBe(ROUTES.login)
-    await expect(page.getByRole('heading', { name: 'Entre no Scoops' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
     await expect(
       page.getByRole('progressbar', { name: 'Carregando página…' }),
     ).toHaveCount(0)
-    await expect(page.locator('body')).toContainText('Entre no Scoops')
+    await expect(page.locator('body')).toContainText('Entre no Balcato')
     expect(signOutRequests).toBe(1)
     expect(diagnostics.consoleErrors).toEqual([])
     expect(diagnostics.failedRequests).toEqual([])

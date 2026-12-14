@@ -3,41 +3,43 @@ import 'reflect-metadata'
 import { randomUUID } from 'node:crypto'
 import { NestFactory } from '@nestjs/core'
 import type { INestApplicationContext } from '@nestjs/common'
-import { AppError } from '@scoops/core/shared/domain/errors'
+import { AppError } from '@balcato/core/shared/domain/errors'
 import {
   NotificationKind,
   type NotificationCreate,
-} from '@scoops/core/communication/domain/structures'
+} from '@balcato/core/communication/domain/structures'
 import {
   EstablishmentStatus,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type {
   ProductAccompanimentsRepository,
   ProductsRepository,
   ProductSizesRepository,
-} from '@scoops/core/mrp/interfaces'
-import type { OrderCreate } from '@scoops/core/pdv/domain/entities'
+} from '@balcato/core/mrp/interfaces'
+import type { OrderCreate } from '@balcato/core/pdv/domain/entities'
 import {
   OrderPaymentMethod,
   SaleItemKind,
   type ComboCreate,
-} from '@scoops/core/pdv/domain/structures'
-import type { SalesChannelsRepository } from '@scoops/core/pdv/interfaces'
+} from '@balcato/core/pdv/domain/structures'
+import type { SalesChannelsRepository } from '@balcato/core/pdv/interfaces'
 
 import { AppModule } from '@/app.module'
 import {
   BillingPlanCode,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
-import { BillingSeeder } from '@/billing/database/billing-seeder'
+} from '@balcato/core/billing/domain/structures'
+import type { TrialEmailHashProvider } from '@balcato/core/billing/interfaces'
+import { BILLING_PROVIDERS } from '@/billing/constants'
+import { BillingSeeder, type BillingSeed } from '@/billing/database/billing-seeder'
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
 import type { BetterAuthInstance } from '@/identity/provision/auth'
 import { IdentitySeeder } from '@/identity/database/identity-seeder'
@@ -49,22 +51,54 @@ import { parseSeedEnv } from '@/shared/database/seed-env'
 import { PDV_REPOSITORIES } from '@/pdv/constants'
 
 const SEED_ESTABLISHMENT_ID = '00000000-0000-4000-8000-000000000001'
+const SEED_BLOCKED_ESTABLISHMENT_ID = '00000000-0000-4000-8000-000000000002'
 const SEED_TIMESTAMP = new Date('2026-01-01T00:00:00.000Z')
-const SEED_PASSWORD = '12345678'
 const SEED_USERS = {
   manager: {
     id: '3d2396d2-b747-45cb-bb4a-89b25ed6b457',
-    email: 'manager.seed@scoops.com',
-    name: 'Scoops Manager',
+    email: 'balcato.team+manager@gmail.com',
+    name: 'Balcato Manager',
     profile: UserProfile.Manager,
   },
   operator: {
     id: '6fe71e88-eedc-44f8-aae5-3439b5495e8f',
-    email: 'operator.seed@scoops.com',
-    name: 'Scoops Operator',
+    email: 'balcato.team+operator@gmail.com',
+    name: 'Balcato Operator',
+    profile: UserProfile.Operator,
+  },
+  blockedManager: {
+    id: '9a0c4c1e-5d0a-4b7e-9d2f-1f6a3c8b2e41',
+    email: 'balcato.team+manager.blocked@gmail.com',
+    name: 'Balcato Blocked Manager',
+    profile: UserProfile.Manager,
+  },
+  blockedOperator: {
+    id: 'c3f7a9d2-2b6e-4f18-8a54-7e0d1b9c6a35',
+    email: 'balcato.team+operator.blocked@gmail.com',
+    name: 'Balcato Blocked Operator',
     profile: UserProfile.Operator,
   },
 } as const
+
+const DAY_IN_MILLISECONDS = 24 * 60 * 60 * 1000
+const SEED_TRIAL_DURATION_IN_DAYS = 14
+
+// Trial ages are relative to the moment of seeding, so the first shop always has
+// four days left and the second one always ended six days ago.
+const SEED_TRIALS = [
+  {
+    establishmentId: SEED_ESTABLISHMENT_ID,
+    firstManagerEmail: SEED_USERS.manager.email,
+    status: SubscriptionStatus.Trial,
+    startedDaysAgo: 10,
+  },
+  {
+    establishmentId: SEED_BLOCKED_ESTABLISHMENT_ID,
+    firstManagerEmail: SEED_USERS.blockedManager.email,
+    status: SubscriptionStatus.Blocked,
+    startedDaysAgo: 20,
+  },
+] as const
 
 const SEED_NOTIFICATION_TEMPLATES = [
   {
@@ -776,6 +810,36 @@ async function buildSeedOrders(
   }).flat()
 }
 
+function buildSeedBilling(trialEmailHashProvider: TrialEmailHashProvider): BillingSeed {
+  const now = Date.now()
+  const trials = SEED_TRIALS.map((trial) => {
+    const startedAt = new Date(now - trial.startedDaysAgo * DAY_IN_MILLISECONDS)
+    const endsAt = new Date(
+      startedAt.getTime() + SEED_TRIAL_DURATION_IN_DAYS * DAY_IN_MILLISECONDS,
+    )
+
+    return { ...trial, startedAt, endsAt }
+  })
+
+  return {
+    subscriptions: trials.map(({ establishmentId, status, startedAt, endsAt }) => ({
+      establishmentId,
+      planCode: BillingPlanCode.Complete,
+      status,
+      trialStartedAt: startedAt,
+      trialEndsAt: endsAt,
+    })),
+    trialEligibilities: trials.map(
+      ({ establishmentId, firstManagerEmail, startedAt, endsAt }) => ({
+        establishmentId,
+        emailHash: trialEmailHashProvider.hash(firstManagerEmail),
+        startedAt,
+        endsAt,
+      }),
+    ),
+  }
+}
+
 async function seedDatabase() {
   let app: INestApplicationContext | undefined
 
@@ -783,7 +847,7 @@ async function seedDatabase() {
     app = await NestFactory.createApplicationContext(AppModule, {
       logger: ['error', 'warn'],
     })
-    parseSeedEnv()
+    const { BALCATO_SEED_USER_PASSWORD: seedUserPassword } = parseSeedEnv()
     const auth = app.get<BetterAuthInstance>(IDENTITY_PROVIDERS.betterAuth)
     const identitySeeder = app.get(IdentitySeeder)
     const billingSeeder = app.get(BillingSeeder)
@@ -791,7 +855,7 @@ async function seedDatabase() {
     const pdvSeeder = app.get(PdvSeeder)
     const communicationSeeder = app.get(CommunicationSeeder)
 
-    await resetSeedUsers(auth)
+    await resetSeedUsers(auth, seedUserPassword)
     await communicationSeeder.clear()
     await billingSeeder.clear()
     await identitySeeder.clear()
@@ -801,7 +865,15 @@ async function seedDatabase() {
       establishments: [
         {
           id: SEED_ESTABLISHMENT_ID,
-          name: 'Scoops Seed Establishment',
+          name: 'Balcato Seed Establishment',
+          status: EstablishmentStatus.Active,
+          timeZone: 'America/Sao_Paulo',
+          createdAt: SEED_TIMESTAMP,
+          updatedAt: SEED_TIMESTAMP,
+        },
+        {
+          id: SEED_BLOCKED_ESTABLISHMENT_ID,
+          name: 'Balcato Blocked Establishment',
           status: EstablishmentStatus.Active,
           timeZone: 'America/Sao_Paulo',
           createdAt: SEED_TIMESTAMP,
@@ -829,20 +901,21 @@ async function seedDatabase() {
           createdAt: SEED_TIMESTAMP,
           updatedAt: SEED_TIMESTAMP,
         },
+        ...[SEED_USERS.blockedManager, SEED_USERS.blockedOperator].map((user) => ({
+          ...user,
+          establishmentId: SEED_BLOCKED_ESTABLISHMENT_ID,
+          status: UserStatus.Active,
+          createdAt: SEED_TIMESTAMP,
+          updatedAt: SEED_TIMESTAMP,
+        })),
       ],
       registrationAttempts: [],
     })
-    await billingSeeder.run({
-      subscriptions: [
-        {
-          establishmentId: SEED_ESTABLISHMENT_ID,
-          planCode: BillingPlanCode.Complete,
-          status: SubscriptionStatus.Active,
-        },
-      ],
-    })
+    await billingSeeder.run(
+      buildSeedBilling(app.get<TrialEmailHashProvider>(BILLING_PROVIDERS.trialEmailHash)),
+    )
     await communicationSeeder.run({ notifications: SEED_NOTIFICATIONS })
-    await verifySeedUsers(auth)
+    await verifySeedUsers(auth, seedUserPassword)
     await mrpSeeder.run({
       accompanimentTypes: [...SEED_ACCOMPANIMENT_TYPES],
       products: [...SEED_PRODUCTS],
@@ -951,10 +1024,10 @@ async function seedDatabase() {
   }
 }
 
-async function verifySeedUsers(auth: BetterAuthInstance) {
+async function verifySeedUsers(auth: BetterAuthInstance, password: string) {
   for (const seedUser of Object.values(SEED_USERS)) {
     const result = await auth.api.signInEmail({
-      body: { email: seedUser.email, password: SEED_PASSWORD },
+      body: { email: seedUser.email, password },
     })
 
     if (result.user?.id !== seedUser.id) {
@@ -966,7 +1039,7 @@ async function verifySeedUsers(auth: BetterAuthInstance) {
   }
 }
 
-async function resetSeedUsers(auth: BetterAuthInstance): Promise<void> {
+async function resetSeedUsers(auth: BetterAuthInstance, password: string): Promise<void> {
   const context = await auth.$context
   const users = await context.internalAdapter.listUsers()
 
@@ -985,7 +1058,7 @@ async function resetSeedUsers(auth: BetterAuthInstance): Promise<void> {
       accountId: user.id,
       providerId: 'credential',
       userId: user.id,
-      password: await context.password.hash(SEED_PASSWORD),
+      password: await context.password.hash(password),
     })
   }
 }

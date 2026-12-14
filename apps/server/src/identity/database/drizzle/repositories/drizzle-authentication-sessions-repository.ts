@@ -1,4 +1,4 @@
-import type { AuthenticationSessionsRepository } from '@scoops/core/identity/interfaces'
+import type { AuthenticationSessionsRepository } from '@balcato/core/identity/interfaces'
 import { eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

@@ -7,8 +7,8 @@ import type {
   ComboComponentDetails,
   ComboDetails,
   DiscountStatus,
-} from '@scoops/core/pdv/domain/structures'
-import { comboDiscountFormSchema } from '@scoops/validation'
+} from '@balcato/core/pdv/domain/structures'
+import { comboDiscountFormSchema } from '@balcato/validation'
 
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
 import { useFormatDecimal } from '@/ui/shared/hooks/use-format-decimal'

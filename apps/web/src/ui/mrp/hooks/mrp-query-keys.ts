@@ -2,7 +2,7 @@ import type {
   AccompanimentPortionListParams,
   AccompanimentTypeListParams,
   StockTransactionListParams,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 export const mrpQueryKeys = {
   all: ['mrp'] as const,

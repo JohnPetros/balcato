@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import type { Combo } from '@scoops/core/pdv/domain/entities'
+import type { Combo } from '@balcato/core/pdv/domain/entities'
 
 import { useDeleteComboAction } from '@/ui/pdv/hooks/use-delete-combo-action'
 

@@ -1,12 +1,16 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AccompanimentTypeFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { AccompanimentTypeFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   AccompanimentPortionCandidate,
   GlobalAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
-import { AppError, ConflictError, NotFoundError } from '@scoops/core/shared/domain/errors'
+} from '@balcato/core/mrp/domain/structures'
+import {
+  AppError,
+  ConflictError,
+  NotFoundError,
+} from '@balcato/core/shared/domain/errors'
 
 import { useAccompanimentPortionCandidatesQuery } from '@/ui/mrp/hooks/use-accompaniment-portion-candidates-query'
 import { useAccompanimentTypesQuery } from '@/ui/mrp/hooks/use-accompaniment-types-query'

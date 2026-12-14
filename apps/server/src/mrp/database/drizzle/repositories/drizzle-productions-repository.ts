@@ -1,5 +1,5 @@
-import type { Production } from '@scoops/core/mrp/domain/entities'
-import type { ProductionsRepository } from '@scoops/core/mrp/interfaces'
+import type { Production } from '@balcato/core/mrp/domain/entities'
+import type { ProductionsRepository } from '@balcato/core/mrp/interfaces'
 import { count, and, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 

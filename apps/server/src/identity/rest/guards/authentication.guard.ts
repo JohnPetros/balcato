@@ -7,10 +7,10 @@ import {
   type ExecutionContext,
 } from '@nestjs/common'
 import { Reflector } from '@nestjs/core'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
-import { AuthenticationProviderUnavailableError } from '@scoops/core/identity/domain/errors'
-import { AuthenticationSessionExpiredError } from '@scoops/core/identity/domain/errors'
-import { ResolveAuthenticatedUserUseCase } from '@scoops/core/identity/use-cases'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
+import { AuthenticationProviderUnavailableError } from '@balcato/core/identity/domain/errors'
+import { AuthenticationSessionExpiredError } from '@balcato/core/identity/domain/errors'
+import { ResolveAuthenticatedUserUseCase } from '@balcato/core/identity/use-cases'
 
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { BetterAuthSessionVerifier } from '@/identity/provision/auth'

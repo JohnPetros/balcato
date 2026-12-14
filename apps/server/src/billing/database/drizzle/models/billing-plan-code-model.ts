@@ -1,7 +1,7 @@
 import {
   BillingPlanCode,
   type BillingPlanCode as BillingPlanCodeValue,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const billingPlanCodeModel = pgEnum(

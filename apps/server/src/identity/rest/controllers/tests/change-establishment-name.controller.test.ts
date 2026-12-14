@@ -1,9 +1,9 @@
-import type { EstablishmentAuditRecordsRepository } from '@scoops/core/identity/interfaces'
+import type { EstablishmentAuditRecordsRepository } from '@balcato/core/identity/interfaces'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
@@ -33,7 +33,7 @@ describe('Change Establishment Name Controller [PATCH /establishments/current/na
     await fixture.resetDatabase()
     await fixture.seeder.run({
       establishments: [
-        EstablishmentFaker.fake({ id: establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: establishmentId, name: 'Balcato Centro' }),
       ],
       users: [
         UserFaker.fake({
@@ -68,15 +68,15 @@ describe('Change Establishment Name Controller [PATCH /establishments/current/na
     const response = await request(fixture.app.getHttpServer())
       .patch('/establishments/current/name')
       .set('Cookie', betterAuthFixture.cookieFor())
-      .send({ name: '  Scoops Jardins  ' })
+      .send({ name: '  Balcato Jardins  ' })
 
     expect(response.status).toBe(200)
-    expect(response.body.establishment.name).toBe('Scoops Jardins')
+    expect(response.body.establishment.name).toBe('Balcato Jardins')
 
     const settings = await request(fixture.app.getHttpServer())
       .get('/establishments/current')
       .set('Cookie', betterAuthFixture.cookieFor())
-    expect(settings.body.establishment.name).toBe('Scoops Jardins')
+    expect(settings.body.establishment.name).toBe('Balcato Jardins')
 
     const records = await fixture
       .get<EstablishmentAuditRecordsRepository>(
@@ -88,9 +88,9 @@ describe('Change Establishment Name Controller [PATCH /establishments/current/na
       establishmentId,
       actorUserId: managerId,
       action: 'establishment-name-changed',
-      affectedEstablishmentName: 'Scoops Jardins',
-      previousValue: 'Scoops Centro',
-      newValue: 'Scoops Jardins',
+      affectedEstablishmentName: 'Balcato Jardins',
+      previousValue: 'Balcato Centro',
+      newValue: 'Balcato Jardins',
     })
   })
 

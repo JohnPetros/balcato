@@ -1,5 +1,5 @@
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'

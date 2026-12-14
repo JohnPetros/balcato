@@ -1,5 +1,5 @@
-import type { AnalyticsInteraction } from '@scoops/validation'
-import { analyticsInteractionSchema } from '@scoops/validation'
+import type { AnalyticsInteraction } from '@balcato/validation'
+import { analyticsInteractionSchema } from '@balcato/validation'
 import { createServerFn } from '@tanstack/react-start'
 import { getRequestHeader } from '@tanstack/react-start/server'
 import { useCallback, useContext } from 'react'

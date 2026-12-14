@@ -120,7 +120,7 @@ export const ShopSettingsPage = () => {
           <div>
             <h2 className='text-lg font-extrabold'>Dados da sorveteria</h2>
             <p className='mt-1 text-sm text-muted-foreground'>
-              Gerencie o nome exibido no Scoops.
+              Gerencie o nome exibido no Balcato.
             </p>
           </div>
           <Button

@@ -1,6 +1,6 @@
-# Scoops Architecture
+# Balcato Architecture
 
-This document describes the system-level architecture of Scoops: the runtime
+This document describes the system-level architecture of Balcato: the runtime
 components, dependency direction, application layers, data and integration
 boundaries, and the constraints that must remain true as the product evolves.
 
@@ -10,7 +10,7 @@ in the module PRDs. Source organization and implementation conventions belong in
 
 ## 1. Purpose and scope
 
-Scoops is a multi-tenant SaaS for ice cream and açaí shops. It supports the
+Balcato is a multi-tenant SaaS for ice cream and açaí shops. It supports the
 administrative and operational lifecycle of an establishment, including identity,
 commercial access, catalog and inventory, production, point of sale, and
 communication.
@@ -62,9 +62,9 @@ The following constraints apply across every module and feature:
 ```mermaid
 flowchart LR
   user["Manager or Operator"]
-  web["Scoops Web Application"]
-  api["Scoops Server API"]
-  auth["Better Auth in Scoops Server"]
+  web["Balcato Web Application"]
+  api["Balcato Server API"]
+  auth["Better Auth in Balcato Server"]
   db[("PostgreSQL\nSupabase when deployed")]
   jobs["Inngest"]
   billing["Billing Provider"]
@@ -89,7 +89,7 @@ provide identity, persistence, durable execution, billing, and communication.
 
 ## 4. Runtime and deployment units
 
-Scoops has two independently deployable applications and three shared source
+Balcato has two independently deployable applications and three shared source
 packages:
 
 | Unit | Runtime | Responsibility |
@@ -121,10 +121,10 @@ for the other services without changing application boundaries.
 | Styling | Tailwind CSS and design tokens | Current | Responsive UI and reusable visual foundations. |
 | Server | NestJS | Current | Dependency composition, HTTP adapter, modules, and lifecycle. |
 | API contract | REST and OpenAPI/Swagger | Current | Browser-to-server operations and discoverable HTTP documentation. |
-| Domain | `@scoops/core` | Current | Framework-independent business model and contracts. |
-| Runtime validation | `@scoops/validation` and Zod | Current | Shared syntactic schemas for forms, transport inputs, route search, environment and event boundaries. |
+| Domain | `@balcato/core` | Current | Framework-independent business model and contracts. |
+| Runtime validation | `@balcato/validation` and Zod | Current | Shared syntactic schemas for forms, transport inputs, route search, environment and event boundaries. |
 | Persistence | PostgreSQL and Drizzle ORM | Current | Transactional data, repositories, and schema evolution. |
-| Identity | Better Auth hosted by NestJS | Approved target | Credential, verification, and cookie-session lifecycle in the Scoops server. |
+| Identity | Better Auth hosted by NestJS | Approved target | Credential, verification, and cookie-session lifecycle in the Balcato server. |
 | Messaging | Inngest | Current foundation | Event-triggered jobs, retries, steps, and observability. |
 | Object storage | S3-compatible storage/MinIO | Deferred | Reserved for future file storage behind server-owned adapters. |
 | Billing | Asaas | Planned | Subscription customers, charges, and billing webhooks. |
@@ -208,10 +208,10 @@ Key constraints:
 ### Form state and browser validation
 
 Every user-submitted form in `apps/web/src/ui` uses React Hook Form as its local
-form-state boundary and a Zod schema from `@scoops/validation` through
+form-state boundary and a Zod schema from `@balcato/validation` through
 `zodResolver`. `packages/validation` keeps every schema in its own module and
 is the runtime-validation boundary for forms, REST payloads, route search,
-environment configuration, and event data. It may depend on `@scoops/core` to
+environment configuration, and event data. It may depend on `@balcato/core` to
 derive enum schemas from core structures; core must never depend on it.
 
 The form hook owns registration, default values, reset behavior, validation
@@ -263,7 +263,7 @@ small technical capabilities such as environment access or current time.
 
 ## 10. Core package architecture
 
-`@scoops/core` is the framework-independent domain boundary shared by both apps.
+`@balcato/core` is the framework-independent domain boundary shared by both apps.
 Its explicit subpaths expose:
 
 - **entities** represent independently identifiable domain records;
@@ -317,7 +317,7 @@ need an explicit migration or versioning strategy.
 
 Better Auth, hosted inside the NestJS server, owns credentials, verification
 tokens, provider identities, and cookie-session issuance in a dedicated
-`better_auth` PostgreSQL schema. Scoops Identity owns local user status, profile,
+`better_auth` PostgreSQL schema. Balcato Identity owns local user status, profile,
 establishment membership, business authorization, access audit, and the rule
 that the last active Manager cannot be removed.
 
@@ -325,7 +325,7 @@ Authentication and authorization are separate checks:
 
 1. **Authentication:** verify the Better Auth session carried by an `HttpOnly`
    server cookie.
-2. **Local access:** load the corresponding Scoops user and reject inactive,
+2. **Local access:** load the corresponding Balcato user and reject inactive,
    pending, or otherwise unavailable access.
 3. **Authorization:** verify that the user's profile can perform the requested
    action.
@@ -355,7 +355,7 @@ not an authorization mechanism.
 
 ## 13. Persistence and consistency
 
-PostgreSQL is the system of record for Scoops business and authentication data.
+PostgreSQL is the system of record for Balcato business and authentication data.
 Deployed environments use Supabase PostgreSQL and local/integration
 environments use standard PostgreSQL through the same `DATABASE_URL` contract.
 The server accesses both the public business schema and the dedicated Better
@@ -470,7 +470,8 @@ the technical capability is intentionally shared by several modules.
 | PostHog | Shared Web product-telemetry provision | Explicit browser feature visits and workflow observations behind a provider-neutral contract; independent of customer-facing Analytics reporting. |
 
 Adapters translate provider responses and errors into core contracts. Webhooks
-require signature verification, runtime validation, deduplication, and an
+require authenticity verification (a provider signature, or a shared token
+compared in constant time), runtime validation, deduplication, and an
 idempotent application operation. Provider outages must not corrupt local state;
 timeouts, retries, fallback, and operator visibility are explicit.
 
@@ -498,10 +499,10 @@ health check; Swagger exposes the application REST surface.
 
 Structured logs, correlation IDs, metrics, tracing, alerting, and dashboards are
 required at their applicable boundaries. The Web and Server applications export
-signals to Sentry in production only; staging does not initialize Sentry. Browser,
+signals to Sentry in staging only; production does not initialize Sentry. Browser,
 server-rendering, HTTP and job signals use bounded safe fields; browser replay
 masks text and inputs and blocks media. Web trace propagation is limited to the
-configured API origin. Staging, local and test modes do not export telemetry. Credentials,
+configured API origin. Production, local and test modes do not export telemetry. Credentials,
 tokens, full financial identifiers, and unnecessary PII are excluded. Private
 source maps are uploaded during production builds under the deployed Git SHA and
 removed from runtime images. Sentry account setup and alert delivery remain

@@ -2,8 +2,8 @@ import request from 'supertest'
 import postgres from 'postgres'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
-import { OnboardingConfirmationPreparedEvent } from '@scoops/core/identity/domain/events'
-import type { UsersRepository } from '@scoops/core/identity/interfaces'
+import { OnboardingConfirmationPreparedEvent } from '@balcato/core/identity/domain/events'
+import type { UsersRepository } from '@balcato/core/identity/interfaces'
 import { IDENTITY_PROVIDERS, IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { IdentityModule } from '@/identity/identity.module'
 import { getTrustedOrigins } from '@/identity/provision/auth'
@@ -107,7 +107,7 @@ describe('Register Ice Cream Shop Onboarding Controller [POST /registration-atte
     const notifiedEventId = new Promise<string>((resolve) => {
       resolveNotifiedEventId = resolve
     })
-    const listener = await listenerClient.listen('scoops_events', resolveNotifiedEventId)
+    const listener = await listenerClient.listen('balcato_events', resolveNotifiedEventId)
 
     try {
       const app = realFixture.app.getHttpServer()
@@ -157,7 +157,7 @@ describe('Register Ice Cream Shop Onboarding Controller [POST /registration-atte
 
       expect(confirmation.status).toBe(204)
       expect(confirmation.headers['set-cookie']?.[0]).toMatch(
-        /^scoops\.session_token=.+; Path=\/; HttpOnly; SameSite=Lax$/,
+        /^balcato\.session_token=.+; Path=\/; HttpOnly; SameSite=Lax$/,
       )
       expect(confirmation.headers['set-cookie']?.[0]).not.toContain('accessToken')
       expect(confirmation.headers['set-cookie']?.[0]).not.toContain('refreshToken')
@@ -166,11 +166,11 @@ describe('Register Ice Cream Shop Onboarding Controller [POST /registration-atte
       const envProvider = realFixture.app.get(EnvProvider)
       const signInResponse = await auth.handler(
         new Request(
-          `${envProvider.get('SCOOPS_SERVER_APP_URL')}/api/auth/sign-in/email`,
+          `${envProvider.get('BALCATO_SERVER_APP_URL')}/api/auth/sign-in/email`,
           {
             method: 'POST',
             headers: {
-              Origin: getTrustedOrigins(envProvider.get('SCOOPS_WEB_APP_URL'))[0] ?? '',
+              Origin: getTrustedOrigins(envProvider.get('BALCATO_WEB_APP_URL'))[0] ?? '',
               'Content-Type': 'application/json',
             },
             body: JSON.stringify({ email: 'real@example.com', password: 'password123' }),

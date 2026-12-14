@@ -26,7 +26,7 @@ describe('AcceptUserInvitationPage', () => {
   it('offers navigation to the app after the invitation is accepted', () => {
     render(<AcceptUserInvitationPage />)
 
-    fireEvent.click(screen.getByRole('button', { name: 'Ir para o Scoops' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Ir para o Balcato' }))
 
     expect(handleGoToAppMock).toHaveBeenCalledOnce()
   })

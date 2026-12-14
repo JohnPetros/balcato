@@ -14,15 +14,15 @@ export const UserInvitationEmail = Object.assign(
   ({ name, actionUrl, expiresAt, operation }: UserInvitationEmailProps) => {
     const isCorrection = operation === 'corrected'
     const preview = isCorrection
-      ? 'Seu convite do Scoops foi atualizado'
-      : 'Você recebeu um convite para o Scoops'
+      ? 'Seu convite do Balcato foi atualizado'
+      : 'Você recebeu um convite para o Balcato'
 
     return (
       <EmailLayout preview={preview}>
         <IdentityActionEmailContent
           actionLabel='Aceitar convite'
           actionUrl={actionUrl}
-          description='Você recebeu um convite para acessar o Scoops. Use o botão abaixo para criar sua senha e aceitar o convite.'
+          description='Você recebeu um convite para acessar o Balcato. Use o botão abaixo para criar sua senha e aceitar o convite.'
           expiresAt={expiresAt}
           heading={isCorrection ? 'Seu convite foi atualizado' : 'Você foi convidado'}
           name={name}
@@ -44,8 +44,8 @@ export const renderUserInvitationEmail = async (props: UserInvitationEmailProps)
   return {
     subject:
       props.operation === 'corrected'
-        ? 'Seu convite do Scoops foi atualizado'
-        : 'Convite para acessar o Scoops',
+        ? 'Seu convite do Balcato foi atualizado'
+        : 'Convite para acessar o Balcato',
     html: await render(<UserInvitationEmail {...props} />),
   }
 }

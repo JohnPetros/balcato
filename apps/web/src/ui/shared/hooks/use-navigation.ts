@@ -9,9 +9,17 @@ export function useNavigation() {
     return navigate({ to: ROUTES[route] })
   }
 
-  function navigateToPath(path: string): Promise<void> {
-    return navigate({ to: path })
+  function navigateToPath(path: string, options?: { replace?: boolean }): Promise<void> {
+    return navigate({ to: path, ...options })
   }
 
   return { navigateTo, navigateToPath }
+}
+
+export function useExternalNavigation() {
+  function navigateToExternalUrl(url: string) {
+    window.location.assign(url)
+  }
+
+  return { navigateToExternalUrl }
 }

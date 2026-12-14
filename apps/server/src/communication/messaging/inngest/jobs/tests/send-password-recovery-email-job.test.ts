@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { PasswordRecoveryPreparedEvent } from '@scoops/core/identity/domain/events'
-import type { TelemetryProvider } from '@scoops/core/shared/interfaces'
+import { PasswordRecoveryPreparedEvent } from '@balcato/core/identity/domain/events'
+import type { TelemetryProvider } from '@balcato/core/shared/interfaces'
 
 import { CommunicationModuleFixture } from '@/communication/fixtures/communication-module-fixture'
 import { SendPasswordRecoveryEmailJob } from '@/communication/messaging/inngest/jobs/send-password-recovery-email-job'
@@ -56,8 +56,8 @@ describe('Send Password Recovery Email Job', () => {
 
     expect(run.status.toLowerCase()).toBe('completed')
     expect(run.function?.id).toBe(SendPasswordRecoveryEmailJob.ID)
-    expect(message.Subject).toBe('Redefina sua senha no Scoops')
-    expect(message.MessageID).toMatch(/@scoops\.local$/)
+    expect(message.Subject).toBe('Redefina sua senha no Balcato')
+    expect(message.MessageID).toMatch(/@balcato\.local$/)
     expect(message.Text).toContain(event.payload.name)
     expect(message.HTML).toContain(event.payload.actionUrl)
     expect(message.Text).toMatch(

@@ -1,4 +1,4 @@
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
 import { createPortal } from 'react-dom'
 
 import { OrderPrintAction } from './order-print-action'

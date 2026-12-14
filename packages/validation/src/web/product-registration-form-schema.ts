@@ -2,7 +2,7 @@ import {
   ProductCategory,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import { z } from 'zod'
 
 import { accompanimentPriceSchema } from '../mrp/accompaniment-price-schema.ts'

@@ -1,4 +1,4 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
+import type { Product } from '@balcato/core/mrp/domain/entities'
 
 export type ReadOnlySettingsCardProps = {
   product: Product

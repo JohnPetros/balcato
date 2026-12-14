@@ -41,15 +41,39 @@ Before the first feature edit:
    [`evaluation.md`](../templates/sdd/evaluation.md), preserving historical results;
 3. inspect current source and the shared worktree; identify scope boundaries, existing
    findings, required services, accounts, fixtures and the Doop frames in the Design Contract;
-4. require `plan.md` for the current Spec revision and run
+4. run the environment and local infrastructure preflight below and wait for the user to
+   confirm it before any feature edit;
+5. require `plan.md` for the current Spec revision and run
    `pnpm check:spec-implementation -- <exact-spec-path> --plan-only`. When the Plan is missing
    or the check fails, run `plan-spec` first; do not start implementation on a failing Plan.
    Only a delivery whose Evaluation declares `plan: none` proceeds without one. Assign every
    `unassigned` task a Builder. When resuming, reassign tasks whose Builder no longer exists
    and record the reason in the task's Notes;
-5. when browser work applies, run `pnpm --filter web check:playwright` using the documented
+6. when browser work applies, run `pnpm --filter web check:playwright` using the documented
    command, correct failures, and record the result before affected implementation;
-6. record a concise current result and known blockers in Evaluation.
+7. record a concise current result and known blockers in Evaluation.
+
+### Environment and local infrastructure preflight
+
+The user prepares the environment before implementation starts. Do not edit feature code and
+only then report that a variable or service was missing.
+
+1. From the Spec's Technical and Verification Contracts, list every environment variable,
+   secret, external account, service, container, migration or seed the delivery needs. Compare
+   them with the current local state (`.env.example` files, environment schemas, Docker
+   services and running processes) without printing secret values.
+2. Tell the user about every gap in one message before the first feature edit. For each one,
+   say in plain words what it is for, where it must be set (local `.env.local`, CI, Coolify
+   staging or production, Inngest, another provider) and, when it is generated, the exact
+   command to produce it, such as `openssl rand -hex 32` for a secret.
+3. Ask the user to set the variables and to start or repair the local services. Do not set,
+   edit or create `.env` or `.env.local` files, do not repair shared infrastructure on the
+   user's behalf, and never repeat a secret's value in the conversation, the Plan or the
+   Evaluation.
+4. Wait for the user to confirm. When nothing is missing, say so in one sentence and continue.
+   Repeat the preflight when a resumed delivery or a Spec revision adds a requirement. A
+   requirement that appears only while implementing is a finding: stop the dependent work,
+   report it the same way and wait.
 
 Freeze the Contract, not the agent's internal implementation choices. Exact public APIs,
 required migration artifacts and other explicitly contracted decisions remain authoritative;
@@ -93,7 +117,7 @@ labeled request per controller operation with current method, parameters, header
 reusable non-secret variables. Record route/example parity; it does not prove HTTP behavior.
 
 For changed business rules or correctness-critical logic in eligible Core use cases, execute
-the Spec's targeted Stryker checks using `pnpm --filter @scoops/core test:mutation` and the appropriate Tooling
+the Spec's targeted Stryker checks using `pnpm --filter @balcato/core test:mutation` and the appropriate Tooling
 scope options. Targets must be direct files matching `src/**/use-cases/*-use-case.ts`;
 supporting Core code remains consumed by tests but is not mutated. Use explicit eligible
 package-relative `--files` when automatic selection cannot cover the affected claims.

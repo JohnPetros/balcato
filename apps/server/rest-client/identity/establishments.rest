@@ -1,5 +1,5 @@
-@baseUrl = http://localhost:3336
-@sessionCookie = replace-with-scoops-session-cookie
+@baseUrl = http://localhost:4444
+@sessionCookie = replace-with-balcato-session-cookie
 
 ### Get current establishment settings
 GET {{baseUrl}}/establishments/current
@@ -12,7 +12,7 @@ Cookie: {{sessionCookie}}
 Content-Type: application/json
 
 {
-  "name": "Scoops Centro"
+  "name": "Balcato Centro"
 }
 ### Change establishment timezone
 PATCH {{baseUrl}}/establishments/current/timezone

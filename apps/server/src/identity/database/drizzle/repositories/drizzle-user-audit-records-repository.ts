@@ -1,8 +1,8 @@
 import type {
   UserAuditRecord,
   UserAuditRecordCreate,
-} from '@scoops/core/identity/domain/entities'
-import type { UserAuditRecordsRepository } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities'
+import type { UserAuditRecordsRepository } from '@balcato/core/identity/interfaces'
 import { and, desc, eq } from 'drizzle-orm'
 import { Injectable } from '@nestjs/common'
 import { randomUUID } from 'node:crypto'

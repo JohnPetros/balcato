@@ -5,8 +5,8 @@ import {
   UserAuditActorType,
   UserProfile,
   UserStatus,
-} from '@scoops/core/identity/domain/structures'
-import type { UserAuditRecord } from '@scoops/core/identity/domain/entities'
+} from '@balcato/core/identity/domain/structures'
+import type { UserAuditRecord } from '@balcato/core/identity/domain/entities'
 
 import {
   actionDescription,

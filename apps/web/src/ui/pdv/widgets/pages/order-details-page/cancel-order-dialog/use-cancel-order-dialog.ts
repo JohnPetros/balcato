@@ -2,8 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 
-import type { OrderDetails } from '@scoops/core/pdv/domain/structures'
-import { cancelOrderSchema, type CancelOrderInput } from '@scoops/validation'
+import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
+import { cancelOrderSchema, type CancelOrderInput } from '@balcato/validation'
 
 import { useCancelOrderAction } from '@/ui/pdv/hooks/use-cancel-order-action'
 

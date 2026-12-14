@@ -2,11 +2,13 @@ import { createFileRoute } from '@tanstack/react-router'
 import {
   salesChannelsSearchSchema,
   type SalesChannelAdjustmentFilter,
-} from '@scoops/validation'
+} from '@balcato/validation'
 
+import { requireModuleAccessMiddleware } from '@/middlewares/require-module-access-middleware'
 import { SalesChannelsPage } from '@/ui/pdv/widgets/pages/sales-channels-page'
 
 export const Route = createFileRoute('/_authenticated/sales-channels/')({
+  beforeLoad: requireModuleAccessMiddleware,
   validateSearch: salesChannelsSearchSchema,
   component: SalesChannelsRoute,
 })

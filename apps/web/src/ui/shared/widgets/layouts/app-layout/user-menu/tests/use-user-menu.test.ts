@@ -9,9 +9,9 @@ function createProps(profile: 'manager' | 'operator'): UserMenuProps {
     account: {
       id: 'account-id',
       establishmentId: 'establishment-id',
-      establishmentName: 'Scoops',
+      establishmentName: 'Balcato',
       name: 'Example User',
-      email: 'example@scoops.test',
+      email: 'example@balcato.test',
       profile,
     },
     error: null,

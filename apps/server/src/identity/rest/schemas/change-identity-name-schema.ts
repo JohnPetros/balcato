@@ -1,1 +1,1 @@
-export { correctUserNameSchema as changeIdentityNameSchema } from '@scoops/validation'
+export { correctUserNameSchema as changeIdentityNameSchema } from '@balcato/validation'

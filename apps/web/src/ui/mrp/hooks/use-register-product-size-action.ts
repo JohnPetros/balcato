@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import type { RegisterProductSizeInput } from '@scoops/core/mrp/domain/structures'
+import type { RegisterProductSizeInput } from '@balcato/core/mrp/domain/structures'
 
 import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 

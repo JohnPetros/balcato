@@ -1,4 +1,4 @@
-import type { SaleItemKind } from '@scoops/core/pdv/domain/structures'
+import type { SaleItemKind } from '@balcato/core/pdv/domain/structures'
 
 import { Button } from '@/ui/shadcn/button'
 import { Input } from '@/ui/shadcn/input'

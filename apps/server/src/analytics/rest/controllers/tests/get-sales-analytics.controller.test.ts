@@ -1,36 +1,36 @@
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import {
   EstablishmentStatus,
   EstablishmentTimezone,
-} from '@scoops/core/identity/domain/structures'
+} from '@balcato/core/identity/domain/structures'
 import {
   ProductCategory,
   ProductStatus,
   ProductStockControl,
   ProductUnit,
-} from '@scoops/core/mrp/domain/structures'
-import type { Order } from '@scoops/core/pdv/domain/entities'
+} from '@balcato/core/mrp/domain/structures'
+import type { Order } from '@balcato/core/pdv/domain/entities'
 import type {
   AnalyticsContextProvider,
   AnalyticsSalesFactsProvider,
-} from '@scoops/core/analytics/interfaces'
-import type { DatetimeProvider } from '@scoops/core/shared/interfaces'
-import type { EstablishmentsRepository } from '@scoops/core/identity/interfaces'
-import type { ProductsRepository } from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/analytics/interfaces'
+import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
+import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
+import type { ProductsRepository } from '@balcato/core/mrp/interfaces'
 import type {
   RecipeIngredientsRepository,
   RecipesRepository,
   StockBalancesRepository,
-} from '@scoops/core/mrp/interfaces'
-import { AccountFaker } from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/mrp/interfaces'
+import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
+} from '@balcato/core/identity/domain/entities/fakers'
 import {
   BillingPlanCode,
   SubscriptionStatus,
-} from '@scoops/core/billing/domain/structures'
+} from '@balcato/core/billing/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { GetSalesAnalyticsController } from '@/analytics/rest/controllers/get-sales-analytics.controller'
@@ -41,11 +41,9 @@ import { AnalyticsModuleFixture } from '@/analytics/fixtures/analytics-module-fi
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { MRP_REPOSITORIES } from '@/mrp/constants'
 import { PdvAnalyticsSalesFactsProvider } from '@/shared/provision/analytics/pdv-analytics-sales-facts-provider'
+import { DatetimeProvider as ClockProvider } from '@/shared/provision/datetime/datetime-provider'
 import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
-import { IdentitySeeder } from '@/identity/database/identity-seeder'
-import { UserStatus } from '@scoops/core/identity/domain/structures'
-import { BILLING_REPOSITORIES } from '@/billing/constants'
-import type { SubscriptionsRepository } from '@scoops/core/billing/interfaces'
+import { UserStatus } from '@balcato/core/identity/domain/structures'
 
 describe('GetSalesAnalyticsController', () => {
   it('maps an authorized sales projection to the REST DTO', async () => {
@@ -301,13 +299,13 @@ describe('GetSalesAnalyticsController', () => {
     let fixture: AnalyticsModuleFixture
 
     beforeAll(async () => {
-      fixture = await AnalyticsModuleFixture.register({ auth, includeBilling: true })
+      fixture = await AnalyticsModuleFixture.register({ auth })
     })
 
     beforeEach(async () => {
       auth.clear()
       await fixture.resetDatabase()
-      await fixture.app.get(IdentitySeeder).run({
+      await fixture.seedAccounts({
         establishments: [EstablishmentFaker.fake({ id: establishmentId })],
         users: [
           UserFaker.fake({
@@ -331,18 +329,24 @@ describe('GetSalesAnalyticsController', () => {
 
     afterAll(async () => fixture?.close())
 
-    it('serves both dashboard endpoints to a Manager without a subscription', async () => {
-      auth.setUser(managerToken, {
-        id: managerId,
-        email: 'analytics.manager@example.com',
-      })
-
+    async function callDashboardEndpoints() {
       const sales = await request(fixture.app.getHttpServer())
         .get('/analytics/sales?period=last-30-days')
         .set('Cookie', auth.cookieFor())
       const stock = await request(fixture.app.getHttpServer())
         .get('/analytics/stock-attention')
         .set('Cookie', auth.cookieFor())
+
+      return { sales, stock }
+    }
+
+    it('serves both dashboard endpoints to a Manager while the trial runs', async () => {
+      auth.setUser(managerToken, {
+        id: managerId,
+        email: 'analytics.manager@example.com',
+      })
+
+      const { sales, stock } = await callDashboardEndpoints()
 
       expect(sales.status).toBe(200)
       expect(sales.body).toHaveProperty('summary')
@@ -351,17 +355,67 @@ describe('GetSalesAnalyticsController', () => {
       expect(stock.body.items).toEqual(expect.any(Array))
     })
 
-    it('keeps the dashboard available when the subscription is blocked', async () => {
+    it('refuses both dashboard endpoints to a Manager without a subscription', async () => {
       auth.setUser(managerToken, {
         id: managerId,
         email: 'analytics.manager@example.com',
       })
-      const subscriptions = fixture.app.get<SubscriptionsRepository>(
-        BILLING_REPOSITORIES.subscriptions,
-      )
-      await subscriptions.add({
-        establishmentId,
-        planCode: BillingPlanCode.Complete,
+      await fixture.subscriptions.removeAll()
+
+      const { sales, stock } = await callDashboardEndpoints()
+
+      expect(sales.status).toBe(402)
+      expect(stock.status).toBe(402)
+    })
+
+    it('refuses both dashboard endpoints once the trial has ended', async () => {
+      auth.setUser(managerToken, {
+        id: managerId,
+        email: 'analytics.manager@example.com',
+      })
+      await fixture.subscriptions.replace(establishmentId, {
+        trialEndsAt: new Date(Date.now() - 60_000),
+      })
+
+      const { sales, stock } = await callDashboardEndpoints()
+
+      expect(sales.status).toBe(402)
+      expect(stock.status).toBe(402)
+    })
+
+    it.each([
+      ['2026-07-16T02:59:59.999Z', 200],
+      ['2026-07-16T03:00:00.000Z', 402],
+    ])('answers a cancelled cycle read at %s with %i', async (now, status) => {
+      auth.setUser(managerToken, {
+        id: managerId,
+        email: 'analytics.manager@example.com',
+      })
+      await fixture.subscriptions.replace(establishmentId, {
+        status: SubscriptionStatus.CancellationScheduled,
+        cancellationScheduledAt: new Date('2026-07-16T03:00:00.000Z'),
+      })
+      const clock = vi
+        .spyOn(fixture.app.get(ClockProvider), 'now')
+        .mockReturnValue(new Date(now))
+
+      try {
+        const { sales, stock } = await callDashboardEndpoints()
+
+        expect(sales.status).toBe(status)
+        expect(stock.status).toBe(status)
+      } finally {
+        clock.mockRestore()
+      }
+    })
+
+    it('refuses the dashboard when the subscription is blocked', async () => {
+      auth.setUser(managerToken, {
+        id: managerId,
+        email: 'analytics.manager@example.com',
+      })
+      const { subscriptions } = fixture
+      await subscriptions.replace(establishmentId, {
         status: SubscriptionStatus.Blocked,
         providerSubscriptionId: 'analytics-blocked-subscription',
       })
@@ -391,17 +445,14 @@ describe('GetSalesAnalyticsController', () => {
         }),
       ).rejects.toThrow('A operação no banco de dados entrou em conflito.')
 
-      const sales = await request(fixture.app.getHttpServer())
-        .get('/analytics/sales?period=last-30-days')
+      const access = await request(fixture.app.getHttpServer())
+        .get('/subscriptions/access')
         .set('Cookie', auth.cookieFor())
-      const stock = await request(fixture.app.getHttpServer())
-        .get('/analytics/stock-attention')
-        .set('Cookie', auth.cookieFor())
+      const { sales, stock } = await callDashboardEndpoints()
 
-      expect(sales.status).toBe(200)
-      expect(sales.body).toHaveProperty('summary')
-      expect(stock.status).toBe(200)
-      expect(stock.body.items).toEqual(expect.any(Array))
+      expect(access.body).toEqual({ level: 'restricted', status: 'blocked' })
+      expect(sales.status).toBe(402)
+      expect(stock.status).toBe(402)
     })
 
     it('returns unavailable when the establishment context is missing', async () => {
@@ -454,6 +505,34 @@ describe('GetSalesAnalyticsController', () => {
       const stock = await request(fixture.app.getHttpServer())
         .get('/analytics/stock-attention')
         .set('Cookie', auth.cookieFor())
+
+      expect(sales.status).toBe(403)
+      expect(stock.status).toBe(403)
+    })
+
+    it('answers an Operator 403, never 402, when the shop is blocked', async () => {
+      auth.setUser(operatorToken, {
+        id: operatorId,
+        email: 'analytics.operator@example.com',
+      })
+      await fixture.subscriptions.replace(establishmentId, {
+        status: SubscriptionStatus.Blocked,
+      })
+
+      const { sales, stock } = await callDashboardEndpoints()
+
+      expect(sales.status).toBe(403)
+      expect(stock.status).toBe(403)
+    })
+
+    it('answers an Operator 403, never 402, when the shop has no subscription', async () => {
+      auth.setUser(operatorToken, {
+        id: operatorId,
+        email: 'analytics.operator@example.com',
+      })
+      await fixture.subscriptions.removeAll()
+
+      const { sales, stock } = await callDashboardEndpoints()
 
       expect(sales.status).toBe(403)
       expect(stock.status).toBe(403)

@@ -11,17 +11,18 @@ export const LANDING_FAQ_QUESTIONS: readonly LandingFaqQuestion[] = [
     question: 'Preciso de cartão para testar?',
     title: 'Teste primeiro, sem cartão.',
     paragraphs: [
-      'Você tem 14 dias grátis para conhecer o Scoops, sem cadastrar cartão de crédito ou fazer um pagamento antecipado.',
+      'Você tem 14 dias grátis para conhecer o Balcato, sem cadastrar cartão de crédito ou fazer um pagamento antecipado.',
       'O período de teste começa quando você confirma seu e-mail.',
     ],
   },
   {
     id: 'plan',
-    question: 'O que está incluído nos R$ 79,90/mês?',
+    question: 'O que está incluído nos R$ 99,90/mês?',
     title: 'Tudo incluído, sem limites de uso.',
     paragraphs: [
-      'O Scoops Completo custa R$ 79,90 por mês, com impostos inclusos e todos os recursos em uma única assinatura.',
+      'O Balcato Completo custa R$ 99,90 por mês, com impostos inclusos e todos os recursos em uma única assinatura.',
       'Usuários, produtos, pedidos e movimentações são ilimitados.',
+      'Sem outras taxas: implantação, usuários adicionais e cancelamento custam R$ 0.',
     ],
   },
   {
@@ -38,7 +39,7 @@ export const LANDING_FAQ_QUESTIONS: readonly LandingFaqQuestion[] = [
     question: 'Como estoque, produção e vendas se conectam?',
     title: 'Um fluxo conectado.',
     paragraphs: [
-      'As receitas indicam os ingredientes necessários. Ao registrar a produção, o Scoops desconta esses ingredientes e adiciona o produto fabricado ao estoque.',
+      'As receitas indicam os ingredientes necessários. Ao registrar a produção, o Balcato desconta esses ingredientes e adiciona o produto fabricado ao estoque.',
       'Ao confirmar e registrar a venda, o estoque dos produtos e acompanhamentos selecionados é atualizado junto.',
     ],
   },

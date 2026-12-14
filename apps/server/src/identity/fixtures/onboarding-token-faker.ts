@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 
 import { faker } from '@faker-js/faker'
-import type { OnboardingTokenProvider } from '@scoops/core/identity/interfaces'
+import type { OnboardingTokenProvider } from '@balcato/core/identity/interfaces'
 
 export class OnboardingTokenProviderFaker {
   static fake(): OnboardingTokenProvider {

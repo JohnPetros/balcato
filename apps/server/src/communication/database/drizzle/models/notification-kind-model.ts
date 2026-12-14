@@ -1,7 +1,7 @@
 import {
   NotificationKind,
   type NotificationKind as NotificationKindValue,
-} from '@scoops/core/communication/domain/structures'
+} from '@balcato/core/communication/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 export const notificationKindModel = pgEnum(

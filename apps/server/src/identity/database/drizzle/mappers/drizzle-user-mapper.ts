@@ -1,4 +1,4 @@
-import type { User } from '@scoops/core/identity/domain/entities'
+import type { User } from '@balcato/core/identity/domain/entities'
 
 import type { DrizzleUser } from '@/identity/database/drizzle/types/entities'
 

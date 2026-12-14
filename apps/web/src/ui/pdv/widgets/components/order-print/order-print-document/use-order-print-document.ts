@@ -1,4 +1,4 @@
-import { OrderStatus, type OrderDetails } from '@scoops/core/pdv/domain/structures'
+import { OrderStatus, type OrderDetails } from '@balcato/core/pdv/domain/structures'
 
 import { getPaymentMethodPresentation } from '@/ui/pdv/constants/payment-method-presentation'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'

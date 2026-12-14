@@ -1,8 +1,8 @@
-import type { PendingIceCreamShopOnboarding } from '@scoops/core/identity/domain/structures'
+import type { PendingIceCreamShopOnboarding } from '@balcato/core/identity/domain/structures'
 
 import { showWarningToast } from '@/ui/shared/notifications'
 
-const STORAGE_KEY = 'scoops.identity.onboarding-session'
+const STORAGE_KEY = 'balcato.identity.onboarding-session'
 const STORAGE_VERSION = 1
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 const ISO_DATETIME_WITH_OFFSET =

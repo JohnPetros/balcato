@@ -1,5 +1,5 @@
-import type { Product } from '@scoops/core/mrp/domain/entities'
-import type { ProductCategory } from '@scoops/core/mrp/domain/structures'
+import type { Product } from '@balcato/core/mrp/domain/entities'
+import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
 
 import { CATEGORY_ICONS, CATEGORY_OUTLINE_CLASSES } from '@/constants'
 import { Icon } from '@/ui/shared/widgets/components/icon'

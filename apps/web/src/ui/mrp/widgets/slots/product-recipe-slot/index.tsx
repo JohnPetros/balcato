@@ -1,5 +1,5 @@
 import { ProductDetailsPage } from '@/ui/mrp/widgets/pages/product-details-page'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 import { QueryRefreshStatus } from '@/ui/shared/widgets/components/query-refresh-status'
 import { ProductRecipeCard } from './product-recipe-card'

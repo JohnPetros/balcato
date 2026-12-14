@@ -1,5 +1,5 @@
-import type { SalesChannel } from '@scoops/core/pdv/domain/entities'
-import type { Cart } from '@scoops/core/pdv/domain/structures'
+import type { SalesChannel } from '@balcato/core/pdv/domain/entities'
+import type { Cart } from '@balcato/core/pdv/domain/structures'
 import { renderHook } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 

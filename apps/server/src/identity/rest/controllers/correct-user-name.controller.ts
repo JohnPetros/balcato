@@ -1,9 +1,9 @@
 import { Body, HttpStatus, Inject, Param, ParseUUIDPipe, Patch } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import { CorrectUserNameUseCase } from '@scoops/core/identity/use-cases'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import type { IdentityDatabase } from '@scoops/core/identity/interfaces'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
+import { CorrectUserNameUseCase } from '@balcato/core/identity/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import type { IdentityDatabase } from '@balcato/core/identity/interfaces'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { CurrentAccount, RequiredProfiles, UsersController } from '@/identity/decorators'

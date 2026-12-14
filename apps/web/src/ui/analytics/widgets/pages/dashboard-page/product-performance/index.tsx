@@ -1,4 +1,4 @@
-import type { SalesAnalytics } from '@scoops/core/analytics/domain/structures'
+import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 import { useState } from 'react'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 

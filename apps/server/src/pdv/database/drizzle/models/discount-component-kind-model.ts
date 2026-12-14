@@ -1,4 +1,4 @@
-import type { DiscountComponent } from '@scoops/core/pdv/domain/structures'
+import type { DiscountComponent } from '@balcato/core/pdv/domain/structures'
 import { pgEnum } from 'drizzle-orm/pg-core'
 
 type DiscountComponentKind = DiscountComponent['kind']

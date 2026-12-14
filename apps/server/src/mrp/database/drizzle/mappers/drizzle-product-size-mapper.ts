@@ -1,4 +1,4 @@
-import type { ProductSize } from '@scoops/core/mrp/domain/entities'
+import type { ProductSize } from '@balcato/core/mrp/domain/entities'
 
 import type { DrizzleProductSize } from '@/mrp/database/drizzle/types'
 

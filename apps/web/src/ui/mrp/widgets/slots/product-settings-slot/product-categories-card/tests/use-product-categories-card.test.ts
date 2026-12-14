@@ -1,7 +1,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@scoops/core/mrp/domain/entities/fakers'
+import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
 import { useChangeProductCategoriesAction } from '@/ui/mrp/hooks/use-change-product-categories-action'
 import { useProductCategoryRemovalImpactQuery } from '@/ui/mrp/hooks/use-product-category-removal-impact-query'

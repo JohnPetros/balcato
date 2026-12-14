@@ -1,16 +1,35 @@
 import axios from 'axios'
 
-import type { RestClient } from '@scoops/core/shared/interfaces'
+import { HTTP_STATUS_CODE } from '@balcato/core/shared/constants'
+import type { RestClient } from '@balcato/core/shared/interfaces'
 
+import { getRouteModule, ROUTES } from '@/constants/routes'
+import { sanitizeReturnTo } from '@/middlewares/sanitize-return-to'
 import { request } from '@/rest/axios/utils'
 
 const REST_REQUEST_TIMEOUT_MS = 15_000
 
-export const AxiosRestClient = (baseUrl?: string): RestClient => {
+type AxiosRestClientOptions = {
+  withCredentials?: boolean
+}
+
+export const AxiosRestClient = (
+  baseUrl?: string,
+  { withCredentials = true }: AxiosRestClientOptions = {},
+): RestClient => {
   const client = axios.create({
     baseURL: baseUrl,
     timeout: REST_REQUEST_TIMEOUT_MS,
-    withCredentials: true,
+    withCredentials,
+  })
+
+  client.interceptors.response.use(undefined, (error: unknown) => {
+    const isPaymentRequired =
+      axios.isAxiosError(error) &&
+      error.response?.status === HTTP_STATUS_CODE.paymentRequired
+    if (isPaymentRequired) redirectToBlockedModule()
+
+    return Promise.reject(error)
   })
 
   return {
@@ -62,4 +81,19 @@ export const AxiosRestClient = (baseUrl?: string): RestClient => {
       client.defaults.params = {}
     },
   }
+}
+
+function redirectToBlockedModule() {
+  if (typeof window === 'undefined') return
+
+  const { pathname } = window.location
+  if (pathname.replace(/\/$/, '') === ROUTES.blockedModule) return
+
+  const query = new URLSearchParams()
+  const blockedModule = getRouteModule(pathname)
+  const returnTo = sanitizeReturnTo(pathname)
+  if (blockedModule) query.set('module', blockedModule)
+  if (returnTo) query.set('returnTo', returnTo)
+
+  window.location.assign(`${ROUTES.blockedModule}?${query}`)
 }

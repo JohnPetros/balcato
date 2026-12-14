@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance, type AxiosRequestConfig } from 'axios'
 
-import { RestResponse } from '@scoops/core/shared/responses/rest-response'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import {
   getSafeErrorClass,

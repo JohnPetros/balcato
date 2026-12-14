@@ -1,1 +1,1 @@
-export { changeUserProfileSchema } from '@scoops/validation'
+export { changeUserProfileSchema } from '@balcato/validation'

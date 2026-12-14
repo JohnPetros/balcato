@@ -1,9 +1,9 @@
 import { Get, HttpStatus, Inject, Param, ParseUUIDPipe } from '@nestjs/common'
 import { ApiParam, ApiResponse } from '@nestjs/swagger'
-import type { Account } from '@scoops/core/identity/domain/entities'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { OrdersRepository } from '@scoops/core/pdv/interfaces'
-import { GetOrderUseCase } from '@scoops/core/pdv/use-cases'
+import type { Account } from '@balcato/core/identity/domain/entities'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { OrdersRepository } from '@balcato/core/pdv/interfaces'
+import { GetOrderUseCase } from '@balcato/core/pdv/use-cases'
 
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { PDV_REPOSITORIES } from '@/pdv/constants'

@@ -1,9 +1,9 @@
-import type { Order } from '@scoops/core/pdv/domain/entities'
-import type { PdvDatabase, SalesChannelsRepository } from '@scoops/core/pdv/interfaces'
-import type { MrpDatabase } from '@scoops/core/mrp/interfaces'
-import type { AnalyticsSalesFact } from '@scoops/core/analytics/domain/structures'
-import type { AnalyticsSalesFactsProvider } from '@scoops/core/analytics/interfaces'
-import { ServiceUnavailableError } from '@scoops/core/shared/domain/errors'
+import type { Order } from '@balcato/core/pdv/domain/entities'
+import type { PdvDatabase, SalesChannelsRepository } from '@balcato/core/pdv/interfaces'
+import type { MrpDatabase } from '@balcato/core/mrp/interfaces'
+import type { AnalyticsSalesFact } from '@balcato/core/analytics/domain/structures'
+import type { AnalyticsSalesFactsProvider } from '@balcato/core/analytics/interfaces'
+import { ServiceUnavailableError } from '@balcato/core/shared/domain/errors'
 import { Injectable } from '@nestjs/common'
 
 @Injectable()

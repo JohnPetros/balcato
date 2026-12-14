@@ -1,11 +1,13 @@
 import type { INestApplication, Type } from '@nestjs/common'
-import type { User } from '@scoops/core/identity/domain/entities'
+import { SubscriptionFaker } from '@balcato/core/billing/domain/entities/fakers'
+import type { SubscriptionsRepository } from '@balcato/core/billing/interfaces'
+import type { User } from '@balcato/core/identity/domain/entities'
 import {
   EstablishmentFaker,
   UserFaker,
-} from '@scoops/core/identity/domain/entities/fakers'
-import { UserProfile } from '@scoops/core/identity/domain/structures'
-import type { ServerAuthProvider } from '@scoops/core/identity/interfaces'
+} from '@balcato/core/identity/domain/entities/fakers'
+import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { ServerAuthProvider } from '@balcato/core/identity/interfaces'
 import type {
   AccompanimentType,
   Brand,
@@ -19,7 +21,7 @@ import type {
   Recipe,
   RecipeIngredient,
   ResaleConfiguration,
-} from '@scoops/core/mrp/domain/entities'
+} from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentTypeCreate,
   GlobalAccompanimentCreate,
@@ -29,7 +31,7 @@ import type {
   RecipeCreate,
   RecipeIngredientCreate,
   ResaleConfigurationCreate,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 import type {
   AccompanimentTypesRepository,
   BrandsRepository,
@@ -44,9 +46,11 @@ import type {
   ResaleConfigurationsRepository,
   StockBalancesRepository,
   StockTransactionsRepository,
-} from '@scoops/core/mrp/interfaces'
+} from '@balcato/core/mrp/interfaces'
 import type { TestingModuleBuilder } from '@nestjs/testing'
 
+import { BillingModule } from '@/billing/billing.module'
+import { BILLING_REPOSITORIES } from '@/billing/constants'
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
 import { IdentitySeeder } from '@/identity/database/identity-seeder'
 import { BetterAuthSessionIssuer } from '@/identity/provision/auth'
@@ -58,6 +62,8 @@ import { MrpModule } from '@/mrp/mrp.module'
 import { InngestModule } from '@/shared/messaging/inngest/inngest.module'
 import { SharedModule } from '@/shared/shared.module'
 import { RestFixture } from '@/shared/rest/tests/rest-fixture'
+
+const TRIAL_DURATION_MS = 14 * 24 * 60 * 60 * 1000
 
 export class MrpModuleFixture {
   static readonly accounts = {
@@ -79,6 +85,7 @@ export class MrpModuleFixture {
         imports: [
           SharedModule,
           IdentityModule,
+          BillingModule,
           MrpModule,
           InngestModule.forRoot({ functions: [] }),
         ],
@@ -186,17 +193,22 @@ export class MrpModuleFixture {
     ]
     await this.get<IdentitySeeder>(IdentitySeeder).run({
       establishments: [
-        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Scoops Centro' }),
+        EstablishmentFaker.fake({ id: ids.establishmentId, name: 'Balcato Centro' }),
         EstablishmentFaker.fake({
           id: ids.foreignEstablishmentId,
-          name: 'Scoops Foreign',
+          name: 'Balcato Foreign',
         }),
       ],
       users,
       registrationAttempts: [],
     })
     await this.get<MrpSeeder>(MrpSeeder).run()
+    await this.seedTrialSubscriptions()
     return users
+  }
+
+  get subscriptions(): SubscriptionsRepository {
+    return this.get(BILLING_REPOSITORIES.subscriptions)
   }
 
   authenticate(setUser: (token: string, user: { id: string; email: string }) => void) {
@@ -255,6 +267,20 @@ export class MrpModuleFixture {
     input: readonly Omit<ProductionIngredient, 'id'>[],
   ): Promise<readonly ProductionIngredient[]> {
     return this.productionIngredients.addMany(input)
+  }
+
+  private async seedTrialSubscriptions() {
+    const ids = MrpModuleFixture.accounts
+
+    for (const establishmentId of [ids.establishmentId, ids.foreignEstablishmentId]) {
+      await this.subscriptions.add(
+        SubscriptionFaker.fake({
+          establishmentId,
+          trialStartedAt: new Date(),
+          trialEndsAt: new Date(Date.now() + TRIAL_DURATION_MS),
+        }),
+      )
+    }
   }
 
   close() {

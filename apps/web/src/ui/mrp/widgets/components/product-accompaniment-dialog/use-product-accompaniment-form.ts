@@ -3,12 +3,12 @@ import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
 
-import { productAccompanimentFormSchema } from '@scoops/validation'
+import { productAccompanimentFormSchema } from '@balcato/validation'
 import type {
   GlobalAccompanimentDetails,
   ProductAccompanimentCandidate,
   ProductAccompanimentDetails,
-} from '@scoops/core/mrp/domain/structures'
+} from '@balcato/core/mrp/domain/structures'
 
 import {
   PORTION_SIDE_SCOPE,

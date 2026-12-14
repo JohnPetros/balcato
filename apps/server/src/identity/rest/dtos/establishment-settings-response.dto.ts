@@ -1,6 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
-import { EstablishmentStatus } from '@scoops/core/identity/domain/structures'
-import type { EstablishmentTimezone } from '@scoops/core/identity/domain/structures'
+import { EstablishmentStatus } from '@balcato/core/identity/domain/structures'
+import type { EstablishmentTimezone } from '@balcato/core/identity/domain/structures'
 
 export class EstablishmentSettingsResponseDto {
   @ApiProperty({ type: 'object', additionalProperties: false })
