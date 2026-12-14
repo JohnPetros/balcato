@@ -99,6 +99,37 @@ export const AnalyticsTransportFixture = (page: Page): AnalyticsTransportFixture
   }
 }
 
+// PostHog drops events from browsers that report automation.
+export function hideBrowserAutomationSignals() {
+  Object.defineProperties(Navigator.prototype, {
+    webdriver: { configurable: true, get: () => false },
+    userAgentData: { configurable: true, get: () => undefined },
+  })
+}
+
+export function countFeatureVisits(
+  fixture: AnalyticsTransportFixture,
+  feature: string,
+): number {
+  return fixture
+    .events()
+    .filter(
+      ({ event, properties }) =>
+        event === 'feature_visited' &&
+        (properties as Record<string, unknown> | undefined)?.feature === feature,
+    ).length
+}
+
+export function readIdentifyAnonymousId(
+  fixture: AnalyticsTransportFixture,
+  distinctId: string,
+): unknown {
+  return fixture
+    .eventAttempts('$identify')
+    .map(({ properties }) => properties as Record<string, unknown>)
+    .find((properties) => properties.distinct_id === distinctId)?.$anon_distinct_id
+}
+
 function parseRequestPayload(body: Buffer | null): {
   payload: unknown
   format: TransportSummary['bodyFormat']

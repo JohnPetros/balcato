@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useRouterState } from '@tanstack/react-router'
 
 import type { Account } from '@scoops/core/identity/domain/entities'
 import { UserProfile } from '@scoops/core/identity/domain/structures'
@@ -7,7 +8,6 @@ import type { ProductTelemetryFeature } from '@scoops/core/shared/interfaces'
 import { ROUTES } from '@/constants/routes'
 import { createPostHogProductTelemetryProvider } from '@/provision/telemetry/posthog-product-telemetry-provider'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
-import { useUrlPathname } from '@/ui/shared/hooks/use-url-pathname'
 
 import type { AnalyticsContextValue } from './types/analytics-context-value'
 
@@ -45,14 +45,14 @@ type DestinationEntry = {
 
 type AuthorizedDestinationVisitInput = {
   runtime: ReturnType<typeof createPostHogProductTelemetryProvider>
-  pathname: string
+  pathname: string | undefined
   status: string
   account: Account | null
 }
 
 export function useAnalyticsContextProvider(): AnalyticsContextValue {
   const { status, account } = useAuthContext()
-  const { pathname } = useUrlPathname()
+  const pathname = useResolvedRoutePathname()
   const [runtime] = useState(() => createPostHogProductTelemetryProvider())
   const value = useAnalyticsContextValue(runtime)
   useAnalyticsRuntimeObservations(runtime, status, account, pathname)
@@ -64,11 +64,18 @@ function useAnalyticsRuntimeObservations(
   runtime: ReturnType<typeof createPostHogProductTelemetryProvider>,
   status: ReturnType<typeof useAuthContext>['status'],
   account: Account | null,
-  pathname: string,
+  pathname: string | undefined,
 ): void {
   useAnalyticsRuntimeLifecycle(runtime)
   useResolvedAnalyticsIdentity(runtime, status, account)
   useAuthorizedDestinationVisit({ runtime, pathname, status, account })
+}
+
+function useResolvedRoutePathname(): string | undefined {
+  return useRouterState({
+    select: (state) =>
+      state.status === 'idle' ? state.resolvedLocation?.pathname : undefined,
+  })
 }
 
 function useAnalyticsContextValue(
@@ -152,11 +159,12 @@ function recordCurrentDestinationVisit({
   entryRef,
 }: {
   runtime: ReturnType<typeof createPostHogProductTelemetryProvider>
-  pathname: string
+  pathname: string | undefined
   status: string
   account: Account | null
   entryRef: { current: DestinationEntry | undefined }
 }): void {
+  if (pathname === undefined) return
   entryRef.current = getDestinationEntry(entryRef.current, pathname)
   recordAuthorizedFeatureVisit(pathname, status, account, entryRef.current, runtime)
 }
