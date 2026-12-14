@@ -85,7 +85,7 @@ async function openManagerAccount(page: Page, fixture: AnalyticsTransportFixture
 async function signInOperatorAndOpenProducts(page: Page) {
   await page.getByRole('textbox', { name: 'E-mail' }).fill('operator@example.com')
   await page.getByRole('textbox', { name: 'Senha' }).fill('password123')
-  await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+  await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
   await expect(page).not.toHaveURL(/\/login/)
   await page.getByRole('link', { name: 'Produtos' }).click()
   await expect(page.getByRole('heading', { name: 'Produtos' })).toBeVisible()
@@ -378,7 +378,7 @@ test.describe('AccountPage', () => {
     await page.getByRole('button', { name: 'Sair deste dispositivo' }).click()
     await expect(page).toHaveURL(/\/login/)
   })
-  if (process.env.SCOOPS_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+  if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
     test.describe('analytics', () => {
       test.use({
         userAgent:
@@ -531,7 +531,7 @@ test.describe('AccountPage', () => {
         await page.unroute('**/api/auth/get-session*', resolveMissingSession)
         await page.getByRole('textbox', { name: 'E-mail' }).fill('operator@example.com')
         await page.getByRole('textbox', { name: 'Senha' }).fill('password123')
-        await page.getByRole('button', { name: 'Entrar no Scoops' }).click()
+        await page.getByRole('button', { name: 'Entrar no Balcato' }).click()
         await expect(page).not.toHaveURL(/\/login/)
         await expect
           .poll(() => analyticsTransportFixture.eventAttempts('$identify').length)
