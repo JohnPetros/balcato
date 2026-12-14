@@ -1,7 +1,7 @@
 // Deploys a prebuilt image to a Coolify application.
 // Usage:
 //   node scripts/coolify-deploy.mjs sync-env <env-file> <app-uuid> [github-env-file]
-//   node scripts/coolify-deploy.mjs deploy <app-uuid> <image-tag>
+//   node scripts/coolify-deploy.mjs deploy <app-uuid> <image-name> <image-tag>
 //   node scripts/coolify-deploy.mjs export-env <app-uuid> <env-file> [omitted-key...]
 // Every command reads COOLIFY_URL and COOLIFY_API_TOKEN from the environment.
 import { randomUUID } from 'node:crypto'
@@ -131,8 +131,11 @@ export function createCoolifyClient({ baseUrl, token, request = fetch }) {
         `/applications/${encodeURIComponent(appUuid)}/envs/bulk`,
         toEnvPayload(config),
       ),
-    setImageTag: (appUuid, tag) =>
+    // The name is set on every deploy so the app never pulls from a stale image
+    // repository, such as one left over from a rename.
+    setImage: (appUuid, { name, tag }) =>
       call('PATCH', `/applications/${encodeURIComponent(appUuid)}`, {
+        docker_registry_image_name: name,
         docker_registry_image_tag: tag,
       }),
     startDeploy: (appUuid) =>
@@ -144,13 +147,13 @@ export function createCoolifyClient({ baseUrl, token, request = fetch }) {
   }
 }
 
-export async function deployImage(client, appUuid, tag, options = {}) {
+export async function deployImage(client, appUuid, image, options = {}) {
   const {
     pollIntervalMs = POLL_INTERVAL_MS,
     timeoutMs = DEPLOY_TIMEOUT_MS,
     wait = sleep,
   } = options
-  await client.setImageTag(appUuid, tag)
+  await client.setImage(appUuid, image)
   const deploymentUuid = await startDeployment(client, appUuid)
 
   for (let waited = 0; waited <= timeoutMs; waited += pollIntervalMs) {
@@ -194,11 +197,14 @@ async function syncEnv(client, [envFilePath, appUuid, githubEnvPath]) {
   console.log(`Synced ${Object.keys(config).length} Coolify env vars for ${appUuid}.`)
 }
 
-async function deploy(client, [appUuid, tag]) {
-  if (!appUuid || !tag)
-    throw new Error('Usage: coolify-deploy.mjs deploy <app-uuid> <image-tag>')
-  const deploymentUuid = await deployImage(client, appUuid, tag)
-  console.log(`Coolify deployment ${deploymentUuid} finished with image tag ${tag}.`)
+async function deploy(client, [appUuid, name, tag]) {
+  if (!appUuid || !name || !tag) {
+    throw new Error(
+      'Usage: coolify-deploy.mjs deploy <app-uuid> <image-name> <image-tag>',
+    )
+  }
+  const deploymentUuid = await deployImage(client, appUuid, { name, tag })
+  console.log(`Coolify deployment ${deploymentUuid} finished with image ${name}:${tag}.`)
 }
 
 async function exportEnv(client, [appUuid, envFilePath, ...omittedKeys]) {
