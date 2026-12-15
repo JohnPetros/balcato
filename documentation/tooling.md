@@ -781,6 +781,39 @@ profile with background throttling disabled. See [`doop-rules.md`](rules/doop-ru
 
 `test:scripts` runs the tests under `scripts/tests` with Node's built-in test runner.
 
+### Web quality check
+
+`pnpm check:web-quality` builds the web app for production, serves it on
+`http://localhost:4000`, measures it with Lighthouse and fails when a metric is outside the
+limits in `scripts/web-quality.config.json`. Run it when a change affects the layout, assets
+or loading of a listed route; CI does not run it. Start the server and its database first.
+Port 4000 must be free, so stop the web dev server.
+
+```bash
+pnpm check:web-quality
+pnpm check:web-quality --route landing --route products
+pnpm check:web-quality --route landing --base https://example.com
+```
+
+| Option | Effect |
+| --- | --- |
+| `--route <name>` | Checks only that route. Repeatable. |
+| `--runs <n>` | Lighthouse runs per route and preset. The median of 3 is checked by default. |
+| `--base <url>` | Measures an app that is already running, without a build. |
+| `--config <path>` | Uses another limits file. |
+| `--json <path>` | Writes the full result as JSON. |
+
+Category scores are minimums (`min`). `lcp`, `tbt` and `cls` are maximums (`max`), in
+milliseconds except for `cls`. The limits sit just outside the values measured locally in
+December 2026: they catch regressions and are not targets. Tighten them when a route improves.
+
+Routes with `auth: true` sign in with `WEB_QUALITY_EMAIL` and `WEB_QUALITY_PASSWORD`. On a
+local address they default to the seeded Manager account. The measured build always runs in
+`dev` mode, so it never reports to Sentry or PostHog.
+
+The command exits with 0 when every metric passes, 1 when one fails and 2 when it could not
+measure, such as when a route redirects elsewhere.
+
 ### Spec path implementation check
 
 For legacy Specs or explicit required artifacts classified as `Create`, `Modify`,

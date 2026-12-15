@@ -89,7 +89,7 @@ test('createCoolifyClient sends authenticated requests to the v1 API', async () 
   })
 
   await client.updateEnvs('app', { A: '1' })
-  await client.setImageTag('app', 'abc')
+  await client.setImage('app', { name: 'ghcr.io/owner/app', tag: 'abc' })
   await client.startDeploy('app')
   await client.getEnvs('app')
 
@@ -103,7 +103,10 @@ test('createCoolifyClient sends authenticated requests to the v1 API', async () 
     ],
   )
   assert.equal(calls[0].init.headers.Authorization, 'Bearer secret')
-  assert.deepEqual(JSON.parse(calls[1].init.body), { docker_registry_image_tag: 'abc' })
+  assert.deepEqual(JSON.parse(calls[1].init.body), {
+    docker_registry_image_name: 'ghcr.io/owner/app',
+    docker_registry_image_tag: 'abc',
+  })
   assert.equal(calls[2].init.body, undefined)
 })
 
@@ -111,16 +114,55 @@ test('createCoolifyClient reports failed responses with their status', async () 
   const request = async () => ({ ok: false, status: 401 })
   const client = createCoolifyClient({ baseUrl: 'https://c', token: 't', request })
   await assert.rejects(
-    client.setImageTag('app', 'abc'),
+    client.setImage('app', { name: 'ghcr.io/owner/app', tag: 'abc' }),
     /PATCH \/applications\/app failed \(401\)/u,
   )
+})
+
+function fakeFailingRequest(code, failuresCount) {
+  const calls = []
+  const waits = []
+  const client = createCoolifyClient({
+    baseUrl: 'https://c',
+    token: 't',
+    request: async (url, init) => {
+      calls.push(`${init.method} ${url}`)
+      if (calls.length <= failuresCount) {
+        throw new TypeError('fetch failed', { cause: { code } })
+      }
+      return { ok: true, json: async () => ({ deployments: [] }) }
+    },
+    wait: async (delayMs) => waits.push(delayMs),
+  })
+  return { client, calls, waits }
+}
+
+test('createCoolifyClient retries when the connection times out', async () => {
+  const { client, calls, waits } = fakeFailingRequest('UND_ERR_CONNECT_TIMEOUT', 2)
+  assert.deepEqual(await client.startDeploy('app'), { deployments: [] })
+  assert.equal(calls.length, 3)
+  assert.equal(new Set(calls).size, 1)
+  assert.deepEqual(waits, [15_000, 15_000])
+})
+
+test('createCoolifyClient gives up after five connection timeouts', async () => {
+  const { client, calls, waits } = fakeFailingRequest('UND_ERR_CONNECT_TIMEOUT', 10)
+  await assert.rejects(client.startDeploy('app'), /fetch failed/u)
+  assert.equal(calls.length, 5)
+  assert.equal(waits.length, 4)
+})
+
+test('createCoolifyClient does not retry once a request may have been sent', async () => {
+  const { client, calls } = fakeFailingRequest('ECONNRESET', 1)
+  await assert.rejects(client.startDeploy('app'), /fetch failed/u)
+  assert.equal(calls.length, 1)
 })
 
 function fakeClient(statuses, deployments = [{ deployment_uuid: 'dep-1' }]) {
   const log = []
   return {
     log,
-    setImageTag: async (app, tag) => log.push(`tag ${app} ${tag}`),
+    setImage: async (app, { name, tag }) => log.push(`image ${app} ${name}:${tag}`),
     startDeploy: async (app) => {
       log.push(`deploy ${app}`)
       return { deployments }
@@ -133,12 +175,13 @@ function fakeClient(statuses, deployments = [{ deployment_uuid: 'dep-1' }]) {
 }
 
 const noWait = { pollIntervalMs: 1, timeoutMs: 5, wait: async () => {} }
+const image = { name: 'ghcr.io/owner/app', tag: 'sha' }
 
-test('deployImage sets the tag, deploys and waits until finished', async () => {
+test('deployImage sets the image, deploys and waits until finished', async () => {
   const client = fakeClient(['queued', 'in_progress', 'finished'])
-  assert.equal(await deployImage(client, 'app', 'sha', noWait), 'dep-1')
+  assert.equal(await deployImage(client, 'app', image, noWait), 'dep-1')
   assert.deepEqual(client.log, [
-    'tag app sha',
+    'image app ghcr.io/owner/app:sha',
     'deploy app',
     'status dep-1',
     'status dep-1',
@@ -148,14 +191,14 @@ test('deployImage sets the tag, deploys and waits until finished', async () => {
 
 test('deployImage fails when the deployment fails', async () => {
   await assert.rejects(
-    deployImage(fakeClient(['failed']), 'app', 'sha', noWait),
+    deployImage(fakeClient(['failed']), 'app', image, noWait),
     /dep-1 failed/u,
   )
 })
 
 test('deployImage fails when Coolify starts no deployment', async () => {
   await assert.rejects(
-    deployImage(fakeClient([], []), 'app', 'sha', noWait),
+    deployImage(fakeClient([], []), 'app', image, noWait),
     /did not start/u,
   )
 })
@@ -163,7 +206,7 @@ test('deployImage fails when Coolify starts no deployment', async () => {
 test('deployImage times out when the deployment never settles', async () => {
   const client = fakeClient(Array(20).fill('in_progress'))
   await assert.rejects(
-    deployImage(client, 'app', 'sha', noWait),
+    deployImage(client, 'app', image, noWait),
     /did not finish in time/u,
   )
 })

@@ -17,6 +17,18 @@ const DOCUMENTS = [
 
 test.describe('LegalDocumentPage', () => {
   for (const document of DOCUMENTS) {
+    test(`sends ${document.title} and its canonical URL in the server HTML`, async ({
+      request,
+    }) => {
+      const html = await (await request.get(document.route)).text()
+
+      expect(html).toMatch(new RegExp(`<h1[^>]*>${document.title}</h1>`))
+      expect(html).toContain('name="description"')
+      expect(html).toContain(
+        `rel="canonical" href="https://balcato.com.br${document.route}"`,
+      )
+    })
+
     test(`opens ${document.title} directly without authentication`, async ({ page }) => {
       await page.goto(document.route)
       await expect(page).toHaveURL(document.route)

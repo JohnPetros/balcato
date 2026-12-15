@@ -1,7 +1,7 @@
 // Deploys a prebuilt image to a Coolify application.
 // Usage:
 //   node scripts/coolify-deploy.mjs sync-env <env-file> <app-uuid> [github-env-file]
-//   node scripts/coolify-deploy.mjs deploy <app-uuid> <image-tag>
+//   node scripts/coolify-deploy.mjs deploy <app-uuid> <image-name> <image-tag>
 //   node scripts/coolify-deploy.mjs export-env <app-uuid> <env-file> [omitted-key...]
 // Every command reads COOLIFY_URL and COOLIFY_API_TOKEN from the environment.
 import { randomUUID } from 'node:crypto'
@@ -11,6 +11,11 @@ import { setTimeout as sleep } from 'node:timers/promises'
 
 const POLL_INTERVAL_MS = 5000
 const DEPLOY_TIMEOUT_MS = 20 * 60 * 1000
+// Some GitHub runners intermittently cannot reach Coolify. No request was sent when the
+// connection itself timed out, so retrying is safe for every method.
+const CONNECT_ATTEMPTS_COUNT = 5
+const CONNECT_RETRY_DELAY_MS = 15_000
+const CONNECT_TIMEOUT_CODE = 'UND_ERR_CONNECT_TIMEOUT'
 const FAILED_STATUSES = new Set(['failed', 'cancelled-by-user', 'cancelled'])
 // Shorter values, such as modes, ports and flags, are not secrets, and masking them
 // would hide every matching character sequence in the job log.
@@ -104,13 +109,28 @@ export function deploymentOutcome(status) {
   return 'pending'
 }
 
-export function createCoolifyClient({ baseUrl, token, request = fetch }) {
+export function createCoolifyClient({ baseUrl, token, request = fetch, wait = sleep }) {
   if (!baseUrl || !token)
     throw new Error('COOLIFY_URL and COOLIFY_API_TOKEN are required.')
   const apiUrl = `${baseUrl.replace(/\/$/u, '')}/api/v1`
 
+  async function requestWithRetry(url, init) {
+    for (let attempt = 1; ; attempt += 1) {
+      try {
+        return await request(url, init)
+      } catch (error) {
+        const isConnectTimeout = error?.cause?.code === CONNECT_TIMEOUT_CODE
+        if (!isConnectTimeout || attempt >= CONNECT_ATTEMPTS_COUNT) throw error
+        console.warn(
+          `Could not connect to Coolify (attempt ${attempt} of ${CONNECT_ATTEMPTS_COUNT}). Retrying in ${CONNECT_RETRY_DELAY_MS / 1000}s.`,
+        )
+        await wait(CONNECT_RETRY_DELAY_MS)
+      }
+    }
+  }
+
   async function call(method, path, body) {
-    const response = await request(`${apiUrl}${path}`, {
+    const response = await requestWithRetry(`${apiUrl}${path}`, {
       method,
       headers: {
         Accept: 'application/json',
@@ -131,8 +151,11 @@ export function createCoolifyClient({ baseUrl, token, request = fetch }) {
         `/applications/${encodeURIComponent(appUuid)}/envs/bulk`,
         toEnvPayload(config),
       ),
-    setImageTag: (appUuid, tag) =>
+    // The name is set on every deploy so the app never pulls from a stale image
+    // repository, such as one left over from a rename.
+    setImage: (appUuid, { name, tag }) =>
       call('PATCH', `/applications/${encodeURIComponent(appUuid)}`, {
+        docker_registry_image_name: name,
         docker_registry_image_tag: tag,
       }),
     startDeploy: (appUuid) =>
@@ -144,13 +167,13 @@ export function createCoolifyClient({ baseUrl, token, request = fetch }) {
   }
 }
 
-export async function deployImage(client, appUuid, tag, options = {}) {
+export async function deployImage(client, appUuid, image, options = {}) {
   const {
     pollIntervalMs = POLL_INTERVAL_MS,
     timeoutMs = DEPLOY_TIMEOUT_MS,
     wait = sleep,
   } = options
-  await client.setImageTag(appUuid, tag)
+  await client.setImage(appUuid, image)
   const deploymentUuid = await startDeployment(client, appUuid)
 
   for (let waited = 0; waited <= timeoutMs; waited += pollIntervalMs) {
@@ -194,11 +217,14 @@ async function syncEnv(client, [envFilePath, appUuid, githubEnvPath]) {
   console.log(`Synced ${Object.keys(config).length} Coolify env vars for ${appUuid}.`)
 }
 
-async function deploy(client, [appUuid, tag]) {
-  if (!appUuid || !tag)
-    throw new Error('Usage: coolify-deploy.mjs deploy <app-uuid> <image-tag>')
-  const deploymentUuid = await deployImage(client, appUuid, tag)
-  console.log(`Coolify deployment ${deploymentUuid} finished with image tag ${tag}.`)
+async function deploy(client, [appUuid, name, tag]) {
+  if (!appUuid || !name || !tag) {
+    throw new Error(
+      'Usage: coolify-deploy.mjs deploy <app-uuid> <image-name> <image-tag>',
+    )
+  }
+  const deploymentUuid = await deployImage(client, appUuid, { name, tag })
+  console.log(`Coolify deployment ${deploymentUuid} finished with image ${name}:${tag}.`)
 }
 
 async function exportEnv(client, [appUuid, envFilePath, ...omittedKeys]) {

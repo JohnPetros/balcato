@@ -572,11 +572,11 @@ changes; a CSS gradient remains available when WebGL initialization or context
 fails. This marketing-only exception does not apply to operational app surfaces.
 
 
-The public hero also has a single Motion entrance on mount: navigation, headline,
+The public hero also has a single CSS entrance on first paint: navigation, headline,
 copy, actions and order preview arrive over 1.85s, starting at opacity zero,
-with decelerating movement and a bounded reveal of the preview. The mounted
-page initializes opacity before paint; markup has visible defaults without
-the animation lifecycle. Reduced-motion users skip the entrance. Activating
+with decelerating movement and a bounded reveal of the preview. It starts with the
+server HTML and does not wait for JavaScript, so hydration never hides content that is
+already visible. Reduced-motion users skip the entrance. Activating
 reduced motion, focus entering the page, keyboard input or pointer activation
 completes it immediately.
 Resize and mouse movement do not replay the sequence.
