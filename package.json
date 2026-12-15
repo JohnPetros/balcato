@@ -15,6 +15,7 @@
     "check:test-integrity": "node scripts/check-test-integrity.mjs",
     "check:changed": "node scripts/check-changed.mjs",
     "check:complexity": "node scripts/check-complexity.mjs",
+    "check:web-quality": "node scripts/check-web-quality.mjs",
     "test:coverage": "pnpm --filter @balcato/core test:coverage && pnpm --filter server test:coverage && pnpm --filter web test:coverage",
     "check:architecture": "pnpm --filter @balcato/core check:architecture && pnpm --filter @balcato/validation check:architecture && pnpm --filter server check:architecture && pnpm --filter web check:architecture",
     "check:spec-implementation": "node scripts/check-spec-implementation.mjs",
@@ -26,6 +27,7 @@
     "@biomejs/biome": "^2.5.7",
     "code-multivitals": "1.6.2",
     "dependency-cruiser": "16.10.4",
+    "lighthouse": "12.8.2",
     "turbo": "^2.10.8",
     "typescript": "5.9.2"
   },

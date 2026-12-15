@@ -1,0 +1,249 @@
+{
+  "routes": [
+    {
+      "name": "landing",
+      "path": "/",
+      "presets": {
+        "mobile": {
+          "performance": {
+            "min": 35
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "seo": {
+            "min": 90
+          },
+          "lcp": {
+            "max": 16000
+          },
+          "tbt": {
+            "max": 800
+          },
+          "cls": {
+            "max": 0.1
+          }
+        },
+        "desktop": {
+          "performance": {
+            "min": 70
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "seo": {
+            "min": 90
+          },
+          "lcp": {
+            "max": 3500
+          },
+          "tbt": {
+            "max": 200
+          },
+          "cls": {
+            "max": 0.1
+          }
+        }
+      }
+    },
+    {
+      "name": "login",
+      "path": "/login",
+      "presets": {
+        "mobile": {
+          "performance": {
+            "min": 35
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "seo": {
+            "min": 90
+          },
+          "lcp": {
+            "max": 16000
+          },
+          "tbt": {
+            "max": 800
+          },
+          "cls": {
+            "max": 0.1
+          }
+        },
+        "desktop": {
+          "performance": {
+            "min": 75
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "seo": {
+            "min": 90
+          },
+          "lcp": {
+            "max": 3500
+          },
+          "tbt": {
+            "max": 200
+          },
+          "cls": {
+            "max": 0.1
+          }
+        }
+      }
+    },
+    {
+      "name": "dashboard",
+      "path": "/dashboard",
+      "auth": true,
+      "presets": {
+        "mobile": {
+          "performance": {
+            "min": 35
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "lcp": {
+            "max": 16000
+          },
+          "tbt": {
+            "max": 800
+          },
+          "cls": {
+            "max": 0.15
+          }
+        },
+        "desktop": {
+          "performance": {
+            "min": 65
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "lcp": {
+            "max": 3500
+          },
+          "tbt": {
+            "max": 200
+          },
+          "cls": {
+            "max": 0.1
+          }
+        }
+      }
+    },
+    {
+      "name": "products",
+      "path": "/products",
+      "auth": true,
+      "presets": {
+        "mobile": {
+          "performance": {
+            "min": 35
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "lcp": {
+            "max": 16000
+          },
+          "tbt": {
+            "max": 800
+          },
+          "cls": {
+            "max": 0.15
+          }
+        },
+        "desktop": {
+          "performance": {
+            "min": 65
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "lcp": {
+            "max": 3500
+          },
+          "tbt": {
+            "max": 200
+          },
+          "cls": {
+            "max": 0.1
+          }
+        }
+      }
+    },
+    {
+      "name": "new-sale",
+      "path": "/sales/new",
+      "auth": true,
+      "presets": {
+        "mobile": {
+          "performance": {
+            "min": 35
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "lcp": {
+            "max": 16000
+          },
+          "tbt": {
+            "max": 800
+          },
+          "cls": {
+            "max": 0.15
+          }
+        },
+        "desktop": {
+          "performance": {
+            "min": 65
+          },
+          "accessibility": {
+            "min": 95
+          },
+          "best-practices": {
+            "min": 95
+          },
+          "lcp": {
+            "max": 3500
+          },
+          "tbt": {
+            "max": 200
+          },
+          "cls": {
+            "max": 0.1
+          }
+        }
+      }
+    }
+  ]
+}
