@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { ShowcaseFeatures } from '../../features'
 import { ShowcaseHeading } from '../../heading'
 import { ShowcaseStage } from '../../stage'
@@ -25,7 +25,7 @@ export const ShowcasePanelView = (props: ShowcasePanelViewProps) => {
           visibility: props.isCovered ? 'hidden' : 'visible',
         }}
       >
-        <motion.div
+        <m.div
           className={`showcase-panel showcase-${props.panel.kind}`}
           style={{
             opacity: props.opacity,
@@ -64,7 +64,7 @@ export const ShowcasePanelView = (props: ShowcasePanelViewProps) => {
               handleTogglePause: props.handleTogglePause,
             }}
           />
-        </motion.div>
+        </m.div>
       </section>
     </>
   )

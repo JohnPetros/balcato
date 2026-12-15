@@ -502,11 +502,11 @@ required at their applicable boundaries. The Web and Server applications export
 signals to Sentry in staging only; production does not initialize Sentry. Browser,
 server-rendering, HTTP and job signals use bounded safe fields; browser replay
 masks text and inputs and blocks media. Web trace propagation is limited to the
-configured API origin. Production, local and test modes do not export telemetry. Credentials,
-tokens, full financial identifiers, and unnecessary PII are excluded. Private
-source maps are uploaded during production builds under the deployed Git SHA and
-removed from runtime images. Sentry account setup and alert delivery remain
-operator responsibilities.
+configured API origin. Production, local and test modes do not export telemetry, and the
+production browser bundle leaves the Sentry SDK out. Credentials, tokens, full financial
+identifiers, and unnecessary PII are excluded. Private source maps are uploaded during
+production builds under the deployed Git SHA and removed from runtime images. Sentry
+account setup and alert delivery remain operator responsibilities.
 
 Product-usage telemetry uses a separate browser-only PostHog adapter behind the
 shared provision boundary. Owning UI consumers observe workflow and navigation
@@ -517,13 +517,14 @@ that account and is cleared when authentication ends. Approved persistent browse
 metadata is limited to analytics identifiers and safe workflow correlation/timing;
 session credentials and registration values never enter analytics storage or payloads.
 Explicit configuration enables collection in staging or production using separate
-projects; local and test modes never export to deployed projects. Provider failures
-must not interrupt user workflows. Autocapture and PostHog session replay are disabled,
-and outgoing payloads exclude unnecessary personal data, form values, raw errors,
-credentials, tokens, and sensitive URL/referrer contents. These browser observations
-are best-effort product measurements, not authoritative business or audit records.
-PostHog does not alter Sentry recording or own business rules from Identity, MRP,
-PDV, or the establishment-facing Analytics module.
+projects; local and test modes never export to deployed projects. The browser downloads
+the PostHog SDK only when collection is enabled. Provider failures must not interrupt
+user workflows. Autocapture and PostHog session replay are disabled, and outgoing
+payloads exclude unnecessary personal data, form values, raw errors, credentials,
+tokens, and sensitive URL/referrer contents. These browser observations are best-effort
+product measurements, not authoritative business or audit records. PostHog does not
+alter Sentry recording or own business rules from Identity, MRP, PDV, or the
+establishment-facing Analytics module.
 
 ## 17. Quality strategy
 
