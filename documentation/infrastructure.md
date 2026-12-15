@@ -17,7 +17,7 @@ into the applications and are not deployed as services.
 | Environment | Applications | Database | Background jobs | Email |
 | --- | --- | --- | --- | --- |
 | Local | Web and server run with pnpm | Docker Compose PostgreSQL | Docker Compose Inngest Dev Server | Mailpit SMTP |
-| Staging | Separate Coolify applications for web (`web-staging.scoops.com.br`) and server (`server-staging.scoops.com.br`) | Supabase PostgreSQL | Staging branch in the free Inngest Cloud plan | Resend |
+| Staging | Separate Coolify applications for web (`web-staging.balcato.com.br`) and server (`server-staging.balcato.com.br`) | Supabase PostgreSQL | Staging branch in the free Inngest Cloud plan | Resend |
 | Production | Separate Coolify applications for web (`balcato.com.br`) and server (`server.balcato.com.br`) | Supabase PostgreSQL | Production branch in the free Inngest Cloud plan | Resend |
 
 The staging and production Inngest branches are separate. Each deployed server
@@ -45,7 +45,9 @@ Registry as `ghcr.io/johnpetros/balcato-{server,web}:<mode>-<sha>` (`stg` or
 deploys that image through the Coolify API with
 [`scripts/coolify-deploy.mjs`](../scripts/coolify-deploy.mjs). Each deploy sets
 both the image name and the tag on the Coolify application, so the app always
-pulls from the repository the workflow pushed to. The server
+pulls from the repository the workflow pushed to. A Coolify call whose connection
+times out is tried up to five times, 15 seconds apart, because some runners
+intermittently cannot reach the host. The server
 workflow first runs the image's `release` target, which applies Drizzle
 migrations, so the schema is current before the new version starts.
 Settings that are not secret, such as modes, domains, the API prefix and the
@@ -91,8 +93,8 @@ of those emails eligible for another trial.
 | --- | --- | --- |
 | Trigger | Matching pushes to `main` | Merge of a release PR into `production` |
 | Image tag | `stg-<sha>` | `prod-<sha>` |
-| Web origin | `https://web-staging.scoops.com.br` | `https://balcato.com.br` |
-| Server origin | `https://server-staging.scoops.com.br` | `https://server.balcato.com.br` |
+| Web origin | `https://web-staging.balcato.com.br` | `https://balcato.com.br` |
+| Server origin | `https://server-staging.balcato.com.br` | `https://server.balcato.com.br` |
 | Sentry | `SENTRY_SERVER_STAGING_PROJECT`, `SENTRY_WEB_STAGING_PROJECT`, `SENTRY_SERVER_STAGING_DSN`, `SENTRY_WEB_STAGING_DSN` | None: production builds skip the source-map upload and deploy with empty DSNs |
 | PostHog | On, through the `staging` environment variables | Off |
 
@@ -158,7 +160,7 @@ token as the authentication token:
 | Environment | Asaas account | Webhook URL | Registered callback domain |
 | --- | --- | --- | --- |
 | Local | Sandbox | A public tunnel to the local server, such as a `cloudflared` quick tunnel, followed by `/billing/webhooks/asaas` | The tunnel's web domain |
-| Staging | Sandbox | `https://server-staging.scoops.com.br/billing/webhooks/asaas` | `web-staging.scoops.com.br` |
+| Staging | Sandbox | `https://server-staging.balcato.com.br/billing/webhooks/asaas` | `web-staging.balcato.com.br` |
 | Production | Production | `https://server.balcato.com.br/billing/webhooks/asaas` | `balcato.com.br` |
 
 Asaas redirects the Manager back only to URLs on the domain registered in the

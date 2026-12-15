@@ -185,7 +185,7 @@ to Coolify, and deploys. The Server run applies the Drizzle migrations first.
 After each Server release, the run resets the staging database to the seed
 data, so anything created in staging lasts only until the next Server deploy.
 
-Validate the change in staging (`web-staging.scoops.com.br`) before it goes into
+Validate the change in staging (`web-staging.balcato.com.br`) before it goes into
 a release.
 
 ---
