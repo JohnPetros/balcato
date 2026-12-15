@@ -2,10 +2,12 @@ import type { Page } from '@playwright/test'
 
 import { billingAccessHeaders } from './billing-module-fixture'
 import { accountResponse } from './identity-data-fixtures'
+import { ROUTES } from '../../src/constants/routes'
 
 const SESSION_COOKIE = 'balcato.session_token'
 
 export type IdentityModuleFixture = {
+  openLandingPage: () => Promise<void>
   mockAnonymousProvider: () => Promise<void>
   mockManagerSession: () => Promise<void>
   mockManagerAccount: () => Promise<void>
@@ -77,6 +79,18 @@ export const IdentityModuleFixture = (page: Page): IdentityModuleFixture => {
   }
 
   return {
+    // The server HTML shows the landing controls before React can answer them.
+    async openLandingPage() {
+      await page.goto(ROUTES.root)
+      await page.waitForFunction(() => {
+        const landing = document.querySelector('.landing-page')
+        return (
+          landing !== null &&
+          Object.keys(landing).some((key) => key.startsWith('__reactProps$'))
+        )
+      })
+    },
+
     async mockAnonymousProvider() {
       if (process.env.BALCATO_RUN_REAL_INTEGRATION === '1') return
 
