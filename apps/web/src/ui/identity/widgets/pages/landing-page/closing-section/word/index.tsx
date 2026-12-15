@@ -1,4 +1,5 @@
-import { motion, type MotionValue } from 'motion/react'
+import type { MotionValue } from 'motion/react'
+import * as m from 'motion/react-m'
 import { useClosingWord } from './use-closing-word'
 
 export type LandingClosingWordProps = {
@@ -19,12 +20,12 @@ export const LandingClosingWord = ({
   return (
     <span className='landing-closing-word' aria-hidden='true'>
       <span className='landing-closing-word-base'>{word}</span>
-      <motion.span
+      <m.span
         className='landing-closing-word-highlight'
         style={{ opacity: canHighlight ? opacity : 1 }}
       >
         {word}
-      </motion.span>
+      </m.span>
     </span>
   )
 }

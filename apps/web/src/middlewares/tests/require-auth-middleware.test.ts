@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const { browserEnv, sentry } = vi.hoisted(() => {
   const scope = { setLevel: vi.fn(), setTag: vi.fn() }
@@ -48,6 +48,11 @@ describe('requireAuthMiddleware', () => {
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new TypeError('fetch failed')))
   })
 
+  afterEach(() => {
+    vi.unstubAllEnvs()
+    vi.resetModules()
+  })
+
   it('reports an unavailable auth session to Sentry in staging', async () => {
     await expect(requireAuthMiddleware({ location })).rejects.toBeInstanceOf(
       AuthRouteUnavailableError,
@@ -74,6 +79,20 @@ describe('requireAuthMiddleware', () => {
     await expect(requireAuthMiddleware({ location })).rejects.toBeInstanceOf(
       AuthRouteUnavailableError,
     )
+
+    expect(sentry.captureMessage).not.toHaveBeenCalled()
+  })
+
+  it('never reaches the Sentry SDK from the production browser bundle', async () => {
+    vi.stubEnv('SSR', false)
+    vi.stubEnv('VITE_BALCATO_WEB_APP_MODE', 'prod')
+    vi.resetModules()
+    const productionMiddleware = await import('../require-auth-middleware')
+    const productionError = await import('../auth-route-unavailable-error')
+
+    await expect(
+      productionMiddleware.requireAuthMiddleware({ location }),
+    ).rejects.toBeInstanceOf(productionError.AuthRouteUnavailableError)
 
     expect(sentry.captureMessage).not.toHaveBeenCalled()
   })

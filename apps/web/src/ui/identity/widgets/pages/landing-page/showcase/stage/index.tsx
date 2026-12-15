@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import type { ShowcasePanelContent } from '../content'
 import type { useShowcasePanel } from '../panel/use-showcase-panel'
 import { LandingShowcasePreview } from '../preview'
@@ -26,7 +26,7 @@ export const ShowcaseStage = ({ panel, controller }: ShowcaseStageProps) => (
       className='overflow-hidden rounded-xl bg-card'
       style={{ height: controller.isCompact ? 'auto' : controller.previewHeight }}
     >
-      <motion.div
+      <m.div
         aria-hidden='true'
         key={`${controller.activeIndex}-${controller.isReducedMotion}`}
         initial={false}
@@ -54,7 +54,7 @@ export const ShowcaseStage = ({ panel, controller }: ShowcaseStageProps) => (
             activeIndex={controller.activeIndex}
           />
         </div>
-      </motion.div>
+      </m.div>
     </div>
   </figure>
 )

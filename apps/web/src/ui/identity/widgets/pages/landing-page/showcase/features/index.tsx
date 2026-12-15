@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { Button } from '@/ui/shadcn/button'
 import type { ShowcasePanelContent } from '../content'
 import type { useShowcasePanel } from '../panel/use-showcase-panel'
@@ -35,7 +35,7 @@ export const ShowcaseFeatures = ({ panel, controller }: ShowcaseFeaturesProps) =
           </span>
           <span aria-hidden='true' className='showcase-progress'>
             {controller.activeIndex === featureIndex && (
-              <motion.span style={{ scaleX: controller.progress }} />
+              <m.span style={{ scaleX: controller.progress }} />
             )}
           </span>
         </Button>

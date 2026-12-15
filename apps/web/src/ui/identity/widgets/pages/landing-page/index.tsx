@@ -1,3 +1,5 @@
+import { domAnimation, LazyMotion } from 'motion/react'
+
 import { LandingConnectedSection } from './connected-section'
 import { LandingShowcase } from './showcase'
 import { LandingTeamSection } from './team-section'
@@ -15,28 +17,30 @@ export const LandingPage = () => {
   const { isEntranceComplete, handleEntranceComplete } = useLandingPage()
 
   return (
-    <div
-      data-entrance-complete={isEntranceComplete}
-      onFocusCapture={handleEntranceComplete}
-      onKeyDownCapture={handleEntranceComplete}
-      onPointerDownCapture={handleEntranceComplete}
-      className='landing-page min-h-screen bg-card p-3 font-sans md:p-6'
-    >
-      <div className='flex flex-col gap-3 md:gap-6'>
-        <LandingSurface>
-          <LandingNavigation />
-          <main>
-            <LandingHero />
-          </main>
-        </LandingSurface>
-        <LandingConnectedSection />
-        <LandingShowcase />
-        <LandingTeamSection />
-        <LandingPricingSection />
-        <LandingFaqSection />
-        <LandingClosingSection />
-        <LandingFooter />
+    <LazyMotion features={domAnimation} strict>
+      <div
+        data-entrance-complete={isEntranceComplete}
+        onFocusCapture={handleEntranceComplete}
+        onKeyDownCapture={handleEntranceComplete}
+        onPointerDownCapture={handleEntranceComplete}
+        className='landing-page min-h-screen bg-card p-3 font-sans md:p-6'
+      >
+        <div className='flex flex-col gap-3 md:gap-6'>
+          <LandingSurface>
+            <LandingNavigation />
+            <main>
+              <LandingHero />
+            </main>
+          </LandingSurface>
+          <LandingConnectedSection />
+          <LandingShowcase />
+          <LandingTeamSection />
+          <LandingPricingSection />
+          <LandingFaqSection />
+          <LandingClosingSection />
+          <LandingFooter />
+        </div>
       </div>
-    </div>
+    </LazyMotion>
   )
 }

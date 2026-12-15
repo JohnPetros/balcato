@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import { Button } from '@/ui/shadcn/button'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import type { TeamProfile } from '../content'
@@ -25,7 +25,7 @@ export const LandingTeamCard = ({
     data-position={position}
     data-selected={isSelected}
   >
-    <motion.div
+    <m.div
       initial={false}
       animate={
         isReducedMotion
@@ -54,6 +54,6 @@ export const LandingTeamCard = ({
         </span>
         <span className='landing-team-card-tag'>{profile.tag}</span>
       </Button>
-    </motion.div>
+    </m.div>
   </div>
 )

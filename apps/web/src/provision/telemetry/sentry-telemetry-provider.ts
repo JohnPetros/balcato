@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/tanstackstart-react'
-
 import { BROWSER_ENV } from '@/constants'
+
+import { SENTRY_CLIENT, type SentryClient } from './sentry-client'
 
 const WEB_OPERATIONS = ['auth.session', 'rest.request'] as const
 const HTTP_METHODS = ['DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT'] as const
@@ -28,7 +28,7 @@ interface WebTelemetryConfiguration {
 }
 
 interface SentryTelemetryProviderDependencies {
-  sentry?: typeof Sentry
+  sentry?: SentryClient
   browserEnv?: typeof BROWSER_ENV
 }
 
@@ -55,18 +55,19 @@ interface SentryTelemetryProviderOperations {
 }
 
 export const SentryTelemetryProvider = ({
-  sentry = Sentry,
+  sentry = SENTRY_CLIENT,
   browserEnv = BROWSER_ENV,
 }: SentryTelemetryProviderDependencies = {}): SentryTelemetryProviderOperations => {
   const getConfiguration = () => createWebTelemetryConfiguration(browserEnv)
+  const getReportingSentry = () => (getConfiguration() ? sentry : null)
 
   return {
     getWebTelemetryConfiguration: getConfiguration,
     getSafeErrorClass: getSafeWebErrorClass,
     logWebWarning: (operation, errorClass, runtime = getWebRuntime()) =>
-      captureSafeLog(sentry, getConfiguration, 'warning', operation, errorClass, runtime),
+      captureSafeLog(getReportingSentry, 'warning', operation, errorClass, runtime),
     logWebError: (operation, errorClass, runtime = getWebRuntime()) =>
-      captureSafeLog(sentry, getConfiguration, 'error', operation, errorClass, runtime),
+      captureSafeLog(getReportingSentry, 'error', operation, errorClass, runtime),
     recordWebRequestDuration: (
       durationMs,
       method,
@@ -74,21 +75,14 @@ export const SentryTelemetryProvider = ({
       runtime = getWebRuntime(),
     ) =>
       captureWebRequestDuration(
-        sentry,
-        getConfiguration,
+        getReportingSentry,
         durationMs,
         method,
         statusCode,
         runtime,
       ),
     recordWebNavigationDuration: (durationMs, route) =>
-      captureWebNavigationDuration(
-        sentry,
-        getConfiguration,
-        browserEnv,
-        durationMs,
-        route,
-      ),
+      captureWebNavigationDuration(getReportingSentry, browserEnv, durationMs, route),
   }
 }
 
@@ -140,14 +134,14 @@ function getSafeWebErrorClass(error: unknown): WebErrorClass {
 }
 
 function captureSafeLog(
-  sentry: typeof Sentry,
-  getConfiguration: () => WebTelemetryConfiguration | null,
+  getReportingSentry: () => SentryClient,
   level: 'warning' | 'error',
   operation: WebOperation,
   errorClass: WebErrorClass,
   runtime: WebRuntime,
 ): void {
-  if (!getConfiguration()) return
+  const sentry = getReportingSentry()
+  if (!sentry) return
 
   try {
     sentry.withScope((scope) => {
@@ -163,14 +157,14 @@ function captureSafeLog(
 }
 
 function captureWebRequestDuration(
-  sentry: typeof Sentry,
-  getConfiguration: () => WebTelemetryConfiguration | null,
+  getReportingSentry: () => SentryClient,
   durationMs: number,
   method: string | undefined,
   statusCode: number,
   runtime: WebRuntime,
 ): void {
-  if (!getConfiguration()) return
+  const sentry = getReportingSentry()
+  if (!sentry) return
 
   try {
     sentry.metrics.distribution('balcato.web.request.duration', durationMs, {
@@ -188,13 +182,13 @@ function captureWebRequestDuration(
 }
 
 function captureWebNavigationDuration(
-  sentry: typeof Sentry,
-  getConfiguration: () => WebTelemetryConfiguration | null,
+  getReportingSentry: () => SentryClient,
   browserEnv: typeof BROWSER_ENV,
   durationMs: number,
   route: string,
 ): void {
-  if (!getConfiguration()) return
+  const sentry = getReportingSentry()
+  if (!sentry) return
 
   try {
     sentry.metrics.distribution('balcato.web.navigation.duration', durationMs, {
