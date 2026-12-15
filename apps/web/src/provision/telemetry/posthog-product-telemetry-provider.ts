@@ -1,4 +1,4 @@
-import { PostHog, type CaptureResult, type Properties } from 'posthog-js'
+import type { CaptureResult, Properties } from 'posthog-js'
 
 import type { Account } from '@balcato/core/identity/domain/entities'
 import { UserProfile } from '@balcato/core/identity/domain/structures'
@@ -18,6 +18,8 @@ import {
 } from '@balcato/validation'
 
 import { BROWSER_ENV } from '@/constants'
+
+import { LazyPostHogClient, type PostHogClient } from './posthog-client'
 
 const ANONYMOUS_ID_STORAGE_KEY = 'balcato.product-telemetry.anonymous-id.v1'
 const INVALIDATION_STORAGE_KEY = 'balcato.product-telemetry.invalidation.v1'
@@ -215,7 +217,7 @@ interface ProductTelemetryDependencies {
   browserEnv?: typeof BROWSER_ENV
   now?: () => number
   storage?: Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | null
-  createClient?: () => PostHog
+  createClient?: () => PostHogClient
   createId?: () => string
   broadcast?: (marker: string) => void
 }
@@ -239,7 +241,7 @@ function createProductTelemetrySettings({
   browserEnv = BROWSER_ENV,
   now = Date.now,
   storage = getLocalStorage(),
-  createClient = () => new PostHog(),
+  createClient = LazyPostHogClient,
   createId = createOpaqueId,
   broadcast,
 }: ProductTelemetryDependencies = {}): ProductTelemetrySettings {
@@ -301,7 +303,10 @@ function createIdentityEventProperties(
   return { establishment_id: identity.establishmentId, role: identity.role }
 }
 
-function resetPostHogClient(client: PostHog | undefined, anonymousId: string): boolean {
+function resetPostHogClient(
+  client: PostHogClient | undefined,
+  anonymousId: string,
+): boolean {
   try {
     client?.reset(createPostHogResetOptions(anonymousId))
     return true
@@ -332,10 +337,10 @@ function createPostHogClientOptions(
 }
 
 function initializePostHogClient(
-  createClient: () => PostHog,
+  createClient: () => PostHogClient,
   token: string,
-  createOptions: (client: PostHog) => ReturnType<typeof createPostHogClientOptions>,
-): PostHog {
+  createOptions: (client: PostHogClient) => ReturnType<typeof createPostHogClientOptions>,
+): PostHogClient {
   const client = createClient()
   client.init(token, createOptions(client))
   return client
@@ -471,7 +476,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   private readonly seenObservationKeys = new Set<string>()
   private readonly peerInvalidationListeners = new Set<() => void>()
   private readonly seenInvalidationMarkers = new Set<string>()
-  private client: PostHog | undefined = undefined
+  private client: PostHogClient | undefined = undefined
   private identityGeneration = 0
   private identityReady = false
   private identityStatus: IdentityStatus = 'unresolved'
@@ -538,7 +543,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     if (notifyPeers) this.publishInvalidation()
     return nextAnonymousId
   }
-  private ensureClient(): PostHog | undefined {
+  private ensureClient(): PostHogClient | undefined {
     if (!this.canInitializeClient()) return undefined
     if (this.client) return this.client
     this.client = this.createConfiguredClient()
@@ -547,14 +552,14 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   private canInitializeClient(): boolean {
     return this.isEnabled && typeof window !== 'undefined'
   }
-  private createConfiguredClient(): PostHog {
+  private createConfiguredClient(): PostHogClient {
     return initializePostHogClient(
       this.createClient,
       this.browserEnv.posthogProjectToken as string,
       (client) => this.createClientOptions(client),
     )
   }
-  private createClientOptions(client: PostHog) {
+  private createClientOptions(client: PostHogClient) {
     return createPostHogClientOptions(
       this.browserEnv.posthogApiHost as string,
       this.getOrCreateAnonymousId(),
@@ -690,14 +695,14 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     return this.identifyPostHogAccount(posthog, nextAccountId)
   }
 
-  private isAccountTelemetryAvailable(posthog: PostHog | undefined): boolean {
+  private isAccountTelemetryAvailable(posthog: PostHogClient | undefined): boolean {
     if (!this.isEnabled || posthog) return true
     this.markIdentityUnavailable(true)
     return false
   }
 
   private identifyPostHogAccount(
-    posthog: PostHog | undefined,
+    posthog: PostHogClient | undefined,
     nextAccountId: string,
   ): boolean {
     try {
@@ -1111,7 +1116,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   }
   private sanitizeOutgoingEvent(
     event: CaptureResult | null,
-    instance: PostHog,
+    instance: PostHogClient,
   ): CaptureResult | null {
     try {
       return this.sanitizeOutgoingEventSafely(event, instance)
@@ -1121,7 +1126,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   }
   private sanitizeOutgoingEventSafely(
     event: CaptureResult | null,
-    instance: PostHog,
+    instance: PostHogClient,
   ): CaptureResult | null {
     if (!isSanitizableCaptureEvent(event)) return null
     return this.sanitizeEventByName(
@@ -1911,7 +1916,7 @@ function isSanitizableCaptureEvent(event: CaptureResult | null): event is Captur
 
 function pickCaptureSdkProperties(
   event: CaptureResult,
-  instance: PostHog,
+  instance: PostHogClient,
   token: string | undefined,
 ): Properties {
   return pickSdkProperties(

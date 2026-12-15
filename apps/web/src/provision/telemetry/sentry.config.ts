@@ -1,8 +1,9 @@
-import * as Sentry from '@sentry/tanstackstart-react'
+import type * as Sentry from '@sentry/tanstackstart-react'
 import type { AnyRouter } from '@tanstack/react-router'
 
 import { BROWSER_ENV } from '@/constants'
 
+import { SENTRY_CLIENT, type SentryClient } from './sentry-client'
 import {
   getWebTelemetryConfiguration,
   recordWebNavigationDuration,
@@ -11,21 +12,21 @@ import {
 const HTTP_METHODS = ['DELETE', 'GET', 'HEAD', 'OPTIONS', 'PATCH', 'POST', 'PUT'] as const
 
 interface SentryBrowserDependencies {
-  sentry?: typeof Sentry
+  sentry?: SentryClient
   browserEnv?: typeof BROWSER_ENV
   getWebTelemetryConfiguration?: typeof getWebTelemetryConfiguration
   recordWebNavigationDuration?: typeof recordWebNavigationDuration
 }
 
 export const SentryBrowser = ({
-  sentry = Sentry,
+  sentry = SENTRY_CLIENT,
   browserEnv = BROWSER_ENV,
   getWebTelemetryConfiguration: getTelemetryConfiguration = getWebTelemetryConfiguration,
   recordWebNavigationDuration: recordNavigationDuration = recordWebNavigationDuration,
 }: SentryBrowserDependencies = {}) => {
   return {
     initializeBrowserSentry(router: AnyRouter): void {
-      if (router.isServer) return
+      if (router.isServer || !sentry) return
 
       const configuration = getTelemetryConfiguration()
       if (!configuration) return

@@ -1,4 +1,4 @@
-import { motion } from 'motion/react'
+import * as m from 'motion/react-m'
 import type { LandingFaqQuestion } from '../content'
 
 export type LandingFaqAnswerProps = {
@@ -10,7 +10,7 @@ export const LandingFaqAnswer = ({
   question,
   isReducedMotion,
 }: LandingFaqAnswerProps) => (
-  <motion.div
+  <m.div
     initial={false}
     animate={isReducedMotion ? { opacity: 1 } : { opacity: [0, 1] }}
     transition={{ duration: isReducedMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -23,5 +23,5 @@ export const LandingFaqAnswer = ({
     {question.paragraphs.map((paragraph) => (
       <p key={paragraph}>{paragraph}</p>
     ))}
-  </motion.div>
+  </m.div>
 )
