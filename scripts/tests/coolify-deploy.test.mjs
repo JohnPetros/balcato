@@ -119,6 +119,45 @@ test('createCoolifyClient reports failed responses with their status', async () 
   )
 })
 
+function fakeFailingRequest(code, failuresCount) {
+  const calls = []
+  const waits = []
+  const client = createCoolifyClient({
+    baseUrl: 'https://c',
+    token: 't',
+    request: async (url, init) => {
+      calls.push(`${init.method} ${url}`)
+      if (calls.length <= failuresCount) {
+        throw new TypeError('fetch failed', { cause: { code } })
+      }
+      return { ok: true, json: async () => ({ deployments: [] }) }
+    },
+    wait: async (delayMs) => waits.push(delayMs),
+  })
+  return { client, calls, waits }
+}
+
+test('createCoolifyClient retries when the connection times out', async () => {
+  const { client, calls, waits } = fakeFailingRequest('UND_ERR_CONNECT_TIMEOUT', 2)
+  assert.deepEqual(await client.startDeploy('app'), { deployments: [] })
+  assert.equal(calls.length, 3)
+  assert.equal(new Set(calls).size, 1)
+  assert.deepEqual(waits, [15_000, 15_000])
+})
+
+test('createCoolifyClient gives up after five connection timeouts', async () => {
+  const { client, calls, waits } = fakeFailingRequest('UND_ERR_CONNECT_TIMEOUT', 10)
+  await assert.rejects(client.startDeploy('app'), /fetch failed/u)
+  assert.equal(calls.length, 5)
+  assert.equal(waits.length, 4)
+})
+
+test('createCoolifyClient does not retry once a request may have been sent', async () => {
+  const { client, calls } = fakeFailingRequest('ECONNRESET', 1)
+  await assert.rejects(client.startDeploy('app'), /fetch failed/u)
+  assert.equal(calls.length, 1)
+})
+
 function fakeClient(statuses, deployments = [{ deployment_uuid: 'dep-1' }]) {
   const log = []
   return {

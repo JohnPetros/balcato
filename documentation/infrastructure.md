@@ -45,7 +45,9 @@ Registry as `ghcr.io/johnpetros/balcato-{server,web}:<mode>-<sha>` (`stg` or
 deploys that image through the Coolify API with
 [`scripts/coolify-deploy.mjs`](../scripts/coolify-deploy.mjs). Each deploy sets
 both the image name and the tag on the Coolify application, so the app always
-pulls from the repository the workflow pushed to. The server
+pulls from the repository the workflow pushed to. A Coolify call whose connection
+times out is tried up to five times, 15 seconds apart, because some runners
+intermittently cannot reach the host. The server
 workflow first runs the image's `release` target, which applies Drizzle
 migrations, so the schema is current before the new version starts.
 Settings that are not secret, such as modes, domains, the API prefix and the
