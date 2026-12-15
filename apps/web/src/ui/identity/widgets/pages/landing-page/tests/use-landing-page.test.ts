@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, renderHook } from '@testing-library/react'
 
 import { useLandingPage } from '../use-landing-page'
 
@@ -33,5 +33,15 @@ describe('useLandingPage', () => {
     renderHook(() => useLandingPage())
 
     expect(window.location.hash).toBe(initialHash)
+  })
+
+  it('completes the entrance on the first interaction', () => {
+    const { result } = renderHook(() => useLandingPage())
+
+    expect(result.current.isEntranceComplete).toBe(false)
+
+    act(() => result.current.handleEntranceComplete())
+
+    expect(result.current.isEntranceComplete).toBe(true)
   })
 })

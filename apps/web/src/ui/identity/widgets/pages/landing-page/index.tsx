@@ -1,3 +1,4 @@
+import { LandingConnectedSection } from './connected-section'
 import { LandingShowcase } from './showcase'
 import { LandingTeamSection } from './team-section'
 import { LandingPricingSection } from './pricing-section'
@@ -8,13 +9,14 @@ import { LandingHero } from './hero'
 import { LandingNavigation } from './navigation'
 import { LandingSurface } from './surface'
 import { useLandingPage } from './use-landing-page'
+import './landing-page.css'
 
 export const LandingPage = () => {
-  const { scope, handleEntranceComplete } = useLandingPage()
+  const { isEntranceComplete, handleEntranceComplete } = useLandingPage()
 
   return (
     <div
-      ref={scope}
+      data-entrance-complete={isEntranceComplete}
       onFocusCapture={handleEntranceComplete}
       onKeyDownCapture={handleEntranceComplete}
       onPointerDownCapture={handleEntranceComplete}
@@ -38,4 +40,3 @@ export const LandingPage = () => {
     </div>
   )
 }
-import { LandingConnectedSection } from './connected-section'

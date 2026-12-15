@@ -12,11 +12,27 @@ const WITHDRAWN_OFFER = /fiscal|79,90/i
 // data lifecycle, mutations or protected-access boundary; those belong to the
 // destination suites. These cases exercise real route and navigation composition.
 test.describe('LandingPage', () => {
+  test('sends the content, search description and link preview in the server HTML', async ({
+    request,
+  }) => {
+    const html = await (await request.get(ROUTES.root)).text()
+
+    expect(html).toContain('Sua sorveteria organizada.')
+    expect(html).toContain('href="/onboarding"')
+    expect(html).toContain('<title>Sistema para sorveteria e açaí')
+    expect(html).toContain('name="description"')
+    expect(html).toContain('rel="canonical" href="https://balcato.com.br/"')
+    expect(html).toContain(
+      'content="https://balcato.com.br/images/landing/order-preview-desktop.png"',
+    )
+  })
+
   test('renders the public hero and a loaded illustrative order for anonymous visitors', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
 
     await expect(page).toHaveURL(ROUTES.root)
     await expect(page.getByRole('heading', { name: HERO_HEADING })).toBeVisible()
@@ -33,10 +49,11 @@ test.describe('LandingPage', () => {
   })
 
   test('explains the connected operation in order across desktop and narrow viewports', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const section = page.getByRole('region', {
       name: 'Do ingrediente ao último pedido.',
     })
@@ -57,10 +74,11 @@ test.describe('LandingPage', () => {
   })
 
   test('presents the three showcases in order and selects illustrative previews with the keyboard', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     await expect(
       page.getByRole('heading', {
         name: /^(Vendas no ritmo do balcão\.|Saiba o que pode produzir\.|Entenda os resultados\.)$/,
@@ -94,10 +112,11 @@ test.describe('LandingPage', () => {
   })
 
   test('keeps reduced-motion showcases static while retaining manual selection on narrow screens', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const panel = page.getByRole('region', {
       name: 'Vendas no ritmo do balcão.',
       exact: true,
@@ -125,11 +144,12 @@ test.describe('LandingPage', () => {
   })
 
   test('keeps previews advancing during pointer interaction and pauses explicitly or for keyboard focus', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const panel = page.getByRole('region', {
       name: 'Vendas no ritmo do balcão.',
       exact: true,
@@ -202,10 +222,11 @@ test.describe('LandingPage', () => {
   })
 
   test('presents team access after the showcases and updates the detail with pointer and keyboard selection', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     await expect(
       page.getByRole('heading', {
         level: 2,
@@ -252,10 +273,11 @@ test.describe('LandingPage', () => {
   })
 
   test('retains team card selection with reduced motion on narrow screens', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const team = page.getByRole('region', {
       name: 'Sua equipe alinhada. Cada um com seu acesso.',
       exact: true,
@@ -295,10 +317,11 @@ test.describe('LandingPage', () => {
   })
 
   test('presents the complete monthly offer after team access and opens onboarding from its keyboard CTA', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     await expect(
       page.getByRole('heading', {
         level: 2,
@@ -361,7 +384,7 @@ test.describe('LandingPage', () => {
         await identityFixture.mockOperatorSession()
         await identityFixture.mockOperatorAccount()
       }
-      await page.goto(ROUTES.root)
+      await identityFixture.openLandingPage()
 
       await expect(page).toHaveURL(ROUTES.root)
       await expect(page.getByRole('heading', { name: HERO_HEADING })).toBeVisible()
@@ -372,10 +395,11 @@ test.describe('LandingPage', () => {
   }
 
   test('opens existing onboarding from the trial CTA and login from the header', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const trial = page
       .getByRole('region', { name: HERO_HEADING, exact: true })
       .getByRole('link', { name: 'Começar teste grátis', exact: true })
@@ -385,14 +409,14 @@ test.describe('LandingPage', () => {
     await expect(page).toHaveURL(ROUTES.onboarding)
     await expect(page.getByRole('heading', { name: 'Crie sua sorveteria' })).toBeVisible()
 
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const headerTrial = page.getByRole('link', { name: 'Testar grátis', exact: true })
     await expect(headerTrial).toHaveAttribute('href', ROUTES.onboarding)
     await headerTrial.click()
     await expect(page).toHaveURL(ROUTES.onboarding)
     await expect(page.getByRole('heading', { name: 'Crie sua sorveteria' })).toBeVisible()
 
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const login = page
       .getByRole('navigation', { name: 'Navegação da landing', exact: true })
       .getByRole('link', { name: 'Entrar', exact: true })
@@ -403,10 +427,11 @@ test.describe('LandingPage', () => {
   })
 
   test('keeps the mobile hero readable and returns keyboard focus after closing navigation', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     await expect(page.getByRole('heading', { name: HERO_HEADING })).toBeVisible()
     await expect(
       page
@@ -445,11 +470,12 @@ test.describe('LandingPage', () => {
   })
 
   test('fits the minimum viewport with reduced motion and navigates from the mobile trial link', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 320, height: 720 })
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     await expect(page.getByRole('heading', { name: HERO_HEADING })).toBeVisible()
     expect(
       await page.evaluate(() => document.documentElement.scrollWidth),
@@ -469,10 +495,11 @@ test.describe('LandingPage', () => {
 // the real question controller and its keyboard/accessibility relationships.
 test.describe('LandingFAQ', () => {
   test('keeps every question visible while selecting exactly one answer with the keyboard', async ({
+    identityFixture,
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 1000 })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const faq = page.getByRole('region', { name: 'Antes de começar, tire suas dúvidas.' })
     await faq.scrollIntoViewIfNeeded()
     const questions = faq.getByRole('button')
@@ -503,10 +530,11 @@ test.describe('LandingFAQ', () => {
   })
 
   test('places one answer below its selected question on narrow viewports with reduced motion', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const faq = page.getByRole('region', { name: 'Antes de começar, tire suas dúvidas.' })
     for (const width of [390, 320]) {
       await page.setViewportSize({ width, height: 844 })
@@ -538,10 +566,11 @@ test.describe('LandingFAQ', () => {
 
 test.describe('LandingClosing', () => {
   test('keeps the final invitation readable and opens onboarding from the keyboard', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const closing = page.getByRole('region', {
       name: 'Sua próxima venda pode ser mais organizada.',
       exact: true,
@@ -576,10 +605,11 @@ test.describe('LandingClosing', () => {
   })
 
   test('navigates to price and login and exposes the legal document routes', async ({
+    identityFixture,
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto(ROUTES.root)
+    await identityFixture.openLandingPage()
     const footer = page.getByRole('contentinfo')
     await footer.scrollIntoViewIfNeeded()
     await expect(footer.getByRole('link')).toHaveCount(5)
