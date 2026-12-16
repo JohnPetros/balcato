@@ -91,3 +91,6 @@ export type IconName =
   | 'arrow-up-right'
   | 'building-2'
   | 'file-text'
+  | 'copy'
+  | 'life-buoy'
+  | 'message-circle'
