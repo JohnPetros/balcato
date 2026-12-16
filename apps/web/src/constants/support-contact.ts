@@ -6,6 +6,5 @@ export type SupportContact = {
 
 export const SUPPORT_CONTACT: SupportContact = {
   email: 'balcato.team@gmail.com',
-  // TODO: mock number. Replace it with the real support number before the production release.
-  whatsappNumber: '5511900000000',
+  whatsappNumber: '5512988815499',
 }

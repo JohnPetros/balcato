@@ -85,7 +85,7 @@ test.describe('AppLayout', () => {
     await expect(dialog).toBeVisible()
     await expect(dialog.getByRole('link', { name: 'Abrir WhatsApp' })).toHaveAttribute(
       'href',
-      /^https:\/\/wa\.me\/\d+\?text=.*Manager%20Browser/,
+      /^https:\/\/wa\.me\/5512988815499\?text=.*Manager%20Browser/,
     )
     await dialog.getByRole('button', { name: 'Copiar endereço' }).click()
     await expect(dialog.getByRole('button', { name: 'Endereço copiado' })).toBeVisible()
