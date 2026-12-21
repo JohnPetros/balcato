@@ -369,9 +369,9 @@ invoicing is active, and issuance can read each item's codes at every attempt.
 **Actors:** Manager, Operator
 
 **Consumes:** fiscal-area authorization from PRQ-01; tax profiles and their completeness from
-PRQ-03; the invoicing state from PRQ-08; sellable-item facts (Portion sizes, Resale products and
-brands, priced Accompaniments, names, categories and status) from MRP PRQ-11; product registration
-and product-page hosting from MRP PRQ-01 and PRQ-05.
+PRQ-03; the invoicing state from PRQ-08; sellable-item facts (Portion sizes, Resale sale
+packagings with their brands, priced Accompaniments, names, categories and status) from MRP
+PRQ-11; product registration and product-page hosting from MRP PRQ-01 and PRQ-05.
 
 **Provides:** current product tax data, item codes, barcodes, completeness and sale blocking,
 consumed by PRQ-01, PRQ-06, PRQ-08, PDV PRQ-02 and PRQ-07, and MRP PRQ-01 and PRQ-11.
@@ -407,18 +407,24 @@ consumed by PRQ-01, PRQ-06, PRQ-08, PDV PRQ-02 and PRQ-07, and MRP PRQ-01 and PR
 - **Assign from the sale:** a Manager can assign a profile to a blocked product directly from its
   PDV card, with the same dialog as the bulk assignment for one product.
 - **Item codes:** Tax generates a code for every sellable item when MRP reports it: each Portion
-  size, each brand of a By-brand Resale, a Single-stock Resale product and an Accompaniment
-  product. The code is unique within the establishment and never changes when the product, size
-  or brand is renamed. Codes exist on every plan but are shown only on `Balcato Fiscal`.
+  size, each sale packaging of a Resale, including each one of each brand of a By-brand Resale,
+  and an Accompaniment product. The code is unique within the establishment and never changes
+  when the product, size, sale packaging or brand is renamed. Codes exist on every plan but are
+  shown only on `Balcato Fiscal`.
+- **Codes kept:** the code a Resale product or brand had before sale packagings existed belongs
+  to its `Unit` sale packaging, so the item keeps the code its documents were issued with.
 - **Replacing a code:** a Manager may replace an item code with another of 1 to 60 letters,
   digits, dots or hyphens, unique within the establishment without case sensitivity. The new code
   applies to future issuance attempts only; documents already issued keep the code they were
   issued with.
-- **Barcode:** a Single-stock Resale product, or each brand of a By-brand Resale, may have one
-  optional GTIN barcode with 8, 12, 13 or 14 digits and a valid check digit. `SEM GTIN` is sent
-  only for items without a barcode. Portions and Accompaniments have no barcode.
-- **Invoice unit:** the invoice unit is derived, not entered: a Portion size, a Resale package and
-  an Accompaniment are invoiced as `UN`, with the quantity sold.
+- **Barcode:** each sale packaging of a Resale may have one optional GTIN barcode with 8, 12, 13
+  or 14 digits and a valid check digit, so a unit, a pack and a case can each carry their own.
+  `SEM GTIN` is sent only for items without a barcode. Portions and Accompaniments have no
+  barcode. A barcode a Resale product or brand had before sale packagings existed belongs to its
+  `Unit` sale packaging.
+- **Invoice unit:** the invoice unit is derived, not entered: a Portion size, a Resale sale
+  packaging and an Accompaniment are invoiced as `UN`, with the quantity sold, so one pack sold
+  is one `UN` at the pack's price.
 - **Category changes:** a product that stops being invoiceable keeps its tax data, which is no
   longer required or shown, and uses it again if it becomes invoiceable.
 - **Read at issuance:** issuance reads the current profile, item codes and barcodes at every
@@ -438,11 +444,12 @@ consumed by PRQ-01, PRQ-06, PRQ-08, PDV PRQ-02 and PRQ-07, and MRP PRQ-01 and PR
   retry.
 - **Row edit:** `Edit` on a product opens a dialog to choose its profile and edit its item codes
   and barcodes. Replacing a code states that documents already issued keep the previous code. A
-  Resale barcode field reminds the Manager that `SEM GTIN` is only for products without a
-  barcode.
+  Resale lists each sale packaging, with its brand when applicable, and each barcode field
+  reminds the Manager that `SEM GTIN` is only for items without a barcode.
 - **Product page:** on `Balcato Fiscal`, the Settings tab of an invoiceable product in MRP shows a
   `Tax data` card with the completeness badge, the profile selector with `Manage profiles`, and
-  the product's sellable items, each with its code and, for Resale, its barcode. A product that
+  the product's sellable items, each with its code and, for a Resale sale packaging, its
+  barcode. A product that
   is not invoiceable shows a short note that it needs no tax data.
 - **Registration:** the MRP registration form shows a required `Tax profile` select under a
   `Tax data` heading that states it is needed to sell the product and issue its invoices.
@@ -1100,6 +1107,11 @@ the `Balcato Fiscal` quota.
   Manager may replace, so invoices work at once and can match the accountant's codes.
 - **No barcode, or a required barcode for Resale:** discarded for an optional, validated barcode
   with `SEM GTIN` only for products without one.
+- **Previous rule — one code and one barcode per Resale product or brand:** replaced by one per
+  sale packaging of MRP PRQ-09, because a pack and a case are sold as their own items and
+  usually carry their own barcodes.
+- **A pack invoiced as several units of the product:** discarded because dividing the pack price
+  by its quantity leaves fractions of a cent on the document.
 - **A separate Fiscal tab on the MRP product page:** discarded for a `Tax data` card in Settings.
 - **Previous rule — automatic return NF-e after the window:** replaced by keeping the NFC-e
   authorized with a notice and listing the order for the accountant, because Balcato issues no
