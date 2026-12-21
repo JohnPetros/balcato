@@ -250,7 +250,8 @@ PRQ-05.
   price or stock.
 - **Portion Category:** is sellable when it has at least one active size and
   valid.
-- **Resale Category:** is sellable when it has a valid price and availability.
+- **Resale Category:** is sellable when it has at least one active sale packaging, as configured
+  in MRP PRQ-09.
 - **Manufacturable Category:** does not make a product salable without Portion or Resale.
 - **Ingredient Category:** does not make a product salable.
 - **Portion and Resale:** remain mutually exclusive.
@@ -266,7 +267,9 @@ PRQ-05.
   reflect the products returned by the current list or search.
 - **Partial portion:** remains selectable when at least one size can
   be sold.
-- **Configuration unavailable:** size, brand or accompaniment is unfeasible
+- **Partial Resale:** remains selectable when at least one active sale packaging, of at least
+  one brand when applicable, has enough balance for one sale. It is out of stock when none has.
+- **Configuration unavailable:** size, brand, sale packaging or accompaniment is unfeasible
   disabled.
 - **Stock not reserved:** viewing or adding a product to the cart is not
   reserve balance.
@@ -325,12 +328,15 @@ PRQ-05 and PRQ-13.
 
 - **Required size:** every Portion requires an active size.
 - **Mandatory quantity:** must be an integer greater than zero.
-- **Side dishes:** are optional and can be multiple.
-- **Accompaniment price:** each selected accompaniment uses its Accompaniment product's sale
-  price from MRP, shared across every linked Portion and size.
-- **Portion price:** add the Portion size price and each selected Accompaniment product's sale
-  price once per Portion. Quantity consumed from stock does not multiply the sale price.
-- **Free monitoring:** keeps the price equal to zero on any channel.
+- **Accompaniments:** are optional and can be multiple.
+- **Accompaniment price:** each selected accompaniment uses the sale price MRP holds for it in
+  that Portion: the link's own price, or the shared price of a global Accompaniment (MRP PRQ-08
+  and PRQ-09). The price is the same for every size of the Portion and may differ from the same
+  Accompaniment's price in another Portion.
+- **Portion price:** add the Portion size price and each selected accompaniment's sale price
+  for that Portion, once per Portion unit. Quantity consumed from stock does not multiply the
+  sale price.
+- **Free accompaniment:** keeps the price equal to zero on any channel.
 - **Portion Consumption:** corresponds to
   `size_quantity × sold_quantity`.
 - **Accompaniment consumption:** corresponds to
@@ -347,7 +353,7 @@ PRQ-05 and PRQ-13.
 - **Single flow:** size, accompaniments and quantity must stay the same
   configuration area.
 - **Sizes:** must display name, quantity consumed and base price.
-- **Side dishes:** must display name, type and base price or `Free`.
+- **Accompaniments:** must display name, type and base price or `Free`.
 - **Quantity:** must have adequate controls for touch and direct input.
 - **Summary:** must show final unit price, quantity and subtotal before
   inclusion.
@@ -364,13 +370,13 @@ PRQ-05 and PRQ-13.
 
 ### PRQ-04 — Resale Item Configuration
 
-**Outcome:** The Operator can select the brand, when applicable,
-and the quantity of units from a Resale product before adding it to the cart.
+**Outcome:** The Operator can select the brand, when applicable, the sale packaging and the
+quantity of a Resale product before adding it to the cart.
 
 **Actors:** Operator, Manager
 
-**Consumes:** eligible product catalog from PRQ-02 and Resale brand, price and availability
-facts from the MRP module.
+**Consumes:** eligible product catalog from PRQ-02 and Resale brand, sale-packaging, price and
+availability facts from the MRP module.
 
 **Provides:** valid configured Resale items and their calculated consumption consumed by PRQ-05
 and PRQ-13.
@@ -379,27 +385,39 @@ and PRQ-13.
 
 - **No size:** Resale does not use portion sizes.
 - **No accompaniment:** Resale does not accept accompaniments.
-- **Quantity:** must be an integer greater than zero.
-- **Single stock:** when the product does not control stock by brand, the write-off
-  corresponds to `1 unit × quantity_sold`.
-- **Stock by brand:** the operator selects an available Resale brand.
+- **Required sale packaging:** every Resale line requires one active sale packaging of the
+  product, or of the selected brand under stock by brand.
+- **Quantity:** must be an integer greater than zero and counts sale packagings, not stock
+  units.
+- **Consumption:** corresponds to `sale_packaging_quantity × quantity_sold`.
+- **Single stock:** when the product does not control stock by brand, the write-off uses the
+  product balance.
+- **Stock by brand:** the operator selects an available Resale brand and then one of that
+  brand's sale packagings.
 - **Explicit brand:** the write-off occurs in the selected brand, regardless of the
   main brand.
-- **Price:** uses the base price of the Resale product or brand configuration.
-- **Unavailability:** inactive configurations or without sufficient balance will not
-  can be selected.
-- **Ownership:** product, brand, price and availability are configured in the MRP module.
+- **Purchase packaging:** the brand's purchase package quantity never affects the price or the
+  write-off.
+- **Price:** uses the base price of the selected sale packaging.
+- **Unavailability:** a sale packaging that is inactive, or whose consumption for one sale
+  exceeds the balance, cannot be selected.
+- **Brand or packaging change:** must update price, consumption and the sale packagings
+  available.
+- **Ownership:** product, brand, sale packagings, prices and availability are configured in the
+  MRP module.
 
 #### Experience
 
-- **Selection:** must display product, brand when applicable, base price and
-  availability.
+- **Selection:** must display product, brand when applicable, and each sale packaging under
+  the label `Packaging`, with its name, quantity written off, base price and availability.
+- **Single option:** when only one sale packaging can be selected, it is selected
+  automatically and remains visible.
 - **Quantity:** must have adequate controls for touch and direct input.
 - **Summary:** must show final unit price, quantity and subtotal.
-- **Out of stock:** unavailable brand or configuration must be disabled.
+- **Out of stock:** an unavailable brand or sale packaging must be disabled with its reason.
 - **Error:** validations must preserve the informed quantity.
-- **Action blocked:** `Add to cart` is disabled without branding
-  mandatory or valid quantity.
+- **Action blocked:** `Add to cart` is disabled without the mandatory brand, a sale packaging
+  or a valid quantity.
 - **Responsiveness:** options and summary cannot overlap on smaller screens.
 - **Accessibility:** each option must communicate product, brand, price and condition.
 
@@ -424,13 +442,13 @@ configured line items consumed by PRQ-06, PRQ-07, PRQ-08 and PRQ-14.
   warning.
 - **Optional channel:** the cart can be assembled with or without a channel.
 - **Initial price:** without channel selected, uses base prices.
-- **Direct editing:** size, brand, accompaniments and quantity can be
+- **Direct editing:** size, brand, sale packaging, accompaniments and quantity can be
   changed from the item.
 - **Revalidation in editing:** any change recalculates price and consumption.
 - **Independent lines:** each addition creates a separate configured line, including
   products already present. Editing, quantity changes and removal affect only that line.
 - **Product immutable in editing:** editing a line can change size,
-  brand, accompaniments and quantity, but you cannot replace the product with
+  brand, sale packaging, accompaniments and quantity, but you cannot replace the product with
   another.
 - **Removal:** removing an item recalculates the total immediately.
 - **Empty cart:** cannot be registered.
@@ -453,7 +471,7 @@ configured line items consumed by PRQ-06, PRQ-07, PRQ-08 and PRQ-14.
 
 - **Desktop structure:** catalog and cart must remain visible side by side
   side.
-- **Item:** must display product, size, brand, accompaniments, quantity,
+- **Item:** must display product, size, brand, sale packaging, accompaniments, quantity,
   unit price and subtotal as applicable.
 - **Actions:** each item must offer edit and remove.
 - **Quantity:** each line must allow increasing, reducing or informing
@@ -710,6 +728,10 @@ reconciled commercial, cancellation, cost, and cost-completeness facts.
 - **Brand snapshot:** original identifier and name, when applicable.
 - **Size snapshot:** original identifier, name and quantity consumed,
   when applicable.
+- **Sale packaging snapshot:** original identifier, name and quantity consumed per unit sold,
+  for every Resale line.
+- **Orders before sale packagings:** a Resale line registered before sale packagings existed
+  is identified as one stock unit per unit sold; no packaging name is inferred for it.
 - **Snapshot of accompaniment:** original identifier, name, type, quantity
   consumed, base price and final price.
 - **Combo Snapshot:** original identifier, name, fixed price, economy,
@@ -722,6 +744,7 @@ reconciled commercial, cancellation, cost, and cost-completeness facts.
   known or unknown completeness for every required component.
 - **Historical COGS:** component costs are multiplied by sold quantity and retained without later
   reconstruction from current MRP values. Missing cost is never stored or interpreted as zero.
+  A Resale's cost covers the whole quantity its sale packaging consumes.
 - **Combo allocation:** Combo savings are allocated proportionally across participating sold
   configurations using their pre-Combo sales values. Cent rounding is deterministic, and any
   residual is assigned deterministically so allocated line values reconcile exactly with the order
@@ -940,15 +963,15 @@ and Resale facts from PRQ-03 and PRQ-04.
 - **Exact portion:** the component must register product, size and set of
   side dishes included.
 - **Unsized portion:** cannot be added to the Combo.
-- **Exact resale:** the component must register the product and brand, when
-  applicable; Resale does not have packaging.
+- **Exact resale:** the component must register the product, the brand when applicable, and
+  the sale packaging.
 - **Fixed price:** must be greater than zero and represents the final value of a
   application of the Combo, regardless of the sales channel.
 - **Mandatory savings:** the Combo can only be activated when its fixed price
   is less than the current sum of the components at the base prices.
 - **No validity:** the MVP has no start date, end date or schedule.
 - **Active status:** only active Combos participate in new sales.
-- **Automatic inactivation:** if a product, size, accompaniment, brand or
+- **Automatic inactivation:** if a product, size, accompaniment, brand, sale packaging or
   required configuration becomes invalid, inactive or is deleted, the Combo must
   be automatically deactivated.
 - **Reactivation:** requires correction of components and new validation of the economy.
@@ -1017,7 +1040,7 @@ PRQ-08 and PRQ-09.
 - **Automatic detection:** add, edit or remove a line, change its
   quantity or changing the channel must recalculate the eligible Combos.
 - **Exact match:** a unit only meets a component when
-  product, size, accompaniments and brand fully correspond to the
+  product, size, accompaniments, brand and sale packaging fully correspond to the
   Combo configuration, as applicable.
 - **Participating units:** the required quantities must exist in the cart.
 - **Single application:** each Combo can be applied at most once per
@@ -1455,7 +1478,7 @@ flowchart LR
 4. The Manager enters a unique name and adds at least two products
    distinct.
 5. For each Portion, inform the size, included accompaniments and quantity;
-   for each Resale, inform brand when applicable and quantity.
+   for each Resale, inform brand when applicable, sale packaging and quantity.
 6. The Manager enters the final fixed price and status.
 7. The system calculates and displays the savings.
 8. The system validates:
@@ -1508,7 +1531,8 @@ flowchart LR
 ### Journey G — Operator adds a Resale product
 
 1. The Operator selects an available Resale product.
-2. The system displays the product, brand when applicable and quantity.
+2. The system displays the product, brand when applicable, its sale packagings and quantity;
+   a single selectable sale packaging is already selected.
 3. Operator configures the item.
 4. The system calculates price, consumption and subtotal.
 5. Operator selects `Add to Cart`.
@@ -1709,7 +1733,9 @@ contingency, cancellation and the monthly XML files, are in the [Tax PRD](tax.md
 - Automatic import of external orders.
 - Offline operation and later synchronization; the offline contingency of Tax PRQ-06 covers
   only SEFAZ being unavailable, not Balcato.
-- Specific price or percentage per `product + channel`.
+- Specific price or percentage per `product + channel`, including per sale packaging.
+- Adding a product to the cart by reading a barcode; the barcodes of Tax PRQ-04 serve only
+  the invoice.
 - More than one channel or modifier in the same order.
 - Separate manual channel changer.
 - Reports and indicators outside the Analytics Dashboard, and every export format other than
@@ -1780,3 +1806,9 @@ contingency, cancellation and the monthly XML files, are in the [Tax PRD](tax.md
   `Print receipt` on by default, because the law requires the printed receipt unless the buyer declines it.
 - **Offer both the DANFE and the non-fiscal copy:** discarded because the Operator could hand
   over the wrong document.
+- **Previous rule — one stock unit written off per Resale unit sold:** replaced by the quantity
+  of the selected sale packaging of MRP PRQ-09, so a pack or a case writes off what it contains.
+- **Combos limited to the one-unit sale packaging:** discarded because it prevents offers with a
+  pack or a case.
+- **A Combo component matching any sale packaging of a product:** discarded because the Combo
+  would have no defined sum of base prices for its mandatory savings.
