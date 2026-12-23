@@ -5,13 +5,8 @@ import { useLandingTeamSection } from './use-landing-team-section'
 import './team-section.css'
 
 export const LandingTeamSection = () => {
-  const {
-    activeId,
-    activeProfile,
-    isReducedMotion,
-    handleSelectProfile,
-    handleHoverProfile,
-  } = useLandingTeamSection()
+  const { activeId, isReducedMotion, handleSelectProfile, handleHoverProfile } =
+    useLandingTeamSection()
 
   return (
     <section
@@ -40,7 +35,13 @@ export const LandingTeamSection = () => {
       <p className='landing-team-support'>
         Contas individuais, permissões por perfil e histórico de alterações da equipe.
       </p>
-      <LandingTeamDetail profile={activeProfile} />
+      {TEAM_PROFILES.map((profile) => (
+        <LandingTeamDetail
+          key={profile.id}
+          profile={profile}
+          isSelected={activeId === profile.id}
+        />
+      ))}
     </section>
   )
 }

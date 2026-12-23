@@ -27,6 +27,24 @@ test.describe('LandingPage', () => {
     )
   })
 
+  test('sends every FAQ answer and team description in the server HTML', async ({
+    request,
+  }) => {
+    const html = await (await request.get(ROUTES.root)).text()
+
+    for (const copy of [
+      'O período de teste começa quando você confirma seu e-mail.',
+      'O Balcato Completo custa R$ 99,90 por mês',
+      'Você pode cadastrar usuários ilimitados',
+      'As receitas indicam os ingredientes necessários.',
+      'Gerencia a equipe, os produtos, a produção',
+      'Registra vendas, consulta pedidos',
+      'O gerente consulta quem alterou o acesso',
+    ]) {
+      expect(html).toContain(copy)
+    }
+  })
+
   test('renders the public hero and a loaded illustrative order for anonymous visitors', async ({
     identityFixture,
     page,

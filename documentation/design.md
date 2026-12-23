@@ -647,7 +647,8 @@ The public FAQ follows pricing with a white/card surface, large dark heading,
 primary-purple crescent with a defined thin core, soft halo and four question Buttons. Muted body text and
 neutral dividers support purple selected/hover states and visible purple focus.
 The light FAQ separates pricing from the dark closing invitation. All questions stay
-visible; exactly one answer is active, initially the first. Desktop uses questions
+visible; exactly one answer is active, initially the first. Inactive answers, like
+inactive team descriptions, stay in the server HTML with `hidden` so search engines read them. Desktop uses questions
 left/answer right; narrow puts the answer directly after the selected question.
 Use expanded/control relationships and visible purple focus, manual selection only.
 A short opacity response transition preserves visible initial content. The inert

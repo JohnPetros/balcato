@@ -43,7 +43,7 @@ export const LandingTeamCard = ({
         className='landing-team-card'
         aria-label={`Explorar ${profile.name}`}
         aria-pressed={isSelected}
-        aria-controls='landing-team-detail'
+        aria-controls={`landing-team-detail-${profile.id}`}
         onPointerEnter={() => onHover(profile.id)}
         onFocus={() => onSelect(profile.id)}
         onClick={() => onSelect(profile.id)}

@@ -3,19 +3,22 @@ import type { LandingFaqQuestion } from '../content'
 
 export type LandingFaqAnswerProps = {
   question: LandingFaqQuestion
+  isSelected: boolean
   isReducedMotion: boolean
 }
 
 export const LandingFaqAnswer = ({
   question,
+  isSelected,
   isReducedMotion,
 }: LandingFaqAnswerProps) => (
   <m.div
     initial={false}
-    animate={isReducedMotion ? { opacity: 1 } : { opacity: [0, 1] }}
+    animate={{ opacity: isSelected ? 1 : 0 }}
     transition={{ duration: isReducedMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
     className='landing-faq-answer'
-    id='landing-faq-answer'
+    id={`landing-faq-answer-${question.id}`}
+    hidden={!isSelected}
     role='region'
     aria-labelledby={`landing-faq-question-${question.id}`}
   >

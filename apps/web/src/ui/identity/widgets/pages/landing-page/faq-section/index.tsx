@@ -30,9 +30,11 @@ export const LandingFaqSection = () => {
                 isSelected={activeId === question.id}
                 onSelect={handleSelectQuestion}
               />
-              {activeId === question.id && (
-                <LandingFaqAnswer question={question} isReducedMotion={isReducedMotion} />
-              )}
+              <LandingFaqAnswer
+                question={question}
+                isSelected={activeId === question.id}
+                isReducedMotion={isReducedMotion}
+              />
             </Fragment>
           ))}
         </div>

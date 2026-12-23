@@ -1,10 +1,14 @@
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import type { TeamProfile } from '../content'
 
-export type LandingTeamDetailProps = { profile: TeamProfile }
+export type LandingTeamDetailProps = { profile: TeamProfile; isSelected: boolean }
 
-export const LandingTeamDetail = ({ profile }: LandingTeamDetailProps) => (
-  <div id='landing-team-detail' className='landing-team-detail'>
+export const LandingTeamDetail = ({ profile, isSelected }: LandingTeamDetailProps) => (
+  <div
+    id={`landing-team-detail-${profile.id}`}
+    hidden={!isSelected}
+    className='landing-team-detail'
+  >
     <h3>{profile.title}</h3>
     <p>{profile.description}</p>
     {profile.id === 'history' && (
