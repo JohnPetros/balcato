@@ -25,7 +25,110 @@ export type PdvSalesChannelsMock = {
   requests: PdvRequestRecord[]
 }
 
+export type PdvSalePackagingJson = {
+  salePackagingId: string
+  name: string
+  quantity: number
+  basePrice: number
+  isActive: boolean
+  isAvailable: boolean
+}
+
+export type PdvSaleBrandJson = {
+  brandId: string
+  name: string
+  isActive: boolean
+  isAvailable: boolean
+  availableQuantity?: number
+  salePackagings: PdvSalePackagingJson[]
+}
+
+export type PdvResaleProductJson = {
+  productId: string
+  name: string
+  unit: 'un' | 'kg' | 'l'
+  kind: 'resale'
+  stockControl: 'single' | 'by-brand'
+  isActive: boolean
+  isAvailable: boolean
+  availableQuantity?: number
+  sizes: []
+  salePackagings: PdvSalePackagingJson[]
+  resaleBrands: PdvSaleBrandJson[]
+}
+
+export function salePackagingResponse(
+  salePackagingId: string,
+  name: string,
+  quantity: number,
+  basePrice: number,
+  isAvailable = true,
+): PdvSalePackagingJson {
+  return {
+    salePackagingId,
+    name,
+    quantity,
+    basePrice,
+    isActive: true,
+    isAvailable,
+  }
+}
+
+export type PdvSaleCatalogMock = {
+  previewRequests: { lines: PdvResaleLineJson[] }[]
+}
+
+type PdvResaleLineJson = {
+  productId: string
+  kind: 'resale'
+  quantity: number
+  brandId?: string
+  salePackagingId: string
+}
+
+/** Prices a mocked preview from the packaging each Resale line asks for. */
+function previewResponse(
+  products: readonly PdvResaleProductJson[],
+  lines: readonly PdvResaleLineJson[],
+) {
+  const pricedLines = lines.map((line) => {
+    const product = products.find((candidate) => candidate.productId === line.productId)
+    const brand = product?.resaleBrands.find(
+      (candidate) => candidate.brandId === line.brandId,
+    )
+    const price =
+      (brand ?? product)?.salePackagings.find(
+        (candidate) => candidate.salePackagingId === line.salePackagingId,
+      )?.basePrice ?? 0
+
+    return {
+      ...line,
+      accompanimentIds: [],
+      baseUnitPrice: price,
+      finalUnitPrice: price,
+      subtotal: price * line.quantity,
+      consumptions: [],
+    }
+  })
+  const total = pricedLines.reduce((sum, line) => sum + line.subtotal, 0)
+
+  return {
+    cart: {
+      establishmentId: 'establishment-1',
+      lines: pricedLines,
+      discounts: [],
+      subtotal: total,
+      totalDiscount: 0,
+      total,
+    },
+    previewToken: 'preview-token',
+  }
+}
+
 export type PdvFixture = {
+  mockSaleCatalog: (
+    products: readonly PdvResaleProductJson[],
+  ) => Promise<PdvSaleCatalogMock>
   mockSalesChannels: (
     options?: PdvSalesChannelsMockOptions,
   ) => Promise<PdvSalesChannelsMock>
@@ -182,6 +285,35 @@ export const PdvFixture = (page: Page): PdvFixture => ({
     })
 
     return mock
+  },
+
+  async mockSaleCatalog(products) {
+    const previewRequests: PdvSaleCatalogMock['previewRequests'] = []
+
+    await page.route('**/orders/catalog*', async (route) => {
+      await route.fulfill({
+        body: JSON.stringify({
+          items: products,
+          page: 1,
+          pageSize: 20,
+          total: products.length,
+          totalPages: 1,
+        }),
+        contentType: 'application/json',
+        status: 200,
+      })
+    })
+    await page.route('**/orders/preview*', async (route) => {
+      const request = route.request().postDataJSON() as { lines: PdvResaleLineJson[] }
+      previewRequests.push(request)
+      await route.fulfill({
+        body: JSON.stringify(previewResponse(products, request.lines)),
+        contentType: 'application/json',
+        status: 200,
+      })
+    })
+
+    return { previewRequests }
   },
 
   async mockOrders(options = {}) {

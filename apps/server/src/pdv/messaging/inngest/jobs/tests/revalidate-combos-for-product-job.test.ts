@@ -90,21 +90,14 @@ describe('Revalidate Combos For Product Job', () => {
 
   it('keeps valid combos active when a product configuration is available', async () => {
     const establishmentId = TEST_ESTABLISHMENT_ID
-    const { product, combo } = await createCombo(fixture, establishmentId)
+    const { product, salePackaging, combo } = await createCombo(fixture, establishmentId)
     const event = new ProductSalesConfigurationChangedEvent({
       establishmentId,
       productId: product.id,
       state: 'available',
       configuration: {
-        establishmentId,
-        productId: product.id,
-        name: product.name,
-        categories: ['resale'],
-        status: 'active',
-        stockControl: 'single',
-        sizes: [],
-        resaleConfigurations: [{ price: 20, isActive: true }],
-        updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+        ...resaleConfiguration(product),
+        salePackagings: [salePackagingFact(salePackaging.id, true)],
       },
     })
 
@@ -124,6 +117,50 @@ describe('Revalidate Combos For Product Job', () => {
       outcome: 'success',
       durationMs: expect.any(Number),
     })
+    expect(captureUnexpected).not.toHaveBeenCalled()
+  })
+
+  it('deactivates a Single stock Combo when its packaging is deactivated', async () => {
+    const establishmentId = TEST_ESTABLISHMENT_ID
+    const { product, salePackaging, combo } = await createCombo(fixture, establishmentId)
+    const event = new ProductSalesConfigurationChangedEvent({
+      establishmentId,
+      productId: product.id,
+      state: 'available',
+      configuration: {
+        ...resaleConfiguration(product),
+        salePackagings: [salePackagingFact(salePackaging.id, false)],
+      },
+    })
+
+    const run = await fixture.runInngest({ name: event.name, data: event.payload })
+
+    expect(run.status.toLowerCase()).toBe('completed')
+    await expect(
+      fixture.discounts.findById(establishmentId, combo.id),
+    ).resolves.toMatchObject({ status: 'inactive' })
+    expect(captureUnexpected).not.toHaveBeenCalled()
+  })
+
+  it('keeps Resale components for a payload published before sale packagings', async () => {
+    const establishmentId = TEST_ESTABLISHMENT_ID
+    const { product, combo } = await createCombo(fixture, establishmentId)
+    const event = new ProductSalesConfigurationChangedEvent({
+      establishmentId,
+      productId: product.id,
+      state: 'available',
+      configuration: {
+        ...resaleConfiguration(product),
+        resaleConfigurations: [{ price: 20, isActive: false }],
+      },
+    })
+
+    const run = await fixture.runInngest({ name: event.name, data: event.payload })
+
+    expect(run.status.toLowerCase()).toBe('completed')
+    await expect(
+      fixture.discounts.findById(establishmentId, combo.id),
+    ).resolves.toMatchObject({ status: 'active' })
     expect(captureUnexpected).not.toHaveBeenCalled()
   })
 
@@ -156,7 +193,7 @@ describe('Revalidate Combos For Product Job', () => {
           })),
         },
       ],
-      resaleConfigurations: [],
+      salePackagings: [],
       updatedAt: new Date('2026-01-01T00:00:00.000Z'),
     })
     const kept = new ProductSalesConfigurationChangedEvent({
@@ -234,6 +271,23 @@ function productCreate(overrides: Partial<ProductCreate> = {}): ProductCreate {
   }
 }
 
+function resaleConfiguration(product: { establishmentId: string; id: string }) {
+  return {
+    establishmentId: product.establishmentId,
+    productId: product.id,
+    name: 'Chocolate',
+    categories: ['resale' as const],
+    status: 'active' as const,
+    stockControl: 'single' as const,
+    sizes: [],
+    updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+  }
+}
+
+function salePackagingFact(salePackagingId: string, isActive: boolean) {
+  return { salePackagingId, name: 'Unidade', quantity: 1, price: 20, isActive }
+}
+
 async function createCombo(fixture: PdvModuleFixture, establishmentId: string) {
   await fixture.get(IdentitySeeder).run({
     establishments: [EstablishmentFaker.fake({ id: establishmentId })],
@@ -244,18 +298,30 @@ async function createCombo(fixture: PdvModuleFixture, establishmentId: string) {
   const secondProduct = await fixture.addProduct(
     productCreate({ establishmentId, name: 'Vanilla' }),
   )
+  const salePackaging = await fixture.addUnitSalePackaging(product, { price: 20 })
+  const secondSalePackaging = await fixture.addUnitSalePackaging(secondProduct)
   const combo = await fixture.addCombo({
     establishmentId,
     name: 'Chocolate Combo',
     status: 'active',
     fixedPrice: 15,
     components: [
-      { kind: 'resale', productId: product.id, quantity: 1 },
-      { kind: 'resale', productId: secondProduct.id, quantity: 1 },
+      {
+        kind: 'resale',
+        productId: product.id,
+        quantity: 1,
+        salePackagingId: salePackaging.id,
+      },
+      {
+        kind: 'resale',
+        productId: secondProduct.id,
+        quantity: 1,
+        salePackagingId: secondSalePackaging.id,
+      },
     ],
   })
 
-  return { combo, product }
+  return { combo, product, salePackaging }
 }
 
 async function createPortionComboWithGlobal(
@@ -313,6 +379,7 @@ async function createPortionComboWithGlobal(
   const resale = await fixture.addProduct(
     productCreate({ establishmentId, name: 'Global Job Resale' }),
   )
+  const salePackaging = await fixture.addUnitSalePackaging(resale)
   const combo = await fixture.addCombo({
     establishmentId,
     name: 'Global Job Combo',
@@ -326,7 +393,12 @@ async function createPortionComboWithGlobal(
         sizeId: size.id,
         accompanimentIds: [row.id],
       },
-      { kind: 'resale', productId: resale.id, quantity: 1 },
+      {
+        kind: 'resale',
+        productId: resale.id,
+        quantity: 1,
+        salePackagingId: salePackaging.id,
+      },
     ],
   })
 

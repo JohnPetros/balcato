@@ -448,6 +448,11 @@ export class DrizzleOrdersRepository
       sizeId: line.size?.sizeId ?? null,
       sizeName: line.size?.name ?? null,
       sizeQuantity: line.size ? String(line.size.quantity) : null,
+      salePackagingId: line.salePackaging?.salePackagingId ?? null,
+      salePackagingName: line.salePackaging?.name ?? null,
+      salePackagingQuantity: line.salePackaging
+        ? String(line.salePackaging.quantity)
+        : null,
       quantity: line.quantity,
       baseUnitPrice: String(line.baseUnitPrice),
       finalUnitPrice: String(line.finalUnitPrice),
@@ -493,8 +498,7 @@ export class DrizzleOrdersRepository
           productId: component.productId,
           kind: component.kind,
           quantity: component.quantity,
-          sizeId: component.kind === 'portion' ? component.sizeId : null,
-          brandId: component.kind === 'resale' ? (component.brandId ?? null) : null,
+          ...this.toComponentSelection(component),
           unitPrice: String(unitPrice),
           subtotal: String(unitPrice * component.quantity),
           position: componentPosition,
@@ -537,13 +541,27 @@ export class DrizzleOrdersRepository
     }
   }
 
+  private toComponentSelection(component: DiscountComponent) {
+    if (component.kind === 'portion')
+      return { sizeId: component.sizeId, brandId: null, salePackagingId: null }
+    return {
+      sizeId: null,
+      brandId: component.brandId ?? null,
+      salePackagingId: component.salePackagingId ?? null,
+    }
+  }
+
   private matchesComponent(line: OrderLine, component: DiscountComponent): boolean {
     if (
       line.product.productId !== component.productId ||
       line.product.kind !== component.kind
     )
       return false
-    if (component.kind === 'resale') return line.brand?.brandId === component.brandId
+    if (component.kind === 'resale')
+      return (
+        line.brand?.brandId === component.brandId &&
+        line.salePackaging?.salePackagingId === component.salePackagingId
+      )
     return (
       line.size?.sizeId === component.sizeId &&
       JSON.stringify(line.accompaniments.map((item) => item.accompanimentId).sort()) ===

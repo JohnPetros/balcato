@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { SalePackagingFaker } from '@balcato/core/mrp/domain/entities/fakers'
+
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import type {
   MrpFixture,
@@ -318,17 +320,29 @@ async function mockServer(
   })
   await mrpFixture.mockAccompanimentTypes({ respond: () => ({ body: TYPES_BODY }) })
   await page.route('**/products/*/pricing', async (route) => {
+    const suggestedPrice =
+      state.defaultPrice === null ? (options.suggestedPrice ?? 4) : null
     await route.fulfill({
       contentType: 'application/json',
       status: 200,
       body: JSON.stringify({
         product: accompanimentProduct(options),
-        mode: 'accompaniment',
+        // A proposal comes from the main brand's packaging with quantity one.
+        mode: suggestedPrice === null ? 'accompaniment' : 'resale-by-brand',
         sizes: [],
-        resale: [],
+        salePackagingLists:
+          suggestedPrice === null
+            ? []
+            : [
+                {
+                  isPrimaryBrand: true,
+                  salePackagings: [
+                    SalePackagingFaker.fake({ name: 'Unidade', price: suggestedPrice }),
+                  ],
+                },
+              ],
         accompanimentPrice: state.defaultPrice,
-        suggestedAccompanimentPrice:
-          state.defaultPrice === null ? (options.suggestedPrice ?? 4) : null,
+        suggestedAccompanimentPrice: suggestedPrice,
       }),
     })
   })
@@ -1023,6 +1037,11 @@ test.describe('ProductPortionsPage', () => {
       await expect(dialog.getByRole('switch')).toHaveCount(0)
       await expect(
         dialog.getByText('Este preço vale para as porções selecionadas.'),
+      ).toBeVisible()
+      await expect(
+        dialog.getByText(
+          'Sugestão: preço da embalagem Unidade (1 g) da marca principal.',
+        ),
       ).toBeVisible()
       await expect(dialog.getByLabel('Acompanhamento', { exact: true })).toHaveValue(
         'Granola',

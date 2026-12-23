@@ -712,12 +712,12 @@ Default local endpoints are:
 | --- | --- |
 | Web application | `http://localhost:4000` |
 | Server application | `http://localhost:4444` |
-| PostgreSQL | `postgresql://postgres:postgres@localhost:54322/postgres` |
-| Mailpit UI | `http://localhost:54324` |
-| Mailpit SMTP | `localhost:54325` |
+| PostgreSQL | `postgresql://postgres:postgres@localhost:5442/postgres` |
+| Mailpit UI | `http://localhost:8045` |
+| Mailpit SMTP | `localhost:1045` |
 | MinIO API | `http://localhost:9000` |
 | MinIO Console | `http://localhost:9001` |
-| Inngest UI/API | `http://localhost:8298` |
+| Inngest UI/API | `http://localhost:8488` |
 
 Ports and local credentials can be overridden in the root `.env`.
 

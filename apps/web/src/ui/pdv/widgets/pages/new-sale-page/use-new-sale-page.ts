@@ -72,7 +72,7 @@ export function useNewSalePage() {
     if (lineInputs.length === 0) return
 
     newSaleCartStorage.save(establishmentId, {
-      version: 2,
+      version: 3,
       lineInputs,
       products: Object.values(productsById),
       ...(channelId ? { channelId } : {}),
@@ -479,6 +479,7 @@ function toCartLineInput(line: Cart['lines'][number]): CartLineInput {
     kind: line.kind,
     productId: line.productId,
     quantity: line.quantity,
+    ...(line.salePackagingId ? { salePackagingId: line.salePackagingId } : {}),
     ...(line.sizeId ? { sizeId: line.sizeId } : {}),
   }
 }
@@ -498,6 +499,7 @@ function toPreviewLines(lines: readonly CartLineInput[]): OrderPreviewInput['lin
           kind: 'resale',
           productId: line.productId,
           quantity: line.quantity,
+          salePackagingId: line.salePackagingId ?? '',
         },
   )
 }

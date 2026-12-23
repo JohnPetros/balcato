@@ -28,7 +28,7 @@ const DEPENDENCY_TARGETS: Record<
   'consuming-recipe': { route: ROUTES.productDetailsRecipe },
   'owned-recipe': { route: ROUTES.productDetailsRecipe },
   'portion-size': { focus: 'sizes', route: ROUTES.productDetailsPrices },
-  'resale-configuration': { focus: 'resale', route: ROUTES.productDetailsPrices },
+  'sale-packaging': { focus: 'sale-packagings', route: ROUTES.productDetailsPrices },
   'portion-accompaniment': { route: ROUTES.productDetailsAccompaniments },
 }
 

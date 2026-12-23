@@ -348,7 +348,7 @@ describe('Update Product Size Controller [PATCH /products/:productId/sizes/:size
               accompaniments,
             },
           ],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: latestFact.toISOString(),
         },
       },

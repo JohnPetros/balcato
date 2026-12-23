@@ -79,7 +79,7 @@ export class RemoveProductUseCase implements UseCase<Request, void> {
         request.actor.establishmentId,
         product.id,
       )
-      await scope.resaleConfigurationsRepository.removeByProductId(
+      await scope.salePackagingsRepository.removeByProductId(
         request.actor.establishmentId,
         product.id,
       )
@@ -171,7 +171,7 @@ export class RemoveProductUseCase implements UseCase<Request, void> {
       balances,
       ownedRecipe,
       sizes,
-      resaleConfigurations,
+      salePackagings,
       ownedAccompanimentLinks,
       consumingRecipeLinks,
       inverseAccompanimentLinks,
@@ -182,7 +182,7 @@ export class RemoveProductUseCase implements UseCase<Request, void> {
       scope.stockBalancesRepository.countByProductId(establishmentId, product.id),
       scope.recipesRepository.countByProductId(establishmentId, product.id),
       scope.productSizesRepository.countByProductId(establishmentId, product.id),
-      scope.resaleConfigurationsRepository.countByProductId(establishmentId, product.id),
+      scope.salePackagingsRepository.countByProductId(establishmentId, product.id),
       scope.productAccompanimentsRepository.countByProductId(establishmentId, product.id),
       scope.recipeIngredientsRepository.countByIngredientProductId(
         establishmentId,
@@ -203,7 +203,7 @@ export class RemoveProductUseCase implements UseCase<Request, void> {
         balances,
         ownedRecipe,
         sizes,
-        resaleConfigurations,
+        salePackagings,
         ownedAccompanimentLinks,
         consumingRecipeLinks,
         inverseAccompanimentLinks,

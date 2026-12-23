@@ -25,6 +25,7 @@ import {
   seedSalesCatalog,
   undocumentedProductFields,
 } from './sales-catalog-controller-test-helpers'
+import { productCreate } from './combo-controller-test-helpers'
 
 describe('List Order Catalog Controller [GET /orders/catalog]', () => {
   let fixture: PdvModuleFixture
@@ -130,6 +131,129 @@ describe('List Order Catalog Controller [GET /orders/catalog]', () => {
     }
     expect(seeded.map(({ availability }) => availability)).toEqual(
       expect.arrayContaining(['available', 'out_of_stock', 'missing_price']),
+    )
+  })
+
+  it('returns each sale packaging in sale order, available against its own balance', async () => {
+    const establishmentId = PdvModuleFixture.accounts.establishmentId
+    const createResale = (name: string, stockControl: ProductStockControl) =>
+      fixture.addProduct(
+        productCreate({
+          establishmentId,
+          name,
+          categories: [ProductCategory.Resale],
+          stockControl,
+        }),
+      )
+    const single = await createResale('Packed bar', ProductStockControl.Single)
+    const unit = await fixture.addUnitSalePackaging(single, { price: 4 })
+    const pack = await fixture.addUnitSalePackaging(single, {
+      name: 'Pack 6',
+      quantity: 6,
+      price: 21,
+      position: 1,
+    })
+    await fixture.stockBalances.initialize(single.id)
+    await fixture.stockBalances.add({ productId: single.id }, 5)
+    const byBrand = await createResale('Popsicle', ProductStockControl.ByBrand)
+    const [kibon, froneri] = await Promise.all(
+      ['Kibon', 'Froneri'].map((name, index) =>
+        fixture.addBrand({
+          productId: byBrand.id,
+          name,
+          packageQuantity: 1,
+          packagePrice: 10,
+          isPrimary: index === 0,
+        }),
+      ),
+    )
+    const kibonUnit = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: kibon?.id,
+      price: 6,
+    })
+    const kibonBox = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: kibon?.id,
+      name: 'Caixa com 12',
+      quantity: 12,
+      price: 60,
+      isActive: false,
+      position: 1,
+    })
+    const froneriUnit = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: froneri?.id,
+      price: 7,
+    })
+    await addStock(fixture, byBrand.id, true, kibon?.id)
+    await addStock(fixture, byBrand.id, false, froneri?.id)
+
+    const response = await getCatalog('?page=1&pageSize=20')
+
+    const itemOf = (productId: string) =>
+      response.body.items.find(
+        (item: { productId: string }) => item.productId === productId,
+      )
+    expect(response.status).toBe(200)
+    expect(itemOf(single.id)).toMatchObject({
+      isAvailable: true,
+      availableQuantity: 5,
+      resaleBrands: [],
+      salePackagings: [
+        {
+          salePackagingId: unit.id,
+          name: 'Unidade',
+          quantity: 1,
+          basePrice: 4,
+          isActive: true,
+          isAvailable: true,
+        },
+        {
+          salePackagingId: pack.id,
+          name: 'Pack 6',
+          quantity: 6,
+          basePrice: 21,
+          isActive: true,
+          isAvailable: false,
+        },
+      ],
+    })
+    expect(itemOf(byBrand.id)).toMatchObject({
+      isAvailable: true,
+      salePackagings: [],
+    })
+    expect(itemOf(byBrand.id).resaleBrands).toEqual(
+      expect.arrayContaining([
+        {
+          brandId: kibon?.id,
+          name: 'Kibon',
+          isActive: true,
+          isAvailable: true,
+          availableQuantity: 10,
+          salePackagings: [
+            expect.objectContaining({
+              salePackagingId: kibonUnit.id,
+              isAvailable: true,
+            }),
+            expect.objectContaining({
+              salePackagingId: kibonBox.id,
+              isActive: false,
+              isAvailable: false,
+            }),
+          ],
+        },
+        {
+          brandId: froneri?.id,
+          name: 'Froneri',
+          isActive: true,
+          isAvailable: false,
+          availableQuantity: 0,
+          salePackagings: [
+            expect.objectContaining({
+              salePackagingId: froneriUnit.id,
+              isAvailable: false,
+            }),
+          ],
+        },
+      ]),
     )
   })
 

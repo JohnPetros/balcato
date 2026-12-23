@@ -551,7 +551,7 @@ test.describe('MRP supplemental browser coverage', () => {
           product: ACCOMPANIMENT,
           mode: 'accompaniment',
           sizes: [],
-          resale: [],
+          salePackagingLists: [],
           accompanimentPrice: 3,
           suggestedAccompanimentPrice: null,
         }),

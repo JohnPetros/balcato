@@ -22,6 +22,7 @@ const product = {
     },
   ],
   resaleBrands: [],
+  salePackagings: [],
 }
 
 describe('usePortionConfigurationDialog', () => {

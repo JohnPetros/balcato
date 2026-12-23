@@ -20,6 +20,7 @@ import type { MrpModuleFixture as MrpFixture } from '@/mrp/fixtures/mrp-module-f
 import {
   addGlobalAccompanimentWithRows,
   createProduct,
+  createSalePackaging,
   expectPaymentRequired,
   findSalesConfigurationPayloads,
   findSalesConfigurationProductIds,
@@ -86,13 +87,9 @@ describe('Remove Product Controller [DELETE /products/:productId]', () => {
       price: 10,
       isActive: true,
     })
-    await fixture.addResaleConfiguration({
-      establishmentId: product.establishmentId,
-      productId: product.id,
-      brandId: brand.id,
-      price: 12,
-      isActive: true,
-    })
+    await fixture.addSalePackaging(
+      createSalePackaging(product, { brandId: brand.id, price: 12 }),
+    )
     const type = await fixture.addAccompanimentType({
       establishmentId: product.establishmentId,
       name: 'Topping',
@@ -207,10 +204,7 @@ describe('Remove Product Controller [DELETE /products/:productId]', () => {
       fixture.productSizes.findManyByProductId(product.establishmentId, product.id),
     ).resolves.toEqual([])
     await expect(
-      fixture.resaleConfigurations.findManyByProductId(
-        product.establishmentId,
-        product.id,
-      ),
+      fixture.salePackagings.findManyByProductId(product.establishmentId, product.id),
     ).resolves.toEqual([])
     await expect(
       fixture.productAccompaniments.findManyByProductId(
@@ -398,7 +392,7 @@ describe('Remove Product Controller [DELETE /products/:productId]', () => {
               ],
             },
           ],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: latestIso(
             portionA.updatedAt,
             sizeA.updatedAt,
@@ -420,7 +414,7 @@ describe('Remove Product Controller [DELETE /products/:productId]', () => {
           status: 'inactive',
           stockControl: 'single',
           sizes: [],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: portionB.updatedAt.toISOString(),
         },
       },
@@ -462,12 +456,9 @@ describe('Remove Product Controller [DELETE /products/:productId]', () => {
       price: 10,
       isActive: true,
     })
-    const resaleConfiguration = await fixture.addResaleConfiguration({
-      establishmentId: product.establishmentId,
-      productId: product.id,
-      price: 12,
-      isActive: true,
-    })
+    const salePackaging = await fixture.addSalePackaging(
+      createSalePackaging(product, { price: 12 }),
+    )
 
     // The HTTP request and transaction remain real; this concrete repository boundary
     // injection deterministically fails after dependent deletes to prove rollback.
@@ -493,10 +484,10 @@ describe('Remove Product Controller [DELETE /products/:productId]', () => {
       fixture.productSizes.findById(product.establishmentId, product.id, size.id),
     ).resolves.toBeDefined()
     await expect(
-      fixture.resaleConfigurations.findById(
+      fixture.salePackagings.findById(
         product.establishmentId,
         product.id,
-        resaleConfiguration.id,
+        salePackaging.id,
       ),
     ).resolves.toBeDefined()
   })

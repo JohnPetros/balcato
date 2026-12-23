@@ -22,6 +22,13 @@ class DiscountComponentResponseDto {
   @ApiPropertyOptional({ format: 'uuid' })
   brandId?: string
 
+  @ApiPropertyOptional({
+    format: 'uuid',
+    description:
+      'Resale components only. Omitted on migrated components that had no matching configuration.',
+  })
+  salePackagingId?: string
+
   static from(component: DiscountComponent): DiscountComponentResponseDto {
     if (component.kind === 'portion') {
       return Object.assign(new DiscountComponentResponseDto(), {
@@ -38,6 +45,9 @@ class DiscountComponentResponseDto {
       productId: component.productId,
       quantity: component.quantity,
       ...(component.brandId ? { brandId: component.brandId } : {}),
+      ...(component.salePackagingId
+        ? { salePackagingId: component.salePackagingId }
+        : {}),
     })
   }
 }
@@ -78,7 +88,10 @@ class ComboComponentDetailsResponseDto {
   @ApiProperty()
   productName!: string
 
-  @ApiProperty()
+  @ApiProperty({
+    description:
+      'Resale components read `Marca · Embalagem`, or only the packaging name for Single stock.',
+  })
   configurationName!: string
 
   @ApiProperty({ type: String, isArray: true })

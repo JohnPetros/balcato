@@ -497,10 +497,17 @@ describe('useProductRegistrationPage', () => {
   })
 
   describe('sale prices', () => {
-    const RESALE_MESSAGE =
-      'Informe um preço de revenda maior ou igual a zero, com até duas casas decimais.'
+    const PACKAGING_PRICE_MESSAGE =
+      'Informe um preço válido, com até duas casas decimais.'
     const ACCOMPANIMENT_MESSAGE =
       'Informe um preço maior ou igual a zero, com até duas casas decimais.'
+    const SUGGESTED_ROW = {
+      id: 'sale-packaging-0',
+      name: 'Unidade',
+      quantity: '1',
+      price: '',
+      isSuggested: true,
+    }
 
     function renderRegistration() {
       const registerProduct = vi.fn().mockResolvedValue({ id: 'product-1' })
@@ -520,6 +527,15 @@ describe('useProductRegistrationPage', () => {
       }
     }
 
+    function fillPackaging(
+      result: RegistrationResult,
+      index: number,
+      values: { name?: string; quantity?: string; price?: string },
+    ) {
+      const rowId = result.current.salePackagingFields.salePackagings[index]?.id as string
+      act(() => result.current.salePackagingFields.onSalePackagingChange(rowId, values))
+    }
+
     async function submit(result: RegistrationResult) {
       await act(async () => result.current.handleRegister(createSubmitEvent() as never))
     }
@@ -528,20 +544,20 @@ describe('useProductRegistrationPage', () => {
       return registerProduct.mock.calls[0]?.[0] as Record<string, unknown>
     }
 
-    it('starts with empty hidden prices and updates each price independently', () => {
+    it('starts with the suggested row and empty hidden price and updates each independently', () => {
       const { result } = renderRegistration()
 
-      expect(result.current.resalePrice).toBe('')
+      expect(result.current.salePackagingFields.salePackagings).toEqual([SUGGESTED_ROW])
       expect(result.current.accompanimentPrice).toBe('')
-      expect(result.current.isResalePriceVisible).toBe(false)
+      expect(result.current.isSalePackagingsSectionVisible).toBe(false)
       expect(result.current.isAccompanimentPriceVisible).toBe(false)
 
-      act(() => result.current.handleResalePriceChange('12,00'))
-      expect(result.current.resalePrice).toBe('12,00')
+      fillPackaging(result, 0, { price: '12,00' })
+      expect(result.current.salePackagingFields.salePackagings[0]?.price).toBe('12,00')
       expect(result.current.accompanimentPrice).toBe('')
 
       act(() => result.current.handleAccompanimentPriceChange('9'))
-      expect(result.current.resalePrice).toBe('12,00')
+      expect(result.current.salePackagingFields.salePackagings[0]?.price).toBe('12,00')
       expect(result.current.accompanimentPrice).toBe('9')
     })
 
@@ -570,7 +586,7 @@ describe('useProductRegistrationPage', () => {
         (r: RegistrationResult) => {
           act(() => r.current.handleStockControlChange('by-brand'))
           toggle(r, ProductCategory.Resale)
-          expect(r.current.isResalePriceVisible).toBe(false)
+          expect(r.current.isSalePackagingsSectionVisible).toBe(false)
           toggle(r, ProductCategory.Manufacturable)
         },
         true,
@@ -615,12 +631,14 @@ describe('useProductRegistrationPage', () => {
       ],
     ])(
       'shows the price fields for %s',
-      (_name, setup, isResalePriceVisible, isAccompanimentPriceVisible) => {
+      (_name, setup, isSalePackagingsSectionVisible, isAccompanimentPriceVisible) => {
         const { result } = renderRegistration()
 
         setup(result)
 
-        expect(result.current.isResalePriceVisible).toBe(isResalePriceVisible)
+        expect(result.current.isSalePackagingsSectionVisible).toBe(
+          isSalePackagingsSectionVisible,
+        )
         expect(result.current.isAccompanimentPriceVisible).toBe(
           isAccompanimentPriceVisible,
         )
@@ -647,7 +665,7 @@ describe('useProductRegistrationPage', () => {
       expect(result.current.categories).toEqual([ProductCategory.Accompaniment])
     })
 
-    it('keeps a hidden price, neither validates nor sends it, and restores it when shown again', async () => {
+    it('keeps hidden rows and price, neither validates nor sends them, and restores them', async () => {
       const { registerProduct, result } = renderRegistration()
       act(() => result.current.handleNameChange('Paçoca'))
       toggle(
@@ -656,29 +674,29 @@ describe('useProductRegistrationPage', () => {
         ProductCategory.Resale,
         ProductCategory.Accompaniment,
       )
-      act(() => {
-        result.current.handleResalePriceChange('12,50')
-        result.current.handleAccompanimentPriceChange('-1')
-      })
+      fillPackaging(result, 0, { price: 'abc' })
+      act(() => result.current.handleAccompanimentPriceChange('-1'))
       toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
 
-      expect(result.current.isResalePriceVisible).toBe(false)
+      expect(result.current.isSalePackagingsSectionVisible).toBe(false)
       expect(result.current.isAccompanimentPriceVisible).toBe(false)
       await submit(result)
 
       expect(registerProduct).toHaveBeenCalledOnce()
-      expect(sentInput(registerProduct)).not.toHaveProperty('resalePrice')
+      expect(sentInput(registerProduct)).not.toHaveProperty('salePackagings')
       expect(sentInput(registerProduct)).not.toHaveProperty('accompanimentPrice')
-      expect(result.current.fieldErrors.resalePrice).toBeUndefined()
+      expect(
+        result.current.salePackagingFields.salePackagingErrors[0]?.price,
+      ).toBeUndefined()
       expect(result.current.fieldErrors.accompanimentPrice).toBeUndefined()
 
       toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
-      expect(result.current.resalePrice).toBe('12,50')
+      expect(result.current.salePackagingFields.salePackagings[0]?.price).toBe('abc')
       expect(result.current.accompanimentPrice).toBe('-1')
     })
 
     it.each([
-      ['resalePrice', RESALE_MESSAGE],
+      ['salePackagings.*.price', PACKAGING_PRICE_MESSAGE],
       ['accompanimentPrice', ACCOMPANIMENT_MESSAGE],
     ] as const)(
       'rejects invalid %s input without a request and keeps every entered value',
@@ -687,21 +705,25 @@ describe('useProductRegistrationPage', () => {
           const { registerProduct, result } = renderRegistration()
           act(() => result.current.handleNameChange('Paçoca'))
           toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
-          act(() => {
-            result.current.handleResalePriceChange('3,00')
-            result.current.handleAccompanimentPriceChange('4,00')
-          })
+          const isPackaging = field === 'salePackagings.*.price'
+          fillPackaging(result, 0, { price: isPackaging ? value : '3,00' })
           act(() =>
-            field === 'resalePrice'
-              ? result.current.handleResalePriceChange(value)
-              : result.current.handleAccompanimentPriceChange(value),
+            result.current.handleAccompanimentPriceChange(isPackaging ? '4,00' : value),
           )
 
           await submit(result)
 
+          const { salePackagingErrors, salePackagings } =
+            result.current.salePackagingFields
           expect(registerProduct).not.toHaveBeenCalled()
-          expect(result.current.fieldErrors[field]).toBe(message)
-          expect(result.current[field]).toBe(value)
+          expect(
+            isPackaging
+              ? salePackagingErrors[0]?.price
+              : result.current.fieldErrors.accompanimentPrice,
+          ).toBe(message)
+          expect(
+            isPackaging ? salePackagings[0]?.price : result.current.accompanimentPrice,
+          ).toBe(value)
           expect(result.current.name).toBe('Paçoca')
           expect(analyticsMocks.recordValidationFailure).toHaveBeenLastCalledWith({
             attempt: { attempt: 1 },
@@ -715,13 +737,19 @@ describe('useProductRegistrationPage', () => {
       const { result } = renderRegistration()
       act(() => result.current.handleNameChange('Paçoca'))
       toggle(result, ProductCategory.Resale)
-      act(() => result.current.handleResalePriceChange('-1'))
+      fillPackaging(result, 0, { price: '-1' })
       await submit(result)
-      expect(result.current.fieldErrors.resalePrice).toBe(RESALE_MESSAGE)
+      expect(result.current.salePackagingFields.salePackagingErrors[0]?.price).toBe(
+        PACKAGING_PRICE_MESSAGE,
+      )
 
-      act(() => result.current.handleResalePriceChange('10'))
+      fillPackaging(result, 0, { price: '10' })
 
-      await waitFor(() => expect(result.current.fieldErrors.resalePrice).toBeUndefined())
+      await waitFor(() =>
+        expect(
+          result.current.salePackagingFields.salePackagingErrors[0]?.price,
+        ).toBeUndefined(),
+      )
     })
 
     it.each([
@@ -732,21 +760,19 @@ describe('useProductRegistrationPage', () => {
       const { registerProduct, result } = renderRegistration()
       act(() => result.current.handleNameChange('Paçoca'))
       toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
-      act(() => {
-        result.current.handleResalePriceChange(typed)
-        result.current.handleAccompanimentPriceChange(typed)
-      })
+      fillPackaging(result, 0, { price: typed })
+      act(() => result.current.handleAccompanimentPriceChange(typed))
 
       await submit(result)
 
       expect(sentInput(registerProduct)).toMatchObject({
         categories: [ProductCategory.Resale, ProductCategory.Accompaniment],
-        resalePrice: expected,
+        salePackagings: [{ name: 'Unidade', quantity: 1, price: expected }],
         accompanimentPrice: expected,
       })
     })
 
-    it('sends no price key for an empty or blank visible price', async () => {
+    it('sends no price key for the untouched suggested row or a blank price', async () => {
       const { registerProduct, result } = renderRegistration()
       act(() => result.current.handleNameChange('Paçoca'))
       toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
@@ -755,7 +781,7 @@ describe('useProductRegistrationPage', () => {
       await submit(result)
 
       expect(registerProduct).toHaveBeenCalledOnce()
-      expect(sentInput(registerProduct)).not.toHaveProperty('resalePrice')
+      expect(sentInput(registerProduct)).not.toHaveProperty('salePackagings')
       expect(sentInput(registerProduct)).not.toHaveProperty('accompanimentPrice')
     })
 
@@ -764,37 +790,190 @@ describe('useProductRegistrationPage', () => {
       act(() => result.current.handleNameChange('Paçoca'))
       toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
 
-      act(() => result.current.handleResalePriceChange('12,00'))
+      fillPackaging(result, 0, { price: '12,00' })
       expect(result.current.accompanimentPrice).toBe('')
       await submit(result)
 
-      expect(sentInput(registerProduct)).toMatchObject({ resalePrice: 12 })
+      expect(sentInput(registerProduct)).toMatchObject({
+        salePackagings: [{ price: 12 }],
+      })
       expect(sentInput(registerProduct)).not.toHaveProperty('accompanimentPrice')
     })
 
-    it('keeps both typed prices after a server rejection of the prices', async () => {
+    it('keeps both typed prices after a server rejection', async () => {
       const { registerProduct, result } = renderRegistration()
       registerProduct.mockRejectedValueOnce(
-        new Error(
-          'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
-        ),
+        new Error('Já existe uma embalagem com este nome neste produto.'),
       )
       act(() => result.current.handleNameChange('Paçoca'))
       toggle(result, ProductCategory.Resale, ProductCategory.Accompaniment)
-      act(() => {
-        result.current.handleResalePriceChange('12,00')
-        result.current.handleAccompanimentPriceChange('9,00')
-      })
+      fillPackaging(result, 0, { price: '12,00' })
+      act(() => result.current.handleAccompanimentPriceChange('9,00'))
 
       await submit(result)
 
       expect(result.current.formError).toBe(
-        'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
+        'Já existe uma embalagem com este nome neste produto.',
       )
-      expect(result.current.resalePrice).toBe('12,00')
+      expect(result.current.salePackagingFields.salePackagings[0]?.price).toBe('12,00')
       expect(result.current.accompanimentPrice).toBe('9,00')
     })
   })
+
+  describe('sale packagings', () => {
+    function renderResale() {
+      const registerProduct = vi.fn().mockResolvedValue({ id: 'product-1' })
+      useRegisterProductActionMock.mockReturnValue({
+        isPending: false,
+        registerProduct,
+      } as never)
+      const { result } = renderHook(() => useProductRegistrationPage())
+      act(() => result.current.handleNameChange('Água 500 ml'))
+      act(() => result.current.handleProductCategoryToggle(ProductCategory.Resale))
+      return { registerProduct, result }
+    }
+
+    type RegistrationResult = ReturnType<typeof renderResale>['result']
+
+    function fields(result: RegistrationResult) {
+      return result.current.salePackagingFields
+    }
+
+    function add(result: RegistrationResult) {
+      act(() => fields(result).onAddSalePackaging())
+    }
+
+    function fill(
+      result: RegistrationResult,
+      index: number,
+      values: { name?: string; quantity?: string; price?: string },
+    ) {
+      const rowId = fields(result).salePackagings[index]?.id as string
+      act(() => fields(result).onSalePackagingChange(rowId, values))
+    }
+
+    async function submit(result: RegistrationResult) {
+      await act(async () => result.current.handleRegister(createSubmitEvent() as never))
+    }
+
+    it('adds empty rows with fresh ids and removes rows without limit', () => {
+      const { result } = renderResale()
+
+      add(result)
+      add(result)
+
+      expect(fields(result).salePackagings.map((row) => row.id)).toEqual([
+        'sale-packaging-0',
+        'sale-packaging-1',
+        'sale-packaging-2',
+      ])
+      expect(fields(result).salePackagings[2]).toEqual({
+        id: 'sale-packaging-2',
+        name: '',
+        quantity: '',
+        price: '',
+        isSuggested: false,
+      })
+
+      for (const rowId of ['sale-packaging-0', 'sale-packaging-1', 'sale-packaging-2']) {
+        act(() => fields(result).onRemoveSalePackaging(rowId))
+      }
+      // Removing the last row brings back the empty single price.
+      expect(fields(result).salePackagings).toEqual([
+        {
+          id: 'sale-packaging-3',
+          name: 'Unidade',
+          quantity: '1',
+          price: '',
+          isSuggested: true,
+        },
+      ])
+      expect(fields(result).isAccompanimentSelected).toBe(false)
+      expect(fields(result).unit).toBe(ProductUnit.Unit)
+    })
+
+    it('moves the focus to the row that takes a removed place, else to the add button', () => {
+      const { result } = renderResale()
+      add(result)
+      const nextRemove = document.createElement('button')
+      nextRemove.id = 'product-sale-packaging-1-remove'
+      const addButton = document.createElement('button')
+      addButton.id = 'product-add-sale-packaging'
+      document.body.append(nextRemove, addButton)
+
+      act(() => fields(result).onRemoveSalePackaging('sale-packaging-0'))
+      expect(document.activeElement).toBe(nextRemove)
+
+      act(() => fields(result).onRemoveSalePackaging('sale-packaging-1'))
+      expect(document.activeElement).toBe(addButton)
+
+      nextRemove.remove()
+      addButton.remove()
+    })
+
+    it('sends the typed rows as numbers, trims names and omits empty rows', async () => {
+      const { registerProduct, result } = renderResale()
+      fill(result, 0, { price: '4,00' })
+      add(result)
+      add(result)
+      fill(result, 2, { name: ' Pack com 6 ', quantity: '1,5', price: '20.00' })
+
+      await submit(result)
+
+      expect(registerProduct.mock.calls[0]?.[0]).toMatchObject({
+        salePackagings: [
+          { name: 'Unidade', quantity: 1, price: 4 },
+          { name: 'Pack com 6', quantity: 1.5, price: 20 },
+        ],
+      })
+    })
+
+    it('blocks a partial row with its field errors and drops it once removed', async () => {
+      const { registerProduct, result } = renderResale()
+      add(result)
+      fill(result, 1, { name: 'Pack' })
+
+      await submit(result)
+
+      expect(registerProduct).not.toHaveBeenCalled()
+      expect(fields(result).salePackagingErrors[0]).toEqual({
+        name: undefined,
+        quantity: undefined,
+        price: undefined,
+      })
+      expect(fields(result).salePackagingErrors[1]).toEqual({
+        name: undefined,
+        quantity: 'Informe uma quantidade maior que zero, com até três casas decimais.',
+        price: 'Informe um preço válido, com até duas casas decimais.',
+      })
+      expect(analyticsMocks.recordValidationFailure).toHaveBeenCalledWith({
+        attempt: { attempt: 1 },
+        fields: ['salePackagings.*.quantity', 'salePackagings.*.price'],
+      })
+
+      act(() => fields(result).onRemoveSalePackaging('sale-packaging-1'))
+      await submit(result)
+
+      expect(registerProduct).toHaveBeenCalledOnce()
+      expect(registerProduct.mock.calls[0]?.[0]).not.toHaveProperty('salePackagings')
+    })
+
+    it('reports a name repeated in another case on the later row only', async () => {
+      const { registerProduct, result } = renderResale()
+      fill(result, 0, { name: 'Pack', price: '4' })
+      add(result)
+      fill(result, 1, { name: ' pack ', quantity: '6', price: '20' })
+
+      await submit(result)
+
+      expect(registerProduct).not.toHaveBeenCalled()
+      expect(fields(result).salePackagingErrors[0]?.name).toBeUndefined()
+      expect(fields(result).salePackagingErrors[1]?.name).toBe(
+        'Já existe uma embalagem com este nome neste produto.',
+      )
+    })
+  })
+
   describe('sizes', () => {
     function renderRegistration() {
       const registerProduct = vi.fn().mockResolvedValue({ id: 'product-1' })

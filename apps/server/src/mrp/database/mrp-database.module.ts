@@ -16,6 +16,7 @@ import {
   DrizzleRecipeIngredientsRepository,
   DrizzleRecipesRepository,
   DrizzleResaleConfigurationsRepository,
+  DrizzleSalePackagingsRepository,
   DrizzleStockBalancesRepository,
   DrizzleStockTransactionsRepository,
   DrizzleStockAttentionFactsRepository,
@@ -38,6 +39,7 @@ import { MrpSeeder } from '@/mrp/database/mrp-seeder'
     DrizzleStockAttentionFactsRepository,
     DrizzleRecipesRepository,
     DrizzleResaleConfigurationsRepository,
+    DrizzleSalePackagingsRepository,
     DrizzleRecipeIngredientsRepository,
     DrizzleProductionsRepository,
     DrizzleProductionIngredientsRepository,
@@ -69,6 +71,10 @@ import { MrpSeeder } from '@/mrp/database/mrp-seeder'
     {
       provide: MRP_REPOSITORIES.resaleConfigurations,
       useExisting: DrizzleResaleConfigurationsRepository,
+    },
+    {
+      provide: MRP_REPOSITORIES.salePackagings,
+      useExisting: DrizzleSalePackagingsRepository,
     },
     {
       provide: MRP_REPOSITORIES.recipeIngredients,
@@ -103,6 +109,7 @@ import { MrpSeeder } from '@/mrp/database/mrp-seeder'
     MRP_REPOSITORIES.brands,
     MRP_REPOSITORIES.recipes,
     MRP_REPOSITORIES.resaleConfigurations,
+    MRP_REPOSITORIES.salePackagings,
     MRP_REPOSITORIES.recipeIngredients,
     MRP_REPOSITORIES.productions,
     MRP_REPOSITORIES.productionIngredients,

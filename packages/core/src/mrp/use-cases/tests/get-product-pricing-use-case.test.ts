@@ -8,7 +8,7 @@ import {
   ProductFaker,
   RecipeFaker,
   RecipeIngredientFaker,
-  ResaleConfigurationFaker,
+  SalePackagingFaker,
 } from '#mrp/domain/entities/fakers/index.ts'
 import type { Product } from '#mrp/domain/entities/product.ts'
 import {
@@ -108,8 +108,8 @@ const sizes = [
     isActive: false,
   }),
 ]
-const singleConfiguration = ResaleConfigurationFaker.fake({
-  id: 'single-configuration',
+const singlePackaging = SalePackagingFaker.fake({
+  id: 'single-packaging',
   establishmentId,
   productId: resaleSingle.id,
   price: 7.5,
@@ -131,23 +131,23 @@ const accompanimentMainBrand = {
   id: 'accompaniment-main-brand',
   productId: accompanimentResaleByBrand.id,
 }
-const mainBrandConfiguration = ResaleConfigurationFaker.fake({
-  id: 'brand-configuration',
+const mainBrandPackaging = SalePackagingFaker.fake({
+  id: 'brand-packaging',
   establishmentId,
   productId: resaleByBrand.id,
   brandId: mainBrand.id,
   price: 12,
   isActive: true,
 })
-const accompanimentSingleConfiguration = ResaleConfigurationFaker.fake({
-  id: 'accompaniment-single-configuration',
+const accompanimentSinglePackaging = SalePackagingFaker.fake({
+  id: 'accompaniment-single-packaging',
   establishmentId,
   productId: accompanimentResaleSingle.id,
   price: 8.25,
   isActive: true,
 })
-const accompanimentByBrandConfiguration = ResaleConfigurationFaker.fake({
-  id: 'accompaniment-brand-configuration',
+const accompanimentByBrandPackaging = SalePackagingFaker.fake({
+  id: 'accompaniment-brand-packaging',
   establishmentId,
   productId: accompanimentResaleByBrand.id,
   brandId: accompanimentMainBrand.id,
@@ -179,26 +179,23 @@ describe('Get Product Pricing Use Case', () => {
       },
     )
     scope.productSizesRepository.findManyByProductId.mockResolvedValue(sizes)
-    scope.resaleConfigurationsRepository.findByProductAndBrand.mockImplementation(
+    scope.salePackagingsRepository.findManyByProductAndBrand.mockImplementation(
       async (_establishment, productId, brandId) => {
-        if (productId === resaleSingle.id && brandId === undefined) {
-          return singleConfiguration
+        if (brandId !== undefined) return []
+        if (productId === resaleSingle.id) return [singlePackaging]
+        if (productId === accompanimentResaleSingle.id) {
+          return [accompanimentSinglePackaging]
         }
-        if (productId === accompanimentResaleSingle.id && brandId === undefined) {
-          return accompanimentSingleConfiguration
-        }
-        if (productId === savedFreeAccompaniment.id && brandId === undefined) {
-          return singleConfiguration
-        }
-        return undefined
+        if (productId === savedFreeAccompaniment.id) return [singlePackaging]
+        return []
       },
     )
-    scope.resaleConfigurationsRepository.findManyByProductId.mockImplementation(
+    scope.salePackagingsRepository.findManyByProductId.mockImplementation(
       async (_establishment, productId) =>
         productId === resaleByBrand.id
-          ? [mainBrandConfiguration]
+          ? [mainBrandPackaging]
           : productId === accompanimentResaleByBrand.id
-            ? [accompanimentByBrandConfiguration]
+            ? [accompanimentByBrandPackaging]
             : [],
     )
     scope.brandsRepository.findManyByProductId.mockImplementation(async (productId) =>
@@ -212,7 +209,11 @@ describe('Get Product Pricing Use Case', () => {
   it('projects Portion sizes with optional cost, profit and zero-price margin handling', async () => {
     const result = await useCase.execute({ actor, productId: portion.id })
 
-    expect(result).toMatchObject({ product: portion, mode: 'portion', resale: [] })
+    expect(result).toMatchObject({
+      product: portion,
+      mode: 'portion',
+      salePackagingLists: [],
+    })
     expect(result.sizes).toEqual([
       {
         size: sizes[0],
@@ -233,34 +234,16 @@ describe('Get Product Pricing Use Case', () => {
   it('projects Single and By-brand resale without creating an unbranded fallback', async () => {
     const singleResult = await useCase.execute({ actor, productId: resaleSingle.id })
 
-    expect(singleResult).toMatchObject({
-      mode: 'resale-single',
-      sizes: [],
-      resale: [
-        {
-          configuration: singleConfiguration,
-          packageQuantity: 1,
-          price: 7.5,
-          isActive: true,
-        },
-      ],
-    })
+    expect(singleResult).toMatchObject({ mode: 'resale-single', sizes: [] })
+    expect(singleResult.salePackagingLists).toEqual([
+      { isPrimaryBrand: false, salePackagings: [singlePackaging] },
+    ])
 
     const byBrandResult = await useCase.execute({ actor, productId: resaleByBrand.id })
 
-    expect(byBrandResult.resale).toEqual([
-      {
-        configuration: mainBrandConfiguration,
-        brand: mainBrand,
-        packageQuantity: 6,
-        price: 12,
-        isActive: true,
-      },
-      {
-        brand: secondaryBrand,
-        packageQuantity: 6,
-        isActive: false,
-      },
+    expect(byBrandResult.salePackagingLists).toEqual([
+      { brand: mainBrand, isPrimaryBrand: true, salePackagings: [mainBrandPackaging] },
+      { brand: secondaryBrand, isPrimaryBrand: true, salePackagings: [] },
     ])
   })
 
@@ -698,7 +681,7 @@ describe('Get Product Pricing Use Case', () => {
     expect(accompanimentResult).toMatchObject({
       mode: 'accompaniment',
       sizes: [],
-      resale: [],
+      salePackagingLists: [],
       accompanimentPrice: null,
       suggestedAccompanimentPrice: null,
     })
@@ -723,10 +706,14 @@ describe('Get Product Pricing Use Case', () => {
       suggestedAccompanimentPrice: 14.75,
     })
     expect(scope.productsRepository.replace).not.toHaveBeenCalled()
-    expect(scope.resaleConfigurationsRepository.add).not.toHaveBeenCalled()
+    expect(scope.salePackagingsRepository.add).not.toHaveBeenCalled()
   })
 
   it('keeps a saved zero Accompaniment price distinct from an unset suggestion', async () => {
+    scope.salePackagingsRepository.findManyByProductAndBrand.mockResolvedValue([
+      SalePackagingFaker.fake({ establishmentId, productId: savedFreeAccompaniment.id }),
+    ])
+
     const result = await useCase.execute({
       actor,
       productId: savedFreeAccompaniment.id,
@@ -747,6 +734,9 @@ describe('Get Product Pricing Use Case', () => {
       accompanimentPrice: 4.5,
     })
     scope.productsRepository.findById.mockResolvedValue(savedPriceProduct)
+    scope.salePackagingsRepository.findManyByProductAndBrand.mockResolvedValue([
+      SalePackagingFaker.fake({ establishmentId, productId: savedPriceProduct.id }),
+    ])
 
     const result = await useCase.execute({
       actor,
@@ -758,39 +748,40 @@ describe('Get Product Pricing Use Case', () => {
       accompanimentPrice: 4.5,
       suggestedAccompanimentPrice: null,
     })
-    expect(
-      scope.resaleConfigurationsRepository.findByProductAndBrand,
-    ).toHaveBeenCalledWith(establishmentId, savedPriceProduct.id)
+    expect(scope.salePackagingsRepository.findManyByProductAndBrand).toHaveBeenCalledWith(
+      establishmentId,
+      savedPriceProduct.id,
+    )
   })
 
   it('does not suggest an unowned or invalid Single Resale price', async () => {
-    const invalidConfigurations = [
-      ResaleConfigurationFaker.fake({
-        ...accompanimentSingleConfiguration,
+    const invalidPackagings = [
+      SalePackagingFaker.fake({
+        ...accompanimentSinglePackaging,
         establishmentId: 'another-establishment',
       }),
-      ResaleConfigurationFaker.fake({
-        ...accompanimentSingleConfiguration,
+      SalePackagingFaker.fake({
+        ...accompanimentSinglePackaging,
         productId: 'another-product',
       }),
-      ResaleConfigurationFaker.fake({
-        ...accompanimentSingleConfiguration,
+      SalePackagingFaker.fake({
+        ...accompanimentSinglePackaging,
         brandId: 'unexpected-brand',
       }),
-      ResaleConfigurationFaker.fake({
-        ...accompanimentSingleConfiguration,
+      SalePackagingFaker.fake({
+        ...accompanimentSinglePackaging,
         price: Number.NaN,
       }),
-      ResaleConfigurationFaker.fake({
-        ...accompanimentSingleConfiguration,
+      SalePackagingFaker.fake({
+        ...accompanimentSinglePackaging,
         price: -1,
       }),
     ]
 
-    for (const configuration of invalidConfigurations) {
-      scope.resaleConfigurationsRepository.findByProductAndBrand.mockResolvedValue(
-        configuration,
-      )
+    for (const salePackaging of invalidPackagings) {
+      scope.salePackagingsRepository.findManyByProductAndBrand.mockResolvedValue([
+        salePackaging,
+      ])
       const result = await useCase.execute({
         actor,
         productId: accompanimentResaleSingle.id,
@@ -798,6 +789,105 @@ describe('Get Product Pricing Use Case', () => {
 
       expect(result.suggestedAccompanimentPrice).toBeNull()
     }
+  })
+
+  it.each([
+    [
+      'the first active packaging with quantity 1',
+      [
+        { name: 'Pack com 6', quantity: 6, price: 21 },
+        { name: 'Unidade', quantity: 1, price: 4, isActive: false },
+        { name: 'Avulso', quantity: 1, price: 4.5 },
+        { name: 'Balcão', quantity: 1, price: 5 },
+      ],
+      4.5,
+    ],
+    ['a free unit packaging', [{ quantity: 1, price: 0 }], 0],
+    [
+      'no price without an active quantity-1 packaging',
+      [
+        { quantity: 1, price: 4, isActive: false },
+        { quantity: 6, price: 21 },
+        { quantity: 0.5, price: 2 },
+      ],
+      null,
+    ],
+    ['no price for an empty list', [], null],
+  ])('suggests %s', async (_name, rows, suggestion) => {
+    scope.salePackagingsRepository.findManyByProductAndBrand.mockResolvedValue(
+      rows.map((row) =>
+        SalePackagingFaker.fake({
+          establishmentId,
+          productId: accompanimentResaleSingle.id,
+          ...row,
+        }),
+      ),
+    )
+
+    const result = await useCase.execute({
+      actor,
+      productId: accompanimentResaleSingle.id,
+    })
+
+    expect(result.suggestedAccompanimentPrice).toBe(suggestion)
+  })
+
+  it('suggests no price for a Resale product that is not an Accompaniment', async () => {
+    const result = await useCase.execute({ actor, productId: resaleSingle.id })
+
+    expect(result.accompanimentPrice).toBeNull()
+    expect(result.suggestedAccompanimentPrice).toBeNull()
+  })
+
+  it('lists only the packagings the establishment owns in each list', async () => {
+    const own = [
+      { id: 'main-pack', brandId: mainBrand.id, quantity: 6 },
+      { id: 'secondary-unit', brandId: secondaryBrand.id },
+      { id: 'main-unit', brandId: mainBrand.id },
+    ].map((overrides) =>
+      SalePackagingFaker.fake({
+        establishmentId,
+        productId: resaleByBrand.id,
+        ...overrides,
+      }),
+    )
+    const foreign = [
+      { id: 'other-establishment', establishmentId: 'another-establishment' },
+      { id: 'other-product', productId: 'another-product' },
+    ].map((overrides) =>
+      SalePackagingFaker.fake({
+        establishmentId,
+        productId: resaleByBrand.id,
+        brandId: mainBrand.id,
+        ...overrides,
+      }),
+    )
+    scope.salePackagingsRepository.findManyByProductId.mockResolvedValue([
+      ...own,
+      ...foreign,
+    ])
+    scope.brandsRepository.findManyByProductId.mockResolvedValue([
+      mainBrand,
+      { ...secondaryBrand, isPrimary: false },
+    ])
+
+    const result = await useCase.execute({ actor, productId: resaleByBrand.id })
+
+    expect(result.salePackagingLists).toEqual([
+      { brand: mainBrand, isPrimaryBrand: true, salePackagings: [own[0], own[2]] },
+      {
+        brand: { ...secondaryBrand, isPrimary: false },
+        isPrimaryBrand: false,
+        salePackagings: [own[1]],
+      },
+    ])
+    expect(scope.brandsRepository.findManyByProductId).toHaveBeenCalledWith(
+      resaleByBrand.id,
+    )
+    expect(scope.salePackagingsRepository.findManyByProductId).toHaveBeenCalledWith(
+      establishmentId,
+      resaleByBrand.id,
+    )
   })
 
   it('requires a primary owned brand price before suggesting a By-brand price', async () => {
@@ -811,9 +901,9 @@ describe('Get Product Pricing Use Case', () => {
     expect(missingPrimaryResult.suggestedAccompanimentPrice).toBeNull()
 
     scope.brandsRepository.findManyByProductId.mockResolvedValue([accompanimentMainBrand])
-    scope.resaleConfigurationsRepository.findManyByProductId.mockResolvedValue([
-      ResaleConfigurationFaker.fake({
-        ...accompanimentByBrandConfiguration,
+    scope.salePackagingsRepository.findManyByProductId.mockResolvedValue([
+      SalePackagingFaker.fake({
+        ...accompanimentByBrandPackaging,
         establishmentId: 'another-establishment',
       }),
     ])

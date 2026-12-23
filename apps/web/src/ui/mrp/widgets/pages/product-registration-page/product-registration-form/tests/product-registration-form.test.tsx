@@ -14,16 +14,13 @@ function renderForm(overrides: Partial<ProductRegistrationFormProps> = {}) {
       fieldErrors={{}}
       isAccompanimentPriceVisible={false}
       isCategoryDisabled={() => false}
-      isResalePriceVisible={false}
       name='Polpa de açaí'
       onAccompanimentPriceChange={vi.fn()}
       onCategoryToggle={vi.fn()}
       onNameChange={vi.fn()}
-      onResalePriceChange={vi.fn()}
       onSubmit={vi.fn()}
       onUnitChange={vi.fn()}
       register={registerMock}
-      resalePrice=''
       unit='un'
       {...overrides}
     >
@@ -162,7 +159,14 @@ describe('ProductRegistrationForm', () => {
   })
 
   describe('sale prices', () => {
-    it('renders no price row when neither price field is visible', () => {
+    const HINT = 'Opcional. Sem preço, o produto fica indisponível no PDV.'
+    const ERROR = 'Informe um preço maior ou igual a zero, com até duas casas decimais.'
+    const accompanimentField = () =>
+      screen.getByRole('textbox', {
+        name: 'Preço como acompanhamento',
+      }) as HTMLInputElement
+
+    it('renders no price row when the price field is not visible', () => {
       renderForm()
 
       expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
@@ -172,131 +176,87 @@ describe('ProductRegistrationForm', () => {
       expect(screen.queryByText(/Opcional\. Sem preço/)).toBeNull()
     })
 
-    it('renders the Resale price after the categories and delegates its changes', () => {
-      const onResalePriceChange = vi.fn()
+    it('renders the Accompaniment price after the categories and delegates its changes', () => {
+      const onAccompanimentPriceChange = vi.fn()
       renderForm({
-        categories: [ProductCategory.Resale],
-        isResalePriceVisible: true,
-        onResalePriceChange,
-        resalePrice: '12,50',
+        accompanimentPrice: '12,50',
+        categories: [ProductCategory.Accompaniment],
+        isAccompanimentPriceVisible: true,
+        onAccompanimentPriceChange,
       })
 
-      const resalePrice = screen.getByRole('textbox', {
-        name: 'Preço de revenda',
-      }) as HTMLInputElement
-      expect(resalePrice.value).toBe('12,50')
-      expect(resalePrice.placeholder).toBe('0,00')
-      expect(resalePrice.getAttribute('inputmode')).toBe('decimal')
-      expect(resalePrice.getAttribute('aria-invalid')).toBe('false')
-      expect(registerMock).toHaveBeenCalledWith('resalePrice')
-      expect(
-        screen.queryByRole('textbox', { name: 'Preço como acompanhamento' }),
-      ).toBeNull()
+      const accompanimentPrice = accompanimentField()
+      expect(accompanimentPrice.value).toBe('12,50')
+      expect(accompanimentPrice.placeholder).toBe('0,00')
+      expect(accompanimentPrice.getAttribute('inputmode')).toBe('decimal')
+      expect(accompanimentPrice.getAttribute('aria-invalid')).toBe('false')
+      expect(registerMock).toHaveBeenCalledWith('accompanimentPrice')
+      expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
 
       expectDocumentOrder([
         screen.getByRole('textbox', { name: 'Nome' }),
         screen.getByRole('combobox', { name: 'Unidade' }),
         screen.getByRole('group', { name: 'Categorias' }),
-        resalePrice,
+        accompanimentPrice,
       ])
 
-      fireEvent.change(resalePrice, { target: { value: '15,00' } })
-      expect(onResalePriceChange).toHaveBeenCalledWith('15,00')
+      fireEvent.change(accompanimentPrice, { target: { value: '15,00' } })
+      expect(onAccompanimentPriceChange).toHaveBeenCalledWith('15,00')
     })
 
-    it('renders both prices in tab order after the categories with independent values and handlers', () => {
+    it('renders no Resale price field for a Resale product in tab order after the categories', () => {
       const onAccompanimentPriceChange = vi.fn()
-      const onResalePriceChange = vi.fn()
       renderForm({
         accompanimentPrice: '',
         categories: [ProductCategory.Resale, ProductCategory.Accompaniment],
         isAccompanimentPriceVisible: true,
-        isResalePriceVisible: true,
         onAccompanimentPriceChange,
-        onResalePriceChange,
-        resalePrice: '12,00',
       })
 
-      const resalePrice = screen.getByRole('textbox', {
-        name: 'Preço de revenda',
-      }) as HTMLInputElement
-      const accompanimentPrice = screen.getByRole('textbox', {
-        name: 'Preço como acompanhamento',
-      }) as HTMLInputElement
-      expect(resalePrice.value).toBe('12,00')
+      const accompanimentPrice = accompanimentField()
+      expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
       expect(accompanimentPrice.value).toBe('')
       expect(registerMock).toHaveBeenCalledWith('accompanimentPrice')
       expect(screen.queryByText(/Usar preço de revenda/)).toBeNull()
+      expect(registerMock).not.toHaveBeenCalledWith('resalePrice')
 
       expectDocumentOrder([
         screen.getByRole('textbox', { name: 'Nome' }),
         screen.getByRole('combobox', { name: 'Unidade' }),
         screen.getByRole('checkbox', { name: 'Ingrediente' }),
-        resalePrice,
         accompanimentPrice,
       ])
 
       fireEvent.change(accompanimentPrice, { target: { value: '9,00' } })
       expect(onAccompanimentPriceChange).toHaveBeenCalledWith('9,00')
-      expect(onResalePriceChange).not.toHaveBeenCalled()
+      expect(onAccompanimentPriceChange).toHaveBeenCalledOnce()
     })
 
-    it('shows the optional hint with each price and describes the input by it', () => {
-      renderForm({
-        isAccompanimentPriceVisible: true,
-        isResalePriceVisible: true,
-      })
+    it('shows the optional hint with the price and describes the input by it', () => {
+      renderForm({ isAccompanimentPriceVisible: true })
 
-      expect(
-        screen.getAllByText('Opcional. Sem preço, o produto fica indisponível no PDV.'),
-      ).toHaveLength(2)
-      expect(
-        screen
-          .getByRole('textbox', { name: 'Preço de revenda' })
-          .getAttribute('aria-describedby'),
-      ).toBe('resale-price-hint')
-      expect(
-        screen
-          .getByRole('textbox', { name: 'Preço como acompanhamento' })
-          .getAttribute('aria-describedby'),
-      ).toBe('accompaniment-price-hint')
-    })
-
-    it('reports price validation errors beside each visible price field', () => {
-      renderForm({
-        fieldErrors: {
-          accompanimentPrice:
-            'Informe um preço maior ou igual a zero, com até duas casas decimais.',
-          resalePrice:
-            'Informe um preço de revenda maior ou igual a zero, com até duas casas decimais.',
-        },
-        isAccompanimentPriceVisible: true,
-        isResalePriceVisible: true,
-      })
-
-      const resalePrice = screen.getByRole('textbox', { name: 'Preço de revenda' })
-      expect(resalePrice.getAttribute('aria-invalid')).toBe('true')
-      expect(resalePrice.getAttribute('aria-describedby')).toBe(
-        'resale-price-hint resale-price-error',
+      expect(screen.getAllByText(HINT)).toHaveLength(1)
+      expect(accompanimentField().getAttribute('aria-describedby')).toBe(
+        'accompaniment-price-hint',
       )
-      expect(
-        screen.getByText(
-          'Informe um preço de revenda maior ou igual a zero, com até duas casas decimais.',
-        ).id,
-      ).toBe('resale-price-error')
+      expect(screen.getByText(HINT).id).toBe('accompaniment-price-hint')
+    })
 
-      const accompanimentPrice = screen.getByRole('textbox', {
-        name: 'Preço como acompanhamento',
+    it('reports the price validation error beside the price field', () => {
+      renderForm({
+        fieldErrors: { accompanimentPrice: ERROR },
+        isAccompanimentPriceVisible: true,
       })
+
+      const accompanimentPrice = accompanimentField()
       expect(accompanimentPrice.getAttribute('aria-invalid')).toBe('true')
       expect(accompanimentPrice.getAttribute('aria-describedby')).toBe(
         'accompaniment-price-hint accompaniment-price-error',
       )
-      expect(
-        screen.getByText(
-          'Informe um preço maior ou igual a zero, com até duas casas decimais.',
-        ).id,
-      ).toBe('accompaniment-price-error')
+      expect(screen.getByText(ERROR).id).toBe('accompaniment-price-error')
+      expect(screen.getByText(HINT).id).toBe('accompaniment-price-hint')
+      expect(screen.getAllByText(ERROR)).toHaveLength(1)
+      expect(screen.getAllByRole('textbox', { name: /Preço/ })).toHaveLength(1)
     })
   })
 

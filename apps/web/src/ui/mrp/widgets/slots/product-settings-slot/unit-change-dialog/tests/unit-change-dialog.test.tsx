@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react'
-import { describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
 
@@ -21,9 +21,13 @@ const baseState = {
   handleConfirm: vi.fn(),
   changeProductUnitError: null,
   unitChangePreviewError: null,
+  impactRows: [],
+  unaffectedLabels: [],
 }
 
 describe('UnitChangeDialog', () => {
+  afterEach(cleanup)
+
   it('renders the impact and confirms a numeric-preserving unit change', () => {
     const confirm = vi.fn()
     hookMock.mockReturnValue({
@@ -38,11 +42,28 @@ describe('UnitChangeDialog', () => {
           recipeYields: 1,
           recipeIngredients: 3,
           sizes: 0,
+          salePackagings: [],
           accompanimentLinks: 0,
           hasIdealStock: true,
           hasCurrentUnitCost: true,
         },
       },
+      impactRows: [
+        { label: 'Saldos', value: 2 },
+        {
+          label: 'Embalagens de venda',
+          value: 2,
+          items: [
+            { id: 'packaging-1', label: 'Unidade · 250 g', nextQuantity: '250 kg' },
+            {
+              id: 'packaging-2',
+              label: 'Kibon · Pack com 6 · 1500 g',
+              nextQuantity: '1500 kg',
+            },
+          ],
+        },
+      ],
+      unaffectedLabels: ['Tamanhos', 'Acompanhamentos'],
     })
     render(
       <UnitChangeDialog
@@ -54,6 +75,14 @@ describe('UnitChangeDialog', () => {
       />,
     )
     expect(screen.getByText('O que será atualizado')).toBeTruthy()
+    const packagings = screen.getByRole('list', { name: 'Embalagens de venda' })
+    expect(
+      Array.from(packagings.querySelectorAll('li'), (item) => item.textContent),
+    ).toEqual(['Unidade · 250 g → 250 kg', 'Kibon · Pack com 6 · 1500 g → 1500 kg'])
+    expect(screen.getByText('Sem impacto:').parentElement?.textContent).toBe(
+      'Sem impacto: Tamanhos, Acompanhamentos',
+    )
+    expect(screen.queryByRole('note')).toBeNull()
     screen.getByRole('button', { name: 'Alterar unidade' }).click()
     expect(confirm).toHaveBeenCalledOnce()
   })
@@ -72,11 +101,14 @@ describe('UnitChangeDialog', () => {
           recipeYields: 0,
           recipeIngredients: 0,
           sizes: 0,
+          salePackagings: [],
           accompanimentLinks: 0,
           hasIdealStock: false,
           hasCurrentUnitCost: false,
         },
       },
+      impactRows: [{ label: 'Saldos', value: 1 }],
+      unaffectedLabels: [],
     })
     render(
       <UnitChangeDialog
@@ -93,5 +125,6 @@ describe('UnitChangeDialog', () => {
     screen.getByRole('button', { name: 'Alterar unidade' }).click()
     expect(confirm).toHaveBeenCalledOnce()
     expect(screen.queryByRole('textbox', { name: /fator/i })).toBeNull()
+    expect(screen.queryByText('Sem impacto:')).toBeNull()
   })
 })

@@ -1,4 +1,4 @@
-import { ProductStockControl } from '@balcato/core/mrp/domain/structures'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import type { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
@@ -6,6 +6,8 @@ import { MrpModuleFixture } from '@/mrp/fixtures/mrp-module-fixture'
 import {
   operatorRequestAuthorization,
   createProduct,
+  createSalePackaging,
+  findSalesConfigurationPayloads,
   managerRequestAuthorization,
   prepareMrpFixture,
   resetMrpFixture,
@@ -89,5 +91,46 @@ describe('Remove Product Brand Controller [DELETE /products/:productId/brands/:b
       .set('Cookie', operatorRequestAuthorization())
 
     expect(response.status).toBe(403)
+  })
+  it('removes the sale packagings with their brand and publishes without them', async () => {
+    const product = await fixture.addProduct(
+      createProduct({
+        categories: [ProductCategory.Resale],
+        stockControl: ProductStockControl.ByBrand,
+      }),
+    )
+    const primary = await fixture.addBrand({
+      productId: product.id,
+      name: 'Kept',
+      packageQuantity: 1,
+      packagePrice: 10,
+      isPrimary: true,
+    })
+    const removed = await fixture.addBrand({
+      productId: product.id,
+      name: 'Removed',
+      packageQuantity: 1,
+      packagePrice: 10,
+      isPrimary: false,
+    })
+    const kept = await fixture.addSalePackaging(
+      createSalePackaging(product, { brandId: primary.id }),
+    )
+    await fixture.addSalePackaging(createSalePackaging(product, { brandId: removed.id }))
+
+    const response = await request(fixture.app.getHttpServer())
+      .delete(`/products/${product.id}/brands/${removed.id}`)
+      .set('Cookie', managerRequestAuthorization())
+
+    expect(response.status).toBe(204)
+    await expect(
+      fixture.salePackagings.findManyByProductId(product.establishmentId, product.id),
+    ).resolves.toEqual([expect.objectContaining({ id: kept.id })])
+    const [payload] = await findSalesConfigurationPayloads(fixture)
+    expect(
+      payload?.configuration?.salePackagings?.map(
+        ({ salePackagingId }) => salePackagingId,
+      ),
+    ).toEqual([kept.id])
   })
 })

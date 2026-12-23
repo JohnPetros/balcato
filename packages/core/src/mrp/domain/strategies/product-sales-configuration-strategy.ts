@@ -4,7 +4,7 @@ import type { GlobalAccompaniment } from '#mrp/domain/entities/global-accompanim
 import type { ProductAccompaniment } from '#mrp/domain/entities/product-accompaniment.ts'
 import type { ProductSize } from '#mrp/domain/entities/product-size.ts'
 import type { Product } from '#mrp/domain/entities/product.ts'
-import type { ResaleConfiguration } from '#mrp/domain/entities/resale-configuration.ts'
+import type { SalePackaging } from '#mrp/domain/entities/sale-packaging.ts'
 import type { ProductSalesConfigurationSource } from '#mrp/domain/structures/product-sales-configuration-source.ts'
 import type { ProductSalesConfiguration } from '#mrp/domain/structures/product-sales-configuration.ts'
 import { ProductStockControl } from '#mrp/domain/structures/product-stock-control.ts'
@@ -63,11 +63,7 @@ export class ProductSalesConfigurationStrategy
       status: product.status,
       stockControl: product.stockControl,
       sizes: this.buildSizeConfigurations(establishmentId, source, accompaniments),
-      resaleConfigurations: this.buildResaleConfigurations(
-        establishmentId,
-        source,
-        brands,
-      ),
+      salePackagings: this.buildSalePackagings(establishmentId, source, brands),
       updatedAt: this.findLatestFactUpdatedAt(source, accompaniments, brands),
     }
   }
@@ -82,7 +78,7 @@ export class ProductSalesConfigurationStrategy
       ...source.sizes.map((size) => size.updatedAt),
       ...source.links.map((link) => link.updatedAt),
       ...accompaniments.map((accompaniment) => accompaniment.updatedAt),
-      ...source.resaleConfigurations.map((configuration) => configuration.updatedAt),
+      ...source.salePackagings.map((salePackaging) => salePackaging.updatedAt),
       ...brands.map((brand) => brand.updatedAt),
     ])
   }
@@ -118,30 +114,33 @@ export class ProductSalesConfigurationStrategy
     }
   }
 
-  private buildResaleConfigurations(
+  private buildSalePackagings(
     establishmentId: string,
     source: ProductSalesConfigurationSource,
     brands: readonly Brand[],
-  ): ProductSalesConfiguration['resaleConfigurations'] {
-    return source.resaleConfigurations
-      .filter((configuration) =>
-        this.belongsToProduct(configuration, establishmentId, source.product),
+  ): NonNullable<ProductSalesConfiguration['salePackagings']> {
+    return source.salePackagings
+      .filter((salePackaging) =>
+        this.belongsToProduct(salePackaging, establishmentId, source.product),
       )
-      .map((configuration) => this.toResaleConfiguration(configuration, brands))
+      .map((salePackaging) => this.toSalePackagingConfiguration(salePackaging, brands))
   }
 
-  private toResaleConfiguration(
-    configuration: ResaleConfiguration,
+  private toSalePackagingConfiguration(
+    salePackaging: SalePackaging,
     brands: readonly Brand[],
-  ): ProductSalesConfiguration['resaleConfigurations'][number] {
-    const brand = configuration.brandId
-      ? brands.find((candidate) => candidate.id === configuration.brandId)
+  ): NonNullable<ProductSalesConfiguration['salePackagings']>[number] {
+    const brand = salePackaging.brandId
+      ? brands.find((candidate) => candidate.id === salePackaging.brandId)
       : undefined
     return {
-      ...(configuration.brandId ? { brandId: configuration.brandId } : {}),
+      salePackagingId: salePackaging.id,
+      ...(salePackaging.brandId ? { brandId: salePackaging.brandId } : {}),
       ...(brand ? { brandName: brand.name } : {}),
-      price: configuration.price,
-      isActive: configuration.isActive,
+      name: salePackaging.name,
+      quantity: salePackaging.quantity,
+      price: salePackaging.price,
+      isActive: salePackaging.isActive,
     }
   }
 

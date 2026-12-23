@@ -17,7 +17,7 @@ import { DrizzleProductionIngredientsRepository } from './drizzle-production-ing
 import { DrizzleProductionsRepository } from './drizzle-productions-repository'
 import { DrizzleRecipeIngredientsRepository } from './drizzle-recipe-ingredients-repository'
 import { DrizzleRecipesRepository } from './drizzle-recipes-repository'
-import { DrizzleResaleConfigurationsRepository } from './drizzle-resale-configurations-repository'
+import { DrizzleSalePackagingsRepository } from './drizzle-sale-packagings-repository'
 import { DrizzleStockBalancesRepository } from './drizzle-stock-balances-repository'
 import { DrizzleStockTransactionsRepository } from './drizzle-stock-transactions-repository'
 import { DrizzleEventsRepository } from '@/shared/database/drizzle/repositories/drizzle-events-repository'
@@ -118,7 +118,7 @@ export class DrizzleMrpDatabase implements MrpDatabase {
         this.drizzleClient,
         executor,
       ),
-      resaleConfigurationsRepository: new DrizzleResaleConfigurationsRepository(
+      salePackagingsRepository: new DrizzleSalePackagingsRepository(
         this.drizzleClient,
         executor,
       ),

@@ -132,7 +132,7 @@ describe('Remove Product Size Use Case', () => {
               accompaniments: [],
             },
           ],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: new Date(
             Math.max(product.updatedAt.getTime(), remainingSize.updatedAt.getTime()),
           ),

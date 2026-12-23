@@ -7,6 +7,7 @@ import { SaleItemKind } from '#pdv/domain/structures/sale-item-kind.ts'
 import { SalesCatalogProductFaker } from '#pdv/domain/structures/fakers/index.ts'
 import { SalesCatalogAvailability } from '#pdv/domain/structures/sales-catalog-availability.ts'
 import type { SalesCatalogProduct } from '#pdv/domain/structures/sales-catalog-product.ts'
+import type { SalesCatalogSalePackaging } from '#pdv/domain/structures/sales-catalog-sale-packaging.ts'
 import type { SalesCatalogProvider } from '#pdv/interfaces/sales-catalog-provider.ts'
 import { ListOrderCatalogUseCase } from '#pdv/use-cases/list-order-catalog-use-case.ts'
 import {
@@ -18,6 +19,22 @@ import {
 const INVALID_PARAMS = 'Os parâmetros de catálogo são inválidos.'
 const actor = { establishmentId: 'establishment-1', profile: UserProfile.Operator }
 
+function packaging(
+  basePrice: number,
+  isAvailable = true,
+  overrides: Partial<SalesCatalogSalePackaging> = {},
+): SalesCatalogSalePackaging {
+  return {
+    salePackagingId: 'unit',
+    name: 'Unidade',
+    quantity: 1,
+    basePrice,
+    isActive: true,
+    isAvailable,
+    ...overrides,
+  }
+}
+
 function portion(
   name: string,
   overrides: { price?: number; isActive?: boolean; isAvailable?: boolean } = {},
@@ -27,6 +44,7 @@ function portion(
     name,
     kind: SaleItemKind.Portion,
     isAvailable,
+    salePackagings: [],
     sizes: [
       {
         sizeId: `${name}-size`,
@@ -51,7 +69,10 @@ function singleResale(
     stockControl: ProductStockControl.Single,
     isAvailable: overrides.isAvailable ?? true,
     sizes: [],
-    resalePrice: overrides.price,
+    salePackagings:
+      overrides.price === undefined
+        ? []
+        : [packaging(overrides.price, overrides.isAvailable)],
   })
 }
 
@@ -70,9 +91,9 @@ function brandResale(
       {
         brandId: `${name}-brand`,
         name: 'Marca',
-        basePrice: price,
         isActive,
         isAvailable,
+        salePackagings: [packaging(price, isAvailable)],
       },
     ],
   })
@@ -420,5 +441,106 @@ describe('List Order Catalog Use Case', () => {
     catalog.findAllMatching.mockRejectedValue(error)
 
     await expect(useCase.execute({ actor })).rejects.toBe(error)
+  })
+
+  const unit = packaging(4)
+  const pack = packaging(21, false, {
+    salePackagingId: 'pack',
+    name: 'Pack com 6',
+    quantity: 6,
+  })
+
+  function kibon(
+    salePackagings: readonly SalesCatalogSalePackaging[],
+    isActive = true,
+    name = 'Kibon',
+  ) {
+    return {
+      brandId: name.toLowerCase(),
+      name,
+      isActive,
+      isAvailable: salePackagings.some((item) => item.isAvailable),
+      salePackagings,
+    }
+  }
+
+  it.each<[string, Partial<SalesCatalogProduct>, SalesCatalogAvailability]>([
+    [
+      'a Single-stock Resale with one packaging covered by the balance',
+      { salePackagings: [unit, pack] },
+      SalesCatalogAvailability.Available,
+    ],
+    [
+      'no packaging covered by the balance',
+      { salePackagings: [{ ...unit, isAvailable: false }, pack] },
+      SalesCatalogAvailability.OutOfStock,
+    ],
+    [
+      'no packaging at all',
+      { salePackagings: [] },
+      SalesCatalogAvailability.MissingPrice,
+    ],
+    [
+      'only a deactivated packaging',
+      { salePackagings: [{ ...unit, isActive: false }] },
+      SalesCatalogAvailability.MissingPrice,
+    ],
+    [
+      'stock only for an inactive or unpriced packaging',
+      {
+        salePackagings: [
+          { ...unit, isActive: false },
+          { ...unit, salePackagingId: 'broken', basePrice: Number.NaN },
+          pack,
+        ],
+      },
+      SalesCatalogAvailability.OutOfStock,
+    ],
+    [
+      'a By-brand Resale where another brand has stock',
+      {
+        stockControl: ProductStockControl.ByBrand,
+        salePackagings: [],
+        resaleBrands: [kibon([pack]), kibon([unit], true, 'Froneri')],
+      },
+      SalesCatalogAvailability.Available,
+    ],
+    [
+      'a By-brand Resale with stock only on an inactive brand',
+      {
+        stockControl: ProductStockControl.ByBrand,
+        salePackagings: [],
+        resaleBrands: [kibon([pack]), kibon([unit], false, 'Froneri')],
+      },
+      SalesCatalogAvailability.OutOfStock,
+    ],
+    [
+      'a By-brand Resale whose brands have no packaging',
+      {
+        stockControl: ProductStockControl.ByBrand,
+        salePackagings: [unit],
+        resaleBrands: [kibon([])],
+      },
+      SalesCatalogAvailability.MissingPrice,
+    ],
+  ])('classifies %s by its packagings', async (_label, overrides, expected) => {
+    catalog.findAllMatching.mockResolvedValue([SalesCatalogProductFaker.fake(overrides)])
+
+    const result = await useCase.execute({ actor, search: 'x' })
+
+    expect(result.items[0]?.availability).toBe(expected)
+    expect(result.items[0]).toMatchObject(overrides)
+  })
+
+  it('hides a Resale without packagings until a name search', async () => {
+    catalog.findAllMatching.mockResolvedValue([
+      SalesCatalogProductFaker.fake({ name: 'sem embalagem', salePackagings: [] }),
+    ])
+
+    const listed = await useCase.execute({ actor })
+    const searched = await useCase.execute({ actor, search: 'sem' })
+
+    expect(listed.items).toEqual([])
+    expect(searched.items[0]?.availability).toBe(SalesCatalogAvailability.MissingPrice)
   })
 })

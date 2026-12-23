@@ -14,6 +14,7 @@ export const MRP_REPOSITORIES = {
   recipeIngredients: Symbol('MRP_REPOSITORIES.recipeIngredients'),
   recipes: Symbol('MRP_REPOSITORIES.recipes'),
   resaleConfigurations: Symbol('MRP_REPOSITORIES.resaleConfigurations'),
+  salePackagings: Symbol('MRP_REPOSITORIES.salePackagings'),
   stockBalances: Symbol('MRP_REPOSITORIES.stockBalances'),
   stockAttentionFacts: Symbol('MRP_REPOSITORIES.stockAttentionFacts'),
 } as const

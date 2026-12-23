@@ -6,5 +6,6 @@ export type DiscountSnapshot = {
   readonly name: string
   readonly type: DiscountType
   readonly fixedPrice: number
+  /** Resale components carry `salePackagingId`, except in older orders. */
   readonly components: readonly DiscountComponent[]
 }

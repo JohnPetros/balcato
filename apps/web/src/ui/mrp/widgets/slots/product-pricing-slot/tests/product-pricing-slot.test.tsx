@@ -1,7 +1,10 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import {
+  ProductFaker,
+  SalePackagingFaker,
+} from '@balcato/core/mrp/domain/entities/fakers'
 import { UserProfile } from '@balcato/core/identity/domain/structures'
 
 import { ProductPricingSlot } from '../index'
@@ -15,12 +18,11 @@ vi.mock('@/ui/mrp/widgets/pages/product-details-page', () => ({
 vi.mock('../use-product-pricing-slot', () => ({
   useProductPricingSlot: vi.fn(),
 }))
-vi.mock('../product-resale-settings-card/use-product-resale-settings-card', () => ({
-  useProductResaleSettingsCard: () => ({
-    handleSave: vi.fn(),
-    handleValueChange: vi.fn(),
-    rows: { single: { isActive: true, isPending: false, price: '9.50' } },
-  }),
+vi.mock('@/ui/mrp/hooks/use-update-sale-packaging-action', () => ({
+  useUpdateSalePackagingAction: () => ({ updateSalePackaging: vi.fn() }),
+}))
+vi.mock('@/ui/shared/hooks/use-toast', () => ({
+  useToast: () => ({ showErrorToast: vi.fn() }),
 }))
 vi.mock('@/ui/shared/hooks/use-auth-context', () => ({ useAuthContext: vi.fn() }))
 
@@ -37,9 +39,12 @@ describe('ProductPricingSlot', () => {
       handleActionOpenChange: vi.fn(),
       handleActionSuccess: vi.fn(async () => undefined),
       handleAdd: vi.fn(),
+      handleAddSalePackaging: vi.fn(),
       handleBack: vi.fn(),
       handleEdit: vi.fn(),
+      handleEditSalePackaging: vi.fn(),
       handleRemove: vi.fn(),
+      handleRemoveSalePackaging: vi.fn(),
       handleRetry: vi.fn(),
       pricingError: false,
       isLoadingPricing: false,
@@ -47,7 +52,7 @@ describe('ProductPricingSlot', () => {
       pricing: {
         mode: 'portion',
         product: ProductFaker.fake({ categories: ['portion'], name: 'Açaí' }),
-        resale: [],
+        salePackagingLists: [],
         sizes: [],
         accompanimentPrice: null,
         suggestedAccompanimentPrice: null,
@@ -62,9 +67,12 @@ describe('ProductPricingSlot', () => {
       handleActionOpenChange: vi.fn(),
       handleActionSuccess: vi.fn(async () => undefined),
       handleAdd: vi.fn(),
+      handleAddSalePackaging: vi.fn(),
       handleBack: vi.fn(),
       handleEdit: vi.fn(),
+      handleEditSalePackaging: vi.fn(),
       handleRemove: vi.fn(),
+      handleRemoveSalePackaging: vi.fn(),
       handleRetry: vi.fn(),
       pricingError: false,
       isLoadingPricing: true,
@@ -97,9 +105,12 @@ describe('ProductPricingSlot', () => {
       handleActionOpenChange: vi.fn(),
       handleActionSuccess: vi.fn(async () => undefined),
       handleAdd: vi.fn(),
+      handleAddSalePackaging: vi.fn(),
       handleBack: vi.fn(),
       handleEdit: vi.fn(),
+      handleEditSalePackaging: vi.fn(),
       handleRemove: vi.fn(),
+      handleRemoveSalePackaging: vi.fn(),
       handleRetry: vi.fn(),
       pricingError: false,
       isLoadingPricing: false,
@@ -107,7 +118,7 @@ describe('ProductPricingSlot', () => {
       pricing: {
         mode: 'portion',
         product: ProductFaker.fake({ categories: ['portion'], name: 'Açaí' }),
-        resale: [],
+        salePackagingLists: [],
         sizes: [],
         accompanimentPrice: null,
         suggestedAccompanimentPrice: null,
@@ -123,7 +134,21 @@ describe('ProductPricingSlot', () => {
     expect(screen.queryByRole('dialog')).toBeNull()
   })
 
-  it('shows resale price facts without editable controls for Operators', () => {
+  const resalePricing = {
+    mode: 'resale-single',
+    product: ProductFaker.fake({ categories: ['resale'], name: 'Açaí avulso' }),
+    salePackagingLists: [
+      {
+        isPrimaryBrand: false,
+        salePackagings: [SalePackagingFaker.fake({ name: 'Unidade', price: 9.5 })],
+      },
+    ],
+    sizes: [],
+    accompanimentPrice: null,
+    suggestedAccompanimentPrice: null,
+  }
+
+  it('shows sale packaging facts without editable controls for Operators', () => {
     useAuthContextMock.mockReturnValue({
       account: { profile: UserProfile.Operator },
     } as never)
@@ -131,27 +156,64 @@ describe('ProductPricingSlot', () => {
       handleActionOpenChange: vi.fn(),
       handleActionSuccess: vi.fn(async () => undefined),
       handleAdd: vi.fn(),
+      handleAddSalePackaging: vi.fn(),
       handleBack: vi.fn(),
       handleEdit: vi.fn(),
+      handleEditSalePackaging: vi.fn(),
       handleRemove: vi.fn(),
+      handleRemoveSalePackaging: vi.fn(),
       handleRetry: vi.fn(),
       pricingError: false,
       isLoadingPricing: false,
       isRefreshingPricing: false,
+      pricing: resalePricing,
+      selectedAction: undefined,
+    } as never)
+    render(<ProductPricingSlot productId='product-1' />)
+    expect(screen.getByRole('heading', { name: 'Embalagens de venda (1)' })).toBeTruthy()
+    expect(screen.getByText('Ativa')).toBeTruthy()
+    expect(screen.queryByRole('textbox')).toBeNull()
+    expect(screen.queryByRole('switch')).toBeNull()
+    expect(screen.queryByRole('button')).toBeNull()
+  })
+
+  it('delegates the sale packaging actions of a Manager to the slot hook', () => {
+    const handleAddSalePackaging = vi.fn()
+    const handleEditSalePackaging = vi.fn()
+    const handleRemoveSalePackaging = vi.fn()
+    const salePackaging = resalePricing.salePackagingLists[0]?.salePackagings[0]
+    useProductPricingSlotMock.mockReturnValue({
+      handleAddSalePackaging,
+      handleEditSalePackaging,
+      handleRemoveSalePackaging,
+      handleActionOpenChange: vi.fn(),
+      isLoadingPricing: false,
+      // A second packaging keeps the card on the packaging table.
       pricing: {
-        mode: 'resale-single',
-        product: ProductFaker.fake({ categories: ['resale'], name: 'Açaí avulso' }),
-        resale: [{ packageQuantity: 1, price: 9.5, isActive: true }],
-        sizes: [],
-        accompanimentPrice: null,
-        suggestedAccompanimentPrice: null,
+        ...resalePricing,
+        salePackagingLists: [
+          {
+            isPrimaryBrand: false,
+            salePackagings: [
+              salePackaging,
+              SalePackagingFaker.fake({ id: 'pack', name: 'Pack', quantity: 6 }),
+            ],
+          },
+        ],
       },
       selectedAction: undefined,
     } as never)
     render(<ProductPricingSlot productId='product-1' />)
-    expect(screen.getByRole('heading', { name: 'Preço de Revenda' })).toBeTruthy()
-    expect(screen.getByText('Disponível')).toBeTruthy()
-    expect(screen.queryByRole('textbox')).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Salvar' })).toBeNull()
+
+    const add = screen.getByRole('button', { name: 'Adicionar embalagem' })
+    fireEvent.click(add)
+    const edit = screen.getByRole('button', { name: 'Editar Unidade' })
+    fireEvent.click(edit)
+    const remove = screen.getByRole('button', { name: 'Remover Unidade' })
+    fireEvent.click(remove)
+
+    expect(handleAddSalePackaging).toHaveBeenCalledWith(undefined, add)
+    expect(handleEditSalePackaging).toHaveBeenCalledWith(salePackaging, undefined, edit)
+    expect(handleRemoveSalePackaging).toHaveBeenCalledWith(salePackaging, remove)
   })
 })

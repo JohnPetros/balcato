@@ -6,7 +6,7 @@ class ProductRemovalCountsResponseDto {
   @ApiProperty() balances!: number
   @ApiProperty() ownedRecipe!: number
   @ApiProperty() sizes!: number
-  @ApiProperty() resaleConfigurations!: number
+  @ApiProperty() salePackagings!: number
   @ApiProperty() ownedAccompanimentLinks!: number
   @ApiProperty() consumingRecipeLinks!: number
   @ApiProperty() inverseAccompanimentLinks!: number

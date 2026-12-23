@@ -3,7 +3,9 @@ import { mock, type MockProxy } from 'vitest-mock-extended'
 import { UserProfile } from '#identity/domain/structures/user-profile.ts'
 import { ProductStockControl } from '#mrp/domain/structures/product-stock-control.ts'
 import { ComboFaker } from '#pdv/domain/entities/fakers/combo-faker.ts'
+import type { DiscountComponent } from '#pdv/domain/structures/discount-component.ts'
 import type { DiscountStatus } from '#pdv/domain/structures/discount-status.ts'
+import { SalesCatalogProductFaker } from '#pdv/domain/structures/fakers/index.ts'
 import type { DiscountType } from '#pdv/domain/structures/discount-type.ts'
 import type { PdvDatabase } from '#pdv/interfaces/pdv-database.ts'
 import type { SalesCatalogProvider } from '#pdv/interfaces/sales-catalog-provider.ts'
@@ -78,7 +80,12 @@ describe('List Combos Use Case', () => {
           sizeId: 'size-1',
           accompanimentIds: ['accompaniment-1'],
         },
-        { kind: 'resale', productId: 'resale-1', quantity: 1 },
+        {
+          kind: 'resale',
+          productId: 'resale-1',
+          quantity: 1,
+          salePackagingId: 'unit',
+        },
       ],
     })
     findPage.mockResolvedValue({
@@ -97,6 +104,7 @@ describe('List Combos Use Case', () => {
         isActive: true,
         isAvailable: true,
         resaleBrands: [],
+        salePackagings: [],
         sizes: [
           {
             sizeId: 'size-1',
@@ -126,7 +134,16 @@ describe('List Combos Use Case', () => {
         stockControl: ProductStockControl.Single,
         isActive: true,
         isAvailable: true,
-        resalePrice: 2,
+        salePackagings: [
+          {
+            salePackagingId: 'unit',
+            name: 'Unidade',
+            quantity: 1,
+            basePrice: 2,
+            isActive: true,
+            isAvailable: true,
+          },
+        ],
         resaleBrands: [],
         sizes: [],
       },
@@ -231,4 +248,126 @@ describe('List Combos Use Case', () => {
     expect(database.run).not.toHaveBeenCalled()
     expect(catalog.findProductIdsByName).not.toHaveBeenCalled()
   })
+
+  it.each<[string, DiscountComponent, string, number, string]>([
+    [
+      'a Single-stock packaging',
+      { kind: 'resale', productId: 'water', quantity: 1, salePackagingId: 'pack' },
+      'Pack com 6',
+      21,
+      'valid',
+    ],
+    [
+      'a brand packaging',
+      {
+        kind: 'resale',
+        productId: 'ice-cream',
+        quantity: 1,
+        brandId: 'kibon',
+        salePackagingId: 'case',
+      },
+      'Kibon · Caixa com 12',
+      60,
+      'valid',
+    ],
+    [
+      'an inactive packaging',
+      { kind: 'resale', productId: 'water', quantity: 1, salePackagingId: 'old' },
+      'Fardo',
+      0,
+      'invalid',
+    ],
+    [
+      'a migrated component without a packaging',
+      { kind: 'resale', productId: 'water', quantity: 1 },
+      'Configuração indisponível',
+      0,
+      'invalid',
+    ],
+    [
+      'a migrated brand component without a packaging',
+      { kind: 'resale', productId: 'ice-cream', quantity: 1, brandId: 'kibon' },
+      'Kibon',
+      0,
+      'invalid',
+    ],
+    [
+      'a packaging of a Single-stock product asked by brand',
+      {
+        kind: 'resale',
+        productId: 'water',
+        quantity: 1,
+        brandId: 'kibon',
+        salePackagingId: 'pack',
+      },
+      'Configuração indisponível',
+      0,
+      'invalid',
+    ],
+    [
+      'a packaging on a product that became a Portion',
+      { kind: 'resale', productId: 'portion', quantity: 1, salePackagingId: 'pack' },
+      'Pack com 6',
+      0,
+      'invalid',
+    ],
+  ])(
+    'describes %s',
+    async (_label, component, configurationName, unitPrice, validity) => {
+      const pack = {
+        salePackagingId: 'pack',
+        name: 'Pack com 6',
+        quantity: 6,
+        basePrice: 21,
+        isActive: true,
+        isAvailable: true,
+      }
+      findPage.mockResolvedValue({
+        items: [ComboFaker.fake({ components: [component] })],
+        page: 1,
+        pageSize: 10,
+        total: 1,
+        totalPages: 1,
+      })
+      catalog.findByProductIds.mockResolvedValue([
+        SalesCatalogProductFaker.fake({
+          productId: 'water',
+          salePackagings: [
+            pack,
+            { ...pack, salePackagingId: 'old', name: 'Fardo', isActive: false },
+          ],
+        }),
+        SalesCatalogProductFaker.fake({
+          productId: 'portion',
+          kind: 'portion',
+          salePackagings: [pack],
+        }),
+        SalesCatalogProductFaker.fake({
+          productId: 'ice-cream',
+          stockControl: ProductStockControl.ByBrand,
+          salePackagings: [],
+          resaleBrands: [
+            {
+              brandId: 'kibon',
+              name: 'Kibon',
+              isActive: true,
+              isAvailable: true,
+              salePackagings: [
+                { ...pack, salePackagingId: 'case', name: 'Caixa com 12', basePrice: 60 },
+              ],
+            },
+          ],
+        }),
+      ])
+
+      const result = await new ListCombosUseCase(database, catalog).execute({ actor })
+
+      expect(result.items[0].components[0]).toMatchObject({
+        configurationName,
+        unitPrice,
+        subtotal: unitPrice,
+        validity,
+      })
+    },
+  )
 })

@@ -6,6 +6,7 @@
 @accompanimentLinkId = 00000000-0000-0000-0000-000000000000
 @resaleProductId = 00000000-0000-0000-0000-000000000000
 @resaleBrandId = 00000000-0000-0000-0000-000000000000
+@salePackagingId = 00000000-0000-0000-0000-000000000000
 @expectedUpdatedAt = 2026-08-24T12:00:00.000Z
 
 ### List Combos
@@ -36,7 +37,15 @@ Accept: application/json
 #     "isAvailable": true,
 #     "availability": "available",
 #     "sizes": [],
-#     "resalePrice": 12.5,
+#     "availableQuantity": 24,
+#     "salePackagings": [{
+#       "salePackagingId": "{{salePackagingId}}",
+#       "name": "Unidade",
+#       "quantity": 1,
+#       "basePrice": 12.5,
+#       "isActive": true,
+#       "isAvailable": true
+#     }],
 #     "resaleBrands": []
 #   }],
 #   "page": 1,
@@ -60,8 +69,8 @@ Accept: application/json
 # Response body:
 # {
 #   "items": [
-#     { "productId": "{{resaleProductId}}", "name": "Chocolate", "kind": "resale", "isAvailable": true, "availability": "available", "sizes": [], "resaleBrands": [] },
-#     { "productId": "{{portionProductId}}", "name": "Chocolate sem preco", "kind": "portion", "isAvailable": false, "availability": "missing_price", "sizes": [], "resaleBrands": [] }
+#     { "productId": "{{resaleProductId}}", "name": "Chocolate", "kind": "resale", "isAvailable": true, "availability": "available", "sizes": [], "salePackagings": [], "resaleBrands": [{ "brandId": "{{resaleBrandId}}", "name": "Kibon", "isActive": true, "isAvailable": true, "availableQuantity": 24, "salePackagings": [{ "salePackagingId": "{{salePackagingId}}", "name": "Caixa com 12", "quantity": 12, "basePrice": 60, "isActive": true, "isAvailable": true }] }] },
+#     { "productId": "{{portionProductId}}", "name": "Chocolate sem preco", "kind": "portion", "isAvailable": false, "availability": "missing_price", "sizes": [], "salePackagings": [], "resaleBrands": [] }
 #   ],
 #   "page": 1,
 #   "pageSize": 10,
@@ -100,10 +109,15 @@ Content-Type: application/json
       "kind": "resale",
       "productId": "{{resaleProductId}}",
       "quantity": 1,
-      "brandId": "{{resaleBrandId}}"
+      "brandId": "{{resaleBrandId}}",
+      "salePackagingId": "{{salePackagingId}}"
     }
   ]
 }
+
+# Resale components require salePackagingId (422 without it) and an active
+# packaging of the chosen product and brand:
+# {"statusCode":400,"title":"Requisição inválida","message":"Escolha uma embalagem de venda ativa para cada produto de revenda do combo.","timestamp":"2026-01-01T00:00:00.000Z","path":"/discounts"}
 
 ### Update a Combo
 PATCH {{baseUrl}}/discounts/{{comboId}}
@@ -126,7 +140,8 @@ Content-Type: application/json
       "kind": "resale",
       "productId": "{{resaleProductId}}",
       "quantity": 1,
-      "brandId": "{{resaleBrandId}}"
+      "brandId": "{{resaleBrandId}}",
+      "salePackagingId": "{{salePackagingId}}"
     }
   ]
 }
@@ -148,6 +163,9 @@ Content-Type: application/json
 {
   "expectedUpdatedAt": "{{expectedUpdatedAt}}"
 }
+
+# A Combo whose Resale component has no sale packaging cannot be reactivated (400):
+# {"statusCode":400,"title":"Requisição inválida","message":"Edite o combo e escolha a embalagem de venda de cada produto de revenda antes de reativá-lo.","timestamp":"2026-01-01T00:00:00.000Z","path":"/discounts/{{comboId}}/reactivate"}
 
 ### Delete a Combo
 DELETE {{baseUrl}}/discounts/{{comboId}}?expectedUpdatedAt={{expectedUpdatedAt}}

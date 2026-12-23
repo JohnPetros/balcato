@@ -15,7 +15,7 @@ const serverEnvObjectSchema = z.object({
   DATABASE_URL: z
     .string()
     .url()
-    .default('postgresql://postgres:postgres@127.0.0.1:54322/postgres'),
+    .default('postgresql://postgres:postgres@127.0.0.1:5442/postgres'),
   DATABASE_LISTENER_URL: z
     .string()
     .optional()
@@ -66,7 +66,7 @@ const serverEnvObjectSchema = z.object({
   BALCATO_WEB_APP_URL: z.string().url().default('http://127.0.0.1:4000'),
   BALCATO_EMAIL_PROVIDER: z.enum(['smtp', 'resend']).default('smtp'),
   SMTP_HOST: z.string().default('127.0.0.1'),
-  SMTP_PORT: z.coerce.number().int().positive().default(54325),
+  SMTP_PORT: z.coerce.number().int().positive().default(1045),
   RESEND_API_KEY: z.string().optional(),
   BALCATO_EMAIL_SENDER: z.string().email(),
   BALCATO_TEAM_ALERT_EMAIL: z.string().email().default('balcato.team@gmail.com'),

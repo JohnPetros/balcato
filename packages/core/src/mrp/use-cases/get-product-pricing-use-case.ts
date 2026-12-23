@@ -1,15 +1,14 @@
 import { UserProfile } from '#identity/domain/structures/user-profile.ts'
-import type { Brand } from '#mrp/domain/entities/brand.ts'
 import type { Product } from '#mrp/domain/entities/product.ts'
 import type { ProductSize } from '#mrp/domain/entities/product-size.ts'
-import type { ResaleConfiguration } from '#mrp/domain/entities/resale-configuration.ts'
+import type { SalePackaging } from '#mrp/domain/entities/sale-packaging.ts'
 import type { ProductActor } from '#mrp/domain/structures/product-actor.ts'
 import {
   ProductCategory,
   ProductStockControl,
   type ProductPricingDetails,
   type ProductSizePricing,
-  type ResalePricing,
+  type SalePackagingPricing,
 } from '#mrp/domain/structures/index.ts'
 import type {
   MrpDatabase,
@@ -25,12 +24,6 @@ import type { UseCase } from '#shared/interfaces/use-case.ts'
 type Request = {
   readonly actor: ProductActor
   readonly productId: string
-}
-
-type PriceSuggestionContext = {
-  readonly scope: MrpDatabaseRepositories
-  readonly establishmentId: string
-  readonly product: Product
 }
 
 type AccompanimentPriceProjection = Pick<
@@ -78,12 +71,8 @@ export class GetProductPricingUseCase implements UseCase<Request, ProductPricing
         product,
         mode: 'accompaniment',
         sizes: [],
-        resale: [],
-        ...(await GetProductPricingUseCase.getAccompanimentPriceProjection({
-          scope,
-          establishmentId,
-          product,
-        })),
+        salePackagingLists: [],
+        ...GetProductPricingUseCase.getAccompanimentPriceProjection(product),
       }
     }
 
@@ -136,12 +125,8 @@ export class GetProductPricingUseCase implements UseCase<Request, ProductPricing
       sizes: sizes.map((size) =>
         GetProductPricingUseCase.buildSizePricing(size, unitCost),
       ),
-      resale: [],
-      ...(await GetProductPricingUseCase.getAccompanimentPriceProjection({
-        scope,
-        establishmentId,
-        product,
-      })),
+      salePackagingLists: [],
+      ...GetProductPricingUseCase.getAccompanimentPriceProjection(product),
     }
   }
 
@@ -150,32 +135,28 @@ export class GetProductPricingUseCase implements UseCase<Request, ProductPricing
     establishmentId: string,
     product: Product,
   ): Promise<ProductPricingDetails> {
-    const configuration =
-      await scope.resaleConfigurationsRepository.findByProductAndBrand(
-        establishmentId,
-        product.id,
-      )
-    const ownedConfiguration = GetProductPricingUseCase.isOwnedConfiguration(
-      configuration,
+    const found = await scope.salePackagingsRepository.findManyByProductAndBrand(
       establishmentId,
       product.id,
-      undefined,
     )
-      ? configuration
-      : undefined
+    const salePackagings = found.filter((salePackaging) =>
+      GetProductPricingUseCase.isOwnedSalePackaging(
+        salePackaging,
+        establishmentId,
+        product.id,
+        undefined,
+      ),
+    )
 
     return {
       product,
       mode: 'resale-single',
       sizes: [],
-      resale: [
-        GetProductPricingUseCase.buildResalePricing(ownedConfiguration, undefined, 1),
-      ],
-      ...(await GetProductPricingUseCase.getAccompanimentPriceProjection({
-        scope,
-        establishmentId,
+      salePackagingLists: [{ isPrimaryBrand: false, salePackagings }],
+      ...GetProductPricingUseCase.getAccompanimentPriceProjection(
         product,
-      })),
+        salePackagings,
+      ),
     }
   }
 
@@ -184,213 +165,61 @@ export class GetProductPricingUseCase implements UseCase<Request, ProductPricing
     establishmentId: string,
     product: Product,
   ): Promise<ProductPricingDetails> {
-    const [brands, configurations] = await Promise.all([
+    const [brands, salePackagings] = await Promise.all([
       scope.brandsRepository.findManyByProductId(product.id),
-      scope.resaleConfigurationsRepository.findManyByProductId(
-        establishmentId,
-        product.id,
-      ),
+      scope.salePackagingsRepository.findManyByProductId(establishmentId, product.id),
     ])
+    const salePackagingLists: readonly SalePackagingPricing[] = brands.map((brand) => ({
+      brand,
+      isPrimaryBrand: brand.isPrimary,
+      salePackagings: salePackagings.filter((salePackaging) =>
+        GetProductPricingUseCase.isOwnedSalePackaging(
+          salePackaging,
+          establishmentId,
+          product.id,
+          brand.id,
+        ),
+      ),
+    }))
 
     return {
       product,
       mode: 'resale-by-brand',
       sizes: [],
-      resale: brands.map((brand) => {
-        const configuration = configurations.find(
-          (candidate) =>
-            candidate.brandId === brand.id &&
-            GetProductPricingUseCase.isOwnedConfiguration(
-              candidate,
-              establishmentId,
-              product.id,
-              brand.id,
-            ),
-        )
-        return GetProductPricingUseCase.buildResalePricing(
-          configuration,
-          brand,
-          brand.packageQuantity,
-        )
-      }),
-      ...(await GetProductPricingUseCase.getAccompanimentPriceProjection({
-        scope,
-        establishmentId,
+      salePackagingLists,
+      ...GetProductPricingUseCase.getAccompanimentPriceProjection(
         product,
-      })),
+        salePackagingLists.find((list) => list.isPrimaryBrand)?.salePackagings,
+      ),
     }
   }
 
-  private static async getAccompanimentPriceProjection(
-    context: PriceSuggestionContext,
-  ): Promise<AccompanimentPriceProjection> {
-    return GetProductPricingUseCase.projectAccompanimentPrice(
-      context,
-      GetProductPricingUseCase.getAccompanimentPrice(context.product),
-    )
-  }
+  private static getAccompanimentPriceProjection(
+    product: Product,
+    proposalSalePackagings: readonly SalePackaging[] = [],
+  ): AccompanimentPriceProjection {
+    const isAccompaniment = product.categories.includes(ProductCategory.Accompaniment)
+    const accompanimentPrice = isAccompaniment
+      ? (product.accompanimentPrice ?? null)
+      : null
 
-  private static async projectAccompanimentPrice(
-    context: PriceSuggestionContext,
-    accompanimentPrice: number | null,
-  ): Promise<AccompanimentPriceProjection> {
     return {
       accompanimentPrice,
       suggestedAccompanimentPrice:
-        await GetProductPricingUseCase.getSuggestedAccompanimentPrice(
-          context,
-          accompanimentPrice,
-        ),
+        isAccompaniment && accompanimentPrice === null
+          ? GetProductPricingUseCase.findPriceSuggestion(proposalSalePackagings)
+          : null,
     }
   }
 
-  private static getAccompanimentPrice(product: Product): number | null {
-    return product.categories.includes(ProductCategory.Accompaniment)
-      ? (product.accompanimentPrice ?? null)
-      : null
-  }
-
-  private static async getSuggestedAccompanimentPrice(
-    context: PriceSuggestionContext,
-    accompanimentPrice: number | null,
-  ): Promise<number | null> {
-    return GetProductPricingUseCase.shouldSuggestAccompanimentPrice(
-      context.product,
-      accompanimentPrice,
-    )
-      ? GetProductPricingUseCase.findResalePriceSuggestion(context)
-      : null
-  }
-
-  private static shouldSuggestAccompanimentPrice(
-    product: Product,
-    accompanimentPrice: number | null,
-  ): boolean {
-    return (
-      product.categories.includes(ProductCategory.Accompaniment) &&
-      accompanimentPrice === null &&
-      product.categories.includes(ProductCategory.Resale)
-    )
-  }
-
-  private static async findResalePriceSuggestion(
-    context: PriceSuggestionContext,
-  ): Promise<number | null> {
-    if (context.product.stockControl === ProductStockControl.Single)
-      return GetProductPricingUseCase.findSingleResalePriceSuggestion(context)
-    if (context.product.stockControl === ProductStockControl.ByBrand)
-      return GetProductPricingUseCase.findBrandedResalePriceSuggestion(context)
-    return null
-  }
-
-  private static async findSingleResalePriceSuggestion(
-    context: PriceSuggestionContext,
-  ): Promise<number | null> {
-    const configuration =
-      await GetProductPricingUseCase.findSingleResaleConfiguration(context)
-    return GetProductPricingUseCase.getSuggestedResalePrice(
-      GetProductPricingUseCase.findOwnedConfiguration(configuration, context),
-    )
-  }
-
-  private static findSingleResaleConfiguration(context: PriceSuggestionContext) {
-    return context.scope.resaleConfigurationsRepository.findByProductAndBrand(
-      context.establishmentId,
-      context.product.id,
-    )
-  }
-
-  private static async findBrandedResalePriceSuggestion(
-    context: PriceSuggestionContext,
-  ): Promise<number | null> {
-    return GetProductPricingUseCase.getSuggestedResalePrice(
-      GetProductPricingUseCase.findPrimaryBrandConfiguration(
-        await GetProductPricingUseCase.findBrandedPriceData(context),
-        context,
-      ),
-    )
-  }
-
-  private static findBrandProducts(context: PriceSuggestionContext) {
-    return context.scope.brandsRepository.findManyByProductId(context.product.id)
-  }
-
-  private static findResaleConfigurations(context: PriceSuggestionContext) {
-    return context.scope.resaleConfigurationsRepository.findManyByProductId(
-      context.establishmentId,
-      context.product.id,
-    )
-  }
-
-  private static findBrandedPriceData(context: PriceSuggestionContext) {
-    return Promise.all([
-      GetProductPricingUseCase.findBrandProducts(context),
-      GetProductPricingUseCase.findResaleConfigurations(context),
-    ])
-  }
-
-  private static findPrimaryBrand(brands: readonly Brand[], productId: string) {
-    return brands.find((brand) => brand.productId === productId && brand.isPrimary)
-  }
-
-  private static findBrandConfiguration(
-    configurations: readonly ResaleConfiguration[],
-    context: PriceSuggestionContext,
-    brandId: string | undefined,
-  ): ResaleConfiguration | undefined {
-    if (brandId === undefined) return undefined
-    return GetProductPricingUseCase.findOwnedBrandConfiguration(
-      configurations,
-      context,
-      brandId,
-    )
-  }
-
-  private static findOwnedBrandConfiguration(
-    configurations: readonly ResaleConfiguration[],
-    context: PriceSuggestionContext,
-    brandId: string,
-  ): ResaleConfiguration | undefined {
-    return configurations.find((configuration) =>
-      GetProductPricingUseCase.isOwnedConfiguration(
-        configuration,
-        context.establishmentId,
-        context.product.id,
-        brandId,
-      ),
-    )
-  }
-
-  private static findPrimaryBrandConfiguration(
-    [brands, configurations]: readonly [readonly Brand[], readonly ResaleConfiguration[]],
-    context: PriceSuggestionContext,
-  ): ResaleConfiguration | undefined {
-    return GetProductPricingUseCase.findBrandConfiguration(
-      configurations,
-      context,
-      GetProductPricingUseCase.findPrimaryBrand(brands, context.product.id)?.id,
-    )
-  }
-
-  private static findOwnedConfiguration(
-    configuration: ResaleConfiguration | undefined,
-    context: PriceSuggestionContext,
-  ): ResaleConfiguration | undefined {
-    return GetProductPricingUseCase.isOwnedConfiguration(
-      configuration,
-      context.establishmentId,
-      context.product.id,
-      undefined,
-    )
-      ? configuration
-      : undefined
-  }
-
-  private static getSuggestedResalePrice(
-    configuration: ResaleConfiguration | undefined,
+  private static findPriceSuggestion(
+    salePackagings: readonly SalePackaging[],
   ): number | null {
-    return configuration && GetProductPricingUseCase.isValidUnitCost(configuration.price)
-      ? configuration.price
+    const proposal = salePackagings.find(
+      (salePackaging) => salePackaging.isActive && salePackaging.quantity === 1,
+    )
+    return proposal && GetProductPricingUseCase.isValidUnitCost(proposal.price)
+      ? proposal.price
       : null
   }
 
@@ -408,19 +237,6 @@ export class GetProductPricingUseCase implements UseCase<Request, ProductPricing
       operatingCost,
       profit,
       ...(size.price === 0 ? {} : { marginPercentage: (profit / size.price) * 100 }),
-    }
-  }
-
-  private static buildResalePricing(
-    configuration: ResaleConfiguration | undefined,
-    brand: Brand | undefined,
-    packageQuantity: number,
-  ): ResalePricing {
-    return {
-      ...(configuration ? { configuration, price: configuration.price } : {}),
-      ...(brand ? { brand } : {}),
-      packageQuantity,
-      isActive: configuration?.isActive ?? false,
     }
   }
 
@@ -562,17 +378,16 @@ export class GetProductPricingUseCase implements UseCase<Request, ProductPricing
     return GetProductPricingUseCase.isValidUnitCost(unitCost) ? unitCost : undefined
   }
 
-  private static isOwnedConfiguration(
-    configuration: ResaleConfiguration | undefined,
+  private static isOwnedSalePackaging(
+    salePackaging: SalePackaging,
     establishmentId: string,
     productId: string,
     brandId: string | undefined,
-  ): configuration is ResaleConfiguration {
-    return Boolean(
-      configuration &&
-        configuration.establishmentId === establishmentId &&
-        configuration.productId === productId &&
-        configuration.brandId === brandId,
+  ): boolean {
+    return (
+      salePackaging.establishmentId === establishmentId &&
+      salePackaging.productId === productId &&
+      salePackaging.brandId === brandId
     )
   }
 

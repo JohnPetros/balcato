@@ -2,6 +2,7 @@ import { Button } from '@/ui/shadcn/button'
 import { BackLink } from '@/ui/shared/widgets/components/back-link'
 
 import { ProductRegistrationForm } from './product-registration-form'
+import { ProductSalePackagingFields } from './product-sale-packaging-fields'
 import { ProductSizeFields } from './product-size-fields'
 import { ProductStockControlCard } from './product-stock-control-card'
 import { useProductRegistrationPage } from './use-product-registration-page'
@@ -21,11 +22,11 @@ export const ProductRegistrationPage = () => {
     initialStock,
     isAccompanimentPriceVisible,
     isPending,
-    isResalePriceVisible,
+    isSalePackagingsSectionVisible,
     isSizesSectionVisible,
     name,
     register,
-    resalePrice,
+    salePackagingFields,
     sizeFields,
     stockControl,
     unit,
@@ -42,7 +43,6 @@ export const ProductRegistrationPage = () => {
     handleProductCategoryToggle,
     handleRegister,
     handleRemoveBrand,
-    handleResalePriceChange,
     handleStockControlChange,
     handleUnitChange,
     isCategoryDisabled,
@@ -60,16 +60,13 @@ export const ProductRegistrationPage = () => {
         fieldErrors={fieldErrors}
         isAccompanimentPriceVisible={isAccompanimentPriceVisible}
         isCategoryDisabled={isCategoryDisabled}
-        isResalePriceVisible={isResalePriceVisible}
         name={name}
         onAccompanimentPriceChange={handleAccompanimentPriceChange}
         onCategoryToggle={handleProductCategoryToggle}
         onNameChange={handleNameChange}
-        onResalePriceChange={handleResalePriceChange}
         onSubmit={handleRegister}
         onUnitChange={handleUnitChange}
         register={register}
-        resalePrice={resalePrice}
         unit={unit}
       >
         {isSizesSectionVisible ? <ProductSizeFields {...sizeFields} /> : null}
@@ -95,6 +92,9 @@ export const ProductRegistrationPage = () => {
           register={register}
           stockControl={stockControl}
         />
+        {isSalePackagingsSectionVisible ? (
+          <ProductSalePackagingFields {...salePackagingFields} />
+        ) : null}
         {formError ? (
           <p className='text-sm font-semibold text-destructive' role='alert'>
             {formError}

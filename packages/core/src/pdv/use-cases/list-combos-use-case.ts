@@ -8,10 +8,12 @@ import type { ComboComponentDetails } from '#pdv/domain/structures/combo-compone
 import type { ComboDetails } from '#pdv/domain/structures/combo-details.ts'
 import type { ComboListParams } from '#pdv/domain/structures/combo-list-params.ts'
 import type { DiscountComponent } from '#pdv/domain/structures/discount-component.ts'
+import type { ResaleDiscountComponent } from '#pdv/domain/structures/resale-discount-component.ts'
 import { DiscountStatus } from '#pdv/domain/structures/discount-status.ts'
 import { DiscountType } from '#pdv/domain/structures/discount-type.ts'
 import { ProductStockControl } from '#mrp/domain/structures/product-stock-control.ts'
 import type { SalesCatalogProduct } from '#pdv/domain/structures/sales-catalog-product.ts'
+import type { SalesCatalogSalePackaging } from '#pdv/domain/structures/sales-catalog-sale-packaging.ts'
 import type { PdvDatabase } from '#pdv/interfaces/pdv-database.ts'
 import type { SalesCatalogProvider } from '#pdv/interfaces/sales-catalog-provider.ts'
 import {
@@ -159,18 +161,49 @@ export class ListCombosUseCase
     const brand = component.brandId
       ? product.resaleBrands.find((candidate) => candidate.brandId === component.brandId)
       : undefined
-    const valid =
-      product.kind === 'resale' &&
-      (product.stockControl === ProductStockControl.Single
-        ? !component.brandId && product.resalePrice !== undefined
-        : !!brand && brand.isActive)
+    const salePackaging = ListCombosUseCase.findSalePackaging(component, product)
+    const sellable =
+      product.kind === 'resale' && salePackaging?.isActive ? salePackaging : undefined
     return {
-      valid,
-      unitPrice: valid
-        ? ListCombosUseCase.money(brand?.basePrice ?? product.resalePrice ?? 0)
-        : 0,
-      configurationName: brand?.name ?? 'Preço de revenda',
+      valid: !!sellable,
+      unitPrice: ListCombosUseCase.money(sellable?.basePrice ?? 0),
+      configurationName:
+        [brand?.name, salePackaging?.name].filter(Boolean).join(' · ') ||
+        'Configuração indisponível',
       accompanimentNames: [],
+    }
+  }
+
+  /** The component's packaging, only when it belongs to its product or active brand. */
+  static findSalePackaging(
+    component: ResaleDiscountComponent,
+    product: SalesCatalogProduct,
+  ): SalesCatalogSalePackaging | undefined {
+    const isSingle = product.stockControl === ProductStockControl.Single
+    if (isSingle && component.brandId) return undefined
+    const salePackagings = isSingle
+      ? product.salePackagings
+      : product.resaleBrands.find(
+          (brand) => brand.brandId === component.brandId && brand.isActive,
+        )?.salePackagings
+    return salePackagings?.find(
+      (salePackaging) => salePackaging.salePackagingId === component.salePackagingId,
+    )
+  }
+
+  static validateSalePackagings(
+    components: readonly DiscountComponent[],
+    products: readonly SalesCatalogProduct[],
+  ): void {
+    for (const component of components) {
+      if (component.kind !== 'resale') continue
+      const product = products.find(
+        (candidate) => candidate.productId === component.productId,
+      )
+      if (!product || !ListCombosUseCase.findSalePackaging(component, product)?.isActive)
+        throw new BadRequestError(
+          'Escolha uma embalagem de venda ativa para cada produto de revenda do combo.',
+        )
     }
   }
 

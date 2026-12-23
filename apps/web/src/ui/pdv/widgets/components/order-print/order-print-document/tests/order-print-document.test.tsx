@@ -22,7 +22,7 @@ describe('OrderPrintDocument', () => {
       lines: [
         {
           name: '<script>alert(1)</script>',
-          configurations: ['Médio', 'Leite em pó'],
+          configurations: ['Médio', 'Kibon · Unidade', 'Leite em pó'],
           quantity: '2',
           unitPrice: 'R$ 10,00',
           subtotal: 'R$ 20,00',
@@ -49,6 +49,7 @@ describe('OrderPrintDocument', () => {
     expect(screen.getByText('<script>alert(1)</script>')).toBeInstanceOf(HTMLElement)
     expect(container.querySelector('script')).toBeNull()
     expect(screen.getByText('Leite em pó')).toBeInstanceOf(HTMLElement)
+    expect(screen.getByText('Kibon · Unidade')).toBeInstanceOf(HTMLElement)
     expect(screen.getAllByText('Cópia não fiscal')).toHaveLength(2)
     expect(screen.queryByRole('button')).toBeNull()
     expect(screen.queryByRole('region', { name: 'Pedido cancelado' })).toBeNull()

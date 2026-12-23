@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogFooter } from '@/ui/shadcn/dialog'
 
 import { ImpactRow } from './impact-row'
 import { RemoveProductDialogHeader } from './remove-product-dialog-header'
+import { SalePackagingsImpactRow } from './sale-packagings-impact-row'
 import {
   useRemoveProductDialog,
   type RemoveProductDialogProps,
@@ -72,10 +73,7 @@ export const RemoveProductDialog = (props: RemoveProductDialogProps) => {
                   label='Acompanhamentos do produto'
                   value={impact.removable.ownedAccompanimentLinks}
                 />
-                <ImpactRow
-                  label='Configurações de revenda'
-                  value={impact.removable.resaleConfigurations}
-                />
+                <SalePackagingsImpactRow count={impact.removable.salePackagings} />
                 <ImpactRow
                   label='Vínculos em receitas'
                   value={impact.removable.consumingRecipeLinks}

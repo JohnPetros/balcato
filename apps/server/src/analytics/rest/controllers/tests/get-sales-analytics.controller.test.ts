@@ -105,6 +105,11 @@ describe('GetSalesAnalyticsController', () => {
       lines: [
         {
           product: { productId: 'product-1', name: 'Chocolate', kind: 'resale' },
+          salePackaging: {
+            salePackagingId: 'packaging-1',
+            name: 'Unidade',
+            quantity: 1,
+          },
           quantity: 1,
           allocatedNetSalesCents: 1000,
           cogsCents: 400,

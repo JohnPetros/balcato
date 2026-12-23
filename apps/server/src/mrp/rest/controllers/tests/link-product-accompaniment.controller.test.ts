@@ -523,7 +523,7 @@ describe('Link Product Accompaniment Controller [POST /products/:productId/accom
               accompaniments,
             },
           ],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: latestIso(
             owner.updatedAt,
             ownerSize.updatedAt,
@@ -733,7 +733,7 @@ describe('Link Product Accompaniment Controller [POST /products/:productId/accom
               ],
             },
           ],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: latestIso(
             portion.updatedAt,
             size.updatedAt,

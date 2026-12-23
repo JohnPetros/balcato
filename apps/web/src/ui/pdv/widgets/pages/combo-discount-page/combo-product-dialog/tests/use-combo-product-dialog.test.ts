@@ -1,6 +1,8 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import type { SalesCatalogListItem } from '@balcato/core/pdv/domain/structures'
+
 import { useComboProductsQuery } from '@/ui/pdv/hooks/use-combo-products-query'
 
 import { useComboProductDialog } from '../use-combo-product-dialog'
@@ -299,27 +301,7 @@ describe('useComboProductDialog', () => {
     expect(result.current.configurationError).toContain('configuração válida')
   })
 
-  it('selects a resale brand, calculates quantity, and resets state when closed and reopened', () => {
-    const product = {
-      ...resaleProduct,
-      resalePrice: undefined,
-      resaleBrands: [
-        {
-          brandId: 'brand-1',
-          name: 'Nutella',
-          basePrice: 7.5,
-          isActive: true,
-          isAvailable: true,
-        },
-        {
-          brandId: 'brand-inactive',
-          name: 'Inactive',
-          basePrice: 2,
-          isActive: false,
-          isAvailable: true,
-        },
-      ],
-    }
+  function mockCatalog(product: SalesCatalogListItem) {
     useComboProductsQueryMock.mockReturnValue({
       catalogError: null,
       catalogPage: { items: [product], page: 1, pageSize: 20, total: 1, totalPages: 1 },
@@ -327,6 +309,59 @@ describe('useComboProductDialog', () => {
       isLoadingCatalog: false,
       isRefreshingCatalog: false,
     } as never)
+  }
+
+  function createPackaging(
+    salePackagingId: string,
+    name: string,
+    quantity: number,
+    basePrice: number,
+    isActive = true,
+  ) {
+    return { salePackagingId, name, quantity, basePrice, isActive, isAvailable: true }
+  }
+
+  const byBrandProduct: SalesCatalogListItem = {
+    ...resaleProduct,
+    stockControl: 'by-brand',
+    salePackagings: [],
+    resaleBrands: [
+      {
+        brandId: 'brand-1',
+        name: 'Crystal',
+        isActive: true,
+        isAvailable: true,
+        salePackagings: [
+          createPackaging('crystal-unit', 'Unidade', 1, 7.5),
+          createPackaging('crystal-pack', 'Pack com 6', 6, 30),
+        ],
+      },
+      {
+        brandId: 'brand-2',
+        name: 'Bonafont',
+        isActive: true,
+        isAvailable: false,
+        salePackagings: [createPackaging('bonafont-unit', 'Unidade', 1, 5)],
+      },
+      {
+        brandId: 'brand-inactive',
+        name: 'Inactive',
+        isActive: false,
+        isAvailable: true,
+        salePackagings: [createPackaging('inactive-unit', 'Unidade', 1, 2)],
+      },
+      {
+        brandId: 'brand-without-packaging',
+        name: 'Empty',
+        isActive: true,
+        isAvailable: true,
+        salePackagings: [createPackaging('empty-unit', 'Unidade', 1, 2, false)],
+      },
+    ],
+  }
+
+  it('selects a resale brand, calculates quantity, and resets state when closed and reopened', () => {
+    mockCatalog(byBrandProduct)
     const onOpenChange = vi.fn()
     const { result, rerender } = renderHook(
       ({ open }) =>
@@ -339,16 +374,119 @@ describe('useComboProductDialog', () => {
       { initialProps: { open: true } },
     )
 
-    act(() => result.current.handleSelectProduct(product))
+    act(() => result.current.handleSelectProduct(byBrandProduct))
+    expect(result.current.brandId).toBeUndefined()
+    expect(result.current.packagingOptions).toEqual([])
+    expect(result.current.isValidConfiguration).toBe(false)
     act(() => result.current.handleSelectBrand('brand-1'))
+    expect(result.current.isValidConfiguration).toBe(false)
+    act(() => result.current.handleSelectPackaging('crystal-unit'))
     act(() => result.current.handleIncreaseQuantity())
+    expect(result.current.unitPrice).toBe(7.5)
     expect(result.current.subtotal).toBe(15)
     expect(result.current.isValidConfiguration).toBe(true)
 
     rerender({ open: false })
     rerender({ open: true })
     expect(result.current.selectedProduct).toBeUndefined()
+    expect(result.current.salePackagingId).toBeUndefined()
     expect(result.current.quantity).toBe(1)
     expect(onOpenChange).not.toHaveBeenCalled()
+  })
+
+  it('offers active brands and packagings and adds the chosen By-brand packaging', () => {
+    mockCatalog(byBrandProduct)
+    const onAdd = vi.fn()
+    const { result } = renderHook(() =>
+      useComboProductDialog({
+        existingProductIds: [],
+        onAdd,
+        onOpenChange: vi.fn(),
+        open: true,
+      }),
+    )
+
+    act(() => result.current.handleSelectProduct(byBrandProduct))
+    expect(result.current.brandOptions).toEqual([
+      { value: 'brand-1', name: 'Crystal', detail: '2 embalagens' },
+      { value: 'brand-2', name: 'Bonafont', detail: '1 embalagem' },
+    ])
+    act(() => result.current.handleSelectBrand('brand-1'))
+    expect(result.current.packagingOptions).toEqual([
+      { value: 'crystal-unit', name: 'Unidade', detail: '1 un · R$\u00a07,50' },
+      { value: 'crystal-pack', name: 'Pack com 6', detail: '6 un · R$\u00a030,00' },
+    ])
+    act(() => result.current.handleSelectPackaging('crystal-pack'))
+    act(() => result.current.handleSelectBrand('brand-1'))
+    expect(result.current.salePackagingId).toBe('crystal-pack')
+    act(() => result.current.handleSelectBrand('brand-2'))
+    expect(result.current.salePackagingId).toBe('bonafont-unit')
+    act(() => result.current.handleSelectBrand('brand-1'))
+    expect(result.current.salePackagingId).toBeUndefined()
+    act(() => result.current.handleAdd())
+    expect(onAdd).not.toHaveBeenCalled()
+    act(() => result.current.handleSelectPackaging('crystal-pack'))
+    expect(result.current.resaleRowDescription).toBe('Revenda · Crystal · Pack com 6')
+    act(() => result.current.handleAdd())
+
+    expect(onAdd).toHaveBeenCalledWith({
+      accompanimentNames: [],
+      component: {
+        brandId: 'brand-1',
+        kind: 'resale',
+        productId: 'resale-2',
+        quantity: 1,
+        salePackagingId: 'crystal-pack',
+      },
+      configurationName: 'Crystal · Pack com 6',
+      productName: 'Brownie',
+      subtotal: 30,
+      unitPrice: 30,
+      validity: 'valid',
+    })
+  })
+
+  it('selects the only active Single-stock packaging and adds it without a brand', () => {
+    const product: SalesCatalogListItem = {
+      ...resaleProduct,
+      unit: 'kg',
+      salePackagings: [
+        createPackaging('retired', 'Antiga', 1, 8, false),
+        createPackaging('pot', 'Pote', 0.5, 12),
+      ],
+    }
+    mockCatalog(product)
+    const onAdd = vi.fn()
+    const { result } = renderHook(() =>
+      useComboProductDialog({
+        existingProductIds: [],
+        onAdd,
+        onOpenChange: vi.fn(),
+        open: true,
+      }),
+    )
+
+    act(() => result.current.handleSelectProduct(product))
+    expect(result.current.brandOptions).toEqual([])
+    expect(result.current.packagingOptions).toEqual([
+      { value: 'pot', name: 'Pote', detail: '0,5 kg · R$\u00a012,00' },
+    ])
+    expect(result.current.salePackagingId).toBe('pot')
+    act(() => result.current.handleAdd())
+
+    expect(onAdd).toHaveBeenCalledWith({
+      accompanimentNames: [],
+      component: {
+        kind: 'resale',
+        productId: 'resale-2',
+        quantity: 1,
+        salePackagingId: 'pot',
+      },
+      configurationName: 'Pote',
+      productName: 'Brownie',
+      subtotal: 12,
+      unitPrice: 12,
+      validity: 'valid',
+    })
   })
 })

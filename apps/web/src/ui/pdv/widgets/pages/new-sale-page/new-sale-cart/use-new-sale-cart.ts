@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 
+import { ProductUnit } from '@balcato/core/mrp/domain/structures'
 import type {
   Cart,
   CartLineInput,
@@ -29,6 +30,52 @@ export type NewSaleCartProps = {
   onQuantityChange: (lineIndex: number, quantity: number) => void
   onRegister: () => void
   onRemoveLine: (lineIndex: number) => void
+}
+
+type FormatQuantity = (value: number, unit: ProductUnit) => string
+
+/** Portion lines show the size; Resale lines what each sold packaging writes off. */
+export function describeCartLine(
+  line: CartLineInput,
+  product: SalesCatalogProduct | undefined,
+  formatQuantity: FormatQuantity,
+) {
+  if (line.kind === 'portion') {
+    return product?.sizes.find((size) => size.sizeId === line.sizeId)?.name ?? 'Porção'
+  }
+
+  const brand = product?.resaleBrands.find(
+    (candidate) => candidate.brandId === line.brandId,
+  )
+  const packaging = (brand ?? product)?.salePackagings.find(
+    (candidate) => candidate.salePackagingId === line.salePackagingId,
+  )
+  if (!packaging) return brand?.name ?? 'Revenda'
+
+  const unit = product?.unit ?? ProductUnit.Unit
+  return [
+    brand?.name,
+    packaging.name,
+    `baixa ${formatQuantity(packaging.quantity, unit)} cada`,
+  ]
+    .filter(Boolean)
+    .join(' · ')
+}
+
+/** Tells whether a priced line still describes the line shown in the cart. */
+export function isPricedLineForInput(
+  pricedLine: Cart['lines'][number],
+  line: CartLineInput,
+) {
+  return (
+    pricedLine.productId === line.productId &&
+    pricedLine.kind === line.kind &&
+    pricedLine.sizeId === line.sizeId &&
+    pricedLine.brandId === line.brandId &&
+    pricedLine.salePackagingId === line.salePackagingId &&
+    pricedLine.accompanimentIds.length === line.accompanimentIds.length &&
+    line.accompanimentIds.every((id) => pricedLine.accompanimentIds.includes(id))
+  )
 }
 
 export function useNewSaleCart({

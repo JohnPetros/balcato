@@ -56,6 +56,7 @@ export class ReviseComboUseCase implements UseCase<Request, ComboDetails> {
           throw new ConflictError(
             'Já existe um combo com esse nome neste estabelecimento.',
           )
+        ListCombosUseCase.validateSalePackagings(request.input.components, products)
         if (current.status === 'active')
           this.validateActive(
             request.input.components,

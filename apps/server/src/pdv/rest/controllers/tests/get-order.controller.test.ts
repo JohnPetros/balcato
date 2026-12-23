@@ -81,6 +81,45 @@ describe('Get Order Controller [GET /orders/:orderId]', () => {
     expect(legacyResponse.body).not.toHaveProperty('paymentMethod')
   })
 
+  it('returns the sale packaging snapshot and omits it for an older Resale line', async () => {
+    const stored = await fixture.registerResaleOrder({
+      authorization: managerRequestAuthorization(),
+      productName: 'Packed Snapshot',
+      packagingName: 'Pack 6',
+      packagingQuantity: 6,
+      price: 21,
+      idempotencyKey: '55000000-0000-4000-8000-000000000205',
+    })
+    const legacy = await fixture.registerResaleOrder({
+      authorization: managerRequestAuthorization(),
+      productName: 'Legacy Resale Snapshot',
+      idempotencyKey: '55000000-0000-4000-8000-000000000206',
+    })
+    await fixture.clearOrderLineSalePackagings(legacy.order.id)
+    await fixture.salePackagings.replace(
+      PdvModuleFixture.accounts.establishmentId,
+      stored.product.id,
+      stored.salePackaging.id,
+      { name: 'Renamed Pack', quantity: 8 },
+    )
+
+    const storedResponse = await request(fixture.app.getHttpServer())
+      .get(`/orders/${stored.order.id}`)
+      .set('Cookie', managerRequestAuthorization())
+    const legacyResponse = await request(fixture.app.getHttpServer())
+      .get(`/orders/${legacy.order.id}`)
+      .set('Cookie', operatorRequestAuthorization())
+
+    expect(storedResponse.status).toBe(200)
+    expect(storedResponse.body.lines[0].salePackaging).toEqual({
+      salePackagingId: stored.salePackaging.id,
+      name: 'Pack 6',
+      quantity: 6,
+    })
+    expect(legacyResponse.status).toBe(200)
+    expect(legacyResponse.body.lines[0]).not.toHaveProperty('salePackaging')
+  })
+
   it('hides unknown and cross-tenant orders and validates the UUID boundary', async () => {
     const foreign = await fixture.registerPortionOrder({
       authorization: foreignManagerRequestAuthorization(),

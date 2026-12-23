@@ -18,6 +18,7 @@ export const comboDetails: ComboDetails = {
         kind: 'resale',
         productId: '11111111-1111-4111-8111-111111111113',
         quantity: 1,
+        salePackagingId: '11111111-1111-4111-8111-111111111117',
       },
     ],
     createdAt: new Date('2026-08-01T12:00:00.000Z'),
@@ -51,8 +52,9 @@ export const comboDetails: ComboDetails = {
         kind: 'resale',
         productId: '11111111-1111-4111-8111-111111111113',
         quantity: 1,
+        salePackagingId: '11111111-1111-4111-8111-111111111117',
       },
-      configurationName: 'Preço padrão',
+      configurationName: 'Unidade',
       productName: 'Brownie',
       subtotal: 10,
       unitPrice: 10,
@@ -68,7 +70,7 @@ export const portionProduct: SalesCatalogListItem = SalesCatalogProductFaker.fak
     kind: 'portion',
     name: 'Açaí',
     productId: 'portion-2',
-    resalePrice: undefined,
+    salePackagings: [],
     sizes: [
       {
         accompaniments: [],
@@ -86,7 +88,16 @@ export const portionProduct: SalesCatalogListItem = SalesCatalogProductFaker.fak
 export const resaleProduct: SalesCatalogListItem = SalesCatalogProductFaker.fakeListItem({
   name: 'Brownie',
   productId: 'resale-2',
-  resalePrice: 10,
+  salePackagings: [
+    {
+      salePackagingId: 'packaging-unit',
+      name: 'Unidade',
+      quantity: 1,
+      basePrice: 10,
+      isActive: true,
+      isAvailable: true,
+    },
+  ],
 })
 
 export const outOfStockProduct: SalesCatalogListItem = {
@@ -103,5 +114,5 @@ export const missingPriceProduct: SalesCatalogListItem = {
   isAvailable: false,
   name: 'Pote de açaí 500 ml',
   productId: 'resale-missing-price',
-  resalePrice: undefined,
+  salePackagings: [],
 }

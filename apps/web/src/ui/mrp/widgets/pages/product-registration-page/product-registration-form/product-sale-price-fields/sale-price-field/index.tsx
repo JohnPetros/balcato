@@ -21,7 +21,7 @@ export type SalePriceFieldProps = {
   error?: string
   idPrefix: string
   label: string
-  name: 'accompanimentPrice' | 'resalePrice'
+  name: 'accompanimentPrice'
   onChange: (value: string) => void
   register: UseFormRegister<ProductRegistrationFormValues>
   value: string

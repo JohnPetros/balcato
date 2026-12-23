@@ -4,14 +4,14 @@ import type {
   SalesCatalogAccompaniment,
   SalesCatalogBrand,
   SalesCatalogProduct,
+  SalesCatalogSalePackaging,
   SalesCatalogSize,
 } from '@balcato/core/pdv/domain/structures'
 
 import { showWarningToast } from '@/ui/shared/notifications'
 
 const STORAGE_KEY_PREFIX = 'balcato.pdv.new-sale-cart'
-const STORAGE_VERSION = 2
-const PREVIOUS_STORAGE_VERSION = 1
+const STORAGE_VERSION = 3
 
 export type StoredNewSaleCart = {
   version: typeof STORAGE_VERSION
@@ -37,6 +37,15 @@ function isOptionalNumber(value: unknown): value is number | undefined {
   return value === undefined || (typeof value === 'number' && Number.isFinite(value))
 }
 
+/** A Resale line is only usable when it says which sale packaging it sells. */
+function hasValidConfigurationIds(value: Record<string, unknown>) {
+  return (
+    (value.sizeId === undefined || isNonEmptyString(value.sizeId)) &&
+    (value.brandId === undefined || isNonEmptyString(value.brandId)) &&
+    (value.kind === 'portion' || isNonEmptyString(value.salePackagingId))
+  )
+}
+
 function isCartLineInput(value: unknown): value is CartLineInput {
   if (!isRecord(value)) return false
 
@@ -49,8 +58,7 @@ function isCartLineInput(value: unknown): value is CartLineInput {
     value.quantity <= 999 &&
     Array.isArray(value.accompanimentIds) &&
     value.accompanimentIds.every(isNonEmptyString) &&
-    (value.sizeId === undefined || isNonEmptyString(value.sizeId)) &&
-    (value.brandId === undefined || isNonEmptyString(value.brandId))
+    hasValidConfigurationIds(value)
   )
 }
 
@@ -91,17 +99,35 @@ function isSalesCatalogSize(value: unknown): value is SalesCatalogSize {
   )
 }
 
+function isSalesCatalogSalePackaging(value: unknown): value is SalesCatalogSalePackaging {
+  if (!isRecord(value)) return false
+
+  return (
+    isNonEmptyString(value.salePackagingId) &&
+    isNonEmptyString(value.name) &&
+    typeof value.quantity === 'number' &&
+    Number.isFinite(value.quantity) &&
+    typeof value.basePrice === 'number' &&
+    Number.isFinite(value.basePrice) &&
+    typeof value.isActive === 'boolean' &&
+    typeof value.isAvailable === 'boolean'
+  )
+}
+
+function isSalePackagingList(value: unknown): value is SalesCatalogSalePackaging[] {
+  return Array.isArray(value) && value.every(isSalesCatalogSalePackaging)
+}
+
 function isSalesCatalogBrand(value: unknown): value is SalesCatalogBrand {
   if (!isRecord(value)) return false
 
   return (
     isNonEmptyString(value.brandId) &&
     isNonEmptyString(value.name) &&
-    typeof value.basePrice === 'number' &&
-    Number.isFinite(value.basePrice) &&
     typeof value.isActive === 'boolean' &&
     typeof value.isAvailable === 'boolean' &&
-    isOptionalNumber(value.availableQuantity)
+    isOptionalNumber(value.availableQuantity) &&
+    isSalePackagingList(value.salePackagings)
   )
 }
 
@@ -119,14 +145,10 @@ function isSalesCatalogProduct(value: unknown): value is SalesCatalogProduct {
     isOptionalNumber(value.availableQuantity) &&
     Array.isArray(value.sizes) &&
     value.sizes.every(isSalesCatalogSize) &&
-    isOptionalNumber(value.resalePrice) &&
+    isSalePackagingList(value.salePackagings) &&
     Array.isArray(value.resaleBrands) &&
     value.resaleBrands.every(isSalesCatalogBrand)
   )
-}
-
-function isSupportedVersion(version: unknown) {
-  return version === STORAGE_VERSION || version === PREVIOUS_STORAGE_VERSION
 }
 
 function isOptionalPaymentMethod(
@@ -147,10 +169,9 @@ function hasValidCartContent(value: Record<string, unknown>) {
 }
 
 function parseStoredCart(value: unknown): StoredNewSaleCart | undefined {
-  if (!isRecord(value) || !isSupportedVersion(value.version)) return undefined
+  if (!isRecord(value) || value.version !== STORAGE_VERSION) return undefined
 
-  const paymentMethod =
-    value.version === PREVIOUS_STORAGE_VERSION ? undefined : value.paymentMethod
+  const { paymentMethod } = value
   if (!hasValidCartContent(value) || !isOptionalPaymentMethod(paymentMethod)) {
     return undefined
   }

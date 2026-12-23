@@ -37,7 +37,7 @@ describe('Remove Product Use Case', () => {
     scope.stockBalancesRepository.countByProductId.mockResolvedValue(1)
     scope.recipesRepository.countByProductId.mockResolvedValue(1)
     scope.productSizesRepository.countByProductId.mockResolvedValue(1)
-    scope.resaleConfigurationsRepository.countByProductId.mockResolvedValue(1)
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(1)
     scope.productAccompanimentsRepository.countByProductId.mockResolvedValue(1)
     scope.recipeIngredientsRepository.countByIngredientProductId.mockResolvedValue(1)
     scope.productAccompanimentsRepository.countByAccompanimentProductId.mockResolvedValue(
@@ -90,7 +90,7 @@ describe('Remove Product Use Case', () => {
     expect(
       scope.recipeIngredientsRepository.removeByIngredientProductId,
     ).toHaveBeenCalledWith('e1', 'p1')
-    expect(scope.resaleConfigurationsRepository.removeByProductId).toHaveBeenCalledWith(
+    expect(scope.salePackagingsRepository.removeByProductId).toHaveBeenCalledWith(
       'e1',
       'p1',
     )

@@ -113,7 +113,7 @@ export class ComboAllocationStrategy
 
     for (const component of discount.components) {
       const key = this.getConfigurationKey(component)
-      const line = this.findMatchingLine(component, key, context)
+      const line = context.linesByConfiguration.get(key)
       if (!line || !this.reserveComponent(component, key, requirements, context))
         return undefined
 
@@ -125,15 +125,6 @@ export class ComboAllocationStrategy
     }
 
     return { requirements, tokenSequence, lineProductIds, normalPrice }
-  }
-
-  private findMatchingLine(
-    component: DiscountComponent,
-    key: string,
-    context: CandidateContext,
-  ): CartLine | undefined {
-    const line = context.linesByConfiguration.get(key)
-    return line && this.matchDiscountComponent(line, component) ? line : undefined
   }
 
   private reserveComponent(
@@ -152,21 +143,6 @@ export class ComboAllocationStrategy
     return Array.from({ length: quantity }, (_, index) => `${key}:${index}`)
   }
 
-  private matchDiscountComponent(
-    line: RegistrationLine | CartLine,
-    component: DiscountComponent,
-  ): boolean {
-    if (line.productId !== component.productId || line.kind !== component.kind)
-      return false
-
-    if (component.kind === 'portion') {
-      if (line.kind !== 'portion' || line.sizeId !== component.sizeId) return false
-      return this.sameIds(line.accompanimentIds, component.accompanimentIds)
-    }
-
-    return line.kind === 'resale' && line.brandId === component.brandId
-  }
-
   private getConfigurationKey(
     line: RegistrationLine | CartLine | DiscountComponent,
   ): string {
@@ -174,7 +150,9 @@ export class ComboAllocationStrategy
       line.productId,
       line.kind,
       line.kind === 'portion' ? line.sizeId : (line.brandId ?? null),
-      line.kind === 'portion' ? [...line.accompanimentIds].sort() : [],
+      line.kind === 'portion'
+        ? [...line.accompanimentIds].sort()
+        : [line.salePackagingId ?? null],
     ])
   }
 
@@ -278,11 +256,5 @@ export class ComboAllocationStrategy
       const createdAt = left.createdAt.getTime() - right.createdAt.getTime()
       return createdAt || left.id.localeCompare(right.id)
     })
-  }
-
-  private sameIds(left: readonly string[], right: readonly string[]): boolean {
-    if (left.length !== right.length) return false
-    const rightIds = new Set(right)
-    return left.every((id) => rightIds.has(id))
   }
 }

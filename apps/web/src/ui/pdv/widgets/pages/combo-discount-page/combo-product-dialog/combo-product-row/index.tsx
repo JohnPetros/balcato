@@ -9,12 +9,15 @@ import { Icon } from '@/ui/shared/widgets/components/icon'
 import type { ComboProductRow } from '../use-combo-product-dialog'
 
 export type ComboProductRowItemProps = {
+  /** `Revenda · Marca · Embalagem`, once the selected Resale is configured. */
+  description?: string
   isSelected: boolean
   onSelectProduct: (product: SalesCatalogListItem) => void
   row: ComboProductRow
 }
 
 export const ComboProductRowItem = ({
+  description,
   isSelected,
   onSelectProduct,
   row,
@@ -30,7 +33,7 @@ export const ComboProductRowItem = ({
         'flex min-h-14 w-full items-center gap-3 rounded-xl border border-border-soft p-3 text-left transition-colors focus-visible:ring-2 focus-visible:ring-ring/40',
         unavailableReason
           ? 'cursor-not-allowed'
-          : 'hover:bg-muted aria-pressed:border-primary aria-pressed:bg-primary-soft',
+          : 'hover:bg-muted aria-pressed:border-primary aria-pressed:bg-accent',
       )}
       onClick={() => onSelectProduct(product)}
       type='button'
@@ -49,7 +52,7 @@ export const ComboProductRowItem = ({
       <span className={cn('min-w-0 flex-1', unavailableReason && 'opacity-55')}>
         <span className='block truncate text-sm font-extrabold'>{product.name}</span>
         <span className='block text-xs text-muted-foreground'>
-          {product.kind === 'portion' ? 'Porção' : 'Revenda'}
+          {description ?? (product.kind === 'portion' ? 'Porção' : 'Revenda')}
         </span>
       </span>
       {unavailableReason ? (

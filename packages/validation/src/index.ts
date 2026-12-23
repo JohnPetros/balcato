@@ -72,7 +72,8 @@ export { productionSchema } from './mrp/production-schema.ts'
 export { recipeYieldSchema } from './mrp/recipe-yield-schema.ts'
 export { registerProductSchema } from './mrp/register-product-schema.ts'
 export { registerProductSizeSchema } from './mrp/register-product-size-schema.ts'
-export { saveProductResaleConfigurationSchema } from './mrp/save-product-resale-configuration-schema.ts'
+export { registerSalePackagingSchema } from './mrp/register-sale-packaging-schema.ts'
+export { updateSalePackagingSchema } from './mrp/update-sale-packaging-schema.ts'
 export { stockTransactionListSchema } from './mrp/stock-transaction-list-schema.ts'
 export { updateProductBrandSchema } from './mrp/update-product-brand-schema.ts'
 export { updateProductSizeSchema } from './mrp/update-product-size-schema.ts'
@@ -81,7 +82,6 @@ export {
   updateProductAccompanimentSchema,
 } from './mrp/product-accompaniment-schema.ts'
 export { accompanimentPriceSchema } from './mrp/accompaniment-price-schema.ts'
-export { resalePriceSchema } from './mrp/resale-price-schema.ts'
 export { saveAccompanimentTypeSchema } from './mrp/accompaniment-type-schema.ts'
 export { listAccompanimentTypesQuerySchema } from './mrp/list-accompaniment-types-query-schema.ts'
 export { listAccompanimentPortionsQuerySchema } from './mrp/list-accompaniment-portions-query-schema.ts'
@@ -98,7 +98,10 @@ export { loginFormSchema } from './web/login-form-schema.ts'
 export { onboardingEmailCorrectionFormSchema } from './web/onboarding-email-correction-form-schema.ts'
 export { onboardingRegistrationFormSchema } from './web/onboarding-registration-form-schema.ts'
 export { productBrandFormSchema } from './web/product-brand-form-schema.ts'
-export { productRegistrationFormSchema } from './web/product-registration-form-schema.ts'
+export {
+  isIgnoredSalePackagingRow,
+  productRegistrationFormSchema,
+} from './web/product-registration-form-schema.ts'
 export { productDetailsSearchSchema } from './web/product-details-search-schema.ts'
 export { productsSearchSchema } from './web/products-search-schema.ts'
 export { productSettingsFormSchema } from './web/product-settings-form-schema.ts'
@@ -116,7 +119,7 @@ export {
 export { productAccompanimentFormSchema } from './web/product-accompaniment-form-schema.ts'
 export { accompanimentPortionsFormSchema } from './web/accompaniment-portions-form-schema.ts'
 export { productSizeFormSchema } from './web/product-size-form-schema.ts'
-export { resaleConfigurationFormSchema } from './web/resale-configuration-form-schema.ts'
+export { salePackagingFormSchema } from './web/sale-packaging-form-schema.ts'
 export { accompanimentTypeFormSchema } from './web/accompaniment-type-form-schema.ts'
 export { accompanimentTypesSearchSchema } from './web/accompaniment-types-search-schema.ts'
 export {

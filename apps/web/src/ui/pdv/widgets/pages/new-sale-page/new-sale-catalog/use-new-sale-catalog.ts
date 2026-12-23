@@ -6,6 +6,7 @@ import {
   SalesCatalogAvailability,
   type SalesCatalogListItem,
   type SalesCatalogProduct,
+  type SalesCatalogSalePackaging,
 } from '@balcato/core/pdv/domain/structures'
 
 import { useEffectiveSearch } from '@/ui/pdv/hooks/use-effective-search'
@@ -38,6 +39,12 @@ type PaginationState = {
   search: string | undefined
 }
 
+type ResaleOption = {
+  brandName?: string
+  salePackaging: SalesCatalogSalePackaging
+  isSelectable: boolean
+}
+
 function isPricedOption(option: { isActive: boolean; basePrice: number }) {
   return option.isActive && Number.isFinite(option.basePrice) && option.basePrice >= 0
 }
@@ -46,20 +53,77 @@ function findLowestPrice(prices: readonly number[]) {
   return prices.length > 0 ? Math.min(...prices) : undefined
 }
 
-function findStartingPrice(product: SalesCatalogProduct) {
+function createResaleOptions(
+  salePackagings: readonly SalesCatalogSalePackaging[],
+  isStockAvailable: boolean,
+  brandName?: string,
+): ResaleOption[] {
+  return salePackagings.filter(isPricedOption).map((salePackaging) => ({
+    brandName,
+    salePackaging,
+    isSelectable: isStockAvailable && salePackaging.isAvailable,
+  }))
+}
+
+/** The selectable packagings or, when none can be sold now, every active one. */
+function findResaleCandidates(product: SalesCatalogProduct) {
+  const options =
+    product.stockControl === ProductStockControl.ByBrand
+      ? product.resaleBrands
+          .filter((brand) => brand.isActive)
+          .flatMap((brand) =>
+            createResaleOptions(brand.salePackagings, brand.isAvailable, brand.name),
+          )
+      : createResaleOptions(product.salePackagings, product.isAvailable)
+  const selectableOptions = options.filter((option) => option.isSelectable)
+
+  return selectableOptions.length > 0 ? selectableOptions : options
+}
+
+function findSoleBrandName(
+  product: SalesCatalogProduct,
+  candidates: readonly ResaleOption[],
+) {
+  if (product.stockControl !== ProductStockControl.ByBrand) return undefined
+
+  const names =
+    candidates.length > 0
+      ? candidates.map((candidate) => candidate.brandName)
+      : product.resaleBrands.filter((brand) => brand.isActive).map((brand) => brand.name)
+  const [name, ...otherNames] = [...new Set(names)]
+
+  return otherNames.length === 0 ? name : undefined
+}
+
+function describePackagings(candidates: readonly ResaleOption[]) {
+  if (candidates.length > 1) return `${candidates.length} embalagens`
+
+  return candidates[0]?.salePackaging.name
+}
+
+/** Card copy and price rule: Resale cards follow their sale packagings. */
+function summarizeProduct(product: SalesCatalogProduct) {
   if (product.kind === SaleItemKind.Portion) {
-    return findLowestPrice(
-      product.sizes.filter(isPricedOption).map((size) => size.basePrice),
-    )
+    return {
+      description: 'Escolha o tamanho e os acompanhamentos',
+      isStartingPrice: true,
+      startingPrice: findLowestPrice(
+        product.sizes.filter(isPricedOption).map((size) => size.basePrice),
+      ),
+    }
   }
 
-  if (product.stockControl === ProductStockControl.ByBrand) {
-    return findLowestPrice(
-      product.resaleBrands.filter(isPricedOption).map((brand) => brand.basePrice),
-    )
-  }
+  const candidates = findResaleCandidates(product)
 
-  return product.resalePrice
+  return {
+    description: [findSoleBrandName(product, candidates), describePackagings(candidates)]
+      .filter(Boolean)
+      .join(' · '),
+    isStartingPrice: candidates.length > 1,
+    startingPrice: findLowestPrice(
+      candidates.map((candidate) => candidate.salePackaging.basePrice),
+    ),
+  }
 }
 
 function createCountLabel(
@@ -70,16 +134,6 @@ function createCountLabel(
   if (total === undefined) return 'Selecione um produto para começar'
 
   return `${total} produtos ${hasSearch ? 'encontrados' : 'elegíveis'} · ${addedCount} adicionados`
-}
-
-function describeProduct(product: SalesCatalogProduct) {
-  if (product.kind === SaleItemKind.Portion)
-    return 'Escolha o tamanho e os acompanhamentos'
-  if (product.stockControl === ProductStockControl.ByBrand) {
-    return 'Escolha a marca e a embalagem'
-  }
-
-  return 'Produto com estoque único'
 }
 
 function createActionLabel(product: SalesCatalogProduct, isAdded: boolean) {
@@ -96,10 +150,7 @@ function createCatalogCard(
   formatCurrency: (value: number) => string,
 ): NewSaleCatalogCard {
   const availability = getEffectiveAvailability(product)
-  const startingPrice = findStartingPrice(product)
-  const isStartingPrice =
-    product.kind === SaleItemKind.Portion ||
-    product.stockControl === ProductStockControl.ByBrand
+  const { description, isStartingPrice, startingPrice } = summarizeProduct(product)
   const formattedPrice =
     startingPrice === undefined ? undefined : formatCurrency(startingPrice)
   let priceLabel = MISSING_PRICE_LABEL
@@ -114,7 +165,7 @@ function createCatalogCard(
     product,
     isAdded,
     kindLabel: product.kind === SaleItemKind.Portion ? 'Porção' : 'Revenda',
-    description: describeProduct(product),
+    description,
     actionLabel: createActionLabel(product, isAdded),
     actionAriaLabel: `${isAdded ? 'Adicionar outra configuração de' : 'Adicionar'} ${product.name}`,
     unavailableReason:

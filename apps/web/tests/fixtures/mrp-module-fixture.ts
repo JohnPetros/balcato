@@ -161,7 +161,7 @@ export const MrpFixture = (page: Page): MrpFixture => ({
 
       const requestUrl = new URL(route.request().url())
       if (
-        !/^\/products\/[^/]+\/(?:pricing|sizes|resale|resale-configuration|brands\/[^/]+\/resale-configuration)(?:\/|$)/.test(
+        !/^\/products\/[^/]+\/(?:pricing|sizes|sale-packagings|brands\/[^/]+\/sale-packagings)(?:\/|$)/.test(
           requestUrl.pathname,
         )
       ) {

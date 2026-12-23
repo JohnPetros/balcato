@@ -5,7 +5,7 @@ import type {
   Product,
   ProductAccompaniment,
   ProductSize,
-  ResaleConfiguration,
+  SalePackaging,
 } from '@balcato/core/mrp/domain/entities'
 import type { ProductSalesConfigurationSource } from '@balcato/core/mrp/domain/structures'
 import type { ProductSalesConfigurationSourcesRepository } from '@balcato/core/mrp/interfaces'
@@ -20,19 +20,19 @@ import { DrizzleGlobalAccompanimentMapper } from '../mappers/drizzle-global-acco
 import { DrizzleProductAccompanimentMapper } from '../mappers/drizzle-product-accompaniment-mapper'
 import { DrizzleProductMapper } from '../mappers/drizzle-product-mapper'
 import { DrizzleProductSizeMapper } from '../mappers/drizzle-product-size-mapper'
-import { DrizzleResaleConfigurationMapper } from '../mappers/drizzle-resale-configuration-mapper'
+import { DrizzleSalePackagingMapper } from '../mappers/drizzle-sale-packaging-mapper'
 import { accompanimentTypeModel } from '../models/accompaniment-type-model'
 import { globalAccompanimentModel } from '../models/global-accompaniment-model'
 import { productAccompanimentModel } from '../models/product-accompaniment-model'
 import { productBrandModel } from '../models/product-brand-model'
 import { productModel } from '../models/product-model'
 import { productSizeModel } from '../models/product-size-model'
-import { resaleConfigurationModel } from '../models/resale-configuration-model'
+import { salePackagingModel } from '../models/sale-packaging-model'
 
 type ProductChildren = {
   readonly sizes: readonly ProductSize[]
   readonly links: readonly ProductAccompaniment[]
-  readonly resaleConfigurations: readonly ResaleConfiguration[]
+  readonly salePackagings: readonly SalePackaging[]
   readonly brands: readonly Brand[]
 }
 
@@ -105,13 +105,13 @@ export class DrizzleProductSalesConfigurationSourcesRepository
     establishmentId: string,
     productIds: readonly string[],
   ): Promise<ProductChildren> {
-    const [sizes, links, resaleConfigurations, brands] = await Promise.all([
+    const [sizes, links, salePackagings, brands] = await Promise.all([
       this.findSizes(establishmentId, productIds),
       this.findLinks(establishmentId, productIds),
-      this.findResaleConfigurations(establishmentId, productIds),
+      this.findSalePackagings(establishmentId, productIds),
       this.findBrands(productIds),
     ])
-    return { sizes, links, resaleConfigurations, brands }
+    return { sizes, links, salePackagings, brands }
   }
 
   private async findSizes(
@@ -148,21 +148,25 @@ export class DrizzleProductSalesConfigurationSourcesRepository
     return records.map(DrizzleProductAccompanimentMapper.toDomain)
   }
 
-  private async findResaleConfigurations(
+  private async findSalePackagings(
     establishmentId: string,
     productIds: readonly string[],
-  ): Promise<readonly ResaleConfiguration[]> {
+  ): Promise<readonly SalePackaging[]> {
     const records = await this.database
       .select()
-      .from(resaleConfigurationModel)
+      .from(salePackagingModel)
       .where(
         and(
-          eq(resaleConfigurationModel.establishmentId, establishmentId),
-          inArray(resaleConfigurationModel.productId, [...productIds]),
+          eq(salePackagingModel.establishmentId, establishmentId),
+          inArray(salePackagingModel.productId, [...productIds]),
         ),
       )
-      .orderBy(asc(resaleConfigurationModel.id))
-    return records.map(DrizzleResaleConfigurationMapper.toDomain)
+      .orderBy(
+        asc(salePackagingModel.position),
+        asc(salePackagingModel.createdAt),
+        asc(salePackagingModel.id),
+      )
+    return records.map(DrizzleSalePackagingMapper.toDomain)
   }
 
   private async findBrands(productIds: readonly string[]): Promise<readonly Brand[]> {
@@ -245,8 +249,8 @@ export class DrizzleProductSalesConfigurationSourcesRepository
       product,
       sizes: children.sizes.filter((size) => size.productId === product.id),
       links,
-      resaleConfigurations: children.resaleConfigurations.filter(
-        (configuration) => configuration.productId === product.id,
+      salePackagings: children.salePackagings.filter(
+        (salePackaging) => salePackaging.productId === product.id,
       ),
       brands: children.brands.filter((brand) => brand.productId === product.id),
       accompanimentProducts: lookups.accompanimentProducts.filter((accompaniment) =>

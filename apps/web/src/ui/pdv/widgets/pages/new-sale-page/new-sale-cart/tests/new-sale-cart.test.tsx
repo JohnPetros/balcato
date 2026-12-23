@@ -5,7 +5,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { NewSaleCart, type NewSaleCartProps } from '..'
 import { useNewSaleCart } from '../use-new-sale-cart'
 
-vi.mock('../use-new-sale-cart', () => ({ useNewSaleCart: vi.fn() }))
+vi.mock('../use-new-sale-cart', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../use-new-sale-cart')>()),
+  useNewSaleCart: vi.fn(),
+}))
 
 const useNewSaleCartMock = vi.mocked(useNewSaleCart)
 const line = {
@@ -13,6 +16,7 @@ const line = {
   kind: 'resale' as const,
   productId: 'product-1',
   quantity: 2,
+  salePackagingId: 'packaging-unit',
 }
 const product = {
   productId: 'product-1',
@@ -22,7 +26,16 @@ const product = {
   isActive: true,
   isAvailable: true,
   sizes: [],
-  resalePrice: 12,
+  salePackagings: [
+    {
+      salePackagingId: 'packaging-unit',
+      name: 'Unidade',
+      quantity: 1,
+      basePrice: 12,
+      isActive: true,
+      isAvailable: true,
+    },
+  ],
   resaleBrands: [],
 }
 
@@ -140,6 +153,7 @@ describe('NewSaleCart', () => {
       kind: 'portion' as const,
       sizeId: 'size-1',
       accompanimentIds: ['cream'],
+      salePackagingId: undefined,
     }
     const secondLine = { ...firstLine, accompanimentIds: ['granola'] }
     const previewLines = [
@@ -219,6 +233,41 @@ describe('NewSaleCart', () => {
     expect(screen.queryAllByText('Atualizando valor…')).toHaveLength(0)
     expect(screen.getAllByText('R$ 20,00 cada')).toHaveLength(1)
     expect(screen.getAllByText('R$ 22,00 cada')).toHaveLength(1)
+  })
+
+  it('shows the brand, packaging and write-off of each Resale line', () => {
+    const byBrandProduct = {
+      ...product,
+      productId: 'product-2',
+      name: 'Picolé de morango',
+      unit: 'un',
+      stockControl: 'by-brand',
+      salePackagings: [],
+      resaleBrands: [
+        {
+          brandId: 'kibon',
+          name: 'Kibon',
+          isActive: true,
+          isAvailable: true,
+          salePackagings: [{ ...product.salePackagings[0], name: 'Caixa', quantity: 12 }],
+        },
+      ],
+    }
+    const byBrandLine = { ...line, productId: 'product-2', brandId: 'kibon' }
+    useNewSaleCartMock.mockReturnValue(
+      cartState({
+        lineInputs: [line, byBrandLine],
+        productsById: new Map<string, unknown>([
+          [product.productId, product],
+          [byBrandProduct.productId, byBrandProduct],
+        ]),
+      }),
+    )
+
+    render(<NewSaleCart {...cartProps({ lineInputs: [line, byBrandLine] })} />)
+
+    expect(screen.getByText('Unidade · baixa 1 un cada')).toBeTruthy()
+    expect(screen.getByText('Kibon · Caixa · baixa 12 un cada')).toBeTruthy()
   })
 
   it('places the empty payment method selector below the channel field', () => {

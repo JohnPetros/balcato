@@ -20,7 +20,7 @@ import type {
   ProductionIngredient,
   Recipe,
   RecipeIngredient,
-  ResaleConfiguration,
+  SalePackaging,
 } from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentTypeCreate,
@@ -30,7 +30,7 @@ import type {
   ProductSizeCreate,
   RecipeCreate,
   RecipeIngredientCreate,
-  ResaleConfigurationCreate,
+  SalePackagingCreate,
 } from '@balcato/core/mrp/domain/structures'
 import type {
   AccompanimentTypesRepository,
@@ -43,7 +43,7 @@ import type {
   ProductionsRepository,
   RecipeIngredientsRepository,
   RecipesRepository,
-  ResaleConfigurationsRepository,
+  SalePackagingsRepository,
   StockBalancesRepository,
   StockTransactionsRepository,
 } from '@balcato/core/mrp/interfaces'
@@ -138,8 +138,8 @@ export class MrpModuleFixture {
     return this.get(MRP_REPOSITORIES.productSizes)
   }
 
-  get resaleConfigurations(): ResaleConfigurationsRepository {
-    return this.get(MRP_REPOSITORIES.resaleConfigurations)
+  get salePackagings(): SalePackagingsRepository {
+    return this.get(MRP_REPOSITORIES.salePackagings)
   }
 
   get transactions(): StockTransactionsRepository {
@@ -229,8 +229,8 @@ export class MrpModuleFixture {
     return this.productSizes.add(input)
   }
 
-  addResaleConfiguration(input: ResaleConfigurationCreate): Promise<ResaleConfiguration> {
-    return this.resaleConfigurations.add(input)
+  addSalePackaging(input: SalePackagingCreate): Promise<SalePackaging> {
+    return this.salePackagings.add(input)
   }
 
   addBrand(input: BrandCreate): Promise<Brand> {
