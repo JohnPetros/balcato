@@ -72,6 +72,7 @@ const workspaceRules = {
           '^src/shared/database/seed\\.ts$',
           '^src/shared/provision/notification-audience/notification-audience\\.module\\.ts$',
           '^src/shared/provision/global-search/(?:global-search-provision\\.module|billing-global-search-provider|identity-global-search-provider|mrp-global-search-provider|pdv-global-search-provider)\\.ts$',
+          '^src/shared/provision/mrp-sale-packaging-combos/(?:mrp-sale-packaging-combos-provision\\.module|pdv-sale-packaging-combos-provider)\\.ts$',
         ],
       },
       to: { path: '^src/(?:billing|communication|identity|mrp|pdv)/' },
@@ -156,6 +157,35 @@ const workspaceRules = {
       comment: 'The shared PDV search adapter may import only PDV repository tokens.',
       from: {
         path: '^src/shared/provision/global-search/pdv-global-search-provider\\.ts$',
+      },
+      to: {
+        path: '^src/(?:billing|communication|identity|mrp|pdv)/',
+        pathNot: '^src/pdv/constants(?:/|\\.ts$)',
+      },
+    },
+    {
+      name: 'server-shared-mrp-sale-packaging-combos-module-boundary',
+      severity: 'error',
+      comment:
+        'The shared Combo reader provider module may import only the PDV database module and the MRP and PDV constants.',
+      from: {
+        path: '^src/shared/provision/mrp-sale-packaging-combos/mrp-sale-packaging-combos-provision\\.module\\.ts$',
+      },
+      to: {
+        path: '^src/(?:billing|communication|identity|mrp|pdv)/',
+        pathNot: [
+          '^src/mrp/constants(?:/|\\.ts$)',
+          '^src/pdv/constants(?:/|\\.ts$)',
+          '^src/pdv/database/pdv-database\\.module\\.ts$',
+        ],
+      },
+    },
+    {
+      name: 'server-shared-mrp-sale-packaging-combos-pdv-boundary',
+      severity: 'error',
+      comment: 'The shared Combo reader adapter may import only PDV repository tokens.',
+      from: {
+        path: '^src/shared/provision/mrp-sale-packaging-combos/pdv-sale-packaging-combos-provider\\.ts$',
       },
       to: {
         path: '^src/(?:billing|communication|identity|mrp|pdv)/',

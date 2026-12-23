@@ -2,6 +2,7 @@ import type { PdvDatabaseRepositories } from '#pdv/interfaces/pdv-database.ts'
 import { DiscountStatus } from '#pdv/domain/structures/discount-status.ts'
 import { ProductCategory } from '#mrp/domain/structures/product-category.ts'
 import type { DiscountComponent } from '#pdv/domain/structures/discount-component.ts'
+import type { ResaleDiscountComponent } from '#pdv/domain/structures/resale-discount-component.ts'
 import type { ProductSalesConfiguration } from '#mrp/domain/structures/product-sales-configuration.ts'
 import type { PdvDatabase } from '#pdv/interfaces/pdv-database.ts'
 import type { UseCase } from '#shared/interfaces/use-case.ts'
@@ -57,6 +58,8 @@ export class RevalidateCombosForProductUseCase
     configuration: ProductSalesConfiguration | null,
   ): boolean {
     if (configuration?.status !== 'active') return false
+    if (component.kind === 'resale')
+      return this.validSalePackaging(component, configuration.salePackagings)
     return ListCombosUseCase.evaluate(component, {
       productId: configuration.productId,
       name: configuration.name,
@@ -83,21 +86,24 @@ export class RevalidateCombosForProductUseCase
           isAvailable: true,
         })),
       })),
-      resalePrice: configuration.resaleConfigurations.find((item) => !item.brandId)
-        ?.price,
-      resaleBrands: configuration.resaleConfigurations.flatMap((item) =>
-        item.brandId
-          ? [
-              {
-                brandId: item.brandId,
-                name: item.brandName ?? '',
-                basePrice: item.price,
-                isActive: item.isActive,
-                isAvailable: true,
-              },
-            ]
-          : [],
-      ),
+      salePackagings: [],
+      resaleBrands: [],
     }).valid
+  }
+  /**
+   * A payload without `salePackagings` predates sale packagings, and a component
+   * without a packaging was already reconciled by the migration: both are kept.
+   */
+  private validSalePackaging(
+    component: ResaleDiscountComponent,
+    salePackagings: ProductSalesConfiguration['salePackagings'],
+  ): boolean {
+    if (!component.salePackagingId || !salePackagings) return true
+    return salePackagings.some(
+      (salePackaging) =>
+        salePackaging.salePackagingId === component.salePackagingId &&
+        salePackaging.brandId === component.brandId &&
+        salePackaging.isActive,
+    )
   }
 }

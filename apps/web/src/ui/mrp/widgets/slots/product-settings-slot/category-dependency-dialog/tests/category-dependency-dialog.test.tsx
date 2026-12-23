@@ -40,12 +40,53 @@ const dependencies = [
     productName: 'Açaí tropical',
   },
   {
-    kind: 'resale-configuration',
+    kind: 'sale-packaging',
     productId: 'resale-1',
     productName: 'Configuração de revenda',
-    configurationCount: 1,
+    salePackagingCount: 1,
   },
 ] satisfies readonly ProductCategoryDependency[]
+
+const createHookState = (
+  overrides: Partial<ReturnType<typeof useCategoryDependencyDialog>> = {},
+): ReturnType<typeof useCategoryDependencyDialog> => ({
+  handleDependencyAction: vi.fn(),
+  handleOpenChange: vi.fn(),
+  handleRetryPackagings: vi.fn(),
+  handleViewPackagings: vi.fn(),
+  hasPackagingsError: false,
+  isLoadingPackagings: false,
+  isRefreshingPackagings: false,
+  salePackagingDependency: undefined,
+  salePackagings: [],
+  ...overrides,
+})
+
+const salePackagingDependency = {
+  kind: 'sale-packaging' as const,
+  productId: 'product-1',
+  productName: 'Açaí',
+  salePackagingCount: 2,
+}
+
+function renderResaleBlock() {
+  return render(
+    <CategoryDependencyDialog
+      canRemove={false}
+      category='resale'
+      dependencies={[salePackagingDependency]}
+      isLoading={false}
+      isPending={false}
+      onConfirm={vi.fn()}
+      onOpenChange={vi.fn()}
+      onRetry={vi.fn()}
+      open
+      productId='product-1'
+      productName='Açaí'
+      savedCategories={['resale', 'ingredient']}
+    />,
+  )
+}
 
 const actionLabels = [
   'Abrir receita',
@@ -53,26 +94,22 @@ const actionLabels = [
   'Abrir tamanhos',
   'Abrir acompanhamentos',
   'Ver produtos',
-  'Abrir revenda',
+  'Abrir embalagens',
 ]
 
 describe('CategoryDependencyDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useCategoryDependencyDialogMock.mockReturnValue({
-      handleDependencyAction: vi.fn(),
-      handleOpenChange: vi.fn(),
-    })
+    useCategoryDependencyDialogMock.mockReturnValue(createHookState())
   })
 
   afterEach(cleanup)
 
   it('renders every dependency kind with its localized description and action', () => {
     const handleDependencyAction = vi.fn()
-    useCategoryDependencyDialogMock.mockReturnValue({
-      handleDependencyAction,
-      handleOpenChange: vi.fn(),
-    })
+    useCategoryDependencyDialogMock.mockReturnValue(
+      createHookState({ handleDependencyAction }),
+    )
     render(
       <CategoryDependencyDialog
         canRemove={false}
@@ -98,14 +135,14 @@ describe('CategoryDependencyDialog', () => {
     expect(screen.getByText('2 tamanho(s) configurado(s)')).not.toBeNull()
     expect(screen.getByText('3 acompanhamento(s) vinculado(s)')).not.toBeNull()
     expect(screen.getByText('Usado como acompanhamento')).not.toBeNull()
-    expect(screen.getByText('1 configuração(ões) de revenda')).not.toBeNull()
+    expect(screen.getByText('1 embalagem(ns) de venda')).not.toBeNull()
 
     expect(screen.getAllByRole('button', { name: 'Abrir receita' })).toHaveLength(2)
     for (const actionLabel of [
       'Abrir tamanhos',
       'Abrir acompanhamentos',
       'Ver produtos',
-      'Abrir revenda',
+      'Abrir embalagens',
     ]) {
       expect(screen.getByRole('button', { name: actionLabel })).not.toBeNull()
     }
@@ -123,10 +160,6 @@ describe('CategoryDependencyDialog', () => {
 
   it('shows a named confirmation and delegates removal for an unused category', () => {
     const onConfirm = vi.fn()
-    useCategoryDependencyDialogMock.mockReturnValue({
-      handleDependencyAction: vi.fn(),
-      handleOpenChange: vi.fn(),
-    })
     render(
       <CategoryDependencyDialog
         canRemove
@@ -208,10 +241,7 @@ describe('CategoryDependencyDialog', () => {
   it('disables cancellation and confirmation while removal is pending', () => {
     const onConfirm = vi.fn()
     const handleOpenChange = vi.fn()
-    useCategoryDependencyDialogMock.mockReturnValue({
-      handleDependencyAction: vi.fn(),
-      handleOpenChange,
-    })
+    useCategoryDependencyDialogMock.mockReturnValue(createHookState({ handleOpenChange }))
     render(
       <CategoryDependencyDialog
         canRemove
@@ -241,10 +271,7 @@ describe('CategoryDependencyDialog', () => {
 
   it('renders only when open and delegates the close action to its hook', () => {
     const handleOpenChange = vi.fn()
-    useCategoryDependencyDialogMock.mockReturnValue({
-      handleDependencyAction: vi.fn(),
-      handleOpenChange,
-    })
+    useCategoryDependencyDialogMock.mockReturnValue(createHookState({ handleOpenChange }))
     const { rerender } = render(
       <CategoryDependencyDialog
         canRemove={false}
@@ -281,5 +308,66 @@ describe('CategoryDependencyDialog', () => {
     )
     fireEvent.click(screen.getByRole('button', { name: 'Entendi' }))
     expect(handleOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('lists every sale packaging with its price when Resale is blocked', () => {
+    const handleOpenChange = vi.fn()
+    const handleViewPackagings = vi.fn()
+    useCategoryDependencyDialogMock.mockReturnValue(
+      createHookState({
+        handleOpenChange,
+        handleViewPackagings,
+        salePackagingDependency,
+        salePackagings: [
+          { brandName: 'Kibon', id: 'packaging-1', name: 'Unidade', price: 6 },
+          { id: 'packaging-2', name: 'Caixa com 12', price: 60 },
+        ],
+      }),
+    )
+    renderResaleBlock()
+
+    expect(
+      screen.getByRole('heading', { name: 'Categoria Revenda em uso' }),
+    ).not.toBeNull()
+    expect(
+      screen.getByText('Este produto tem embalagens de venda configuradas.'),
+    ).not.toBeNull()
+    expect(screen.getByText('Kibon — Unidade · R$ 6,00')).not.toBeNull()
+    expect(screen.getByText('Caixa com 12 · R$ 60,00')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Remover categoria' })).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'Ver embalagens' }))
+    expect(handleViewPackagings).toHaveBeenCalledOnce()
+    fireEvent.click(screen.getByRole('button', { name: 'Entendi' }))
+    expect(handleOpenChange).toHaveBeenCalledWith(false)
+  })
+
+  it('announces that the blocked sale packagings are loading', () => {
+    useCategoryDependencyDialogMock.mockReturnValue(
+      createHookState({ isLoadingPackagings: true, salePackagingDependency }),
+    )
+    renderResaleBlock()
+
+    expect(
+      screen.getByRole('status', { name: 'Carregando embalagens de venda' }),
+    ).not.toBeNull()
+    expect(screen.queryByRole('list', { name: 'Embalagens de venda' })).toBeNull()
+  })
+
+  it('retries when the blocked sale packagings cannot be loaded', () => {
+    const handleRetryPackagings = vi.fn()
+    useCategoryDependencyDialogMock.mockReturnValue(
+      createHookState({
+        handleRetryPackagings,
+        hasPackagingsError: true,
+        salePackagingDependency,
+      }),
+    )
+    renderResaleBlock()
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      'Não foi possível carregar as embalagens de venda.',
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }))
+    expect(handleRetryPackagings).toHaveBeenCalledOnce()
   })
 })

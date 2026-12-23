@@ -34,6 +34,29 @@ describe('OrderPrint', () => {
     unmount()
     expect(screen.queryByRole('article')).toBeNull()
   })
+  it('prints the brand and sale packaging saved on a Resale line', () => {
+    const order = makeOrder()
+    render(
+      <OrderPrint
+        order={{
+          ...order,
+          lines: [
+            {
+              ...order.lines[0],
+              brand: { brandId: 'private-brand', name: 'Kibon' },
+              salePackaging: {
+                salePackagingId: 'private-packaging',
+                name: 'Unidade',
+                quantity: 1,
+              },
+            },
+          ],
+        }}
+      />,
+    )
+
+    expect(screen.getByText('Kibon · Unidade')).toBeInstanceOf(HTMLElement)
+  })
   it('does not expose a document before client readiness and disables pending actions', () => {
     useOrderPrintMock.mockReturnValue({
       portalTarget: null,

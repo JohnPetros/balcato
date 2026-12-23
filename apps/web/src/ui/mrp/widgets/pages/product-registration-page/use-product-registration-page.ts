@@ -15,6 +15,7 @@ import { productDetailsRoute } from '@/constants/routes'
 import { useRegisterProductAction } from '@/ui/mrp/hooks/use-register-product-action'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'
 import * as ProductRegistrationTelemetry from './use-product-registration-telemetry'
+import { useSalePackagingFields } from './use-sale-packaging-fields'
 
 export type ProductRegistrationFormValues = z.infer<typeof productRegistrationFormSchema>
 
@@ -37,6 +38,24 @@ export type ProductSizeFieldsModel = {
   unit: ProductUnit
 }
 
+export type SalePackagingDraft = ProductRegistrationFormValues['salePackagings'][number]
+
+export type SalePackagingFieldErrors = {
+  name?: string
+  price?: string
+  quantity?: string
+}
+
+export type ProductSalePackagingFieldsModel = {
+  isAccompanimentSelected: boolean
+  onAddSalePackaging: () => void
+  onRemoveSalePackaging: (rowId: string) => void
+  onSalePackagingChange: (rowId: string, changes: Partial<SalePackagingDraft>) => void
+  salePackagingErrors: SalePackagingFieldErrors[]
+  salePackagings: SalePackagingDraft[]
+  unit: ProductUnit
+}
+
 export type ProductRegistrationFieldErrors = {
   accompanimentPrice?: string
   brands?: string
@@ -45,7 +64,6 @@ export type ProductRegistrationFieldErrors = {
   idealStock?: string
   initialStock?: string
   name?: string
-  resalePrice?: string
 }
 
 const PRODUCT_REGISTRATION_DEFAULT_VALUES: ProductRegistrationFormValues = {
@@ -55,12 +73,20 @@ const PRODUCT_REGISTRATION_DEFAULT_VALUES: ProductRegistrationFormValues = {
   stockControl: 'single',
   allowNegativeStock: false,
   currentUnitCost: '',
-  resalePrice: '',
   accompanimentPrice: '',
   initialStock: '0',
   idealStock: '0',
   brands: [],
   sizes: [createSizeDraft('size-0')],
+  salePackagings: [
+    {
+      id: 'sale-packaging-0',
+      name: 'Unidade',
+      quantity: '1',
+      price: '',
+      isSuggested: true,
+    },
+  ],
 }
 
 function createSizeDraft(id: string): SizeDraft {
@@ -109,12 +135,12 @@ export function useProductRegistrationPage() {
   const initialStock = watch('initialStock')
   const idealStock = watch('idealStock')
   const currentUnitCost = watch('currentUnitCost')
-  const resalePrice = watch('resalePrice')
   const accompanimentPrice = watch('accompanimentPrice')
   const brands = watch('brands')
   const sizes = watch('sizes')
+  const salePackagings = watch('salePackagings')
   const isSizesSectionVisible = categories.includes(ProductCategory.Portion)
-  const isResalePriceVisible = ProductRegistrationTelemetry.isSalePriceVisible(
+  const isSalePackagingsSectionVisible = ProductRegistrationTelemetry.isSalePriceVisible(
     { categories, stockControl },
     ProductCategory.Resale,
   )
@@ -129,8 +155,13 @@ export function useProductRegistrationPage() {
         (parseBrazilianDecimal(brand.packageCount) || 0),
     0,
   )
-  const { brandErrors, fieldErrors, sizeErrors } =
-    ProductRegistrationTelemetry.mapProductRegistrationErrors(errors, brands, sizes)
+  const { brandErrors, fieldErrors, salePackagingErrors, sizeErrors } =
+    ProductRegistrationTelemetry.mapProductRegistrationErrors(
+      errors,
+      brands,
+      sizes,
+      salePackagings,
+    )
 
   function clearFormError() {
     setFormError(null)
@@ -147,6 +178,14 @@ export function useProductRegistrationPage() {
     })
     clearFormError()
   }
+
+  const salePackagingFields = useSalePackagingFields({
+    isAccompanimentSelected: categories.includes(ProductCategory.Accompaniment),
+    onDraftsChange: (drafts) => setFormValue('salePackagings', drafts, isSubmitted),
+    salePackagingErrors,
+    salePackagings,
+    unit,
+  })
 
   function handleNameChange(value: string) {
     setFormValue('name', value)
@@ -170,11 +209,10 @@ export function useProductRegistrationPage() {
     initialStock,
     isAccompanimentPriceVisible,
     isPending,
-    isResalePriceVisible,
+    isSalePackagingsSectionVisible,
     isSizesSectionVisible,
     name,
     register,
-    resalePrice,
     stockControl,
     unit,
     handleAddBrand,
@@ -231,10 +269,6 @@ export function useProductRegistrationPage() {
 
   function handleCurrentUnitCostChange(value: string) {
     setFormValue('currentUnitCost', value)
-  }
-
-  function handleResalePriceChange(value: string) {
-    setFormValue('resalePrice', value)
   }
 
   function handleAccompanimentPriceChange(value: string) {
@@ -347,6 +381,7 @@ export function useProductRegistrationPage() {
 
   return {
     ...registrationPageModel,
+    salePackagingFields,
     sizeFields,
     handleAccompanimentPriceChange,
     handleCancel,
@@ -358,7 +393,6 @@ export function useProductRegistrationPage() {
     handleProductCategoryToggle,
     handleRegister: handleFormSubmit,
     handleRemoveBrand,
-    handleResalePriceChange,
     handleStockControlChange,
     handleUnitChange,
     isCategoryDisabled,

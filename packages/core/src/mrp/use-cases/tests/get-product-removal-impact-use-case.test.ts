@@ -27,7 +27,7 @@ describe('Get Product Removal Impact Use Case', () => {
     scope.stockBalancesRepository.countByProductId.mockResolvedValue(3)
     scope.recipesRepository.countByProductId.mockResolvedValue(1)
     scope.productSizesRepository.countByProductId.mockResolvedValue(4)
-    scope.resaleConfigurationsRepository.countByProductId.mockResolvedValue(5)
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(5)
     scope.productAccompanimentsRepository.countByProductId.mockResolvedValue(6)
     scope.recipeIngredientsRepository.countByIngredientProductId.mockResolvedValue(7)
     scope.productAccompanimentsRepository.countByAccompanimentProductId.mockResolvedValue(
@@ -48,7 +48,7 @@ describe('Get Product Removal Impact Use Case', () => {
         balances: 3,
         ownedRecipe: 1,
         sizes: 4,
-        resaleConfigurations: 5,
+        salePackagings: 5,
         ownedAccompanimentLinks: 6,
         consumingRecipeLinks: 7,
         inverseAccompanimentLinks: 8,

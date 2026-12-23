@@ -345,7 +345,7 @@ describe('Change Product Categories Use Case', () => {
       ...product,
       categories: [ProductCategory.Resale],
     })
-    scope.resaleConfigurationsRepository.countByProductId.mockResolvedValue(1)
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(1)
 
     await expect(
       useCase.execute({
@@ -355,11 +355,21 @@ describe('Change Product Categories Use Case', () => {
       }),
     ).rejects.toBeInstanceOf(ConflictError)
 
-    expect(scope.resaleConfigurationsRepository.countByProductId).toHaveBeenCalledWith(
+    expect(scope.salePackagingsRepository.countByProductId).toHaveBeenCalledWith(
       'e1',
       'p1',
     )
     expect(scope.productsRepository.replace).not.toHaveBeenCalled()
+
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(0)
+    await useCase.execute({
+      actor: manager,
+      productId: product.id,
+      input: { categories: [ProductCategory.Ingredient], expectedUpdatedAt: updatedAt },
+    })
+    expect(scope.productsRepository.replace).toHaveBeenCalledWith('e1', 'p1', {
+      categories: [ProductCategory.Ingredient],
+    })
   })
 
   it('blocks removing Manufacturable while its recipe remains', async () => {

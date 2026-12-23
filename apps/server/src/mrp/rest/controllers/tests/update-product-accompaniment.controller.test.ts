@@ -452,7 +452,7 @@ describe('Update Product Accompaniment Controller [PATCH /products/:productId/ac
             ],
           },
         ],
-        resaleConfigurations: [],
+        salePackagings: [],
         updatedAt,
       },
     })

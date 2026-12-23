@@ -30,7 +30,7 @@ export class GetProductRemovalImpactUseCase
         stockTransactionsRepository,
         productSizesRepository,
         productAccompanimentsRepository,
-        resaleConfigurationsRepository,
+        salePackagingsRepository,
       }: MrpDatabaseRepositories) => {
         const product = await productsRepository.findById(
           request.actor.establishmentId,
@@ -45,7 +45,7 @@ export class GetProductRemovalImpactUseCase
           balances,
           ownedRecipe,
           sizes,
-          resaleConfigurations,
+          salePackagings,
           ownedAccompanimentLinks,
           consumingRecipeLinks,
           inverseAccompanimentLinks,
@@ -62,7 +62,7 @@ export class GetProductRemovalImpactUseCase
             request.actor.establishmentId,
             product.id,
           ),
-          resaleConfigurationsRepository.countByProductId(
+          salePackagingsRepository.countByProductId(
             request.actor.establishmentId,
             product.id,
           ),
@@ -95,7 +95,7 @@ export class GetProductRemovalImpactUseCase
             balances,
             ownedRecipe,
             sizes,
-            resaleConfigurations,
+            salePackagings,
             ownedAccompanimentLinks,
             consumingRecipeLinks,
             inverseAccompanimentLinks,

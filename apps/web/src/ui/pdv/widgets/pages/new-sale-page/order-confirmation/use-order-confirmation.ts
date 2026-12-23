@@ -118,8 +118,14 @@ function getLineDetails(
   line: OrderDetails['lines'][number],
   formatQuantity: ConfirmationFormatters['quantity'],
 ): string {
-  const unitName = line.size?.name ?? line.brand?.name ?? 'Unidade'
-  return `${unitName} · ${formatQuantity(line.quantity, 'un.')}`
+  return [
+    line.size?.name,
+    line.brand?.name,
+    line.salePackaging?.name,
+    formatQuantity(line.quantity, 'un.'),
+  ]
+    .filter(Boolean)
+    .join(' · ')
 }
 
 function getLineAccompaniments(

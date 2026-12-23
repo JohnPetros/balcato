@@ -61,7 +61,7 @@ describe('useOrderPrintDocument', () => {
     expect(result.current.metadata).toContainEqual(['Canal', 'Delivery · +12,00%'])
     expect(result.current.lines[0]).toEqual({
       name: 'Açaí histórico',
-      configurations: ['Médio', 'Marca histórica', 'Leite em pó · R$\u00a00,00'],
+      configurations: ['Médio · Marca histórica', 'Leite em pó · R$\u00a00,00'],
       quantity: '2',
       unitPrice: 'R$ 10,00',
       subtotal: 'R$ 20,00',
@@ -122,6 +122,31 @@ describe('useOrderPrintDocument', () => {
     })
     expect(result.current.metadata).toContainEqual(['Canal', 'Balcão · -5,00%'])
     expect(result.current.count).toBe('0 produtos · 0 unidades')
+  })
+
+  it('joins the brand and sale packaging of a Resale and keeps older lines brand only', () => {
+    const original = makeOrder()
+    const brand = { brandId: 'private-brand', name: 'Kibon' }
+    const salePackaging = {
+      salePackagingId: 'private-packaging',
+      name: 'Caixa com 12',
+      quantity: 12,
+    }
+    const order = makeOrder({
+      lines: [
+        { ...original.lines[0], brand, salePackaging },
+        { ...original.lines[0], brand },
+        { ...original.lines[0], salePackaging },
+      ],
+    })
+    const { result } = renderHook(() => useOrderPrintDocument(order))
+
+    expect(result.current.lines.map((line) => line.configurations)).toEqual([
+      ['Kibon · Caixa com 12'],
+      ['Kibon'],
+      ['Caixa com 12'],
+    ])
+    expect(JSON.stringify(result.current)).not.toContain('private-')
   })
 
   it('places Pagamento between Canal and Status with the long label for every method', () => {

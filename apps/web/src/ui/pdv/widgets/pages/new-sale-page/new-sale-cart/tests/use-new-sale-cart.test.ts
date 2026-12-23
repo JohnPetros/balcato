@@ -2,7 +2,11 @@ import { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 
-import { useNewSaleCart } from '../use-new-sale-cart'
+import {
+  describeCartLine,
+  isPricedLineForInput,
+  useNewSaleCart,
+} from '../use-new-sale-cart'
 
 describe('useNewSaleCart', () => {
   it('guards registration and confirms clearing the local cart', () => {
@@ -18,6 +22,7 @@ describe('useNewSaleCart', () => {
           kind: 'resale' as const,
           productId: 'product-1',
           quantity: 1,
+          salePackagingId: 'packaging-unit',
         },
       ],
       products: [],
@@ -92,5 +97,39 @@ describe('useNewSaleCart', () => {
       }),
     )
     expect(notRegistrable.result.current.isRegisterDisabled).toBe(true)
+  })
+
+  it('keeps a price only for the line with the same sale packaging', () => {
+    const line = {
+      accompanimentIds: [],
+      kind: 'resale' as const,
+      productId: 'product-1',
+      quantity: 1,
+      salePackagingId: 'packaging-unit',
+    }
+    const pricedLine = {
+      ...line,
+      baseUnitPrice: 6,
+      finalUnitPrice: 6,
+      subtotal: 6,
+      consumptions: [],
+    }
+
+    expect(isPricedLineForInput(pricedLine, line)).toBe(true)
+    expect(
+      isPricedLineForInput(pricedLine, { ...line, salePackagingId: 'packaging-box' }),
+    ).toBe(false)
+  })
+
+  it('falls back to the product kind when the line configuration is unknown', () => {
+    const formatQuantity = (value: number, unit: string) => `${value} ${unit}`
+    const line = { accompanimentIds: [], productId: 'product-1', quantity: 1 }
+
+    expect(describeCartLine({ ...line, kind: 'resale' }, undefined, formatQuantity)).toBe(
+      'Revenda',
+    )
+    expect(
+      describeCartLine({ ...line, kind: 'portion' }, undefined, formatQuantity),
+    ).toBe('Porção')
   })
 })

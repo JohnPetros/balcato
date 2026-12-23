@@ -22,10 +22,15 @@ import {
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
 import { useFormatPercentage } from '@/ui/shared/hooks/use-format-percentage'
+import { useFormatQuantity } from '@/ui/shared/hooks/use-format-quantity'
 
 import { PaymentMethodSelector } from './payment-method-selector'
 import type { NewSaleCartProps } from './use-new-sale-cart'
-import { useNewSaleCart } from './use-new-sale-cart'
+import {
+  describeCartLine,
+  isPricedLineForInput,
+  useNewSaleCart,
+} from './use-new-sale-cart'
 
 export type { NewSaleCartProps }
 
@@ -34,6 +39,7 @@ const PAYMENT_METHOD_REASON_ID = 'new-sale-payment-method-reason'
 export const NewSaleCart = (props: NewSaleCartProps) => {
   const formatCurrency = useFormatCurrency()
   const formatPercentage = useFormatPercentage()
+  const formatQuantity = useFormatQuantity()
   const {
     baseSubtotal,
     channelAdjustment,
@@ -133,21 +139,8 @@ export const NewSaleCart = (props: NewSaleCartProps) => {
               const product = productsById.get(line.productId)
               const lineWithPrice = previewCart?.lines[lineIndex]
               const pricedLineMatchesInput = lineWithPrice
-                ? lineWithPrice.productId === line.productId &&
-                  lineWithPrice.kind === line.kind &&
-                  lineWithPrice.sizeId === line.sizeId &&
-                  lineWithPrice.brandId === line.brandId &&
-                  lineWithPrice.accompanimentIds.length ===
-                    line.accompanimentIds.length &&
-                  line.accompanimentIds.every((id) =>
-                    lineWithPrice.accompanimentIds.includes(id),
-                  )
+                ? isPricedLineForInput(lineWithPrice, line)
                 : false
-              const configuration =
-                line.kind === 'portion'
-                  ? product?.sizes.find((size) => size.sizeId === line.sizeId)?.name
-                  : (product?.resaleBrands.find((brand) => brand.brandId === line.brandId)
-                      ?.name ?? 'Unidade')
               const selectedAccompaniments =
                 line.kind === 'portion'
                   ? (product?.sizes
@@ -166,14 +159,13 @@ export const NewSaleCart = (props: NewSaleCartProps) => {
                       <h3 className='truncate font-extrabold'>
                         {product?.name ?? 'Produto selecionado'}
                       </h3>
-                      <p className='truncate text-xs text-muted-foreground'>
-                        {configuration ??
-                          (line.kind === 'portion' ? 'Porção' : 'Revenda')}
+                      <p className='text-xs break-words text-muted-foreground'>
+                        {describeCartLine(line, product, formatQuantity)}
                       </p>
                     </div>
                     <Button
                       aria-label={`Editar ${product?.name ?? 'item'}`}
-                      className='size-8'
+                      className='size-8 max-sm:size-11'
                       onClick={() => handleEditLine(line, lineIndex)}
                       size='icon'
                       type='button'
@@ -183,7 +175,7 @@ export const NewSaleCart = (props: NewSaleCartProps) => {
                     </Button>
                     <Button
                       aria-label={`Remover ${product?.name ?? 'item'}`}
-                      className='size-8 text-danger'
+                      className='size-8 text-danger max-sm:size-11'
                       onClick={() => handleRemoveLine(lineIndex)}
                       size='icon'
                       type='button'
@@ -197,7 +189,7 @@ export const NewSaleCart = (props: NewSaleCartProps) => {
                     <div className='flex items-center rounded-lg border bg-card'>
                       <Button
                         aria-label={`Diminuir quantidade de ${product?.name ?? 'item'}`}
-                        className='size-8 rounded-r-none border-0'
+                        className='size-8 rounded-r-none border-0 max-sm:size-11'
                         disabled={line.quantity <= 1}
                         onClick={() => handleQuantityChange(lineIndex, line.quantity - 1)}
                         size='icon'
@@ -216,7 +208,7 @@ export const NewSaleCart = (props: NewSaleCartProps) => {
                       </output>
                       <Button
                         aria-label={`Aumentar quantidade de ${product?.name ?? 'item'}`}
-                        className='size-8 rounded-l-none border-0'
+                        className='size-8 rounded-l-none border-0 max-sm:size-11'
                         disabled={line.quantity >= 999}
                         onClick={() => handleQuantityChange(lineIndex, line.quantity + 1)}
                         size='icon'

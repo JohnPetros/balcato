@@ -5,7 +5,7 @@ import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 
 import { ProductPricingError } from './product-pricing-error'
 import { ProductPricingLoading } from './product-pricing-loading'
-import { ProductResaleSettingsCard } from './product-resale-settings-card'
+import { ProductSalePackagingsCard } from './product-sale-packagings-card'
 import { ProductSizesCard } from './product-sizes-card'
 import { ProductPricingActionDialogs } from './action-dialogs'
 import { useProductPricingSlot } from './use-product-pricing-slot'
@@ -21,9 +21,12 @@ export const ProductPricingSlot = ({ productId }: ProductPricingSlotProps) => {
     handleActionOpenChange,
     handleActionSuccess,
     handleAdd,
+    handleAddSalePackaging,
     handleBack,
     handleEdit,
+    handleEditSalePackaging,
     handleRemove,
+    handleRemoveSalePackaging,
     handleRetry,
     pricingError,
     isLoadingPricing,
@@ -53,9 +56,12 @@ export const ProductPricingSlot = ({ productId }: ProductPricingSlotProps) => {
               unit={pricing.product.unit}
             />
           ) : (
-            <ProductResaleSettingsCard
+            <ProductSalePackagingsCard
               canManage={canManage}
               details={pricing}
+              onAdd={handleAddSalePackaging}
+              onEdit={handleEditSalePackaging}
+              onRemove={handleRemoveSalePackaging}
               productId={productId}
             />
           )}
@@ -65,6 +71,7 @@ export const ProductPricingSlot = ({ productId }: ProductPricingSlotProps) => {
               onOpenChange={handleActionOpenChange}
               onSuccess={handleActionSuccess}
               productId={productId}
+              productName={pricing.product.name}
               selectedAction={selectedAction}
               unit={pricing.product.unit}
             />

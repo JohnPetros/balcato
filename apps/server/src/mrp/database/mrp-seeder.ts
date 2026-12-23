@@ -15,6 +15,7 @@ import type {
   RecipeIngredientsRepository,
   RecipesRepository,
   ResaleConfigurationsRepository,
+  SalePackagingsRepository,
   StockBalancesRepository,
   StockTransactionsRepository,
 } from '@balcato/core/mrp/interfaces'
@@ -70,11 +71,13 @@ type MrpGlobalAccompanimentSeed = {
   accompanimentPrice?: number
 }
 
-type MrpResaleConfigurationSeed = {
+type MrpSalePackagingSeed = {
   productId?: string
   productName?: string
   brandId?: string
   brandName?: string
+  name: string
+  quantity: number
   price: number
   isActive: boolean
 }
@@ -87,7 +90,7 @@ export type MrpSeed = {
   productSizes: MrpProductSizeSeed[]
   productAccompaniments: MrpProductAccompanimentSeed[]
   globalAccompaniments: MrpGlobalAccompanimentSeed[]
-  resaleConfigurations: MrpResaleConfigurationSeed[]
+  salePackagings: MrpSalePackagingSeed[]
 }
 
 @Injectable()
@@ -109,6 +112,8 @@ export class MrpSeeder {
     private readonly recipesRepository: RecipesRepository,
     @Inject(MRP_REPOSITORIES.resaleConfigurations)
     private readonly resaleConfigurationsRepository: ResaleConfigurationsRepository,
+    @Inject(MRP_REPOSITORIES.salePackagings)
+    private readonly salePackagingsRepository: SalePackagingsRepository,
     @Inject(MRP_REPOSITORIES.productSizes)
     private readonly productSizesRepository: ProductSizesRepository,
     @Inject(MRP_REPOSITORIES.stockBalances)
@@ -131,6 +136,7 @@ export class MrpSeeder {
     await this.recipeIngredientsRepository.removeAll()
     await this.recipesRepository.removeAll()
     await this.resaleConfigurationsRepository.removeAll()
+    await this.salePackagingsRepository.removeAll()
     await this.productSizesRepository.removeAll()
     await this.stockBalancesRepository.removeAll()
     await this.brandsRepository.removeAll()
@@ -163,8 +169,8 @@ export class MrpSeeder {
       productIdsByName,
       brandIdsByProductAndName,
     )
-    await this.addResaleConfigurations(
-      normalizedSeed.resaleConfigurations,
+    await this.addSalePackagings(
+      normalizedSeed.salePackagings,
       createdProducts,
       productIdsByName,
       brandIdsByProductAndName,
@@ -194,7 +200,7 @@ export class MrpSeeder {
       productSizes: [],
       productAccompaniments: [],
       globalAccompaniments: [],
-      resaleConfigurations: [],
+      salePackagings: [],
     }
   }
 
@@ -320,42 +326,51 @@ export class MrpSeeder {
     }
   }
 
-  private async addResaleConfigurations(
-    resaleConfigurations: MrpResaleConfigurationSeed[],
+  private async addSalePackagings(
+    salePackagings: MrpSalePackagingSeed[],
     createdProducts: Awaited<ReturnType<ProductsRepository['addMany']>>,
     productIdsByName: Map<string, string>,
     brandIdsByProductAndName: Map<string, string>,
   ): Promise<void> {
-    for (const resaleConfiguration of resaleConfigurations) {
+    const positionsByList = new Map<string, number>()
+    const inputs = salePackagings.map((salePackagingSeed) => {
       const productId = this.resolveProductId(
-        resaleConfiguration.productId,
-        resaleConfiguration.productName,
+        salePackagingSeed.productId,
+        salePackagingSeed.productName,
         productIdsByName,
-        'O produto da configuração de revenda seed não foi encontrado.',
+        `O produto da embalagem seed ${salePackagingSeed.name} não foi encontrado.`,
       )
       const product = this.getCreatedProduct(
         productId,
         createdProducts,
-        'A configuração de revenda seed referencia um produto que não foi criado nesta seed.',
+        `A embalagem seed ${salePackagingSeed.name} referencia um produto que não foi criado nesta seed.`,
       )
       const brandId =
-        resaleConfiguration.brandId ??
+        salePackagingSeed.brandId ??
         this.resolveBrandId(
           productId,
-          resaleConfiguration.brandName,
+          salePackagingSeed.brandName,
           brandIdsByProductAndName,
-          'A marca da configuração de revenda seed não foi encontrada.',
+          `A marca da embalagem seed ${salePackagingSeed.name} não foi encontrada.`,
         )
 
-      this.validateResaleConfiguration(product.stockControl, brandId)
-      await this.resaleConfigurationsRepository.add({
+      this.validateSalePackagingList(product.stockControl, brandId)
+      const listKey = `${productId}:${brandId ?? ''}`
+      const position = positionsByList.get(listKey) ?? 0
+      positionsByList.set(listKey, position + 1)
+
+      return {
         establishmentId: product.establishmentId,
         productId,
         ...(brandId ? { brandId } : {}),
-        price: resaleConfiguration.price,
-        isActive: resaleConfiguration.isActive,
-      })
-    }
+        name: salePackagingSeed.name,
+        quantity: salePackagingSeed.quantity,
+        price: salePackagingSeed.price,
+        isActive: salePackagingSeed.isActive,
+        position,
+      }
+    })
+    await this.salePackagingsRepository.addMany(inputs)
   }
 
   private async addProductAccompaniments(
@@ -535,19 +550,19 @@ export class MrpSeeder {
     return product
   }
 
-  private validateResaleConfiguration(
+  private validateSalePackagingList(
     stockControl: ProductStockControl,
     brandId: string | undefined,
   ): void {
     if (stockControl === ProductStockControl.Single && brandId !== undefined) {
       throw new AppError(
-        'O produto de estoque único não pode ter marca na configuração de revenda seed.',
+        'O produto de estoque único não pode ter marca na embalagem seed.',
         'Seed MRP inválido',
       )
     }
     if (stockControl === ProductStockControl.ByBrand && brandId === undefined) {
       throw new AppError(
-        'Informe a marca da configuração de revenda seed para produtos por marca.',
+        'Informe a marca da embalagem seed para produtos por marca.',
         'Seed MRP inválido',
       )
     }

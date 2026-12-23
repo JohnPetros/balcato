@@ -20,11 +20,8 @@ import type { GlobalAccompanimentsRepository } from '#mrp/interfaces/global-acco
 import type { ProductAccompanimentsRepository } from '#mrp/interfaces/product-accompaniments-repository.ts'
 import type { ProductSizesRepository } from '#mrp/interfaces/product-sizes-repository.ts'
 import type { ProductsRepository } from '#mrp/interfaces/products-repository.ts'
-import type { ResaleConfigurationsRepository } from '#mrp/interfaces/resale-configurations-repository.ts'
-import {
-  GlobalAccompanimentFaker,
-  ResaleConfigurationFaker,
-} from '#mrp/domain/entities/fakers/index.ts'
+import type { SalePackagingsRepository } from '#mrp/interfaces/sale-packagings-repository.ts'
+import { GlobalAccompanimentFaker } from '#mrp/domain/entities/fakers/index.ts'
 import type { StockBalancesRepository } from '#mrp/interfaces/stock-balances-repository.ts'
 import type { StockTransactionsRepository } from '#mrp/interfaces/stock-transactions-repository.ts'
 import type { EventsRepository } from '#shared/interfaces/events-repository.ts'
@@ -74,7 +71,7 @@ describe('Register Product Use Case', () => {
   let stockTransactionsRepository: MockProxy<StockTransactionsRepository>
   let productAccompanimentsRepository: MockProxy<ProductAccompanimentsRepository>
   let globalAccompanimentsRepository: MockProxy<GlobalAccompanimentsRepository>
-  let resaleConfigurationsRepository: MockProxy<ResaleConfigurationsRepository>
+  let salePackagingsRepository: MockProxy<SalePackagingsRepository>
   let productSizesRepository: MockProxy<ProductSizesRepository>
   let useCase: RegisterProductUseCase
 
@@ -90,8 +87,7 @@ describe('Register Product Use Case', () => {
     productAccompanimentsRepository = mock<ProductAccompanimentsRepository>()
     globalAccompanimentsRepository = mock<GlobalAccompanimentsRepository>()
     globalAccompanimentsRepository.findManyByEstablishmentId.mockResolvedValue([])
-    resaleConfigurationsRepository = mock<ResaleConfigurationsRepository>()
-    resaleConfigurationsRepository.add.mockResolvedValue(ResaleConfigurationFaker.fake())
+    salePackagingsRepository = mock<SalePackagingsRepository>()
     productSizesRepository = mock<ProductSizesRepository>()
     scope = {
       brandsRepository,
@@ -100,7 +96,7 @@ describe('Register Product Use Case', () => {
       stockTransactionsRepository,
       productAccompanimentsRepository,
       globalAccompanimentsRepository,
-      resaleConfigurationsRepository,
+      salePackagingsRepository,
       productSizesRepository,
       eventsRepository,
     } as unknown as MockProxy<MrpDatabaseRepositories>
@@ -302,7 +298,7 @@ describe('Register Product Use Case', () => {
     )
   })
 
-  describe('sale prices', () => {
+  describe('sale packagings and prices', () => {
     const resaleRequest = {
       ...validSingleStockRequest,
       name: 'Paçoca',
@@ -335,33 +331,50 @@ describe('Register Product Use Case', () => {
       })
     })
 
-    it('registers an available Single-stock Resale configuration at the typed price in the same transaction', async () => {
-      await useCase.execute({ ...resaleRequest, resalePrice: 12.5 })
+    const unit = { name: ' Unidade ', quantity: 1, price: 4 }
+    const pack = { name: 'Pack com 6', quantity: 6, price: 21 }
+
+    it('registers the sale packagings active and in row order in the same transaction', async () => {
+      await useCase.execute({ ...resaleRequest, salePackagings: [unit, pack] })
 
       expect(database.run).toHaveBeenCalledTimes(1)
-      expect(resaleConfigurationsRepository.add).toHaveBeenCalledTimes(1)
-      expect(resaleConfigurationsRepository.add).toHaveBeenCalledWith({
-        establishmentId: 'establishment-1',
-        productId: product.id,
-        price: 12.5,
-        isActive: true,
-      })
-      const savedConfiguration = resaleConfigurationsRepository.add.mock.calls[0]?.[0]
-      expect(Object.hasOwn(savedConfiguration ?? {}, 'brandId')).toBe(false)
+      expect(salePackagingsRepository.addMany).toHaveBeenCalledExactlyOnceWith([
+        {
+          establishmentId: 'establishment-1',
+          productId: product.id,
+          name: 'Unidade',
+          quantity: 1,
+          price: 4,
+          isActive: true,
+          position: 0,
+        },
+        {
+          establishmentId: 'establishment-1',
+          productId: product.id,
+          name: 'Pack com 6',
+          quantity: 6,
+          price: 21,
+          isActive: true,
+          position: 1,
+        },
+      ])
       expect(productsRepository.add.mock.calls[0]?.[0]).not.toHaveProperty(
         'accompanimentPrice',
       )
       expect(productsRepository.add.mock.invocationCallOrder[0]).toBeLessThan(
-        resaleConfigurationsRepository.add.mock.invocationCallOrder[0] as number,
+        salePackagingsRepository.addMany.mock.invocationCallOrder[0] as number,
       )
     })
 
-    it('treats a zero Resale price as a supplied price', async () => {
-      await useCase.execute({ ...resaleRequest, resalePrice: 0 })
+    it('treats a zero sale packaging price as a supplied price', async () => {
+      await useCase.execute({
+        ...resaleRequest,
+        salePackagings: [{ ...unit, price: 0 }],
+      })
 
-      expect(resaleConfigurationsRepository.add).toHaveBeenCalledWith(
+      expect(salePackagingsRepository.addMany).toHaveBeenCalledWith([
         expect.objectContaining({ price: 0, isActive: true }),
-      )
+      ])
     })
 
     it.each([0, 2.9])(
@@ -372,7 +385,7 @@ describe('Register Product Use Case', () => {
         expect(productsRepository.add).toHaveBeenCalledWith(
           expect.objectContaining({ accompanimentPrice }),
         )
-        expect(resaleConfigurationsRepository.add).not.toHaveBeenCalled()
+        expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
       },
     )
 
@@ -380,40 +393,41 @@ describe('Register Product Use Case', () => {
       await useCase.execute({
         ...resaleRequest,
         categories: [ProductCategory.Resale, ProductCategory.Accompaniment],
-        resalePrice: 12,
+        salePackagings: [{ ...unit, price: 12 }],
         accompanimentPrice: 9,
       })
 
       expect(productsRepository.add).toHaveBeenCalledWith(
         expect.objectContaining({ accompanimentPrice: 9 }),
       )
-      expect(resaleConfigurationsRepository.add).toHaveBeenCalledWith(
+      expect(salePackagingsRepository.addMany).toHaveBeenCalledWith([
         expect.objectContaining({ price: 12 }),
-      )
+      ])
     })
 
     it('saves only the supplied price when a Resale and Accompaniment product has one', async () => {
       await useCase.execute({
         ...resaleRequest,
         categories: [ProductCategory.Resale, ProductCategory.Accompaniment],
-        resalePrice: 12,
+        salePackagings: [{ ...unit, price: 12 }],
       })
 
-      expect(resaleConfigurationsRepository.add).toHaveBeenCalledWith(
+      expect(salePackagingsRepository.addMany).toHaveBeenCalledWith([
         expect.objectContaining({ price: 12 }),
-      )
+      ])
       expect(productsRepository.add.mock.calls[0]?.[0]).not.toHaveProperty(
         'accompanimentPrice',
       )
     })
 
-    it('creates no Resale configuration and no Accompaniment price when none is supplied', async () => {
+    it('creates no sale packaging and no Accompaniment price when none is supplied', async () => {
       await useCase.execute({
         ...resaleRequest,
         categories: [ProductCategory.Resale, ProductCategory.Accompaniment],
+        salePackagings: [],
       })
 
-      expect(resaleConfigurationsRepository.add).not.toHaveBeenCalled()
+      expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
       expect(
         Object.hasOwn(
           productsRepository.add.mock.calls[0]?.[0] ?? {},
@@ -444,14 +458,14 @@ describe('Register Product Use Case', () => {
         ...byBrand,
       })
 
-      expect(resaleConfigurationsRepository.add).not.toHaveBeenCalled()
+      expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
     })
 
-    it('does not commit anything when the Resale configuration cannot be saved', async () => {
-      resaleConfigurationsRepository.add.mockRejectedValue(new Error('failed'))
+    it('does not commit anything when the sale packagings cannot be saved', async () => {
+      salePackagingsRepository.addMany.mockRejectedValue(new Error('failed'))
 
       await expect(
-        useCase.execute({ ...resaleRequest, resalePrice: 12.5 }),
+        useCase.execute({ ...resaleRequest, salePackagings: [pack] }),
       ).rejects.toThrow('failed')
 
       expect(database.run).toHaveBeenCalledTimes(1)
@@ -464,100 +478,187 @@ describe('Register Product Use Case', () => {
         useCase.execute({
           ...resaleRequest,
           actor: { ...resaleRequest.actor, profile: UserProfile.Operator },
-          resalePrice: 12.5,
+          salePackagings: [pack],
         }),
       ).rejects.toBeInstanceOf(AuthorizationError)
 
       expect(database.run).not.toHaveBeenCalled()
-      expect(resaleConfigurationsRepository.add).not.toHaveBeenCalled()
+      expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
     })
 
-    describe.each([
-      {
-        field: 'resalePrice' as const,
-        eligibleCategory: ProductCategory.Resale,
-        otherCategory: ProductCategory.Accompaniment,
-        eligibilityMessage:
-          'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
-        invalidMessage:
-          'O preço de revenda deve ser maior ou igual a zero e ter até duas casas decimais.',
-      },
-      {
-        field: 'accompanimentPrice' as const,
-        eligibleCategory: ProductCategory.Accompaniment,
-        otherCategory: ProductCategory.Resale,
-        eligibilityMessage:
-          'O preço como acompanhamento é permitido apenas para acompanhamentos de estoque único.',
-        invalidMessage:
-          'O preço deve ser maior ou igual a zero e ter até duas casas decimais.',
-      },
-    ])(
-      'the $field rules',
-      ({
-        field,
-        eligibleCategory,
-        otherCategory,
-        eligibilityMessage,
-        invalidMessage,
-      }) => {
-        it.each([
-          ['negative', -0.01],
-          ['with three decimal places', 1.234],
-          ['at the numeric(18,2) limit', 10_000_000_000_000_000],
-          ['not a number', Number.NaN],
-          ['infinite', Number.POSITIVE_INFINITY],
-        ])(
-          'rejects a price that is %s before starting registration',
-          async (_name, price) => {
-            const rejection = expect(
-              useCase.execute({
-                ...validSingleStockRequest,
-                categories: [eligibleCategory],
-                [field]: price,
-              }),
-            ).rejects
+    describe('the sale packaging rules', () => {
+      it.each([
+        ['with a blank name', { name: '  ' }, 'O nome da embalagem deve possuir'],
+        ['with quantity zero', { quantity: 0 }, 'quantidade maior que zero'],
+        ['with four quantity decimals', { quantity: 1.2345 }, 'quantidade maior'],
+        ['with a negative price', { price: -0.01 }, 'O preço deve ser não negativo'],
+        ['with three price decimals', { price: 1.234 }, 'O preço deve ser não negativo'],
+        ['with a price at the numeric limit', { price: 1e16 }, 'O preço deve'],
+        ['with a price that is not a number', { price: Number.NaN }, 'O preço deve'],
+      ])(
+        'rejects a packaging %s before starting registration',
+        async (_name, overrides, message) => {
+          const rejection = expect(
+            useCase.execute({
+              ...resaleRequest,
+              salePackagings: [unit, { ...pack, ...overrides }],
+            }),
+          ).rejects
 
-            await rejection.toBeInstanceOf(BadRequestError)
-            await rejection.toThrow(invalidMessage)
-            expect(database.run).not.toHaveBeenCalled()
-            expect(productsRepository.add).not.toHaveBeenCalled()
-            expect(resaleConfigurationsRepository.add).not.toHaveBeenCalled()
-            expect(eventsRepository.add).not.toHaveBeenCalled()
-          },
-        )
+          await rejection.toBeInstanceOf(BadRequestError)
+          await rejection.toThrow(message)
+          expect(database.run).not.toHaveBeenCalled()
+          expect(productsRepository.add).not.toHaveBeenCalled()
+          expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
+          expect(eventsRepository.add).not.toHaveBeenCalled()
+        },
+      )
 
-        it.each([
-          ['a product without the matching category', { categories: [otherCategory] }],
-          ['an Ingredient', { categories: [ProductCategory.Ingredient] }],
-          ['a Portion', { categories: [ProductCategory.Portion] }],
-          ['a By-brand product', { categories: [eligibleCategory], ...byBrand }],
-        ])(
-          'rejects a price for %s before starting registration',
-          async (_name, overrides) => {
-            const rejection = expect(
-              useCase.execute({ ...validSingleStockRequest, ...overrides, [field]: 1 }),
-            ).rejects
+      it.each([
+        ['Pack', ' pack '],
+        ['PACK', 'pack'],
+        ['  Pack', 'Pack  '],
+      ])(
+        'rejects the duplicate names %j and %j before starting registration',
+        async (first, second) => {
+          const rejection = expect(
+            useCase.execute({
+              ...resaleRequest,
+              salePackagings: [
+                { ...pack, name: first },
+                { ...unit, name: second },
+              ],
+            }),
+          ).rejects
 
-            await rejection.toBeInstanceOf(BadRequestError)
-            await rejection.toThrow(eligibilityMessage)
-            expect(database.run).not.toHaveBeenCalled()
-            expect(productsRepository.add).not.toHaveBeenCalled()
-            expect(resaleConfigurationsRepository.add).not.toHaveBeenCalled()
-            expect(eventsRepository.add).not.toHaveBeenCalled()
-          },
-        )
+          await rejection.toBeInstanceOf(ConflictError)
+          await rejection.toThrow('Já existe uma embalagem com este nome neste produto.')
+          expect(database.run).not.toHaveBeenCalled()
+        },
+      )
 
-        it('accepts a valid two-decimal price', async () => {
-          await expect(
+      it('treats names that differ in more than letter case as different', async () => {
+        await useCase.execute({
+          ...resaleRequest,
+          salePackagings: [
+            { ...unit, name: 'Fuß' },
+            { ...pack, name: 'Fuss' },
+          ],
+        })
+
+        expect(salePackagingsRepository.addMany).toHaveBeenCalledWith([
+          expect.objectContaining({ name: 'Fuß' }),
+          expect.objectContaining({ name: 'Fuss' }),
+        ])
+      })
+
+      it.each([
+        [
+          'a product without the matching category',
+          { categories: [ProductCategory.Accompaniment] },
+        ],
+        ['an Ingredient', { categories: [ProductCategory.Ingredient] }],
+        ['a Portion', { categories: [ProductCategory.Portion] }],
+        ['a By-brand product', { categories: [ProductCategory.Resale], ...byBrand }],
+      ])(
+        'rejects sale packagings for %s before starting registration',
+        async (_name, overrides) => {
+          const rejection = expect(
             useCase.execute({
               ...validSingleStockRequest,
-              categories: [eligibleCategory],
-              [field]: 1_234_567.89,
+              ...overrides,
+              salePackagings: [unit],
             }),
-          ).resolves.toBeDefined()
-        })
-      },
-    )
+          ).rejects
+
+          await rejection.toBeInstanceOf(BadRequestError)
+          await rejection.toThrow(
+            'Embalagens de venda são permitidas apenas para produtos de revenda com estoque único.',
+          )
+          expect(database.run).not.toHaveBeenCalled()
+          expect(productsRepository.add).not.toHaveBeenCalled()
+          expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
+          expect(eventsRepository.add).not.toHaveBeenCalled()
+        },
+      )
+
+      it('accepts a valid two-decimal price', async () => {
+        await expect(
+          useCase.execute({
+            ...resaleRequest,
+            salePackagings: [{ ...unit, price: 1_234_567.89 }],
+          }),
+        ).resolves.toBeDefined()
+      })
+    })
+
+    describe('the accompanimentPrice rules', () => {
+      it.each([
+        ['negative', -0.01],
+        ['with three decimal places', 1.234],
+        ['at the numeric(18,2) limit', 10_000_000_000_000_000],
+        ['not a number', Number.NaN],
+        ['infinite', Number.POSITIVE_INFINITY],
+      ])(
+        'rejects a price that is %s before starting registration',
+        async (_name, price) => {
+          const rejection = expect(
+            useCase.execute({ ...accompanimentRequest, accompanimentPrice: price }),
+          ).rejects
+
+          await rejection.toBeInstanceOf(BadRequestError)
+          await rejection.toThrow(
+            'O preço deve ser maior ou igual a zero e ter até duas casas decimais.',
+          )
+          expect(database.run).not.toHaveBeenCalled()
+          expect(productsRepository.add).not.toHaveBeenCalled()
+          expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
+          expect(eventsRepository.add).not.toHaveBeenCalled()
+        },
+      )
+
+      it.each([
+        [
+          'a product without the matching category',
+          { categories: [ProductCategory.Resale] },
+        ],
+        ['an Ingredient', { categories: [ProductCategory.Ingredient] }],
+        ['a Portion', { categories: [ProductCategory.Portion] }],
+        [
+          'a By-brand product',
+          { categories: [ProductCategory.Accompaniment], ...byBrand },
+        ],
+      ])(
+        'rejects a price for %s before starting registration',
+        async (_name, overrides) => {
+          const rejection = expect(
+            useCase.execute({
+              ...validSingleStockRequest,
+              ...overrides,
+              accompanimentPrice: 1,
+            }),
+          ).rejects
+
+          await rejection.toBeInstanceOf(BadRequestError)
+          await rejection.toThrow(
+            'O preço como acompanhamento é permitido apenas para acompanhamentos de estoque único.',
+          )
+          expect(database.run).not.toHaveBeenCalled()
+          expect(productsRepository.add).not.toHaveBeenCalled()
+          expect(salePackagingsRepository.addMany).not.toHaveBeenCalled()
+          expect(eventsRepository.add).not.toHaveBeenCalled()
+        },
+      )
+
+      it('accepts a valid two-decimal price', async () => {
+        await expect(
+          useCase.execute({
+            ...accompanimentRequest,
+            accompanimentPrice: 1_234_567.89,
+          }),
+        ).resolves.toBeDefined()
+      })
+    })
   })
 
   describe('sizes', () => {

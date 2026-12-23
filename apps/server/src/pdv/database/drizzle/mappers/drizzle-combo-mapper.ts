@@ -65,6 +65,9 @@ export class DrizzleComboMapper {
       productId: component.productId,
       quantity: component.quantity,
       ...(component.brandId ? { brandId: component.brandId } : {}),
+      ...(component.salePackagingId
+        ? { salePackagingId: component.salePackagingId }
+        : {}),
     }
   }
 }

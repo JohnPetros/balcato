@@ -6,6 +6,7 @@ import type { z } from 'zod'
 import type {
   ComboComponentDetails,
   ComboDetails,
+  DiscountComponent,
   DiscountStatus,
 } from '@balcato/core/pdv/domain/structures'
 import { comboDiscountFormSchema } from '@balcato/validation'
@@ -35,6 +36,22 @@ function detailsToComponents(details: ComboDetails | undefined): ComboComponentD
   return details ? [...details.components] : []
 }
 
+/**
+ * A migrated Resale component may have no packaging. The empty id keeps it in the
+ * form, where the schema rejects it until the Manager adds it again.
+ */
+function toFormComponent(component: DiscountComponent) {
+  return component.kind === 'portion'
+    ? { ...component, accompanimentIds: [...component.accompanimentIds] }
+    : { ...component, salePackagingId: component.salePackagingId ?? '' }
+}
+
+function hasMissingPackaging(components: ComboDiscountFormInput['components']) {
+  return components.some(
+    (component) => component.kind === 'resale' && !component.salePackagingId,
+  )
+}
+
 function detailsToFormValues(
   details: ComboDetails | undefined,
   formatDecimal: (value: number) => string,
@@ -47,11 +64,7 @@ function detailsToFormValues(
     name: details.combo.name,
     status: details.combo.status,
     fixedPrice: formatDecimal(details.combo.fixedPrice),
-    components: details.combo.components.map((component) =>
-      component.kind === 'portion'
-        ? { ...component, accompanimentIds: [...component.accompanimentIds] }
-        : { ...component },
-    ),
+    components: details.combo.components.map(toFormComponent),
   }
 }
 
@@ -121,14 +134,7 @@ export function useComboDiscountForm({
 
     form.clearErrors('components')
     setComponentDetails((current) => [...current, details])
-    const component =
-      details.component.kind === 'portion'
-        ? {
-            ...details.component,
-            accompanimentIds: [...details.component.accompanimentIds],
-          }
-        : { ...details.component }
-    form.setValue('components', [...components, component], {
+    form.setValue('components', [...components, toFormComponent(details.component)], {
       shouldDirty: true,
       shouldValidate: true,
     })
@@ -212,6 +218,17 @@ export function useComboDiscountForm({
     await onSubmit(values)
   }
 
+  /** The schema's own component errors have no message the Combo form can show. */
+  function handleInvalidSubmit() {
+    if (!hasMissingPackaging(components)) return
+
+    form.setError('components', {
+      message:
+        'Escolha uma embalagem de venda ativa para cada produto de revenda do combo.',
+      type: 'manual',
+    })
+  }
+
   function handleStatusChange(nextStatus: DiscountStatus) {
     if (mode === 'edit') {
       onRequestStatusChange(nextStatus)
@@ -242,7 +259,7 @@ export function useComboDiscountForm({
     handleQuantityChange,
     handleRemoveProductDialogOpenChange,
     handleRequestRemoveComponent,
-    handleSubmit: form.handleSubmit(handleValidSubmit),
+    handleSubmit: form.handleSubmit(handleValidSubmit, handleInvalidSubmit),
     handleStatusChange,
     resolveRemoveProductFinalFocus,
     register: form.register,

@@ -1,5 +1,8 @@
 import type { MrpDatabaseRepositories } from '#mrp/interfaces/mrp-database.ts'
 import { UserProfile } from '#identity/domain/structures/user-profile.ts'
+import type { Brand } from '#mrp/domain/entities/brand.ts'
+import type { Product } from '#mrp/domain/entities/product.ts'
+import type { SalePackagingsRepository } from '#mrp/interfaces/sale-packagings-repository.ts'
 import { ProductUnit } from '#mrp/domain/structures/product-unit.ts'
 import type { ProductActor } from '#mrp/domain/structures/product-actor.ts'
 import type { PreviewProductUnitChangeInput } from '#mrp/domain/structures/preview-product-unit-change-input.ts'
@@ -36,6 +39,7 @@ export class PreviewProductUnitChangeUseCase
         stockBalancesRepository,
         productSizesRepository,
         productAccompanimentsRepository,
+        salePackagingsRepository,
       }: MrpDatabaseRepositories) => {
         const product = await productsRepository.findById(
           request.actor.establishmentId,
@@ -73,21 +77,12 @@ export class PreviewProductUnitChangeUseCase
             ),
           ])
 
-        const affectedBrands = brands
-          .filter(
-            (brand) =>
-              brand.productId === product.id &&
-              product.establishmentId === request.actor.establishmentId,
-          )
-          .map(({ id, name }) => ({ brandId: id, brandName: name }))
-          .sort(
-            (left, right) =>
-              left.brandName
-                .trim()
-                .toLocaleLowerCase()
-                .localeCompare(right.brandName.trim().toLocaleLowerCase()) ||
-              left.brandId.localeCompare(right.brandId),
-          )
+        const affectedBrands = this.listAffectedBrands(brands, product.id)
+        const salePackagings = await this.listSalePackagings(
+          salePackagingsRepository,
+          product,
+          affectedBrands,
+        )
 
         return {
           currentUnit: product.unit,
@@ -98,6 +93,7 @@ export class PreviewProductUnitChangeUseCase
             recipeYields,
             recipeIngredients,
             sizes,
+            salePackagings,
             accompanimentLinks,
             hasIdealStock: product.idealStock !== undefined,
             hasCurrentUnitCost: product.currentUnitCost !== undefined,
@@ -105,6 +101,53 @@ export class PreviewProductUnitChangeUseCase
         }
       },
     )
+  }
+
+  private listAffectedBrands(
+    brands: readonly Brand[],
+    productId: string,
+  ): ProductUnitChangePreview['affected']['brands'] {
+    return brands
+      .filter((brand) => brand.productId === productId)
+      .map(({ id, name }) => ({ brandId: id, brandName: name }))
+      .sort(
+        (left, right) =>
+          left.brandName
+            .trim()
+            .toLocaleLowerCase()
+            .localeCompare(right.brandName.trim().toLocaleLowerCase()) ||
+          left.brandId.localeCompare(right.brandId),
+      )
+  }
+
+  private async listSalePackagings(
+    salePackagingsRepository: SalePackagingsRepository,
+    product: Product,
+    brands: ProductUnitChangePreview['affected']['brands'],
+  ): Promise<ProductUnitChangePreview['affected']['salePackagings']> {
+    const found = await salePackagingsRepository.findManyByProductId(
+      product.establishmentId,
+      product.id,
+    )
+    const owned = found.filter(
+      (salePackaging) =>
+        salePackaging.establishmentId === product.establishmentId &&
+        salePackaging.productId === product.id,
+    )
+    const unbranded = owned
+      .filter((salePackaging) => salePackaging.brandId === undefined)
+      .map(({ id, name, quantity }) => ({ salePackagingId: id, name, quantity }))
+    const branded = brands.flatMap(({ brandId, brandName }) =>
+      owned
+        .filter((salePackaging) => salePackaging.brandId === brandId)
+        .map(({ id, name, quantity }) => ({
+          salePackagingId: id,
+          name,
+          brandName,
+          quantity,
+        })),
+    )
+    return [...unbranded, ...branded]
   }
 
   private validateActor(actor: ProductActor): void {

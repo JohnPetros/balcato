@@ -3,6 +3,7 @@ import type { RegisterProductSizeInput } from '#mrp/domain/structures/register-p
 import type { ProductRegistrationBrandInput } from '#mrp/domain/structures/product-registration-brand-input.ts'
 import type { ProductStockControl } from '#mrp/domain/structures/product-stock-control.ts'
 import type { ProductUnit } from '#mrp/domain/structures/product-unit.ts'
+import type { SalePackagingInput } from '#mrp/domain/structures/sale-packaging-input.ts'
 
 export type RegisterProductInput = {
   readonly name: string
@@ -14,7 +15,7 @@ export type RegisterProductInput = {
   readonly currentUnitCost?: number
   readonly initialStock?: number
   readonly brands?: readonly ProductRegistrationBrandInput[]
-  readonly resalePrice?: number
+  readonly salePackagings?: readonly SalePackagingInput[]
   readonly accompanimentPrice?: number
   readonly sizes?: readonly RegisterProductSizeInput[]
 }

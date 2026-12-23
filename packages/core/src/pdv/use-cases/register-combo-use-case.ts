@@ -36,6 +36,7 @@ export class RegisterComboUseCase implements UseCase<Request, ComboDetails> {
       request.actor.establishmentId,
       request.components,
     )
+    ListCombosUseCase.validateSalePackagings(request.components, products)
     this.validateAvailability(request.components, products, request.status)
     const combo = await this.database.run(
       async ({ discountsRepository, eventsRepository }: PdvDatabaseRepositories) => {

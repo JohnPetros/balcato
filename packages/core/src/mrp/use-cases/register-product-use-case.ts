@@ -17,7 +17,10 @@ import {
   PRODUCT_SIZE_VALIDATION_MESSAGES,
   ProductSizeValidationStrategy,
 } from '#mrp/domain/strategies/product-size-validation-strategy.ts'
-import { ResalePriceValidationStrategy } from '#mrp/domain/strategies/resale-price-validation-strategy.ts'
+import {
+  SALE_PACKAGING_VALIDATION_MESSAGES,
+  SalePackagingValidationStrategy,
+} from '#mrp/domain/strategies/sale-packaging-validation-strategy.ts'
 import { UserProfile } from '#identity/domain/structures/user-profile.ts'
 import {
   AuthorizationError,
@@ -32,14 +35,12 @@ type Request = RegisterProductInput & {
   actor: ProductActor & { readonly name: string }
 }
 
-const SALE_PRICE_TARGET_MESSAGES = {
-  [ProductCategory.Resale]:
-    'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
-  [ProductCategory.Accompaniment]:
-    'O preço como acompanhamento é permitido apenas para acompanhamentos de estoque único.',
-} as const
-const RESALE_PRICE_MESSAGE =
-  'O preço de revenda deve ser maior ou igual a zero e ter até duas casas decimais.'
+const ACCOMPANIMENT_PRICE_TARGET_MESSAGE =
+  'O preço como acompanhamento é permitido apenas para acompanhamentos de estoque único.'
+const SALE_PACKAGINGS_TARGET_MESSAGE =
+  'Embalagens de venda são permitidas apenas para produtos de revenda com estoque único.'
+const DUPLICATE_SALE_PACKAGING_MESSAGE =
+  'Já existe uma embalagem com este nome neste produto.'
 const SIZES_NOT_ALLOWED_MESSAGE = 'Tamanhos são permitidos apenas para porções.'
 const DUPLICATE_SIZE_MESSAGE = 'Já existe um tamanho com esse nome para o produto.'
 const ACCOMPANIMENT_PRICE_MESSAGE =
@@ -49,7 +50,7 @@ export class RegisterProductUseCase implements UseCase<Request, Product> {
   private readonly accompanimentPriceValidation =
     new AccompanimentPriceValidationStrategy()
   private readonly globalAccompanimentRows = new GlobalAccompanimentRowsStrategy()
-  private readonly resalePriceValidation = new ResalePriceValidationStrategy()
+  private readonly salePackagingValidation = new SalePackagingValidationStrategy()
   private readonly sizeValidation = new ProductSizeValidationStrategy()
 
   constructor(
@@ -70,7 +71,7 @@ export class RegisterProductUseCase implements UseCase<Request, Product> {
   ): Promise<Product> {
     const createdProduct = await this.createProduct(scope, request)
 
-    await this.addResaleConfiguration(scope, request, createdProduct)
+    await this.addSalePackagings(scope, request, createdProduct)
     await this.addSizes(scope, request, createdProduct)
     if (request.categories.includes(ProductCategory.Portion)) {
       await this.addGlobalRows(scope, request.actor.establishmentId, createdProduct)
@@ -115,19 +116,25 @@ export class RegisterProductUseCase implements UseCase<Request, Product> {
     })
   }
 
-  private async addResaleConfiguration(
+  private async addSalePackagings(
     scope: MrpDatabaseRepositories,
     request: Request,
     product: Product,
   ): Promise<void> {
-    if (request.resalePrice === undefined) return
+    const salePackagings = request.salePackagings ?? []
+    if (salePackagings.length === 0) return
 
-    await scope.resaleConfigurationsRepository.add({
-      establishmentId: request.actor.establishmentId,
-      productId: product.id,
-      price: request.resalePrice,
-      isActive: true,
-    })
+    await scope.salePackagingsRepository.addMany(
+      salePackagings.map((salePackaging, position) => ({
+        establishmentId: request.actor.establishmentId,
+        productId: product.id,
+        name: salePackaging.name.trim(),
+        quantity: salePackaging.quantity,
+        price: salePackaging.price,
+        isActive: true,
+        position,
+      })),
+    )
   }
 
   private async addSizes(
@@ -283,7 +290,8 @@ export class RegisterProductUseCase implements UseCase<Request, Product> {
     this.validateCategories(input)
     this.validateStock(input)
     this.validateCurrentUnitCost(input)
-    this.validateSalePrices(input)
+    this.validateSalePackagings(input)
+    this.validateAccompanimentPrice(input)
     this.validateSizes(input)
     this.validateBrandConfiguration(input)
     this.validateBrandValues(input)
@@ -357,22 +365,42 @@ export class RegisterProductUseCase implements UseCase<Request, Product> {
     }
   }
 
-  private validateSalePrices(input: RegisterProductInput): void {
-    const { accompanimentPrice, resalePrice } = input
+  private validateSalePackagings(input: RegisterProductInput): void {
+    const salePackagings = input.salePackagings ?? []
+    if (salePackagings.length === 0) return
 
-    if (resalePrice !== undefined) {
-      this.requireSalePriceTarget(input, ProductCategory.Resale)
-      this.requireValidSalePrice(
-        this.resalePriceValidation.execute(resalePrice),
-        RESALE_PRICE_MESSAGE,
-      )
+    if (
+      input.stockControl !== ProductStockControl.Single ||
+      !input.categories.includes(ProductCategory.Resale)
+    ) {
+      throw new BadRequestError(SALE_PACKAGINGS_TARGET_MESSAGE)
     }
-    if (accompanimentPrice !== undefined) {
-      this.requireSalePriceTarget(input, ProductCategory.Accompaniment)
-      this.requireValidSalePrice(
-        this.accompanimentPriceValidation.execute(accompanimentPrice) !== 'invalid',
-        ACCOMPANIMENT_PRICE_MESSAGE,
-      )
+    for (const salePackaging of salePackagings) {
+      const result = this.salePackagingValidation.execute(salePackaging)
+      if (result !== 'valid') {
+        throw new BadRequestError(SALE_PACKAGING_VALIDATION_MESSAGES[result])
+      }
+    }
+    const names = salePackagings.map((salePackaging) =>
+      salePackaging.name.trim().toLocaleLowerCase(),
+    )
+    if (new Set(names).size !== names.length) {
+      throw new ConflictError(DUPLICATE_SALE_PACKAGING_MESSAGE)
+    }
+  }
+
+  private validateAccompanimentPrice(input: RegisterProductInput): void {
+    const { accompanimentPrice } = input
+    if (accompanimentPrice === undefined) return
+
+    if (
+      input.stockControl !== ProductStockControl.Single ||
+      !input.categories.includes(ProductCategory.Accompaniment)
+    ) {
+      throw new BadRequestError(ACCOMPANIMENT_PRICE_TARGET_MESSAGE)
+    }
+    if (this.accompanimentPriceValidation.execute(accompanimentPrice) === 'invalid') {
+      throw new BadRequestError(ACCOMPANIMENT_PRICE_MESSAGE)
     }
   }
 
@@ -393,24 +421,6 @@ export class RegisterProductUseCase implements UseCase<Request, Product> {
     if (new Set(names).size !== names.length) {
       throw new BadRequestError(DUPLICATE_SIZE_MESSAGE)
     }
-  }
-
-  private requireSalePriceTarget(
-    input: RegisterProductInput,
-    category: keyof typeof SALE_PRICE_TARGET_MESSAGES,
-  ): void {
-    const canReceivePrice =
-      input.stockControl === ProductStockControl.Single &&
-      input.categories.includes(category) &&
-      !input.categories.includes(ProductCategory.Portion)
-
-    if (!canReceivePrice) {
-      throw new BadRequestError(SALE_PRICE_TARGET_MESSAGES[category])
-    }
-  }
-
-  private requireValidSalePrice(isValid: boolean, message: string): void {
-    if (!isValid) throw new BadRequestError(message)
   }
 
   private validateBrandConfiguration(input: RegisterProductInput): void {

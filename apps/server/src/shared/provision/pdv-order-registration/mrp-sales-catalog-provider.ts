@@ -7,7 +7,7 @@ import type {
   ProductAccompanimentsRepository,
   ProductsRepository,
   ProductSizesRepository,
-  ResaleConfigurationsRepository,
+  SalePackagingsRepository,
   StockBalancesRepository,
 } from '@balcato/core/mrp/interfaces'
 import {
@@ -23,6 +23,7 @@ import type {
   SalesCatalogAccompaniment,
   SalesCatalogBrand,
   SalesCatalogProduct,
+  SalesCatalogSalePackaging,
   SalesCatalogSize,
 } from '@balcato/core/pdv/domain/structures'
 import type { SalesCatalogProvider } from '@balcato/core/pdv/interfaces'
@@ -32,6 +33,9 @@ import { Injectable } from '@nestjs/common'
 const CATALOG_BATCH_SIZE = 50
 type MatchingProductsInput = Parameters<SalesCatalogProvider['findAllMatching']>[0]
 type ProductCatalogRow = ProductCatalogPage['items'][number]
+type StoredSalePackaging = Awaited<
+  ReturnType<SalePackagingsRepository['findManyByProductId']>
+>[number]
 type StockBalance = Awaited<
   ReturnType<StockBalancesRepository['findManyByProductId']>
 >[number]
@@ -48,7 +52,7 @@ class MrpSalesCatalogReader implements SalesCatalogProvider {
     private readonly productAccompanimentsRepository: ProductAccompanimentsRepository,
     private readonly globalAccompanimentsRepository: GlobalAccompanimentsRepository,
     private readonly accompanimentTypesRepository: AccompanimentTypesRepository,
-    private readonly resaleConfigurationsRepository: ResaleConfigurationsRepository,
+    private readonly salePackagingsRepository: SalePackagingsRepository,
     private readonly brandsRepository: BrandsRepository,
     private readonly stockBalancesRepository: StockBalancesRepository,
   ) {}
@@ -233,73 +237,99 @@ class MrpSalesCatalogReader implements SalesCatalogProvider {
         isActive: product.status === ProductStatus.Active,
         isAvailable,
         sizes: mappedSizes,
+        salePackagings: [],
         resaleBrands: [],
       }
     }
 
-    const [rawResaleConfigurations, rawBrands] = await Promise.all([
-      this.resaleConfigurationsRepository.findManyByProductId(
-        establishmentId,
-        product.id,
-      ),
+    return this.mapResaleProduct(establishmentId, product, stockBalances, stockQuantity)
+  }
+
+  private async mapResaleProduct(
+    establishmentId: string,
+    product: Product,
+    stockBalances: readonly StockBalance[],
+    stockQuantity: number,
+  ): Promise<SalesCatalogProduct> {
+    const [rawSalePackagings, rawBrands] = await Promise.all([
+      this.salePackagingsRepository.findManyByProductId(establishmentId, product.id),
       product.stockControl === ProductStockControl.ByBrand
         ? this.brandsRepository.findManyByProductId(establishmentId, product.id)
         : Promise.resolve([]),
     ])
-    const resaleConfigurations = rawResaleConfigurations.filter(
-      (configuration) =>
-        configuration.establishmentId === establishmentId &&
-        configuration.productId === product.id,
+    const salePackagings = rawSalePackagings.filter(
+      (salePackaging) =>
+        salePackaging.establishmentId === establishmentId &&
+        salePackaging.productId === product.id,
     )
-    const brands = rawBrands.filter((brand) => brand.productId === product.id)
+    const productIsActive = product.status === ProductStatus.Active
+    const facts = {
+      productId: product.id,
+      name: product.name,
+      unit: product.unit,
+      kind: 'resale' as const,
+      stockControl: product.stockControl,
+      isActive: productIsActive,
+      sizes: [],
+    }
 
     if (product.stockControl === ProductStockControl.Single) {
-      const configuration = resaleConfigurations.find(
-        (candidate) => candidate.brandId === undefined,
+      const mapped = this.mapSalePackagings(
+        salePackagings.filter((salePackaging) => salePackaging.brandId === undefined),
+        stockQuantity,
+        productIsActive,
       )
       return {
-        productId: product.id,
-        name: product.name,
-        unit: product.unit,
-        kind,
-        stockControl: product.stockControl,
-        isActive: product.status === ProductStatus.Active,
-        isAvailable: Boolean(
-          productIsActive && configuration?.isActive && stockQuantity >= 1,
-        ),
-        sizes: [],
-        ...(configuration?.isActive ? { resalePrice: configuration.price } : {}),
+        ...facts,
+        isAvailable: mapped.some((salePackaging) => salePackaging.isAvailable),
+        availableQuantity: stockQuantity,
+        salePackagings: mapped,
         resaleBrands: [],
       }
     }
 
+    const brands = rawBrands.filter((brand) => brand.productId === product.id)
     const mappedBrands = brands.map((brand): SalesCatalogBrand => {
-      const configuration = resaleConfigurations.find(
-        (candidate) => candidate.brandId === brand.id,
+      const availableQuantity = this.getStockQuantity(stockBalances, brand.id)
+      const mapped = this.mapSalePackagings(
+        salePackagings.filter((salePackaging) => salePackaging.brandId === brand.id),
+        availableQuantity,
+        productIsActive,
       )
-      const isActive = Boolean(configuration?.isActive)
       return {
         brandId: brand.id,
         name: brand.name,
-        basePrice: configuration?.price ?? 0,
-        isActive,
-        isAvailable:
-          productIsActive &&
-          isActive &&
-          this.getStockQuantity(stockBalances, brand.id) >= 1,
+        isActive: mapped.some((salePackaging) => salePackaging.isActive),
+        isAvailable: mapped.some((salePackaging) => salePackaging.isAvailable),
+        availableQuantity,
+        salePackagings: mapped,
       }
     })
     return {
-      productId: product.id,
-      name: product.name,
-      unit: product.unit,
-      kind,
-      stockControl: product.stockControl,
-      isActive: product.status === ProductStatus.Active,
-      isAvailable: mappedBrands.some((brand) => brand.isActive && brand.isAvailable),
-      sizes: [],
+      ...facts,
+      isAvailable: mappedBrands.some((brand) => brand.isAvailable),
+      salePackagings: [],
       resaleBrands: mappedBrands,
     }
+  }
+
+  /** Keeps the repository's sale order. */
+  private mapSalePackagings(
+    salePackagings: readonly StoredSalePackaging[],
+    stockQuantity: number,
+    productIsActive: boolean,
+  ): readonly SalesCatalogSalePackaging[] {
+    return salePackagings.map((salePackaging) => ({
+      salePackagingId: salePackaging.id,
+      name: salePackaging.name,
+      quantity: salePackaging.quantity,
+      basePrice: salePackaging.price,
+      isActive: salePackaging.isActive,
+      isAvailable:
+        productIsActive &&
+        salePackaging.isActive &&
+        stockQuantity >= salePackaging.quantity,
+    }))
   }
 
   private mapSize(
@@ -502,7 +532,7 @@ export class MrpSalesCatalogProvider implements SalesCatalogProvider {
       repositories.productAccompanimentsRepository,
       repositories.globalAccompanimentsRepository,
       repositories.accompanimentTypesRepository,
-      repositories.resaleConfigurationsRepository,
+      repositories.salePackagingsRepository,
       repositories.brandsRepository,
       repositories.stockBalancesRepository,
     )

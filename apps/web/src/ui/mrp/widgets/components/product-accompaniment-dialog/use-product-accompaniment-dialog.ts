@@ -3,6 +3,8 @@ import type {
   ProductAccompanimentDetails,
 } from '@balcato/core/mrp/domain/structures'
 
+import { findSuggestedPackaging } from '@/ui/mrp/widgets/components/accompaniment-price-field/find-suggested-packaging'
+
 import { getScopeState } from './product-accompaniment-dialog-state'
 import type { ProductAccompanimentDialogMode } from './product-accompaniment-dialog-scope'
 import { useProductAccompanimentScope } from './use-product-accompaniment-scope'
@@ -120,8 +122,7 @@ function getPriceQueryState(
     accompanimentPriceError: pricingQuery.pricingError,
     accompanimentPriceIsSaved: derived.savedPrice !== null,
     accompanimentPriceLoading: derived.isPriceLoading,
-    accompanimentPriceSuggestion:
-      pricingQuery.pricing?.suggestedAccompanimentPrice ?? null,
+    accompanimentPriceSuggestion: findSuggestedPackaging(pricingQuery.pricing),
     accompanimentPriceSuggestionMode: pricingQuery.pricing?.mode,
     canSave: isPriceReadyToSave(
       pricingProductId,

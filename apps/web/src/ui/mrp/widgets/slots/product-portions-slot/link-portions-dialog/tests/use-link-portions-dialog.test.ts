@@ -1,7 +1,10 @@
 import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import { AccompanimentTypeFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import {
+  AccompanimentTypeFaker,
+  SalePackagingFaker,
+} from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   AccompanimentPortionCandidate,
   GlobalAccompanimentDetails,
@@ -81,6 +84,13 @@ function mockPricing(accompanimentPrice: number | null, suggested: number | null
     pricing: {
       accompanimentPrice,
       suggestedAccompanimentPrice: suggested,
+      product: { unit: 'g' },
+      salePackagingLists: [
+        {
+          isPrimaryBrand: false,
+          salePackagings: [SalePackagingFaker.fake({ name: 'Unidade', quantity: 1 })],
+        },
+      ],
       mode: suggested === null ? 'accompaniment' : 'resale-single',
     },
     pricingError: false,
@@ -267,7 +277,11 @@ describe('useLinkPortionsDialog', () => {
 
     expect(price.field.value).toBe('4,00')
     expect(result.current.accompanimentPriceIsSaved).toBe(false)
-    expect(result.current.accompanimentPriceSuggestion).toBe(4)
+    expect(result.current.accompanimentPriceSuggestion).toEqual({
+      name: 'Unidade',
+      quantity: 1,
+      unit: 'g',
+    })
     expect(result.current.accompanimentPriceSuggestionMode).toBe('resale-single')
   })
 

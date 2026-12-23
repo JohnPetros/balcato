@@ -14,7 +14,7 @@ const product: SalesCatalogListItem = SalesCatalogProductFaker.fakeListItem({
   productId: 'product-1',
   name: 'Morango especial',
   kind: 'portion',
-  resalePrice: undefined,
+  salePackagings: [],
   sizes: [
     {
       sizeId: 'size-1',
@@ -82,7 +82,16 @@ const outOfStockProduct: SalesCatalogListItem = {
   kind: 'resale',
   availability: 'out_of_stock',
   isAvailable: false,
-  resalePrice: 28,
+  salePackagings: [
+    {
+      salePackagingId: 'packaging-unit',
+      name: 'Unidade',
+      quantity: 1,
+      basePrice: 28,
+      isActive: true,
+      isAvailable: false,
+    },
+  ],
   sizes: [],
 }
 
@@ -91,7 +100,7 @@ const missingPriceProduct: SalesCatalogListItem = {
   productId: 'product-unpriced',
   name: 'Pote de açaí 500 ml',
   availability: 'missing_price',
-  resalePrice: undefined,
+  salePackagings: [],
 }
 
 describe('NewSaleCatalog', () => {

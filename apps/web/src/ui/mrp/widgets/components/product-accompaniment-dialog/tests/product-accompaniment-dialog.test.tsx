@@ -54,13 +54,15 @@ const item = {
   hasOtherPortionLinks: false,
 }
 
+const SUGGESTED_PACKAGING = { name: 'Unidade', quantity: 1, unit: 'un' }
+
 const createDialogFields = () => ({
   actionError: null,
   canSave: true,
   accompanimentPriceError: false,
   accompanimentPriceIsSaved: false,
   accompanimentPriceLoading: false,
-  accompanimentPriceSuggestion: 3,
+  accompanimentPriceSuggestion: SUGGESTED_PACKAGING,
   accompanimentPriceSuggestionMode: 'resale-single',
   brandName: 'Marca atual',
   candidates: [candidate],
@@ -119,7 +121,7 @@ const createForm = (isEdit = false) => ({
   accompanimentPriceError: false,
   accompanimentPriceIsSaved: false,
   accompanimentPriceLoading: false,
-  accompanimentPriceSuggestion: 3,
+  accompanimentPriceSuggestion: SUGGESTED_PACKAGING,
   accompanimentPriceSuggestionMode: 'resale-single',
   canSave: true,
   candidates: [candidate],
@@ -190,7 +192,9 @@ describe('ProductAccompanimentDialog', () => {
         .getAttribute('aria-describedby'),
     ).toBe('accompaniment-price-help')
     expect(screen.getByText(/Este preço vale só para este vínculo\./)).toBeTruthy()
-    expect(screen.getByText(/Sugestão baseada no preço de revenda único/)).toBeTruthy()
+    expect(
+      screen.getByText('Sugestão: preço da embalagem de venda Unidade (1 un).'),
+    ).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Gerenciar tipos →' }).textContent).toContain(
       'Gerenciar tipos',
     )
@@ -220,7 +224,7 @@ describe('ProductAccompanimentDialog', () => {
     expect(screen.getByRole('dialog', { name: 'Editar Acompanhamento' })).toBeTruthy()
     expect(screen.getByDisplayValue('Granola').getAttribute('disabled')).not.toBeNull()
     expect(screen.getByText('Preço já configurado.')).toBeTruthy()
-    expect(screen.queryByText(/Sugestão baseada/)).toBeNull()
+    expect(screen.queryByText(/Sugestão:/)).toBeNull()
   })
 
   it('reports background query refresh without replacing the form', () => {

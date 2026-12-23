@@ -1,4 +1,4 @@
-import { ProductCategory } from '@balcato/core/mrp/domain/structures'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -13,6 +13,7 @@ import {
 
 import {
   addPortionWithGlobalAccompaniment,
+  addResaleComponents,
   comboCreate,
   productCreate,
 } from './combo-controller-test-helpers'
@@ -27,7 +28,9 @@ describe('Create Combo Controller [POST /discounts]', () => {
   afterAll(async () => fixture?.close())
 
   it('creates an inactive Combo, persists it, and publishes its domain event', async () => {
-    const { establishmentId: _establishmentId, ...body } = comboCreate()
+    const { establishmentId: _establishmentId, ...body } = comboCreate({
+      components: await addResaleComponents(fixture),
+    })
 
     const response = await request(fixture.app.getHttpServer())
       .post('/discounts')
@@ -80,20 +83,16 @@ describe('Create Combo Controller [POST /discounts]', () => {
         const resale = await fixture.addProduct(
           productCreate({ name, categories: [ProductCategory.Resale] }),
         )
-        await fixture.addResaleConfiguration({
-          establishmentId: resale.establishmentId,
-          productId: resale.id,
-          price: 5,
-          isActive: true,
-        })
+        const salePackaging = await fixture.addUnitSalePackaging(resale, { price: 5 })
         await addStock(fixture, resale.id, false)
-        return resale
+        return { resale, salePackaging }
       }),
     )
-    const components = resales.map(({ id }) => ({
+    const components = resales.map(({ resale, salePackaging }) => ({
       kind: 'resale' as const,
-      productId: id,
+      productId: resale.id,
       quantity: 1,
+      salePackagingId: salePackaging.id,
     }))
 
     const response = await request(fixture.app.getHttpServer())
@@ -110,6 +109,92 @@ describe('Create Combo Controller [POST /discounts]', () => {
       expect.objectContaining({ availability: 'out_of_stock' }),
       expect.objectContaining({ availability: 'out_of_stock' }),
     ])
+  })
+
+  it('saves a By brand component with its packaging and rejects one it cannot sell', async () => {
+    const [single] = await addResaleComponents(fixture)
+    const byBrand = await fixture.addProduct(
+      productCreate({ name: 'Popsicle', stockControl: ProductStockControl.ByBrand }),
+    )
+    const [kibon, froneri] = await Promise.all(
+      ['Kibon', 'Froneri'].map((name, index) =>
+        fixture.addBrand({
+          productId: byBrand.id,
+          name,
+          packageQuantity: 1,
+          packagePrice: 10,
+          isPrimary: index === 0,
+        }),
+      ),
+    )
+    const box = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: kibon?.id,
+      name: 'Caixa com 12',
+      quantity: 12,
+      price: 60,
+    })
+    const inactive = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: kibon?.id,
+      isActive: false,
+      position: 1,
+    })
+    const otherBrand = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: froneri?.id,
+    })
+    const component = {
+      kind: 'resale' as const,
+      productId: byBrand.id,
+      brandId: kibon?.id,
+      quantity: 1,
+    }
+    const create = (name: string, salePackagingId?: string) =>
+      request(fixture.app.getHttpServer())
+        .post('/discounts')
+        .set('Cookie', managerRequestAuthorization())
+        .send({
+          name,
+          status: 'active',
+          fixedPrice: 15,
+          components: [single, { ...component, salePackagingId }],
+        })
+
+    const saved = await create('Box Combo', box.id)
+    const listed = await request(fixture.app.getHttpServer())
+      .get('/discounts?page=1&pageSize=10')
+      .set('Cookie', managerRequestAuthorization())
+    const missing = await create('Missing Packaging Combo')
+    const rejected = await Promise.all([
+      create('Inactive Packaging Combo', inactive.id),
+      create('Other Brand Combo', otherBrand.id),
+    ])
+
+    expect(saved.status).toBe(201)
+    expect(listed.body.items).toEqual([
+      expect.objectContaining({
+        combo: expect.objectContaining({ id: saved.body.combo.id }),
+        components: [
+          expect.objectContaining({
+            component: expect.objectContaining({
+              salePackagingId: single?.salePackagingId,
+            }),
+            configurationName: 'Unidade',
+          }),
+          expect.objectContaining({
+            component: expect.objectContaining({ salePackagingId: box.id }),
+            configurationName: 'Kibon · Caixa com 12',
+          }),
+        ],
+      }),
+    ])
+    expect(missing.status).toBe(422)
+    expect(rejected.map(({ status }) => status)).toEqual([400, 400])
+    await expect(
+      fixture.discounts.findPage({
+        establishmentId: '43000000-0000-0000-0000-000000000001',
+        page: 1,
+        pageSize: 10,
+      }),
+    ).resolves.toMatchObject({ total: 1 })
   })
 
   it('rejects an active Combo selecting a global row that no longer exists on the Portion', async () => {

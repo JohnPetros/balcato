@@ -127,7 +127,7 @@ describe('List Combo Products Controller [GET /discounts/catalog]', () => {
     }
   })
 
-  it('serializes the existing resale fields next to the availability', async () => {
+  it('serializes the resale packaging fields next to the availability', async () => {
     const seeded = await seedSalesCatalog(fixture)
     const single = seeded.find(({ name }) => name.endsWith('single-resale available'))
 
@@ -142,7 +142,17 @@ describe('List Combo Products Controller [GET /discounts/catalog]', () => {
         isActive: true,
         isAvailable: true,
         availability: 'available',
-        resalePrice: 10,
+        availableQuantity: 10,
+        salePackagings: [
+          {
+            salePackagingId: expect.any(String),
+            name: 'Unidade',
+            quantity: 1,
+            basePrice: 10,
+            isActive: true,
+            isAvailable: true,
+          },
+        ],
         resaleBrands: [],
       }),
     )

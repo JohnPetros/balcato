@@ -17,16 +17,19 @@ function ProductPricesRoute() {
   useEffect(() => {
     if (!focus) return
 
-    const headingText = focus === 'sizes' ? 'Tamanhos e preços' : 'Preço de Revenda'
+    function findPricingSection() {
+      // The sale packagings card is identified by the focus value itself, so its title
+      // can change (for example, with the number of brands) without breaking the link.
+      if (focus === 'sale-packagings') return document.getElementById(focus)
+
+      return Array.from(document.querySelectorAll<HTMLElement>('h2'))
+        .find((heading) => heading.textContent?.trim() === 'Tamanhos e preços')
+        ?.closest('section')
+    }
 
     function focusPricingSection() {
-      const focusTarget = Array.from(document.querySelectorAll<HTMLElement>('h2')).find(
-        (heading) => heading.textContent?.trim() === headingText,
-      )
-      if (!focusTarget) return false
-
-      const section = focusTarget.closest('section')
-      if (!(section instanceof HTMLElement)) return false
+      const section = findPricingSection()
+      if (!section) return false
 
       section.tabIndex = -1
       section.scrollIntoView({

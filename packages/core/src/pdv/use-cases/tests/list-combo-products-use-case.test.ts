@@ -7,6 +7,7 @@ import { SaleItemKind } from '#pdv/domain/structures/sale-item-kind.ts'
 import { SalesCatalogProductFaker } from '#pdv/domain/structures/fakers/index.ts'
 import { SalesCatalogAvailability } from '#pdv/domain/structures/sales-catalog-availability.ts'
 import type { SalesCatalogProduct } from '#pdv/domain/structures/sales-catalog-product.ts'
+import type { SalesCatalogSalePackaging } from '#pdv/domain/structures/sales-catalog-sale-packaging.ts'
 import type { SalesCatalogProvider } from '#pdv/interfaces/sales-catalog-provider.ts'
 import { ListComboProductsUseCase } from '#pdv/use-cases/list-combo-products-use-case.ts'
 import {
@@ -17,6 +18,22 @@ import {
 
 const actor = { establishmentId: 'establishment-1', profile: UserProfile.Manager }
 
+function packaging(
+  basePrice: number,
+  isAvailable = true,
+  overrides: Partial<SalesCatalogSalePackaging> = {},
+): SalesCatalogSalePackaging {
+  return {
+    salePackagingId: 'unit',
+    name: 'Unidade',
+    quantity: 1,
+    basePrice,
+    isActive: true,
+    isAvailable,
+    ...overrides,
+  }
+}
+
 function portion(
   name: string,
   overrides: { price?: number; isActive?: boolean; isAvailable?: boolean } = {},
@@ -26,6 +43,7 @@ function portion(
     name,
     kind: SaleItemKind.Portion,
     isAvailable,
+    salePackagings: [],
     sizes: [
       {
         sizeId: `${name}-size`,
@@ -50,7 +68,10 @@ function singleResale(
     stockControl: ProductStockControl.Single,
     isAvailable: overrides.isAvailable ?? true,
     sizes: [],
-    resalePrice: overrides.price,
+    salePackagings:
+      overrides.price === undefined
+        ? []
+        : [packaging(overrides.price, overrides.isAvailable)],
   })
 }
 
@@ -69,9 +90,9 @@ function brandResale(
       {
         brandId: `${name}-brand`,
         name: 'Marca',
-        basePrice: price,
         isActive,
         isAvailable,
+        salePackagings: [packaging(price, isAvailable)],
       },
     ],
   })

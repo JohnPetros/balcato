@@ -50,7 +50,7 @@ describe('Preview Product Category Removal Use Case', () => {
     scope.productAccompanimentsRepository.findManyByAccompanimentProductId.mockResolvedValue(
       [],
     )
-    scope.resaleConfigurationsRepository.countByProductId.mockResolvedValue(0)
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(0)
     useCase = new PreviewProductCategoryRemovalUseCase(database)
   })
 
@@ -146,7 +146,7 @@ describe('Preview Product Category Removal Use Case', () => {
     scope.productAccompanimentsRepository.findManyByAccompanimentProductId.mockResolvedValue(
       [],
     )
-    scope.resaleConfigurationsRepository.countByProductId.mockResolvedValue(3)
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(3)
     const resaleProduct = {
       ...product,
       categories: [ProductCategory.Resale, ProductCategory.Ingredient],
@@ -159,7 +159,20 @@ describe('Preview Product Category Removal Use Case', () => {
         category: ProductCategory.Resale,
       }),
     ).resolves.toMatchObject({
-      dependencies: [{ kind: 'resale-configuration', configurationCount: 3 }],
+      dependencies: [{ kind: 'sale-packaging', salePackagingCount: 3 }],
+    })
+
+    scope.salePackagingsRepository.countByProductId.mockResolvedValue(0)
+    await expect(
+      useCase.execute({
+        actor: manager,
+        productId: product.id,
+        category: ProductCategory.Resale,
+      }),
+    ).resolves.toEqual({
+      category: ProductCategory.Resale,
+      canRemove: true,
+      dependencies: [],
     })
   })
 

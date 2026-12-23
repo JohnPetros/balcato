@@ -468,6 +468,67 @@ const SEED_BRANDS = [
   },
 ] as const
 
+const SEED_SALE_PACKAGINGS = [
+  {
+    productName: 'Copo 300 ml',
+    name: 'Unidade',
+    quantity: 1,
+    price: 4.5,
+    isActive: true,
+  },
+  {
+    productName: 'Copo 300 ml',
+    name: 'Pacote com 10',
+    quantity: 10,
+    price: 40,
+    isActive: true,
+  },
+  {
+    productName: 'Creme de avelã',
+    brandName: 'Nutella',
+    name: 'Unidade',
+    quantity: 1,
+    price: 75,
+    isActive: true,
+  },
+  {
+    productName: 'Creme de avelã',
+    brandName: 'Nutella',
+    name: 'Pote 350 g',
+    quantity: 0.35,
+    price: 28,
+    isActive: true,
+  },
+  {
+    productName: 'Copo 500 ml',
+    name: 'Unidade',
+    quantity: 1,
+    price: 6.5,
+    isActive: true,
+  },
+  {
+    productName: 'Copo 500 ml',
+    name: 'Pacote com 10',
+    quantity: 10,
+    price: 58,
+    isActive: true,
+  },
+  {
+    productName: 'Água mineral 500 ml',
+    name: 'Unidade',
+    quantity: 1,
+    price: 3.5,
+    isActive: true,
+  },
+  {
+    productName: 'Água mineral 500 ml',
+    name: 'Fardo com 12',
+    quantity: 12,
+    price: 36,
+    isActive: true,
+  },
+] as const
+
 const SEED_SALES_CHANNELS = [
   {
     establishmentId: SEED_ESTABLISHMENT_ID,
@@ -920,29 +981,7 @@ async function seedDatabase() {
       accompanimentTypes: [...SEED_ACCOMPANIMENT_TYPES],
       products: [...SEED_PRODUCTS],
       brands: [...SEED_BRANDS],
-      resaleConfigurations: [
-        {
-          productName: 'Copo 300 ml',
-          price: 4.5,
-          isActive: true,
-        },
-        {
-          productName: 'Creme de avelã',
-          brandName: 'Nutella',
-          price: 75,
-          isActive: true,
-        },
-        {
-          productName: 'Copo 500 ml',
-          price: 6.5,
-          isActive: true,
-        },
-        {
-          productName: 'Água mineral 500 ml',
-          price: 3.5,
-          isActive: true,
-        },
-      ],
+      salePackagings: [...SEED_SALE_PACKAGINGS],
       stockBalances: [],
       productSizes: [
         {

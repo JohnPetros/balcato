@@ -1,7 +1,40 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import {
+  BrandFaker,
+  ProductFaker,
+  SalePackagingFaker,
+} from '@balcato/core/mrp/domain/entities/fakers'
+import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
+
+import { findSuggestedPackaging } from '../find-suggested-packaging'
 import { AccompanimentPriceField, type AccompanimentPriceFieldProps } from '../index'
+
+const SUGGESTED_PACKAGING = { name: 'Unidade', quantity: 1, unit: 'un' as const }
+
+function createPricing(
+  overrides: Partial<ProductPricingDetails> = {},
+): ProductPricingDetails {
+  return {
+    product: ProductFaker.fake({ categories: ['accompaniment', 'resale'], unit: 'un' }),
+    mode: 'resale-single',
+    sizes: [],
+    salePackagingLists: [
+      {
+        isPrimaryBrand: false,
+        salePackagings: [
+          SalePackagingFaker.fake({ name: 'Pack 6', quantity: 6 }),
+          SalePackagingFaker.fake({ name: 'Unidade', quantity: 1, isActive: false }),
+          SalePackagingFaker.fake({ name: 'Avulso', quantity: 1 }),
+        ],
+      },
+    ],
+    accompanimentPrice: null,
+    suggestedAccompanimentPrice: 3,
+    ...overrides,
+  }
+}
 
 function renderField(overrides: Partial<AccompanimentPriceFieldProps> = {}) {
   return render(
@@ -52,18 +85,24 @@ describe('AccompanimentPriceField', () => {
   })
 
   it('shows that the price is already configured instead of a suggestion', () => {
-    renderField({ accompanimentPriceIsSaved: true, accompanimentPriceSuggestion: 3 })
+    renderField({
+      accompanimentPriceIsSaved: true,
+      accompanimentPriceSuggestion: SUGGESTED_PACKAGING,
+    })
 
     expect(screen.getByText('Preço já configurado.')).toBeTruthy()
-    expect(screen.queryByText(/Sugestão baseada/)).toBeNull()
+    expect(screen.queryByText(/Sugestão:/)).toBeNull()
   })
 
   it.each([
-    ['resale-single', 'Sugestão baseada no preço de revenda único.'],
-    ['resale-by-brand', 'Sugestão baseada no preço de revenda da marca principal.'],
+    ['resale-single', 'Sugestão: preço da embalagem de venda Unidade (1 un).'],
+    [
+      'resale-by-brand',
+      'Sugestão: preço da embalagem Unidade (1 un) da marca principal.',
+    ],
   ] as const)('explains a %s suggestion', (mode, text) => {
     renderField({
-      accompanimentPriceSuggestion: 3,
+      accompanimentPriceSuggestion: SUGGESTED_PACKAGING,
       accompanimentPriceSuggestionMode: mode,
     })
 
@@ -94,5 +133,49 @@ describe('AccompanimentPriceField', () => {
       screen.getByText('Não foi possível carregar o preço do acompanhamento.'),
     ).toBeTruthy()
     expect(retryAccompanimentPrice).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('findSuggestedPackaging', () => {
+  it('names the first active packaging with quantity one of the product', () => {
+    expect(findSuggestedPackaging(createPricing())).toEqual({
+      name: 'Avulso',
+      quantity: 1,
+      unit: 'un',
+    })
+  })
+
+  it('names the packaging of the main brand for a Resale by brand', () => {
+    const pricing = createPricing({
+      mode: 'resale-by-brand',
+      salePackagingLists: [false, true].map((isPrimaryBrand) => ({
+        brand: BrandFaker.fake(),
+        isPrimaryBrand,
+        salePackagings: [
+          SalePackagingFaker.fake({ name: isPrimaryBrand ? 'Lata' : 'Garrafa' }),
+        ],
+      })),
+    })
+
+    expect(findSuggestedPackaging(pricing)?.name).toBe('Lata')
+  })
+
+  it.each([
+    ['nothing is loaded', undefined],
+    ['nothing is proposed', createPricing({ suggestedAccompanimentPrice: null })],
+    ['there is no packaging list', createPricing({ salePackagingLists: [] })],
+    [
+      'no active packaging has quantity one',
+      createPricing({
+        salePackagingLists: [
+          {
+            isPrimaryBrand: false,
+            salePackagings: [SalePackagingFaker.fake({ quantity: 12 })],
+          },
+        ],
+      }),
+    ],
+  ])('proposes nothing when %s', (_, pricing) => {
+    expect(findSuggestedPackaging(pricing)).toBeNull()
   })
 })

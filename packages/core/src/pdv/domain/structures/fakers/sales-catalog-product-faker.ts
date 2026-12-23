@@ -17,7 +17,16 @@ export class SalesCatalogProductFaker {
       isAvailable: true,
       sizes: [],
       resaleBrands: [],
-      resalePrice: 10,
+      salePackagings: [
+        {
+          salePackagingId: faker.string.uuid(),
+          name: 'Unidade',
+          quantity: 1,
+          basePrice: 10,
+          isActive: true,
+          isAvailable: true,
+        },
+      ],
       ...overrides,
     }
   }

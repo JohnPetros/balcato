@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react'
 
+import { ProductStockControl, ProductUnit } from '@balcato/core/mrp/domain/structures'
 import {
   SalesCatalogAvailability,
   type ComboComponentDetails,
   type DiscountComponent,
   type SaleItemKind,
-  type SalesCatalogAccompaniment,
   type SalesCatalogBrand,
   type SalesCatalogListItem,
   type SalesCatalogProduct,
+  type SalesCatalogSalePackaging,
   type SalesCatalogSize,
 } from '@balcato/core/pdv/domain/structures'
 
@@ -16,6 +17,10 @@ import { useComboProductsQuery } from '@/ui/pdv/hooks/use-combo-products-query'
 import { useEffectiveSearch } from '@/ui/pdv/hooks/use-effective-search'
 import { getEffectiveAvailability } from '@/ui/pdv/utils/get-effective-availability'
 import type { UnavailableSalesCatalogAvailability } from '@/ui/pdv/widgets/components/sales-catalog-availability-pill'
+import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
+import { useFormatQuantity } from '@/ui/shared/hooks/use-format-quantity'
+
+import type { ComboOption } from './combo-option-group'
 
 export type ComboProductDetails = ComboComponentDetails
 
@@ -45,30 +50,144 @@ function createProductRow(product: SalesCatalogListItem): ComboProductRow {
 
 const roundCents = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100
 
-function calculateUnitPrice(
-  product: SalesCatalogProduct | undefined,
-  size: SalesCatalogSize | undefined,
-  brand: SalesCatalogBrand | undefined,
-  accompaniments: readonly SalesCatalogAccompaniment[],
-) {
-  if (product?.kind !== 'portion') return brand?.basePrice ?? product?.resalePrice ?? 0
+function hasActivePackaging(brand: SalesCatalogBrand) {
+  return brand.salePackagings.some((packaging) => packaging.isActive)
+}
 
-  return roundCents(
-    (size?.basePrice ?? 0) +
-      accompaniments.reduce((total, item) => total + item.basePrice, 0),
+/** Inactive brands and packagings are not offered; neither are brands left empty. */
+function findOfferedBrands(product: SalesCatalogProduct | undefined) {
+  if (product?.stockControl !== ProductStockControl.ByBrand) return []
+
+  return product.resaleBrands.filter(
+    (brand) => brand.isActive && hasActivePackaging(brand),
   )
 }
 
-function isConfigurationValid(
+/** A brand is never chosen for the Manager; a packaging is, when it is the only one. */
+function resolveResaleSelection(
+  selectedProduct: SalesCatalogProduct | undefined,
+  { brandId, salePackagingId }: ResaleChoice,
+) {
+  const product = selectedProduct?.kind === 'resale' ? selectedProduct : undefined
+  const brands = findOfferedBrands(product)
+  const brand = brands.find((candidate) => candidate.brandId === brandId)
+  const source = product?.stockControl === ProductStockControl.ByBrand ? brand : product
+  const packagings =
+    source?.salePackagings.filter((candidate) => candidate.isActive) ?? []
+  const packaging =
+    packagings.find((candidate) => candidate.salePackagingId === salePackagingId) ??
+    (packagings.length === 1 ? packagings[0] : undefined)
+
+  return { brand, brands, packaging, packagings }
+}
+
+type ResaleSelection = ReturnType<typeof resolveResaleSelection>
+
+type ResaleChoice = {
+  brandId?: string
+  salePackagingId?: string
+}
+
+function createBrandOption(brand: SalesCatalogBrand): ComboOption {
+  const count = brand.salePackagings.filter((packaging) => packaging.isActive).length
+
+  return {
+    value: brand.brandId,
+    name: brand.name,
+    detail: `${count} ${count === 1 ? 'embalagem' : 'embalagens'}`,
+  }
+}
+
+/** The chosen accompaniments, the price and whether the component can be added. */
+function priceConfiguration(
   product: SalesCatalogProduct | undefined,
   size: SalesCatalogSize | undefined,
-  brand: SalesCatalogBrand | undefined,
+  accompanimentIds: readonly string[],
+  packaging: SalesCatalogSalePackaging | undefined,
+  quantity: number,
 ) {
-  if (!product) return false
-  if (product.kind === 'portion') return Boolean(size?.isActive)
-  if (brand) return brand.isActive
+  const activeAccompaniments =
+    size?.accompaniments.filter(
+      (accompaniment) =>
+        accompaniment.isActive &&
+        accompanimentIds.includes(accompaniment.accompanimentId),
+    ) ?? []
+  const isPortion = product?.kind === 'portion'
+  const unitPrice = isPortion
+    ? roundCents(
+        (size?.basePrice ?? 0) +
+          activeAccompaniments.reduce((total, item) => total + item.basePrice, 0),
+      )
+    : (packaging?.basePrice ?? 0)
+  const isConfigured = isPortion ? Boolean(size?.isActive) : Boolean(packaging)
 
-  return product.resalePrice !== undefined
+  return {
+    activeAccompaniments,
+    isValidConfiguration: quantity > 0 && isConfigured,
+    subtotal: roundCents(unitPrice * quantity),
+    unitPrice,
+  }
+}
+
+type Configuration = {
+  product: SalesCatalogProduct
+  quantity: number
+  sizeId: string | undefined
+  accompanimentIds: string[]
+  resale: ResaleSelection
+}
+
+/** `Marca · Embalagem`, or the packaging name alone for Single stock. */
+function describeResale({ brand, packaging }: ResaleSelection) {
+  return [brand?.name, packaging?.name].filter(Boolean).join(' · ')
+}
+
+/** What the Marca and Embalagem groups and the selected row show. */
+function createResaleView(
+  selection: ResaleSelection,
+  unit: ProductUnit,
+  formatCurrency: ReturnType<typeof useFormatCurrency>,
+  formatQuantity: ReturnType<typeof useFormatQuantity>,
+) {
+  const name = describeResale(selection)
+  const packagingOptions: ComboOption[] = selection.packagings.map((packaging) => ({
+    value: packaging.salePackagingId,
+    name: packaging.name,
+    detail: `${formatQuantity(packaging.quantity, unit)} · ${formatCurrency(packaging.basePrice)}`,
+  }))
+
+  return {
+    brandId: selection.brand?.brandId,
+    brandOptions: selection.brands.map(createBrandOption),
+    salePackagingId: selection.packaging?.salePackagingId,
+    packagingOptions,
+    resaleRowDescription: name ? `Revenda · ${name}` : undefined,
+  }
+}
+
+function createComponent({
+  accompanimentIds,
+  product,
+  quantity,
+  resale,
+  sizeId,
+}: Configuration): DiscountComponent {
+  if (product.kind === 'portion')
+    return {
+      accompanimentIds,
+      kind: 'portion',
+      productId: product.productId,
+      quantity,
+      sizeId: sizeId as string,
+    }
+
+  return {
+    ...(resale.brand ? { brandId: resale.brand.brandId } : {}),
+    kind: 'resale',
+    productId: product.productId,
+    quantity,
+    salePackagingId: resale.packaging?.salePackagingId,
+  }
 }
 
 export function useComboProductDialog({
@@ -81,11 +200,13 @@ export function useComboProductDialog({
   const [kind, setKind] = useState<SaleItemKind | undefined>()
   const [selectedProduct, setSelectedProduct] = useState<SalesCatalogProduct>()
   const [sizeId, setSizeId] = useState<string>()
-  const [brandId, setBrandId] = useState<string>()
+  const [resaleChoice, setResaleChoice] = useState<ResaleChoice>({})
   const [accompanimentIds, setAccompanimentIds] = useState<string[]>([])
   const [quantity, setQuantity] = useState(1)
   const [configurationError, setConfigurationError] = useState<string | null>(null)
   const effectiveSearch = useEffectiveSearch(search)
+  const formatCurrency = useFormatCurrency()
+  const formatQuantity = useFormatQuantity()
   const {
     catalogError,
     catalogPage,
@@ -100,7 +221,7 @@ export function useComboProductDialog({
     setKind(undefined)
     setSelectedProduct(undefined)
     setSizeId(undefined)
-    setBrandId(undefined)
+    setResaleChoice({})
     setAccompanimentIds([])
     setQuantity(1)
     setConfigurationError(null)
@@ -112,24 +233,21 @@ export function useComboProductDialog({
     )
     .map(createProductRow)
   const selectedSize = selectedProduct?.sizes.find((size) => size.sizeId === sizeId)
-  const selectedBrand = selectedProduct?.resaleBrands.find(
-    (brand) => brand.brandId === brandId,
+  const resale = resolveResaleSelection(selectedProduct, resaleChoice)
+  const { activeAccompaniments, isValidConfiguration, subtotal, unitPrice } =
+    priceConfiguration(
+      selectedProduct,
+      selectedSize,
+      accompanimentIds,
+      resale.packaging,
+      quantity,
+    )
+  const resaleView = createResaleView(
+    resale,
+    selectedProduct?.unit ?? ProductUnit.Unit,
+    formatCurrency,
+    formatQuantity,
   )
-  const activeAccompaniments =
-    selectedSize?.accompaniments.filter(
-      (accompaniment) =>
-        accompaniment.isActive &&
-        accompanimentIds.includes(accompaniment.accompanimentId),
-    ) ?? []
-  const unitPrice = calculateUnitPrice(
-    selectedProduct,
-    selectedSize,
-    selectedBrand,
-    activeAccompaniments,
-  )
-  const subtotal = roundCents(unitPrice * quantity)
-  const isValidConfiguration =
-    quantity > 0 && isConfigurationValid(selectedProduct, selectedSize, selectedBrand)
 
   function handleSelectProduct(product: SalesCatalogListItem) {
     if (getEffectiveAvailability(product) !== SalesCatalogAvailability.Available) return
@@ -139,7 +257,7 @@ export function useComboProductDialog({
         ? product.sizes.find((size) => size.isActive)?.sizeId
         : undefined,
     )
-    setBrandId(undefined)
+    setResaleChoice({})
     setAccompanimentIds([])
     setQuantity(1)
     setConfigurationError(null)
@@ -153,8 +271,12 @@ export function useComboProductDialog({
     setSearch(value)
   }
 
-  function handleSelectBrand(nextBrandId: string) {
-    setBrandId(nextBrandId)
+  function handleSelectBrand(brandId: string) {
+    setResaleChoice((current) => (current.brandId === brandId ? current : { brandId }))
+  }
+
+  function handleSelectPackaging(salePackagingId: string) {
+    setResaleChoice((current) => ({ ...current, salePackagingId }))
   }
 
   function handleSelectSize(nextSizeId: string) {
@@ -183,29 +305,20 @@ export function useComboProductDialog({
       return
     }
 
-    const component: DiscountComponent =
-      selectedProduct.kind === 'portion'
-        ? {
-            accompanimentIds,
-            kind: 'portion',
-            productId: selectedProduct.productId,
-            quantity,
-            sizeId: sizeId as string,
-          }
-        : {
-            ...(brandId ? { brandId } : {}),
-            kind: 'resale',
-            productId: selectedProduct.productId,
-            quantity,
-          }
-    const configurationName =
-      selectedProduct.kind === 'portion'
-        ? (selectedSize?.name ?? 'Porção')
-        : (selectedBrand?.name ?? 'Preço padrão')
+    const component = createComponent({
+      accompanimentIds,
+      product: selectedProduct,
+      quantity,
+      resale,
+      sizeId,
+    })
     onAdd({
       accompanimentNames: activeAccompaniments.map((item) => item.name),
       component,
-      configurationName,
+      configurationName:
+        selectedProduct.kind === 'portion'
+          ? (selectedSize?.name ?? 'Porção')
+          : describeResale(resale),
       productName: selectedProduct.name,
       subtotal,
       unitPrice,
@@ -225,12 +338,14 @@ export function useComboProductDialog({
     productRows,
     quantity,
     search,
-    selectedBrand,
     selectedProduct,
     selectedSize,
+    ...resaleView,
+    unitPrice,
     handleFilterChange,
     handleSearchChange,
     handleSelectBrand,
+    handleSelectPackaging,
     handleSelectSize,
     subtotal,
     toggleAccompaniment,

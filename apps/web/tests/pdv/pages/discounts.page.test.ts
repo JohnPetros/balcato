@@ -9,7 +9,12 @@ const combo = {
       sizeId: 'size-1',
       accompanimentIds: [],
     },
-    { kind: 'resale', productId: 'resale-1', quantity: 1 },
+    {
+      kind: 'resale',
+      productId: 'resale-1',
+      quantity: 1,
+      salePackagingId: 'packaging-1',
+    },
   ],
   createdAt: '2026-08-01T12:00:00.000Z',
   establishmentId: 'establishment-1',
@@ -67,7 +72,7 @@ test.describe('DiscountsPage', () => {
                 {
                   component: combo.components[1],
                   productName: 'Brownie',
-                  configurationName: 'Preço padrão',
+                  configurationName: 'Unidade',
                   accompanimentNames: [],
                   unitPrice: 10,
                   subtotal: 10,
@@ -174,7 +179,7 @@ test.describe('DiscountsPage', () => {
                 {
                   component: combo.components[1],
                   productName: 'Brownie',
-                  configurationName: 'Preço padrão',
+                  configurationName: 'Unidade',
                   accompanimentNames: [],
                   unitPrice: 10,
                   subtotal: 10,
@@ -195,7 +200,9 @@ test.describe('DiscountsPage', () => {
 
     await page.goto('/discounts')
     await expect(page).toHaveURL(/\/discounts(?:\?|$)/)
-    await expect(page.getByRole('heading', { name: 'Descontos', exact: true })).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Descontos', exact: true }),
+    ).toBeVisible()
     await expect(page.getByText('Combo Açaí + Brownie').first()).toBeVisible()
     await expect(page.getByRole('button', { name: 'Criar desconto' })).toHaveCount(0)
     await expect(page.getByRole('link', { name: /Novo desconto/ })).toHaveCount(0)

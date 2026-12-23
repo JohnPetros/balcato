@@ -1,5 +1,6 @@
 @baseUrl = http://localhost:4444
 @sessionCookie = replace-with-balcato-session-cookie
+@operatorSessionCookie = replace-with-operator-session-cookie
 @productId = 00000000-0000-0000-0000-000000000000
 @brandId = 00000000-0000-0000-0000-000000000000
 @linkId = 00000000-0000-0000-0000-000000000000
@@ -8,6 +9,7 @@
 @portionProductId = 00000000-0000-0000-0000-000000000000
 @secondPortionProductId = 00000000-0000-0000-0000-000000000000
 @sizeId = 00000000-0000-0000-0000-000000000000
+@salePackagingId = 00000000-0000-0000-0000-000000000000
 @lineId = 00000000-0000-0000-0000-000000000000
 @expectedUpdatedAt = 2026-08-24T12:00:00.000Z
 
@@ -102,7 +104,10 @@ Content-Type: application/json
   "stockControl": "single",
   "initialStock": 10,
   "idealStock": 20,
-  "resalePrice": 2.5,
+  "salePackagings": [
+    { "name": "Unidade", "quantity": 1, "price": 2.5 },
+    { "name": "Pack com 6", "quantity": 6, "price": 13.9 }
+  ],
   "accompanimentPrice": 0
 }
 
@@ -437,22 +442,276 @@ Content-Type: application/json
 DELETE {{baseUrl}}/products/{{productId}}/sizes/{{sizeId}}
 Cookie: {{sessionCookie}}
 
-### Save Single resale configuration
-PUT {{baseUrl}}/products/{{productId}}/resale-configuration
+### Register a Single-stock sale packaging (201)
+POST {{baseUrl}}/products/{{productId}}/sale-packagings
 Cookie: {{sessionCookie}}
 Content-Type: application/json
 
 {
-  "price": 12.5,
-  "isActive": true
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
 }
 
-### Save By-brand resale configuration
-PUT {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/resale-configuration
+### Register a sale packaging for a By-brand product without a brand (400; productId is By-brand)
+POST {{baseUrl}}/products/{{productId}}/sale-packagings
 Cookie: {{sessionCookie}}
 Content-Type: application/json
 
 {
-  "price": 14.9,
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a sale packaging without authentication (401)
+POST {{baseUrl}}/products/{{productId}}/sale-packagings
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a sale packaging as Operator (403)
+POST {{baseUrl}}/products/{{productId}}/sale-packagings
+Cookie: {{operatorSessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a sale packaging on an unknown product (404)
+POST {{baseUrl}}/products/00000000-0000-0000-0000-000000000001/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a sale packaging with a name already in the list (409)
+POST {{baseUrl}}/products/{{productId}}/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a sale packaging with a zero quantity (422)
+POST {{baseUrl}}/products/{{productId}}/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 0,
+  "price": 13.9
+}
+
+### Register a brand sale packaging (201)
+POST {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a brand sale packaging on a Single-stock product (400; productId is Single-stock)
+POST {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a brand sale packaging without authentication (401)
+POST {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/sale-packagings
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a brand sale packaging as Operator (403)
+POST {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/sale-packagings
+Cookie: {{operatorSessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a brand sale packaging on an unknown brand (404)
+POST {{baseUrl}}/products/{{productId}}/brands/00000000-0000-0000-0000-000000000001/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a brand sale packaging with a name already in the brand list (409)
+POST {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.9
+}
+
+### Register a brand sale packaging with a three-decimal price (422)
+POST {{baseUrl}}/products/{{productId}}/brands/{{brandId}}/sale-packagings
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Pack com 6",
+  "quantity": 6,
+  "price": 13.999
+}
+
+### Update a sale packaging (200)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Caixa com 12",
+  "quantity": 12,
+  "price": 25,
   "isActive": true
 }
+
+### Deactivate a sale packaging (200)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "isActive": false
+}
+
+### Update a sale packaging with a malformed identifier (400)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/not-a-uuid
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Caixa com 12",
+  "quantity": 12,
+  "price": 25,
+  "isActive": true
+}
+
+### Update a sale packaging without authentication (401)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Content-Type: application/json
+
+{
+  "name": "Caixa com 12",
+  "quantity": 12,
+  "price": 25,
+  "isActive": true
+}
+
+### Update a sale packaging as Operator (403)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{operatorSessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Caixa com 12",
+  "quantity": 12,
+  "price": 25,
+  "isActive": true
+}
+
+### Update an unknown sale packaging (404)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/00000000-0000-0000-0000-000000000001
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Caixa com 12",
+  "quantity": 12,
+  "price": 25,
+  "isActive": true
+}
+
+### Rename a sale packaging to a name already in its list (409)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "name": "Unidade"
+}
+
+### Update a sale packaging without any field (422)
+PATCH {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{}
+
+### Get sale packaging removal impact (200)
+GET {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}/removal-impact
+Cookie: {{sessionCookie}}
+
+### Get sale packaging removal impact with a malformed identifier (400)
+GET {{baseUrl}}/products/{{productId}}/sale-packagings/not-a-uuid/removal-impact
+Cookie: {{sessionCookie}}
+
+### Get sale packaging removal impact without authentication (401)
+GET {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}/removal-impact
+
+### Get sale packaging removal impact as Operator (403)
+GET {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}/removal-impact
+Cookie: {{operatorSessionCookie}}
+
+### Get removal impact of an unknown sale packaging (404)
+GET {{baseUrl}}/products/{{productId}}/sale-packagings/00000000-0000-0000-0000-000000000001/removal-impact
+Cookie: {{sessionCookie}}
+
+### Remove a sale packaging (200)
+DELETE {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{sessionCookie}}
+
+### Remove a sale packaging with a malformed identifier (400)
+DELETE {{baseUrl}}/products/{{productId}}/sale-packagings/not-a-uuid
+Cookie: {{sessionCookie}}
+
+### Remove a sale packaging without authentication (401)
+DELETE {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+
+### Remove a sale packaging as Operator (403)
+DELETE {{baseUrl}}/products/{{productId}}/sale-packagings/{{salePackagingId}}
+Cookie: {{operatorSessionCookie}}
+
+### Remove an unknown sale packaging (404)
+DELETE {{baseUrl}}/products/{{productId}}/sale-packagings/00000000-0000-0000-0000-000000000001
+Cookie: {{sessionCookie}}
