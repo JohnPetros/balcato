@@ -267,6 +267,13 @@
       "when": 1797185181949,
       "tag": "0037_rename_to_balcato",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1797892797518,
+      "tag": "0038_resale_sale_packagings",
+      "breakpoints": true
     }
   ]
 }

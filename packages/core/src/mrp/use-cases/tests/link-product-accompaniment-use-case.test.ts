@@ -9,7 +9,7 @@ import {
   ProductAccompanimentFaker,
   ProductFaker,
   ProductSizeFaker,
-  ResaleConfigurationFaker,
+  SalePackagingFaker,
 } from '#mrp/domain/entities/fakers/index.ts'
 import { ProductSalesConfigurationChangedEvent } from '#mrp/domain/events/product-sales-configuration-changed-event.ts'
 import { ProductSalesConfigurationSourceFaker } from '#mrp/domain/structures/fakers/index.ts'
@@ -298,34 +298,34 @@ describe('Link Product Accompaniment Use Case', () => {
       id: 'unrelated-brand',
       productId: 'another-portion',
     })
-    const brandedResale = ResaleConfigurationFaker.fake({
-      id: 'branded-resale',
+    const brandedPackaging = SalePackagingFaker.fake({
+      id: 'branded-packaging',
       establishmentId,
       productId: owner.id,
       brandId: brand.id,
       price: 18,
     })
-    const missingBrandResale = ResaleConfigurationFaker.fake({
-      id: 'missing-brand-resale',
+    const missingBrandPackaging = SalePackagingFaker.fake({
+      id: 'missing-brand-packaging',
       establishmentId,
       productId: owner.id,
       brandId: 'missing-brand',
       price: 19,
       isActive: false,
     })
-    const unbrandedResale = ResaleConfigurationFaker.fake({
-      id: 'unbranded-resale',
+    const unbrandedPackaging = SalePackagingFaker.fake({
+      id: 'unbranded-packaging',
       establishmentId,
       productId: owner.id,
       price: 20,
     })
-    const foreignResale = ResaleConfigurationFaker.fake({
-      id: 'foreign-resale',
+    const foreignPackaging = SalePackagingFaker.fake({
+      id: 'foreign-packaging',
       establishmentId: 'another-establishment',
       productId: owner.id,
     })
-    const unrelatedResale = ResaleConfigurationFaker.fake({
-      id: 'unrelated-resale',
+    const unrelatedPackaging = SalePackagingFaker.fake({
+      id: 'unrelated-packaging',
       establishmentId,
       productId: 'another-portion',
     })
@@ -342,12 +342,12 @@ describe('Link Product Accompaniment Use Case', () => {
           product: portion,
           sizes: [size, foreignSize, unrelatedSize],
           links: [link, legacyLink, inactiveLink, unrelatedLink, foreignLink],
-          resaleConfigurations: [
-            brandedResale,
-            missingBrandResale,
-            unbrandedResale,
-            foreignResale,
-            unrelatedResale,
+          salePackagings: [
+            brandedPackaging,
+            missingBrandPackaging,
+            unbrandedPackaging,
+            foreignPackaging,
+            unrelatedPackaging,
           ],
           brands: [brand, unrelatedBrand],
           accompanimentProducts: [pricedTarget, legacyTarget, inactiveTarget],
@@ -394,10 +394,21 @@ describe('Link Product Accompaniment Use Case', () => {
               ],
             },
           ],
-          resaleConfigurations: [
-            { brandId: brand.id, brandName: brand.name, price: 18, isActive: true },
-            { brandId: 'missing-brand', price: 19, isActive: false },
-            { price: 20, isActive: true },
+          salePackagings: [
+            {
+              salePackagingId: brandedPackaging.id,
+              brandId: brand.id,
+              brandName: brand.name,
+              price: 18,
+              isActive: true,
+            },
+            {
+              salePackagingId: missingBrandPackaging.id,
+              brandId: 'missing-brand',
+              price: 19,
+              isActive: false,
+            },
+            { salePackagingId: unbrandedPackaging.id, price: 20, isActive: true },
           ],
         },
       },

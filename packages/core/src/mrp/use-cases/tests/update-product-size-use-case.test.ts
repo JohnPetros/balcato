@@ -436,7 +436,7 @@ describe('Update Product Size Use Case', () => {
           status: published.status,
           stockControl: published.stockControl,
           sizes: [],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt,
         },
       }),

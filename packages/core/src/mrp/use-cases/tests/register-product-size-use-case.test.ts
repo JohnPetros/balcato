@@ -369,7 +369,7 @@ describe('Register Product Size Use Case', () => {
             isActive: size.isActive,
             accompaniments: [],
           })),
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: new Date(
             Math.max(
               product.updatedAt.getTime(),

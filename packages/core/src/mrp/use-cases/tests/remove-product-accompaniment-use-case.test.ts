@@ -88,7 +88,7 @@ describe('Remove Product Accompaniment Use Case', () => {
           status: owner.status,
           stockControl: owner.stockControl,
           sizes: [],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: owner.updatedAt,
         },
       }),

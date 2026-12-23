@@ -39,6 +39,14 @@ export class ReactivateComboUseCase implements UseCase<Request, ComboDetails> {
       ...new Set(current.components.map((component) => component.productId)),
     ])
     if (current.status === DiscountStatus.Inactive) {
+      if (
+        current.components.some(
+          (component) => component.kind === 'resale' && !component.salePackagingId,
+        )
+      )
+        throw new BadRequestError(
+          'Edite o combo e escolha a embalagem de venda de cada produto de revenda antes de reativá-lo.',
+        )
       const map = new Map(products.map((product) => [product.productId, product]))
       for (const component of current.components)
         if (!ListCombosUseCase.evaluate(component, map.get(component.productId)).valid)

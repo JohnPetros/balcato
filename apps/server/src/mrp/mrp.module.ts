@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 
 import { MrpDatabaseModule } from '@/mrp/database/mrp-database.module'
 import { MrpProvisionModule } from '@/mrp/provision/mrp-provision.module'
+import { MrpSalePackagingCombosProvisionModule } from '@/shared/provision/mrp-sale-packaging-combos/mrp-sale-packaging-combos-provision.module'
 import { ProvisionModule } from '@/shared/provision/provision.module'
 import { SharedMessagingModule } from '@/shared/messaging/shared-messaging.module'
 import {
@@ -40,8 +41,11 @@ import {
   PreviewProductUnitChangeController,
   PreviewProductionController,
   SaveRecipeYieldController,
-  SaveSingleResaleConfigurationController,
-  SaveBrandResaleConfigurationController,
+  RegisterSalePackagingController,
+  RegisterBrandSalePackagingController,
+  UpdateSalePackagingController,
+  RemoveSalePackagingController,
+  GetSalePackagingRemovalImpactController,
   SetPrimaryProductBrandController,
   RenameAccompanimentTypeController,
   UpdateGlobalAccompanimentController,
@@ -56,6 +60,7 @@ import {
   imports: [
     MrpDatabaseModule,
     MrpProvisionModule,
+    MrpSalePackagingCombosProvisionModule,
     ProvisionModule,
     SharedMessagingModule,
   ],
@@ -98,8 +103,11 @@ import {
     PreviewProductionController,
     PreviewProductUnitChangeController,
     SaveRecipeYieldController,
-    SaveSingleResaleConfigurationController,
-    SaveBrandResaleConfigurationController,
+    RegisterSalePackagingController,
+    RegisterBrandSalePackagingController,
+    UpdateSalePackagingController,
+    RemoveSalePackagingController,
+    GetSalePackagingRemovalImpactController,
     SetPrimaryProductBrandController,
     UpdateProductBrandController,
     UpdateProductSettingsController,

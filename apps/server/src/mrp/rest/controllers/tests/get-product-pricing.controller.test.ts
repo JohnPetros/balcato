@@ -7,6 +7,7 @@ import { MrpModuleFixture } from '@/mrp/fixtures/mrp-module-fixture'
 
 import {
   createProduct,
+  createSalePackaging,
   foreignManagerRequestAuthorization,
   managerRequestAuthorization,
   operatorRequestAuthorization,
@@ -47,7 +48,7 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
     expect(response.body).toMatchObject({
       product: { id: product.id, name: product.name },
       mode: 'portion',
-      resale: [],
+      salePackagingLists: [],
       accompanimentPrice: null,
       suggestedAccompanimentPrice: null,
     })
@@ -63,12 +64,18 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
     const single = await fixture.addProduct(
       createProduct({ name: 'Single Pricing', categories: [ProductCategory.Resale] }),
     )
-    const singleConfiguration = await fixture.addResaleConfiguration({
-      establishmentId: single.establishmentId,
-      productId: single.id,
-      price: 12,
-      isActive: true,
-    })
+    const pack = await fixture.addSalePackaging(
+      createSalePackaging(single, {
+        name: 'Pack com 6',
+        quantity: 6,
+        price: 60.5,
+        isActive: false,
+        position: 1,
+      }),
+    )
+    const unit = await fixture.addSalePackaging(
+      createSalePackaging(single, { price: 12 }),
+    )
     const singleResponse = await request(fixture.app.getHttpServer())
       .get(`/products/${single.id}/pricing`)
       .set('Cookie', managerRequestAuthorization())
@@ -76,12 +83,28 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
     expect(singleResponse.status).toBe(200)
     expect(singleResponse.body).toMatchObject({
       mode: 'resale-single',
-      resale: [
+      salePackagingLists: [
         {
-          packageQuantity: 1,
-          price: 12,
-          isActive: true,
-          configuration: { id: singleConfiguration.id },
+          isPrimaryBrand: false,
+          salePackagings: [
+            {
+              id: unit.id,
+              name: 'Unidade',
+              quantity: 1,
+              price: 12,
+              isActive: true,
+              position: 0,
+              createdAt: unit.createdAt.toISOString(),
+            },
+            {
+              id: pack.id,
+              name: 'Pack com 6',
+              quantity: 6,
+              price: 60.5,
+              isActive: false,
+              position: 1,
+            },
+          ],
         },
       ],
     })
@@ -107,15 +130,14 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
     expect(byBrandResponse.status).toBe(200)
     expect(byBrandResponse.body).toMatchObject({
       mode: 'resale-by-brand',
-      resale: [
+      salePackagingLists: [
         {
           brand: { id: brand.id, name: 'Brand One', packageQuantity: 2 },
-          packageQuantity: 2,
-          isActive: false,
+          isPrimaryBrand: true,
         },
       ],
     })
-    expect(byBrandResponse.body.resale[0]).not.toHaveProperty('price')
+    expect(byBrandResponse.body.salePackagingLists[0].salePackagings).toEqual([])
   })
 
   it('returns saved and suggested Accompaniment prices without writing on read', async () => {
@@ -125,12 +147,15 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
         categories: [ProductCategory.Accompaniment, ProductCategory.Resale],
       }),
     )
-    await fixture.addResaleConfiguration({
-      establishmentId: singleTarget.establishmentId,
-      productId: singleTarget.id,
-      price: 12.5,
-      isActive: true,
-    })
+    await fixture.addSalePackaging(
+      createSalePackaging(singleTarget, { name: 'Pack com 6', quantity: 6, price: 60 }),
+    )
+    await fixture.addSalePackaging(
+      createSalePackaging(singleTarget, { price: 9, isActive: false, position: 1 }),
+    )
+    await fixture.addSalePackaging(
+      createSalePackaging(singleTarget, { name: 'Avulso', price: 12.5, position: 2 }),
+    )
     const beforeRead = await fixture.products.findById(
       singleTarget.establishmentId,
       singleTarget.id,
@@ -164,13 +189,9 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
       packagePrice: 16,
       isPrimary: true,
     })
-    await fixture.addResaleConfiguration({
-      establishmentId: byBrandTarget.establishmentId,
-      productId: byBrandTarget.id,
-      brandId: brand.id,
-      price: 17.75,
-      isActive: true,
-    })
+    await fixture.addSalePackaging(
+      createSalePackaging(byBrandTarget, { brandId: brand.id, price: 17.75 }),
+    )
     const byBrandResponse = await request(fixture.app.getHttpServer())
       .get(`/products/${byBrandTarget.id}/pricing`)
       .set('Cookie', managerRequestAuthorization())
@@ -181,6 +202,21 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
       accompanimentPrice: null,
       suggestedAccompanimentPrice: 17.75,
     })
+
+    const withoutProposal = await fixture.addProduct(
+      createProduct({
+        name: 'No Proposal Target',
+        categories: [ProductCategory.Accompaniment, ProductCategory.Resale],
+      }),
+    )
+    await fixture.addSalePackaging(
+      createSalePackaging(withoutProposal, { name: 'Pack com 6', quantity: 6 }),
+    )
+    const withoutProposalResponse = await request(fixture.app.getHttpServer())
+      .get(`/products/${withoutProposal.id}/pricing`)
+      .set('Cookie', managerRequestAuthorization())
+
+    expect(withoutProposalResponse.body.suggestedAccompanimentPrice).toBeNull()
 
     const freeTarget = await fixture.addProduct(
       createProduct({
@@ -199,7 +235,7 @@ describe('Get Product Pricing Controller [GET /products/:productId/pricing]', ()
       accompanimentPrice: 0,
       suggestedAccompanimentPrice: null,
       sizes: [],
-      resale: [],
+      salePackagingLists: [],
     })
     await expect(
       fixture.products.findById(freeTarget.establishmentId, freeTarget.id),

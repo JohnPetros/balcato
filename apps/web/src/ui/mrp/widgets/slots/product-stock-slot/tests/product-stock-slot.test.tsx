@@ -102,8 +102,10 @@ describe('ProductStockSlot', () => {
       registerProductSize: vi.fn(),
       updateProductSize: vi.fn(),
       removeProductSize: vi.fn(),
-      saveSingleResaleConfiguration: vi.fn(),
-      saveBrandResaleConfiguration: vi.fn(),
+      registerSalePackaging: vi.fn(),
+      updateSalePackaging: vi.fn(),
+      removeSalePackaging: vi.fn(),
+      getSalePackagingRemovalImpact: vi.fn(),
       getProductStock: vi.fn(),
       listStockTransactions: vi
         .fn()

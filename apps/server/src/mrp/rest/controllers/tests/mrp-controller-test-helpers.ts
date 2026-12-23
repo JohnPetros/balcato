@@ -15,6 +15,7 @@ import {
   ProductStockControl,
   ProductUnit,
   type ProductSalesConfiguration,
+  type SalePackagingCreate,
 } from '@balcato/core/mrp/domain/structures'
 
 import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
@@ -31,6 +32,23 @@ export function createProduct(overrides: Partial<ProductCreate> = {}): ProductCr
     stockControl: ProductStockControl.Single,
     status: ProductStatus.Active,
     allowNegativeStock: false,
+    ...overrides,
+  }
+}
+
+/** An active `Unidade` packaging of the product, first in its list, unless overridden. */
+export function createSalePackaging(
+  product: Pick<Product, 'id' | 'establishmentId'>,
+  overrides: Partial<SalePackagingCreate> = {},
+): SalePackagingCreate {
+  return {
+    establishmentId: product.establishmentId,
+    productId: product.id,
+    name: 'Unidade',
+    quantity: 1,
+    price: 10,
+    isActive: true,
+    position: 0,
     ...overrides,
   }
 }
@@ -172,7 +190,7 @@ export async function setUpdatedAt(
     | 'product_brands'
     | 'product_sizes'
     | 'products'
-    | 'resale_configurations',
+    | 'sale_packagings',
   id: string,
   updatedAt: Date,
 ): Promise<void> {
@@ -236,7 +254,7 @@ export async function failSecondSalesConfigurationEvent(
  */
 export async function failInsertInto(
   fixture: MrpModuleFixture,
-  table: 'product_sizes' | 'resale_configurations' | 'stock_transactions',
+  table: 'product_sizes' | 'sale_packagings' | 'stock_transactions',
   allowedRows = 0,
 ): Promise<() => Promise<void>> {
   const database = fixture.get(DrizzleClient).requireDatabase()
@@ -275,7 +293,7 @@ export async function countRows(
     | 'product_accompaniments'
     | 'product_sizes'
     | 'products'
-    | 'resale_configurations'
+    | 'sale_packagings'
     | 'stock_balances'
     | 'stock_transactions',
 ): Promise<number> {

@@ -25,6 +25,25 @@ const preview = {
   unitChangePreview: {
     currentUnit: 'g' as const,
     targetUnit: 'kg' as const,
+    affected: {
+      balances: 2,
+      brands: [],
+      recipeIngredients: 0,
+      recipeYields: 0,
+      sizes: 0,
+      salePackagings: [
+        { salePackagingId: 'packaging-1', name: 'Unidade', quantity: 250 },
+        {
+          salePackagingId: 'packaging-2',
+          name: 'Pack com 6',
+          brandName: 'Kibon',
+          quantity: 1500,
+        },
+      ],
+      accompanimentLinks: 0,
+      hasIdealStock: true,
+      hasCurrentUnitCost: true,
+    },
   },
   unitChangePreviewError: null,
   hasUnitChangePreviewError: false,
@@ -71,6 +90,28 @@ describe('useUnitChangeDialog', () => {
     })
     expect(onOpenChange).toHaveBeenCalledWith(false)
     expect(result.current.isRefreshingUnitChangePreview).toBe(true)
+    // The numbers stay, so only the unit after the arrow changes.
+    expect(result.current.impactRows).toEqual([
+      { label: 'Saldos', value: 2 },
+      {
+        label: 'Embalagens de venda',
+        value: 2,
+        items: [
+          { id: 'packaging-1', label: 'Unidade · 250 g', nextQuantity: '250 kg' },
+          {
+            id: 'packaging-2',
+            label: 'Kibon · Pack com 6 · 1500 g',
+            nextQuantity: '1500 kg',
+          },
+        ],
+      },
+    ])
+    expect(result.current.unaffectedLabels).toEqual([
+      'Ingredientes em receitas',
+      'Rendimentos de receitas',
+      'Tamanhos',
+      'Acompanhamentos',
+    ])
   })
 
   it('allows cross-dimension changes, blocks pending close, and reports failures', async () => {
@@ -120,5 +161,13 @@ describe('useUnitChangeDialog', () => {
     expect(showErrorToastMock).toHaveBeenCalledWith(
       'Não foi possível alterar a unidade. Tente novamente.',
     )
+
+    usePreviewProductUnitChangeQueryMock.mockReturnValue({
+      ...preview,
+      unitChangePreview: undefined,
+    } as never)
+    rerender()
+    expect(result.current.impactRows).toEqual([])
+    expect(result.current.unaffectedLabels).toEqual([])
   })
 })

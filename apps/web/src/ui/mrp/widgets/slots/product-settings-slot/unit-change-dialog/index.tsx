@@ -15,11 +15,13 @@ export const UnitChangeDialog = (props: UnitChangeDialogProps) => {
     handleConfirm,
     handleOpenChange,
     hasUnitChangePreviewError,
+    impactRows,
     isChangingProductUnit,
     isLoadingUnitChangePreview,
     isPendingUnitChangePreview,
     isRefreshingUnitChangePreview,
     retryUnitChangePreview,
+    unaffectedLabels,
     unitChangePreview,
   } = useUnitChangeDialog(props)
 
@@ -60,29 +62,21 @@ export const UnitChangeDialog = (props: UnitChangeDialogProps) => {
           ) : null}
           {unitChangePreview && !hasUnitChangePreviewError ? (
             <>
-              <div className='grid gap-2 rounded-xl border border-border-soft p-4 text-sm'>
+              <div className='grid gap-2 rounded-xl border border-border-soft p-4 text-[13px]'>
                 <p className='font-extrabold'>O que será atualizado</p>
-                <ImpactRow label='Saldos' value={unitChangePreview.affected.balances} />
-                <ImpactRow
-                  label='Ingredientes em receitas'
-                  value={unitChangePreview.affected.recipeIngredients}
-                />
-                <ImpactRow
-                  label='Rendimentos de receitas'
-                  value={unitChangePreview.affected.recipeYields}
-                />
-                <ImpactRow label='Tamanhos' value={unitChangePreview.affected.sizes} />
-                <ImpactRow
-                  label='Acompanhamentos'
-                  value={unitChangePreview.affected.accompanimentLinks}
-                />
-              </div>
-              <div
-                className='rounded-xl bg-muted p-3 text-sm text-muted-foreground'
-                role='note'
-              >
-                Estoques, custos, receitas, tamanhos e acompanhamentos manterão seus
-                valores numéricos e adotarão a nova unidade.
+                <div className='grid gap-2'>
+                  {impactRows.map((row) => (
+                    <ImpactRow key={row.label} {...row} />
+                  ))}
+                </div>
+                {unaffectedLabels.length > 0 ? (
+                  <p className='border-t border-border-soft pt-2 text-xs text-text-tertiary'>
+                    <strong className='font-semibold text-muted-foreground'>
+                      Sem impacto:
+                    </strong>{' '}
+                    {unaffectedLabels.join(', ')}
+                  </p>
+                ) : null}
               </div>
               {changeProductUnitError ? (
                 <p className='text-sm font-semibold text-danger' role='alert'>

@@ -114,23 +114,47 @@ export class MrpOrderCostProvider implements OrderCostProvider {
       return components
     }
 
+    components.push(
+      await this.resolveResaleComponent(repositories, establishmentId, line, product),
+    )
+    return components
+  }
+
+  /** Costs every stock unit the sold packagings consume. */
+  private async resolveResaleComponent(
+    repositories: MrpDatabaseRepositories,
+    establishmentId: string,
+    line: Extract<
+      Parameters<OrderCostProvider['resolve']>[0]['lines'][number],
+      { kind: 'resale' }
+    >,
+    product: Product,
+  ): Promise<OrderCostComponentSnapshot> {
+    const salePackaging = await repositories.salePackagingsRepository.findById(
+      establishmentId,
+      product.id,
+      line.salePackagingId,
+    )
+    if (
+      !salePackaging ||
+      salePackaging.establishmentId !== establishmentId ||
+      salePackaging.productId !== product.id
+    )
+      throw new ConflictError('A embalagem de venda do pedido não está mais disponível.')
     const unitCost = await this.resolveProductUnitCost(
       repositories,
       establishmentId,
       product,
       line.brandId,
     )
-    components.push(
-      this.component(
-        line.brandId ? 'resale-brand' : 'resale-product',
-        product.id,
-        line.quantity,
-        unitCost,
-        undefined,
-        line.brandId,
-      ),
+    return this.component(
+      line.brandId ? 'resale-brand' : 'resale-product',
+      product.id,
+      Math.round(salePackaging.quantity * line.quantity * 1000) / 1000,
+      unitCost,
+      undefined,
+      line.brandId,
     )
-    return components
   }
 
   private async resolveProductUnitCost(

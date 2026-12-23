@@ -518,10 +518,16 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
           )?.name ?? accompanimentId,
       )
       labels.push(...selectedAccompaniments)
-    } else if (line.brandId) {
+    } else {
+      const brand = product.resaleBrands.find(
+        (candidate) => candidate.brandId === line.brandId,
+      )
+      const salePackaging = (brand?.salePackagings ?? product.salePackagings).find(
+        (candidate) => candidate.salePackagingId === line.salePackagingId,
+      )
       labels.push(
-        product.resaleBrands.find((brand) => brand.brandId === line.brandId)?.name ??
-          line.brandId,
+        brand?.name ?? line.brandId ?? '',
+        salePackaging?.name ?? line.salePackagingId ?? '',
       )
     }
     return labels.filter((label) => label.length > 0).join(' · ')
@@ -535,6 +541,7 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
         line.kind,
         line.kind === 'portion' ? line.sizeId : null,
         line.kind === 'resale' ? (line.brandId ?? null) : null,
+        line.salePackagingId ?? null,
         line.kind === 'portion' ? [...line.accompanimentIds].sort() : [],
       ])
       const matching = result.get(key) ?? []
@@ -565,6 +572,11 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
           fixedPrice: discount.fixedPrice,
           savings: discount.savings,
           lineProductIds: [...discount.lineProductIds].sort(),
+          salePackagingIds: discount.components
+            .map((component) =>
+              component.kind === 'resale' ? component.salePackagingId : undefined,
+            )
+            .sort(),
         })),
     )
   }
@@ -579,6 +591,7 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
           quantity: line.quantity,
           sizeId: line.sizeId ?? null,
           brandId: line.brandId ?? null,
+          salePackagingId: line.salePackagingId ?? null,
           accompanimentIds: [...line.accompanimentIds].sort(),
           baseUnitPrice: line.baseUnitPrice,
           consumptions: [...line.consumptions].sort((left, right) =>
@@ -607,6 +620,7 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
         quantity: line.quantity,
         sizeId: line.size?.sizeId,
         brandId: line.brand?.brandId,
+        salePackagingId: line.salePackaging?.salePackagingId,
         accompanimentIds: line.accompaniments
           .map((accompaniment) => accompaniment.accompanimentId)
           .sort(),
@@ -619,6 +633,7 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
         quantity: line.quantity,
         sizeId: line.kind === 'portion' ? line.sizeId : undefined,
         brandId: line.kind === 'resale' ? line.brandId : undefined,
+        salePackagingId: line.salePackagingId,
         accompanimentIds:
           line.kind === 'portion' ? [...line.accompanimentIds].sort() : [],
       }))
@@ -755,6 +770,7 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
       product: productSnapshot,
       ...(brandSnapshot ? { brand: brandSnapshot } : {}),
       ...(sizeSnapshot ? { size: sizeSnapshot } : {}),
+      ...this.salePackagingFields(line, brand ?? product),
       accompaniments,
       quantity: line.quantity,
       baseUnitPrice: line.baseUnitPrice,
@@ -762,14 +778,30 @@ export class RegisterOrderUseCase implements UseCase<Request, OrderRegistrationR
       subtotal: line.subtotal,
       allocatedNetSalesCents,
       costComponents,
-      cogsCents: costComponents.every((component) => component.extendedCostCents !== null)
-        ? costComponents.reduce(
-            (total, component) => total + (component.extendedCostCents ?? 0),
-            0,
-          )
-        : null,
+      cogsCents: this.sumCostCents(costComponents),
       consumptions: line.consumptions,
     }
+  }
+
+  private sumCostCents(costComponents: OrderLine['costComponents']): number | null {
+    return costComponents.every((component) => component.extendedCostCents !== null)
+      ? costComponents.reduce(
+          (total, component) => total + (component.extendedCostCents ?? 0),
+          0,
+        )
+      : null
+  }
+
+  private salePackagingFields(
+    line: CartLine,
+    seller: Pick<SalesCatalogProduct, 'salePackagings'> | undefined,
+  ): Pick<OrderLine, 'salePackaging'> {
+    const sold = seller?.salePackagings.find(
+      (candidate) => candidate.salePackagingId === line.salePackagingId,
+    )
+    if (!sold) return {}
+    const { salePackagingId, name, quantity } = sold
+    return { salePackaging: { salePackagingId, name, quantity } }
   }
 
   private toOrderDetails(order: Order): OrderDetails {
@@ -820,7 +852,11 @@ function consolidateConsumptions(cart: Cart): readonly StockConsumption[] {
     const key = `${consumption.productId}:${consumption.brandId ?? ''}:${consumption.accompanimentId ?? ''}`
     const current = totals.get(key)
     if (current)
-      totals.set(key, { ...current, quantity: current.quantity + consumption.quantity })
+      totals.set(key, {
+        ...current,
+        // Stock has three decimals, so a float sum must not exceed the balance it matches.
+        quantity: Math.round((current.quantity + consumption.quantity) * 1000) / 1000,
+      })
     else totals.set(key, { ...consumption })
   }
   return [...totals.values()]

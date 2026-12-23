@@ -1,5 +1,7 @@
 import type { Page } from '@playwright/test'
 
+import { SalePackagingFaker } from '@balcato/core/mrp/domain/entities/fakers'
+
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import type { MrpFixture } from '../../fixtures/mrp-module-fixture'
 import { expect, test } from '../../playwright'
@@ -48,6 +50,15 @@ const CANDIDATE = {
   isGlobal: false,
   hasPortionLinks: false,
 }
+
+// The proposal skips packagings of another quantity and inactive ones.
+const RESALE_PACKAGINGS = [
+  { name: 'Pack 6', quantity: 6, price: 15, isActive: true },
+  { name: 'Unidade', quantity: 1, price: 9, isActive: false },
+  { name: 'Avulso', quantity: 1, price: 3, isActive: true },
+].map((packaging, position) =>
+  SalePackagingFaker.fake({ ...packaging, productId: ACCOMPANIMENT_ID, position }),
+)
 
 test.describe('ProductAccompanimentsPage', () => {
   test('lets Operators read linked accompaniments without management controls', async ({
@@ -215,7 +226,9 @@ test.describe('ProductAccompanimentsPage', () => {
           product: { ...ACCOMPANIMENT, categories: ['accompaniment', 'resale'] },
           mode: 'resale-single',
           sizes: [],
-          resale: [],
+          salePackagingLists: [
+            { isPrimaryBrand: false, salePackagings: RESALE_PACKAGINGS },
+          ],
           accompanimentPrice: savedPrice,
           suggestedAccompanimentPrice: 3,
         }),
@@ -253,7 +266,7 @@ test.describe('ProductAccompanimentsPage', () => {
     const priceInput = dialog.getByRole('textbox', { name: 'Preço do acompanhamento' })
     await expect(priceInput).toHaveValue('3,00')
     await expect(
-      dialog.getByText('Sugestão baseada no preço de revenda único.'),
+      dialog.getByText('Sugestão: preço da embalagem de venda Avulso (1 g).'),
     ).toBeVisible()
     await page.setViewportSize({ width: 390, height: 844 })
     await dialog.getByRole('combobox', { name: 'Tipo' }).click()
@@ -265,9 +278,7 @@ test.describe('ProductAccompanimentsPage', () => {
     await page.keyboard.press('Enter')
     await expect(dialog).toBeHidden()
     await page.setViewportSize({ width: 1560, height: 1178 })
-    await expect(
-      page.getByRole('columnheader', { name: 'PREÇO' }),
-    ).toBeVisible()
+    await expect(page.getByRole('columnheader', { name: 'PREÇO' })).toBeVisible()
     await expect(page.getByRole('cell', { name: 'R$ 3,00' })).toBeVisible()
     expect(savedPrice).toBe(3)
     expect(
@@ -458,7 +469,7 @@ test.describe('ProductAccompanimentsPage', () => {
           product: unavailableAccompaniment,
           mode: 'accompaniment',
           sizes: [],
-          resale: [],
+          salePackagingLists: [],
           accompanimentPrice: null,
           suggestedAccompanimentPrice: null,
         }),
@@ -594,7 +605,7 @@ test.describe('ProductAccompanimentsPage', () => {
           product: ACCOMPANIMENT,
           mode: 'accompaniment',
           sizes: [],
-          resale: [],
+          salePackagingLists: [],
           accompanimentPrice: 3,
           suggestedAccompanimentPrice: null,
         }),
@@ -726,7 +737,7 @@ test.describe('ProductAccompanimentsPage', () => {
             product: ACCOMPANIMENT,
             mode: 'accompaniment',
             sizes: [],
-            resale: [],
+            salePackagingLists: [],
             accompanimentPrice: 3,
             suggestedAccompanimentPrice: null,
           }),

@@ -1,6 +1,51 @@
 import { expect, test } from '../../playwright'
+import {
+  salePackagingResponse,
+  type PdvResaleProductJson,
+} from '../../fixtures/pdv-module-fixture'
 
-test('denies Operators access to discount creation', async ({ page, identityFixture }) => {
+const byBrandWater: PdvResaleProductJson = {
+  productId: '11111111-1111-4111-8111-111111111113',
+  name: 'Água mineral',
+  unit: 'un',
+  kind: 'resale',
+  stockControl: 'by-brand',
+  isActive: true,
+  isAvailable: true,
+  sizes: [],
+  salePackagings: [],
+  resaleBrands: [
+    {
+      brandId: '22222222-2222-4222-8222-222222222221',
+      name: 'Crystal',
+      isActive: true,
+      isAvailable: true,
+      salePackagings: [
+        salePackagingResponse('33333333-3333-4333-8333-333333333331', 'Unidade', 1, 6),
+        salePackagingResponse(
+          '33333333-3333-4333-8333-333333333332',
+          'Pack com 6',
+          6,
+          30,
+        ),
+      ],
+    },
+    {
+      brandId: '22222222-2222-4222-8222-222222222222',
+      name: 'Bonafont',
+      isActive: true,
+      isAvailable: true,
+      salePackagings: [
+        salePackagingResponse('33333333-3333-4333-8333-333333333333', 'Unidade', 1, 5),
+      ],
+    },
+  ],
+}
+
+test('denies Operators access to discount creation', async ({
+  page,
+  identityFixture,
+}) => {
   await identityFixture.mockOperatorSession()
   await identityFixture.mockOperatorAccount()
   await page.goto('/discounts/new')
@@ -8,10 +53,7 @@ test('denies Operators access to discount creation', async ({ page, identityFixt
   await expect(page.getByRole('heading', { name: 'Acesso negado' })).toBeVisible()
 })
 
-test('renders the Combo create page for a Manager', async ({
-  page,
-  identityFixture,
-}) => {
+test('renders the Combo create page for a Manager', async ({ page, identityFixture }) => {
   await identityFixture.mockManagerSession()
   await identityFixture.mockManagerAccount()
   await page.route('**/discounts/catalog**', async (route) => {
@@ -36,7 +78,7 @@ test('renders the Combo create page for a Manager', async ({
   )
 })
 
-test('configures a single-stock resale product with its seeded default price', async ({
+test('configures a single-stock resale product with its only sale packaging', async ({
   page,
   identityFixture,
 }) => {
@@ -50,12 +92,13 @@ test('configures a single-stock resale product with its seeded default price', a
           {
             productId: 'resale-cup',
             name: 'Copo 300 ml',
+            unit: 'un',
             kind: 'resale',
             stockControl: 'single',
             isActive: true,
             isAvailable: true,
             sizes: [],
-            resalePrice: 4.5,
+            salePackagings: [salePackagingResponse('packaging-cup', 'Unidade', 1, 4.5)],
             resaleBrands: [],
           },
         ],
@@ -72,13 +115,15 @@ test('configures a single-stock resale product with its seeded default price', a
   const productDialog = page.getByRole('dialog', { name: 'Adicionar produto' })
   await productDialog.getByRole('button', { name: 'Revendas' }).click()
   await productDialog.getByRole('button', { name: 'Copo 300 ml' }).click()
-  await expect(productDialog.getByText('Sem marca: R$ 4,50')).toBeVisible()
+  const packaging = productDialog.getByRole('radio', { name: 'Unidade' })
+  await expect(packaging).toHaveAccessibleDescription('1 un · R$ 4,50')
+  await expect(packaging).toBeChecked()
   await expect(
-    productDialog.getByRole('button', { name: 'Adicionar produto' }),
+    productDialog.getByRole('button', { name: 'Adicionar ao combo' }),
   ).toBeEnabled()
 })
 
-test('selects one active resale brand with checkbox controls', async ({
+test('selects one resale brand and its packaging with radio controls', async ({
   page,
   identityFixture,
 }) => {
@@ -88,34 +133,7 @@ test('selects one active resale brand with checkbox controls', async ({
     await route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify({
-        items: [
-          {
-            productId: 'resale-oat-cream',
-            name: 'Creme de aveia',
-            kind: 'resale',
-            stockControl: 'single',
-            isActive: true,
-            isAvailable: true,
-            sizes: [],
-            resalePrice: 32.5,
-            resaleBrands: [
-              {
-                brandId: 'brand-nutella',
-                name: 'Nutella',
-                basePrice: 75,
-                isActive: true,
-                isAvailable: true,
-              },
-              {
-                brandId: 'brand-aveia',
-                name: 'Aveia',
-                basePrice: 62.86,
-                isActive: true,
-                isAvailable: true,
-              },
-            ],
-          },
-        ],
+        items: [byBrandWater],
         page: 1,
         pageSize: 50,
         total: 1,
@@ -128,22 +146,165 @@ test('selects one active resale brand with checkbox controls', async ({
   await page.getByRole('button', { name: 'Adicionar produto' }).click()
   const productDialog = page.getByRole('dialog', { name: 'Adicionar produto' })
   await productDialog.getByRole('button', { name: 'Revendas' }).click()
-  await productDialog.getByRole('button', { name: 'Creme de aveia' }).click()
+  await productDialog.getByRole('button', { name: 'Água mineral' }).click()
 
-  const nutellaCheckbox = productDialog.getByRole('checkbox', { name: /Nutella/ })
-  const aveiaCheckbox = productDialog.getByRole('checkbox', { name: /Aveia/ })
-  await expect(nutellaCheckbox).toBeVisible()
-  await expect(aveiaCheckbox).toBeVisible()
-  await expect(nutellaCheckbox).toHaveAttribute('aria-checked', 'false')
-  await expect(aveiaCheckbox).toHaveAttribute('aria-checked', 'false')
+  const crystalRadio = productDialog.getByRole('radio', { name: 'Crystal' })
+  const bonafontRadio = productDialog.getByRole('radio', { name: 'Bonafont' })
+  await expect(crystalRadio).toBeVisible()
+  await expect(bonafontRadio).toBeVisible()
+  await expect(crystalRadio).not.toBeChecked()
+  await expect(bonafontRadio).not.toBeChecked()
 
-  await nutellaCheckbox.check()
-  await expect(nutellaCheckbox).toHaveAttribute('aria-checked', 'true')
-  await expect(aveiaCheckbox).toHaveAttribute('aria-checked', 'false')
+  await crystalRadio.check()
+  await expect(crystalRadio).toBeChecked()
+  await expect(bonafontRadio).not.toBeChecked()
 
-  await aveiaCheckbox.check()
-  await expect(nutellaCheckbox).toHaveAttribute('aria-checked', 'false')
-  await expect(aveiaCheckbox).toHaveAttribute('aria-checked', 'true')
+  await bonafontRadio.check()
+  await expect(crystalRadio).not.toBeChecked()
+  await expect(bonafontRadio).toBeChecked()
+})
+
+test('saves a By-brand resale component with the chosen sale packaging', async ({
+  page,
+  identityFixture,
+}) => {
+  const createdBodies: unknown[] = []
+  await identityFixture.mockManagerSession()
+  await identityFixture.mockManagerAccount()
+  await page.setViewportSize({ width: 1440, height: 1050 })
+  await page.route('**/discounts/catalog**', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: [
+          byBrandWater,
+          {
+            productId: '11111111-1111-4111-8111-111111111111',
+            name: 'Açaí 500 ml',
+            kind: 'portion',
+            stockControl: 'single',
+            isActive: true,
+            isAvailable: true,
+            sizes: [
+              {
+                sizeId: '11111111-1111-4111-8111-111111111112',
+                name: '500 ml',
+                quantity: 500,
+                basePrice: 14,
+                isActive: true,
+                isAvailable: true,
+                accompaniments: [],
+              },
+            ],
+            salePackagings: [],
+            resaleBrands: [],
+          },
+        ],
+        page: 1,
+        pageSize: 50,
+        total: 2,
+        totalPages: 1,
+      }),
+    })
+  })
+  await page.route('**/discounts?*', async (route) => {
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({ items: [], page: 1, pageSize: 10, total: 0, totalPages: 0 }),
+    })
+  })
+  await page.route('**/discounts', async (route) => {
+    if (route.request().method() !== 'POST') return route.fallback()
+    createdBodies.push(route.request().postDataJSON())
+    await route.fulfill({
+      contentType: 'application/json',
+      status: 201,
+      body: JSON.stringify({
+        combo: {
+          components: [],
+          createdAt: '2026-08-01T12:00:00.000Z',
+          establishmentId: 'establishment-1',
+          fixedPrice: 35,
+          id: 'combo-1',
+          name: 'Combo Açaí + Água',
+          status: 'active',
+          type: 'combo',
+          updatedAt: '2026-08-01T12:00:00.000Z',
+        },
+        components: [],
+        normalPrice: 44,
+        savings: 9,
+      }),
+    })
+  })
+
+  await page.goto('/discounts/new')
+  const openButton = page.getByRole('button', { name: 'Adicionar produto' })
+  await openButton.click()
+  const productDialog = page.getByRole('dialog', { name: 'Adicionar produto' })
+  await productDialog.getByRole('button', { name: 'Açaí 500 ml' }).click()
+  await productDialog.getByRole('button', { name: 'Adicionar ao combo' }).click()
+
+  await openButton.click()
+  const addButton = productDialog.getByRole('button', { name: 'Adicionar ao combo' })
+  await productDialog.getByRole('button', { name: 'Água mineral' }).click()
+  await expect(productDialog.getByRole('radiogroup', { name: 'Embalagem' })).toHaveCount(
+    0,
+  )
+  await expect(addButton).toBeDisabled()
+  await productDialog.getByRole('radio', { name: 'Crystal' }).check()
+  await expect(
+    productDialog.getByRole('radio', { name: 'Crystal' }),
+  ).toHaveAccessibleDescription('2 embalagens')
+  await expect(
+    productDialog.getByRole('radiogroup', { name: 'Embalagem' }),
+  ).toHaveAccessibleDescription('O combo exige exatamente esta embalagem.')
+  await expect(addButton).toBeDisabled()
+
+  // Keyboard: arrows move the single selection inside the packaging group.
+  const unit = productDialog.getByRole('radio', { name: 'Unidade' })
+  const pack = productDialog.getByRole('radio', { name: 'Pack com 6' })
+  await unit.focus()
+  await page.keyboard.press('Space')
+  await expect(unit).toBeChecked()
+  await page.keyboard.press('ArrowRight')
+  await expect(pack).toBeChecked()
+  await expect(pack).toBeFocused()
+  await expect(pack).toHaveAccessibleDescription('6 un · R$ 30,00')
+  await expect(productDialog.getByRole('button', { name: /Água mineral/ })).toContainText(
+    'Revenda · Crystal · Pack com 6',
+  )
+  await addButton.click()
+  await expect(page.getByText('Água mineral · Crystal · Pack com 6')).toBeVisible()
+
+  await page.getByLabel('Nome do combo').fill('Combo Açaí + Água')
+  await page.getByLabel('Preço do combo').fill('35')
+  await page.getByRole('button', { name: 'Criar combo' }).click()
+
+  await expect(page).toHaveURL(/\/discounts(?:\?|$)/)
+  expect(createdBodies).toEqual([
+    {
+      name: 'Combo Açaí + Água',
+      status: 'active',
+      fixedPrice: 35,
+      components: [
+        {
+          kind: 'portion',
+          productId: '11111111-1111-4111-8111-111111111111',
+          quantity: 1,
+          sizeId: '11111111-1111-4111-8111-111111111112',
+          accompanimentIds: [],
+        },
+        {
+          kind: 'resale',
+          productId: '11111111-1111-4111-8111-111111111113',
+          quantity: 1,
+          brandId: '22222222-2222-4222-8222-222222222221',
+          salePackagingId: '33333333-3333-4333-8333-333333333332',
+        },
+      ],
+    },
+  ])
 })
 
 test('configures a portion product with its active filter state', async ({
@@ -175,6 +336,7 @@ test('configures a portion product with its active filter state', async ({
                 accompaniments: [],
               },
             ],
+            salePackagings: [],
             resaleBrands: [],
           },
         ],
@@ -193,9 +355,11 @@ test('configures a portion product with its active filter state', async ({
   await portionsFilter.click()
   await expect(portionsFilter).toHaveClass(/bg-primary/)
   await productDialog.getByRole('button', { name: 'Açaí 500 ml' }).click()
-  await expect(productDialog.getByRole('button', { name: /500 ml R\$ 14,00/ })).toBeVisible()
+  await expect(
+    productDialog.getByRole('button', { name: /500 ml R\$ 14,00/ }),
+  ).toBeVisible()
   await productDialog.getByRole('button', { name: '500 ml R$ 14,00' }).click()
-  await productDialog.getByRole('button', { name: 'Adicionar produto' }).click()
+  await productDialog.getByRole('button', { name: 'Adicionar ao combo' }).click()
 
   const removeButton = page.getByRole('button', { name: 'Remover Açaí 500 ml' })
   await removeButton.click()
@@ -251,6 +415,7 @@ for (const viewport of [
           accompaniments: [],
         },
       ],
+      salePackagings: [],
       resaleBrands: [],
     }
     const outOfStockProduct = {
@@ -262,7 +427,7 @@ for (const viewport of [
       isAvailable: false,
       availability: 'out_of_stock',
       sizes: [],
-      resalePrice: 28,
+      salePackagings: [salePackagingResponse('packaging-pot', 'Unidade', 1, 28, false)],
       resaleBrands: [],
     }
     const missingPriceProduct = {
@@ -270,7 +435,7 @@ for (const viewport of [
       productId: 'resale-missing-price',
       name: 'Pote de açaí 500 ml',
       availability: 'missing_price',
-      resalePrice: undefined,
+      salePackagings: [],
     }
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
@@ -296,7 +461,9 @@ for (const viewport of [
     await page.goto('/discounts/new')
     await page.getByRole('button', { name: 'Adicionar produto' }).click()
     const productDialog = page.getByRole('dialog', { name: 'Adicionar produto' })
-    await expect(productDialog.getByRole('button', { name: /Açaí tradicional/ })).toBeVisible()
+    await expect(
+      productDialog.getByRole('button', { name: /Açaí tradicional/ }),
+    ).toBeVisible()
     await expect(productDialog.getByText('Sem estoque')).toHaveCount(0)
     await expect(productDialog.getByText('Sem preço', { exact: true })).toHaveCount(0)
 
@@ -305,7 +472,9 @@ for (const viewport of [
       .getByRole('textbox', { name: 'Buscar produtos' })
       .pressSequentially('  açaí ', { delay: 40 })
     const outOfStockRow = productDialog.getByRole('button', { name: /Pote de açaí 1 L/ })
-    const missingPriceRow = productDialog.getByRole('button', { name: /Pote de açaí 500 ml/ })
+    const missingPriceRow = productDialog.getByRole('button', {
+      name: /Pote de açaí 500 ml/,
+    })
     await expect(outOfStockRow).toBeVisible()
     expect(
       catalogQueries.slice(requestsBeforeSearch).map((query) => query.get('search')),
@@ -317,7 +486,9 @@ for (const viewport of [
     await expect(outOfStockRow).toContainText('Sem estoque')
     await expect(missingPriceRow).toContainText('Sem preço')
 
-    const emptyConfiguration = productDialog.getByText('Selecione um produto para configurar.')
+    const emptyConfiguration = productDialog.getByText(
+      'Selecione um produto para configurar.',
+    )
     await outOfStockRow.click({ force: true })
     await expect(emptyConfiguration).toBeVisible()
     await missingPriceRow.focus()
@@ -328,7 +499,7 @@ for (const viewport of [
     await expect(missingPriceRow).toBeFocused()
     await expect(missingPriceRow).not.toHaveAttribute('aria-pressed', /.*/)
     await expect(
-      productDialog.getByRole('button', { name: 'Adicionar produto' }),
+      productDialog.getByRole('button', { name: 'Adicionar ao combo' }),
     ).toBeDisabled()
 
     await productDialog.getByRole('button', { name: /Açaí tradicional/ }).click()
@@ -359,7 +530,7 @@ test('drops the searched rows while an uncached default list loads after clearin
     stockControl: 'single',
     isActive: true,
     sizes: [],
-    resalePrice: 28,
+    salePackagings: [salePackagingResponse('packaging-pot', 'Unidade', 1, 28)],
     resaleBrands: [],
   }
   const availableProduct = {
@@ -394,7 +565,13 @@ test('drops the searched rows while an uncached default list loads after clearin
     const items = isSearching ? [availableProduct, outOfStockProduct] : [availableProduct]
     await route.fulfill({
       contentType: 'application/json',
-      body: JSON.stringify({ items, page: 1, pageSize: 50, total: items.length, totalPages: 1 }),
+      body: JSON.stringify({
+        items,
+        page: 1,
+        pageSize: 50,
+        total: items.length,
+        totalPages: 1,
+      }),
     })
   })
 

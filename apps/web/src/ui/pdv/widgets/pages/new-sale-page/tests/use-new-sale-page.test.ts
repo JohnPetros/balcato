@@ -36,6 +36,16 @@ const product = {
   isActive: true,
   isAvailable: true,
   sizes: [],
+  salePackagings: [
+    {
+      salePackagingId: 'packaging-unit',
+      name: 'Unidade',
+      quantity: 1,
+      basePrice: 10,
+      isActive: true,
+      isAvailable: true,
+    },
+  ],
   resaleBrands: [],
 }
 
@@ -91,6 +101,7 @@ describe('useNewSalePage', () => {
       kind: 'resale' as const,
       productId: product.productId,
       quantity: 1,
+      salePackagingId: 'packaging-unit',
     }
 
     act(() => result.current.handleSelectProduct(product))
@@ -101,7 +112,14 @@ describe('useNewSalePage', () => {
     await waitFor(() => expect(previewOrder).toHaveBeenCalled())
     const request = previewOrder.mock.calls.at(-1)?.[0]
     expect(request).toEqual({
-      lines: [{ kind: 'resale', productId: product.productId, quantity: 2 }],
+      lines: [
+        {
+          kind: 'resale',
+          productId: product.productId,
+          quantity: 2,
+          salePackagingId: 'packaging-unit',
+        },
+      ],
     })
     expect(request).not.toHaveProperty('total')
     expect(request).not.toHaveProperty('price')
@@ -113,6 +131,7 @@ describe('useNewSalePage', () => {
       kind: 'resale' as const,
       productId: product.productId,
       quantity: 2,
+      salePackagingId: 'packaging-unit',
     }
     const previewOrder = vi.fn().mockResolvedValue({
       response: {
@@ -133,7 +152,7 @@ describe('useNewSalePage', () => {
     })
     window.localStorage.setItem(
       getNewSaleCartStorageKey(account.establishmentId),
-      JSON.stringify({ version: 1, lineInputs: [line], products: [product] }),
+      JSON.stringify({ version: 3, lineInputs: [line], products: [product] }),
     )
     useActiveSalesChannelsQueryMock.mockReturnValue({
       activeSalesChannels: [],
@@ -158,7 +177,14 @@ describe('useNewSalePage', () => {
     expect(result.current.catalogProducts).toEqual([product])
     await waitFor(() =>
       expect(previewOrder).toHaveBeenCalledWith({
-        lines: [{ kind: 'resale', productId: product.productId, quantity: 2 }],
+        lines: [
+          {
+            kind: 'resale',
+            productId: product.productId,
+            quantity: 2,
+            salePackagingId: 'packaging-unit',
+          },
+        ],
       }),
     )
   })
@@ -245,6 +271,7 @@ describe('useNewSalePage', () => {
         kind: 'resale',
         productId: product.productId,
         quantity: 1,
+        salePackagingId: 'packaging-unit',
       }),
     )
 
@@ -286,6 +313,7 @@ describe('useNewSalePage', () => {
       kind: 'resale' as const,
       productId: product.productId,
       quantity: 1,
+      salePackagingId: 'packaging-unit',
     }
 
     act(() => result.current.handleSaveLine(line))
@@ -354,6 +382,7 @@ describe('useNewSalePage', () => {
         kind: 'resale',
         productId: product.productId,
         quantity: 1,
+        salePackagingId: 'packaging-unit',
       }),
     )
     await waitFor(() => expect(result.current.previewToken).toBe('preview-token'))
@@ -420,6 +449,7 @@ describe('useNewSalePage', () => {
         kind: 'resale',
         productId: product.productId,
         quantity: 1,
+        salePackagingId: 'packaging-unit',
       }),
     )
     await waitFor(() => expect(result.current.previewError).toBe('Preço indisponível'))
@@ -453,6 +483,7 @@ describe('useNewSalePage', () => {
       kind: 'resale' as const,
       productId: product.productId,
       quantity: 1,
+      salePackagingId: 'packaging-unit',
     }
 
     act(() => result.current.handleSaveLine(line))
@@ -518,6 +549,7 @@ describe('useNewSalePage', () => {
         kind: 'resale',
         productId: product.productId,
         quantity: 1,
+        salePackagingId: 'packaging-unit',
       }),
     )
     await waitFor(() => expect(result.current.previewToken).toBe('preview-token'))
@@ -576,6 +608,7 @@ describe('useNewSalePage', () => {
           kind: 'resale' as const,
           productId: product.productId,
           quantity: 2,
+          salePackagingId: 'packaging-unit',
         },
       ],
       discounts: [],
@@ -628,6 +661,7 @@ describe('useNewSalePage', () => {
         kind: 'resale',
         productId: product.productId,
         quantity: 1,
+        salePackagingId: 'packaging-unit',
       }),
     )
     await waitFor(() => expect(result.current.previewToken).toBe('preview-token'))
@@ -669,6 +703,7 @@ const resaleLine = {
   kind: 'resale' as const,
   productId: product.productId,
   quantity: 1,
+  salePackagingId: 'packaging-unit',
 }
 const registeredResponse = {
   response: {
@@ -889,14 +924,14 @@ describe('useNewSalePage payment method', () => {
     expect(result.current.paymentMethod).toBe(OrderPaymentMethod.Cash)
   })
 
-  it('saves the method in the version 2 cart and restores it after a reload', async () => {
+  it('saves the method in the version 3 cart and restores it after a reload', async () => {
     const first = setupPaymentMethodHook()
     act(() => first.result.current.handleSelectProduct(product))
     act(() => first.result.current.handleSaveLine(resaleLine))
     act(() => first.result.current.handleChannelChange('channel-1'))
     act(() => first.result.current.handlePaymentMethodChange(OrderPaymentMethod.Pix))
     await waitFor(() => expect(readStoredCart()?.paymentMethod).toBe('pix'))
-    expect(readStoredCart()).toMatchObject({ version: 2, channelId: 'channel-1' })
+    expect(readStoredCart()).toMatchObject({ version: 3, channelId: 'channel-1' })
     first.unmount()
 
     const reloaded = setupPaymentMethodHook()
@@ -906,31 +941,34 @@ describe('useNewSalePage payment method', () => {
     expect(reloaded.result.current.channelId).toBe('channel-1')
   })
 
-  it('restores a version 1 cart with its items and channel but no method', async () => {
-    window.localStorage.setItem(
-      getNewSaleCartStorageKey(account.establishmentId),
-      JSON.stringify({
-        version: 1,
-        lineInputs: [resaleLine],
-        products: [product],
-        channelId: 'channel-1',
-      }),
-    )
+  it.each([1, 2])(
+    'discards a version %i cart saved before sale packagings',
+    async (version) => {
+      window.localStorage.setItem(
+        getNewSaleCartStorageKey(account.establishmentId),
+        JSON.stringify({
+          version,
+          lineInputs: [resaleLine],
+          products: [product],
+          channelId: 'channel-1',
+        }),
+      )
 
-    const { result } = setupPaymentMethodHook()
+      const { result } = setupPaymentMethodHook()
 
-    await waitFor(() => expect(result.current.lineInputs).toEqual([resaleLine]))
-    expect(result.current.channelId).toBe('channel-1')
-    expect(result.current.paymentMethod).toBeUndefined()
-    await waitFor(() => expect(readStoredCart()?.version).toBe(2))
-    expect(readStoredCart()).not.toHaveProperty('paymentMethod')
-  })
+      await waitFor(() => expect(readStoredCart()).toBeNull())
+      expect(result.current.lineInputs).toEqual([])
+      expect(result.current.channelId).toBeUndefined()
+      expect(result.current.paymentMethod).toBeUndefined()
+      expect(result.current.previewCart).toBeUndefined()
+    },
+  )
 
   it('discards a stored cart whose method is not one of the four values', async () => {
     window.localStorage.setItem(
       getNewSaleCartStorageKey(account.establishmentId),
       JSON.stringify({
-        version: 2,
+        version: 3,
         lineInputs: [resaleLine],
         products: [product],
         paymentMethod: 'voucher',

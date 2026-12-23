@@ -6,6 +6,8 @@ import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
 import { cn } from '@/ui/shared/lib/utils'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
+import { OrderItemConfiguration } from './order-item-configuration'
+
 export type OrderItemsProps = { order: OrderDetails }
 
 export const OrderItems = ({ order }: OrderItemsProps) => {
@@ -35,15 +37,11 @@ export const OrderItems = ({ order }: OrderItemsProps) => {
       </div>
       <div className='divide-y divide-border-soft'>
         {order.lines.map((line, linePosition) => {
-          const configuration = [line.size?.name, line.brand?.name]
-            .filter(Boolean)
-            .join(' · ')
-
           return (
             <article
-              className='grid gap-4 px-5 py-5 sm:grid-cols-[minmax(0,1fr)_80px_100px_100px] sm:items-center sm:px-6'
+              className='grid grid-cols-[minmax(0,1fr)_auto] gap-4 px-5 py-5 sm:grid-cols-[minmax(0,1fr)_80px_100px_100px] sm:items-center sm:px-6'
               data-slot='order-item-row'
-              key={`${line.product.productId}-${line.size?.sizeId ?? 'default'}-${line.brand?.brandId ?? 'no-brand'}-${line.baseUnitPrice}`}
+              key={`${line.product.productId}-${line.size?.sizeId ?? 'default'}-${line.brand?.brandId ?? 'no-brand'}-${line.salePackaging?.salePackagingId ?? 'no-packaging'}-${line.baseUnitPrice}`}
             >
               <div className='flex min-w-0 items-start gap-3'>
                 <span
@@ -56,9 +54,10 @@ export const OrderItems = ({ order }: OrderItemsProps) => {
                 </span>
                 <div className='min-w-0'>
                   <h3 className='font-extrabold'>{line.product.name}</h3>
-                  <p className='mt-1 break-words text-xs text-muted-foreground'>
-                    {configuration || 'Configuração padrão'}
-                  </p>
+                  <OrderItemConfiguration
+                    line={line}
+                    unitPrice={formatCurrency(line.baseUnitPrice)}
+                  />
                   <AccompanimentSummary accompaniments={line.accompaniments} />
                   {order.cancellation ? (
                     <fieldset
@@ -92,13 +91,13 @@ export const OrderItems = ({ order }: OrderItemsProps) => {
                   ) : null}
                 </div>
               </div>
-              <div className='sm:text-right'>
+              <div className='hidden sm:block sm:text-right'>
                 <span className='text-xs text-muted-foreground sm:sr-only'>
                   Quantidade{' '}
                 </span>
                 <span className='font-semibold'>{line.quantity}</span>
               </div>
-              <div className='sm:text-right'>
+              <div className='hidden sm:block sm:text-right'>
                 <span className='text-xs text-muted-foreground sm:sr-only'>
                   Unitário{' '}
                 </span>
@@ -106,8 +105,8 @@ export const OrderItems = ({ order }: OrderItemsProps) => {
                   {formatCurrency(line.baseUnitPrice)}
                 </span>
               </div>
-              <div className='sm:text-right'>
-                <span className='text-xs text-muted-foreground sm:sr-only'>Total </span>
+              <div className='text-right'>
+                <span className='sr-only'>Total </span>
                 <span className='font-extrabold'>
                   {formatCurrency(
                     (Math.round(line.baseUnitPrice * 100) * line.quantity) / 100,

@@ -80,16 +80,13 @@ export type ProductRegistrationFormProps = {
   fieldErrors: ProductRegistrationFieldErrors
   isAccompanimentPriceVisible: boolean
   isCategoryDisabled: (category: ProductCategory) => boolean
-  isResalePriceVisible: boolean
   name: string
   onAccompanimentPriceChange: (value: string) => void
   onCategoryToggle: (category: ProductCategory) => void
   onNameChange: (value: string) => void
-  onResalePriceChange: (value: string) => void
   onUnitChange: (value: ProductUnit) => void
   onSubmit: (event: FormEvent<HTMLFormElement>) => void
   register: UseFormRegister<ProductRegistrationFormValues>
-  resalePrice: string
   unit: ProductUnit
 }
 export const ProductRegistrationForm = ({
@@ -99,16 +96,13 @@ export const ProductRegistrationForm = ({
   fieldErrors,
   isAccompanimentPriceVisible,
   isCategoryDisabled,
-  isResalePriceVisible,
   name,
   onAccompanimentPriceChange,
   onCategoryToggle,
   onNameChange,
-  onResalePriceChange,
   onSubmit,
   onUnitChange,
   register,
-  resalePrice,
   unit,
 }: ProductRegistrationFormProps) => (
   <form className='space-y-4' noValidate onSubmit={onSubmit}>
@@ -212,11 +206,8 @@ export const ProductRegistrationForm = ({
           accompanimentPrice={accompanimentPrice}
           fieldErrors={fieldErrors}
           isAccompanimentPriceVisible={isAccompanimentPriceVisible}
-          isResalePriceVisible={isResalePriceVisible}
           onAccompanimentPriceChange={onAccompanimentPriceChange}
-          onResalePriceChange={onResalePriceChange}
           register={register}
-          resalePrice={resalePrice}
         />
       </CardContent>
     </Card>

@@ -33,9 +33,11 @@ import type {
   UpdateProductSettingsInput,
   ProductPricingDetails,
   ProductSizePricing,
-  ResalePricing,
   RegisterProductSizeInput,
-  SaveProductResaleConfigurationInput,
+  SalePackagingInput,
+  SalePackagingPricing,
+  SalePackagingRemovalImpact,
+  UpdateSalePackagingInput,
   UpdateProductSizeInput,
   AccompanimentPortionCandidate,
   AccompanimentPortionDetails,
@@ -80,24 +82,26 @@ type ProductSizePricingJson = Omit<ProductSizePricing, 'size'> & {
   }
 }
 
-type ResalePricingJson = Omit<ResalePricing, 'configuration' | 'brand'> & {
-  configuration?: Omit<
-    NonNullable<ResalePricing['configuration']>,
-    'createdAt' | 'updatedAt'
-  > & {
-    createdAt: string
-    updatedAt: string
-  }
+type SalePackagingPricingJson = Omit<SalePackagingPricing, 'brand' | 'salePackagings'> & {
   brand?: BrandJson
+  salePackagings: readonly SalePackagingJson[]
+}
+
+type SalePackagingJson = Omit<
+  SalePackagingPricing['salePackagings'][number],
+  'createdAt' | 'updatedAt'
+> & {
+  createdAt: string
+  updatedAt: string
 }
 
 type ProductPricingDetailsJson = Omit<
   ProductPricingDetails,
-  'product' | 'sizes' | 'resale'
+  'product' | 'sizes' | 'salePackagingLists'
 > & {
   product: ProductJson
   sizes: readonly ProductSizePricingJson[]
-  resale: readonly ResalePricingJson[]
+  salePackagingLists: readonly SalePackagingPricingJson[]
 }
 
 type ProductSettingsDetailsJson = Omit<ProductSettingsDetails, 'product'> & {
@@ -191,18 +195,44 @@ function mapProductPricing(response: ProductPricingDetailsJson): ProductPricingD
         updatedAt: new Date(size.updatedAt),
       },
     })),
-    resale: response.resale.map(({ brand, configuration, ...pricing }) => ({
-      ...pricing,
-      brand: brand ? mapBrand(brand) : undefined,
-      configuration: configuration
-        ? {
-            ...configuration,
-            createdAt: new Date(configuration.createdAt),
-            updatedAt: new Date(configuration.updatedAt),
-          }
-        : undefined,
+    salePackagingLists: response.salePackagingLists.map(mapSalePackagingPricing),
+  }
+}
+
+function mapSalePackagingPricing({
+  brand,
+  salePackagings,
+  ...pricing
+}: SalePackagingPricingJson): SalePackagingPricing {
+  return {
+    ...pricing,
+    brand: brand ? mapBrand(brand) : undefined,
+    salePackagings: salePackagings.map((salePackaging) => ({
+      ...salePackaging,
+      createdAt: new Date(salePackaging.createdAt),
+      updatedAt: new Date(salePackaging.updatedAt),
     })),
   }
+}
+
+function mapProductPricingResponse(
+  response: RestResponse<ProductPricingDetailsJson>,
+): RestResponse<ProductPricingDetails> {
+  if (!response.isSuccessful)
+    return response as unknown as RestResponse<ProductPricingDetails>
+
+  return new RestResponse({
+    body: mapProductPricing(response.body),
+    statusCode: response.statusCode,
+    headers: response.headers,
+  })
+}
+
+// A By-brand product keeps its sale packagings under each brand.
+function getSalePackagingsPath(productId: string, brandId?: string) {
+  const brandPath = brandId ? `/brands/${brandId}` : ''
+
+  return `/products/${productId}${brandPath}/sale-packagings`
 }
 
 function mapProductSettings(
@@ -440,41 +470,36 @@ export const MrpService = (restClient: RestClient): MrpRestService => ({
     return restClient.delete<void>(`/products/${productId}/sizes/${sizeId}`)
   },
 
-  async saveSingleResaleConfiguration(
-    productId,
-    input: SaveProductResaleConfigurationInput,
-  ) {
-    const response = await restClient.put<ProductPricingDetailsJson>(
-      `/products/${productId}/resale-configuration`,
+  async registerSalePackaging(productId, input: SalePackagingInput, brandId?: string) {
+    const response = await restClient.post<ProductPricingDetailsJson>(
+      getSalePackagingsPath(productId, brandId),
       input,
     )
-    if (!response.isSuccessful)
-      return response as unknown as RestResponse<ProductPricingDetails>
 
-    return new RestResponse({
-      body: mapProductPricing(response.body),
-      statusCode: response.statusCode,
-      headers: response.headers,
-    })
+    return mapProductPricingResponse(response)
   },
 
-  async saveBrandResaleConfiguration(
-    productId,
-    brandId,
-    input: SaveProductResaleConfigurationInput,
-  ) {
-    const response = await restClient.put<ProductPricingDetailsJson>(
-      `/products/${productId}/brands/${brandId}/resale-configuration`,
+  async updateSalePackaging(productId, salePackagingId, input: UpdateSalePackagingInput) {
+    const response = await restClient.patch<ProductPricingDetailsJson>(
+      `${getSalePackagingsPath(productId)}/${salePackagingId}`,
       input,
     )
-    if (!response.isSuccessful)
-      return response as unknown as RestResponse<ProductPricingDetails>
 
-    return new RestResponse({
-      body: mapProductPricing(response.body),
-      statusCode: response.statusCode,
-      headers: response.headers,
-    })
+    return mapProductPricingResponse(response)
+  },
+
+  async removeSalePackaging(productId, salePackagingId) {
+    const response = await restClient.delete<ProductPricingDetailsJson>(
+      `${getSalePackagingsPath(productId)}/${salePackagingId}`,
+    )
+
+    return mapProductPricingResponse(response)
+  },
+
+  getSalePackagingRemovalImpact(productId, salePackagingId) {
+    return restClient.get<SalePackagingRemovalImpact>(
+      `/products/${productId}/sale-packagings/${salePackagingId}/removal-impact`,
+    )
   },
 
   async getProductStock(productId) {

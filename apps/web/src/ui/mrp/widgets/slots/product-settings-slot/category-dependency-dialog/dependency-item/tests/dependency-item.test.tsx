@@ -44,12 +44,12 @@ const dependencies = [
     actionLabel: 'Ver produtos',
   },
   {
-    kind: 'resale-configuration',
+    kind: 'sale-packaging',
     productId: 'resale-1',
     productName: 'Revenda',
-    configurationCount: 1,
-    description: '1 configuração(ões) de revenda',
-    actionLabel: 'Abrir revenda',
+    salePackagingCount: 3,
+    description: '3 embalagem(ns) de venda',
+    actionLabel: 'Abrir embalagens',
   },
 ] satisfies ReadonlyArray<
   ProductCategoryDependency & {

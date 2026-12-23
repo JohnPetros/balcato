@@ -1,6 +1,7 @@
 import type { MrpDatabaseRepositories } from '#mrp/interfaces/mrp-database.ts'
 import { UserProfile } from '#identity/domain/structures/user-profile.ts'
 import type { ProductActor } from '#mrp/domain/structures/product-actor.ts'
+import type { ProductSalesConfigurationSource } from '#mrp/domain/structures/product-sales-configuration-source.ts'
 import type { MrpDatabase } from '#mrp/interfaces/mrp-database.ts'
 import { ProductSalesConfigurationChangedEvent } from '#mrp/domain/events/product-sales-configuration-changed-event.ts'
 import { ProductSalesConfigurationStrategy } from '#mrp/domain/strategies/product-sales-configuration-strategy.ts'
@@ -43,6 +44,7 @@ export class RemoveProductBrandUseCase implements UseCase<Request, void> {
         scope,
         request.actor.establishmentId,
         affectedProductIds,
+        brand.id,
       )
     })
   }
@@ -67,13 +69,17 @@ export class RemoveProductBrandUseCase implements UseCase<Request, void> {
     scope: MrpDatabaseRepositories,
     establishmentId: string,
     productIds: readonly string[],
+    removedBrandId: string,
   ): Promise<void> {
     const sources =
       await scope.productSalesConfigurationSourcesRepository.findManyByProductIds(
         establishmentId,
         productIds,
       )
-    const configurations = this.salesConfiguration.execute({ establishmentId, sources })
+    const configurations = this.salesConfiguration.execute({
+      establishmentId,
+      sources: sources.map((source) => this.omitBrandPackagings(source, removedBrandId)),
+    })
     for (const configuration of configurations) {
       await scope.eventsRepository.add(
         new ProductSalesConfigurationChangedEvent({
@@ -83,6 +89,18 @@ export class RemoveProductBrandUseCase implements UseCase<Request, void> {
           configuration,
         }),
       )
+    }
+  }
+
+  private omitBrandPackagings(
+    source: ProductSalesConfigurationSource,
+    brandId: string,
+  ): ProductSalesConfigurationSource {
+    return {
+      ...source,
+      salePackagings: source.salePackagings.filter(
+        (salePackaging) => salePackaging.brandId !== brandId,
+      ),
     }
   }
 

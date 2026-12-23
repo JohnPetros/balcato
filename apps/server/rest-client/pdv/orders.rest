@@ -2,6 +2,10 @@
 @sessionCookie = replace-with-balcato-session-cookie
 @productId = 00000000-0000-0000-0000-000000000000
 @sizeId = 00000000-0000-0000-0000-000000000000
+@resaleProductId = 00000000-0000-4000-8000-000000000030
+@resaleBrandId = 00000000-0000-4000-8000-000000000031
+@salePackagingId = 00000000-0000-4000-8000-000000000032
+@otherSalePackagingId = 00000000-0000-4000-8000-000000000033
 @invalidSizeId = 00000000-0000-4000-8000-000000000099
 @idempotencyKey = 00000000-0000-4000-8000-000000000001
 @previewToken = replace-with-preview-token-response
@@ -73,12 +77,17 @@ Accept: application/json
 #   "status": "registered",
 #   "paymentMethod": "pix",
 #   "createdAt": "2026-01-01T12:00:00.000Z",
-#   "lines": [],
+#   "lines": [{
+#     "kind": "resale",
+#     "quantity": 1,
+#     "salePackaging": {"salePackagingId": "{{salePackagingId}}", "name": "Caixa com 12", "quantity": 12}
+#   }],
 #   "discounts": [],
 #   "subtotal": 10,
 #   "totalDiscount": 0,
 #   "total": 10
 # }
+# Resale lines sold before sale packagings existed omit salePackaging.
 
 ### Cancel a registered order (200)
 PATCH {{baseUrl}}/orders/{{orderId}}/cancel
@@ -127,13 +136,37 @@ Accept: application/json
 #     "isAvailable": true,
 #     "availability": "available",
 #     "sizes": [],
+#     "salePackagings": [],
 #     "resaleBrands": []
+#   }, {
+#     "productId": "{{resaleProductId}}",
+#     "name": "Picolé",
+#     "kind": "resale",
+#     "stockControl": "by-brand",
+#     "isActive": true,
+#     "isAvailable": true,
+#     "availability": "available",
+#     "sizes": [],
+#     "salePackagings": [],
+#     "resaleBrands": [{
+#       "brandId": "{{resaleBrandId}}",
+#       "name": "Kibon",
+#       "isActive": true,
+#       "isAvailable": true,
+#       "availableQuantity": 10,
+#       "salePackagings": [
+#         {"salePackagingId": "{{salePackagingId}}", "name": "Unidade", "quantity": 1, "basePrice": 6, "isActive": true, "isAvailable": true},
+#         {"salePackagingId": "{{otherSalePackagingId}}", "name": "Caixa com 12", "quantity": 12, "basePrice": 60, "isActive": true, "isAvailable": false}
+#       ]
+#     }]
 #   }],
 #   "page": 1,
 #   "pageSize": 20,
-#   "total": 1,
+#   "total": 2,
 #   "totalPages": 1
 # }
+# Single stock Resale products carry availableQuantity and salePackagings on the
+# product itself; packagings come in sale order and share one balance.
 
 ### Search the order catalog by name, revealing unavailable products (200)
 GET {{baseUrl}}/orders/catalog?search=choco&page=1&pageSize=20
@@ -146,9 +179,9 @@ Accept: application/json
 # Response body:
 # {
 #   "items": [
-#     { "productId": "{{productId}}", "name": "Chocolate", "kind": "resale", "isAvailable": true, "availability": "available", "sizes": [], "resaleBrands": [] },
-#     { "productId": "{{productId}}", "name": "Chocolate branco", "kind": "resale", "isAvailable": false, "availability": "out_of_stock", "sizes": [], "resaleBrands": [] },
-#     { "productId": "{{productId}}", "name": "Chocolate sem preco", "kind": "resale", "isAvailable": false, "availability": "missing_price", "sizes": [], "resaleBrands": [] }
+#     { "productId": "{{productId}}", "name": "Chocolate", "kind": "resale", "isAvailable": true, "availability": "available", "availableQuantity": 8, "sizes": [], "salePackagings": [{"salePackagingId": "{{salePackagingId}}", "name": "Unidade", "quantity": 1, "basePrice": 4, "isActive": true, "isAvailable": true}], "resaleBrands": [] },
+#     { "productId": "{{productId}}", "name": "Chocolate branco", "kind": "resale", "isAvailable": false, "availability": "out_of_stock", "availableQuantity": 0, "sizes": [], "salePackagings": [{"salePackagingId": "{{salePackagingId}}", "name": "Unidade", "quantity": 1, "basePrice": 4, "isActive": true, "isAvailable": false}], "resaleBrands": [] },
+#     { "productId": "{{productId}}", "name": "Chocolate sem preco", "kind": "resale", "isAvailable": false, "availability": "missing_price", "availableQuantity": 8, "sizes": [], "salePackagings": [], "resaleBrands": [] }
 #   ],
 #   "page": 1,
 #   "pageSize": 20,
@@ -222,6 +255,47 @@ Content-Type: application/json
 #   "cart": {"lines": [], "subtotal": 10, "totalDiscount": 0, "total": 10},
 #   "previewToken": "{{previewToken}}"
 # }
+
+### Preview Resale lines sold by sale packaging (200)
+POST {{baseUrl}}/orders/preview
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "lines": [{
+    "productId": "{{resaleProductId}}",
+    "kind": "resale",
+    "quantity": 2,
+    "brandId": "{{resaleBrandId}}",
+    "salePackagingId": "{{salePackagingId}}"
+  }]
+}
+
+# brandId is required for By brand stock and omitted for Single stock.
+# Each unit consumes the packaging quantity from the product or brand balance.
+# Response body:
+# {
+#   "cart": {"lines": [{"salePackagingId": "{{salePackagingId}}", "baseUnitPrice": 6, "subtotal": 12, "consumptions": [{"productId": "{{resaleProductId}}", "brandId": "{{resaleBrandId}}", "quantity": 2}]}], "subtotal": 12, "totalDiscount": 0, "total": 12},
+#   "previewToken": "{{previewToken}}"
+# }
+
+### Preview with a packaging the product cannot sell (400)
+POST {{baseUrl}}/orders/preview
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "lines": [{
+    "productId": "{{resaleProductId}}",
+    "kind": "resale",
+    "quantity": 1,
+    "salePackagingId": "00000000-0000-4000-8000-000000000099"
+  }]
+}
+
+# Unknown, inactive, foreign and other-brand packagings are all rejected.
+# Response body:
+# {"statusCode":400,"title":"Requisição inválida","message":"A configuração selecionada não está disponível.","timestamp":"2026-01-01T00:00:00.000Z","path":"/orders/preview"}
 
 ### Preview with malformed body (422)
 POST {{baseUrl}}/orders/preview
@@ -320,6 +394,50 @@ Content-Type: application/json
 #     "createdAt": "2026-01-01T00:00:00.000Z"
 #   }
 # }
+
+### Register a Resale line (201 registered)
+POST {{baseUrl}}/orders
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "idempotencyKey": "00000000-0000-4000-8000-00000000000b",
+  "previewToken": "{{previewToken}}",
+  "paymentMethod": "pix",
+  "lines": [{
+    "productId": "{{resaleProductId}}",
+    "kind": "resale",
+    "quantity": 2,
+    "brandId": "{{resaleBrandId}}",
+    "salePackagingId": "{{salePackagingId}}"
+  }]
+}
+
+# The line keeps a snapshot of the packaging as it was sold.
+# Response body:
+# {"kind":"registered","replayed":false,"order":{"id":"00000000-0000-0000-0000-000000000010","paymentMethod":"pix","lines":[{"kind":"resale","quantity":2,"salePackaging":{"salePackagingId":"{{salePackagingId}}","name":"Unidade","quantity":1}}],"discounts":[],"subtotal":12,"totalDiscount":0,"total":12}}
+
+### Token issued for another packaging (400 with no cart disclosure)
+POST {{baseUrl}}/orders
+Cookie: {{sessionCookie}}
+Content-Type: application/json
+
+{
+  "idempotencyKey": "00000000-0000-4000-8000-00000000000c",
+  "previewToken": "{{previewToken}}",
+  "paymentMethod": "pix",
+  "lines": [{
+    "productId": "{{resaleProductId}}",
+    "kind": "resale",
+    "quantity": 2,
+    "brandId": "{{resaleBrandId}}",
+    "salePackagingId": "{{otherSalePackagingId}}"
+  }]
+}
+
+# Tokens issued before version 3 are rejected the same way.
+# Response body:
+# {"statusCode":400,"title":"Requisição inválida","message":"A prévia do pedido expirou ou não é válida.","timestamp":"2026-01-01T00:00:00.000Z","path":"/orders"}
 
 ### Replay an order (200 registered replay)
 POST {{baseUrl}}/orders

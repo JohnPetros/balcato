@@ -1,16 +1,29 @@
 import { renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { BrandFaker, SalePackagingFaker } from '@balcato/core/mrp/domain/entities/fakers'
 import type { ProductCategoryDependency } from '@balcato/core/mrp/domain/structures'
 
 import { productPortionsRoute, ROUTES } from '@/constants/routes'
+import { useProductPricingQuery } from '@/ui/mrp/hooks/use-product-pricing-query'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'
 
 import { useCategoryDependencyDialog } from '../use-category-dependency-dialog'
 
+vi.mock('@/ui/mrp/hooks/use-product-pricing-query', () => ({
+  useProductPricingQuery: vi.fn(),
+}))
 vi.mock('@/ui/shared/hooks/use-navigation', () => ({ useNavigation: vi.fn() }))
 
 const useNavigationMock = vi.mocked(useNavigation)
+const useProductPricingQueryMock = vi.mocked(useProductPricingQuery)
+const retryPricing = vi.fn()
+const salePackagingDependency = {
+  kind: 'sale-packaging' as const,
+  productId: 'product-1',
+  productName: 'Açaí',
+  salePackagingCount: 2,
+}
 const baseProps = {
   category: 'ingredient' as const,
   dependencies: [],
@@ -30,6 +43,13 @@ const baseProps = {
 describe('useCategoryDependencyDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    useProductPricingQueryMock.mockReturnValue({
+      pricing: undefined,
+      pricingError: false,
+      isLoadingPricing: true,
+      isRefreshingPricing: false,
+      retryPricing,
+    })
   })
 
   it.each([
@@ -77,12 +97,12 @@ describe('useCategoryDependencyDialog', () => {
     },
     {
       dependency: {
-        kind: 'resale-configuration',
+        kind: 'sale-packaging',
         productId: 'resale-1',
         productName: 'Revenda',
-        configurationCount: 1,
+        salePackagingCount: 1,
       },
-      expectedPath: `${ROUTES.productDetailsPrices.replace('$productId', 'resale-1')}?retryCategory=ingredient&retryDependency=resale-configuration&retryProductId=product-1&focus=resale`,
+      expectedPath: `${ROUTES.productDetailsPrices.replace('$productId', 'resale-1')}?retryCategory=ingredient&retryDependency=sale-packaging&retryProductId=product-1&focus=sale-packagings`,
     },
   ] satisfies ReadonlyArray<{
     dependency: ProductCategoryDependency
@@ -219,5 +239,71 @@ describe('useCategoryDependencyDialog', () => {
 
     expect(onOpenChange).toHaveBeenNthCalledWith(1, false)
     expect(onOpenChange).toHaveBeenNthCalledWith(2, true)
+  })
+
+  it('lists the packagings of every brand and opens Prices on them', () => {
+    const navigateToPath = vi.fn()
+    useNavigationMock.mockReturnValue({ navigateTo: vi.fn(), navigateToPath })
+    const brand = BrandFaker.fake({ name: 'Kibon' })
+    const unit = SalePackagingFaker.fake({ name: 'Unidade', price: 6 })
+    const box = SalePackagingFaker.fake({ name: 'Caixa', price: 60, isActive: false })
+    useProductPricingQueryMock.mockReturnValue({
+      pricing: {
+        salePackagingLists: [
+          { brand, isPrimaryBrand: true, salePackagings: [unit, box] },
+        ],
+      },
+      pricingError: true,
+      isLoadingPricing: false,
+      isRefreshingPricing: true,
+      retryPricing,
+    } as never)
+    const { result } = renderHook(() =>
+      useCategoryDependencyDialog({
+        ...baseProps,
+        category: 'resale',
+        dependencies: [salePackagingDependency],
+      }),
+    )
+
+    expect(useProductPricingQueryMock).toHaveBeenCalledWith('product-1')
+    expect(result.current.salePackagings).toEqual([
+      { brandName: 'Kibon', id: unit.id, name: 'Unidade', price: 6 },
+      { brandName: 'Kibon', id: box.id, name: 'Caixa', price: 60 },
+    ])
+    expect(result.current.hasPackagingsError).toBe(true)
+    expect(result.current.isRefreshingPackagings).toBe(true)
+
+    result.current.handleRetryPackagings()
+    result.current.handleViewPackagings()
+
+    expect(retryPricing).toHaveBeenCalledOnce()
+    expect(navigateToPath).toHaveBeenCalledWith(
+      `${ROUTES.productDetailsPrices.replace('$productId', 'product-1')}?retryCategory=resale&retryDependency=sale-packaging&retryProductId=product-1&focus=sale-packagings`,
+    )
+  })
+
+  it.each([
+    ['the impact is loading', { isLoading: true }],
+    ['the impact failed', { error: 'Não foi possível carregar os vínculos.' }],
+    ['nothing depends on sale packagings', { dependencies: [] }],
+  ])('does not read the pricing while %s', (_, overrides) => {
+    const navigateToPath = vi.fn()
+    useNavigationMock.mockReturnValue({ navigateTo: vi.fn(), navigateToPath })
+    const { result } = renderHook(() =>
+      useCategoryDependencyDialog({
+        ...baseProps,
+        category: 'resale',
+        dependencies: [salePackagingDependency],
+        ...overrides,
+      }),
+    )
+
+    result.current.handleViewPackagings()
+
+    expect(useProductPricingQueryMock).toHaveBeenCalledWith('')
+    expect(result.current.salePackagingDependency).toBeUndefined()
+    expect(result.current.salePackagings).toEqual([])
+    expect(navigateToPath).not.toHaveBeenCalled()
   })
 })

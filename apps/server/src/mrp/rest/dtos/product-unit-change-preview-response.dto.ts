@@ -1,6 +1,7 @@
-import { ApiProperty } from '@nestjs/swagger'
+import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { ProductUnit } from '@balcato/core/mrp/domain/structures'
 import type { ProductUnitChangePreview } from '@balcato/core/mrp/domain/structures'
+import { ProductUnitChangeSalePackagingResponseDto } from './product-unit-change-sale-packaging-response.dto'
 
 class ProductUnitChangeAffectedResponseDto {
   @ApiProperty() balances!: number
@@ -9,6 +10,11 @@ class ProductUnitChangeAffectedResponseDto {
   @ApiProperty() recipeYields!: number
   @ApiProperty() recipeIngredients!: number
   @ApiProperty() sizes!: number
+  @ApiProperty({
+    type: () => ProductUnitChangeSalePackagingResponseDto,
+    isArray: true,
+  })
+  salePackagings!: ProductUnitChangePreview['affected']['salePackagings']
   @ApiProperty() accompanimentLinks!: number
   @ApiProperty() hasIdealStock!: boolean
   @ApiProperty() hasCurrentUnitCost!: boolean
@@ -30,6 +36,9 @@ export class ProductUnitChangePreviewResponseDto {
         recipeYields: preview.affected.recipeYields,
         recipeIngredients: preview.affected.recipeIngredients,
         sizes: preview.affected.sizes,
+        salePackagings: preview.affected.salePackagings.map((salePackaging) => ({
+          ...salePackaging,
+        })),
         accompanimentLinks: preview.affected.accompanimentLinks,
         hasIdealStock: preview.affected.hasIdealStock,
         hasCurrentUnitCost: preview.affected.hasCurrentUnitCost,

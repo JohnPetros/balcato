@@ -155,7 +155,7 @@ When the local Inngest Dev Server is running through Docker Compose, use the
 project-scoped MCP endpoint configured in `.codex/config.toml`:
 
 ```text
-http://localhost:8388/mcp
+http://localhost:8488/mcp
 ```
 
 Use this MCP to inspect local apps, registered functions, events, runs and
@@ -170,9 +170,9 @@ deployed environment unless the task requests it.
 1. Identify the services required by the flow. For full-stack behavior, inspect
    `docker compose ps` and verify the relevant health endpoints before running the
    Playwright CLI flow. Default local endpoints are PostgreSQL at
-   `postgresql://postgres:postgres@localhost:54322/postgres`, the server at
+   `postgresql://postgres:postgres@localhost:5442/postgres`, the server at
    `http://localhost:4444`, the web app at `http://localhost:4000`, and Mailpit
-   at `http://localhost:54324`.
+   at `http://localhost:8045`.
    For authenticated flows, verify that the local Manager and Operator seed
    accounts exist, then sign in through the Playwright CLI. If they do not exist,
    run `pnpm --filter server db:seed` explicitly first; the seed resets local Auth

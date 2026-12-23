@@ -8,7 +8,7 @@ const productCategoryDependencyKindSchema = z.enum([
   'portion-size',
   'portion-accompaniment',
   'accompaniment-user',
-  'resale-configuration',
+  'sale-packaging',
 ])
 
 export const productSettingsSearchSchema = z.object({

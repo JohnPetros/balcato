@@ -9,6 +9,12 @@ export type ProductUnitChangePreview = {
     recipeYields: number
     recipeIngredients: number
     sizes: number
+    salePackagings: readonly {
+      salePackagingId: string
+      name: string
+      brandName?: string
+      quantity: number
+    }[]
     accompanimentLinks: number
     hasIdealStock: boolean
     hasCurrentUnitCost: boolean

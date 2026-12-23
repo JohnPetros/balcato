@@ -312,18 +312,17 @@ export class ChangeProductCategoriesUseCase
       return this.sortDependencies([...dependencyByProductId.values()])
     }
 
-    const configurationCount =
-      await scope.resaleConfigurationsRepository.countByProductId(
-        establishmentId,
-        product.id,
-      )
-    return configurationCount > 0
+    const salePackagingCount = await scope.salePackagingsRepository.countByProductId(
+      establishmentId,
+      product.id,
+    )
+    return salePackagingCount > 0
       ? [
           {
-            kind: 'resale-configuration',
+            kind: 'sale-packaging',
             productId: product.id,
             productName: product.name,
-            configurationCount,
+            salePackagingCount,
           },
         ]
       : []

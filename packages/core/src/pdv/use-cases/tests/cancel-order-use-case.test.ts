@@ -67,6 +67,7 @@ describe('Cancel Order Use Case', () => {
         {
           product: { productId: 'p1', name: 'Chocolate', kind: 'resale' },
           brand: { brandId: 'b1', name: 'Marca' },
+          salePackaging: { salePackagingId: 'unit', name: 'Unidade', quantity: 1 },
           accompaniments: [],
           quantity: 2,
           baseUnitPrice: 10,

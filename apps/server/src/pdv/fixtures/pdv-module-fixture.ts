@@ -17,7 +17,7 @@ import type {
   Product,
   ProductAccompaniment,
   ProductSize,
-  ResaleConfiguration,
+  SalePackaging,
 } from '@balcato/core/mrp/domain/entities'
 import type {
   AccompanimentTypeCreate,
@@ -25,7 +25,7 @@ import type {
   ProductAccompanimentCreate,
   ProductCreate,
   ProductSizeCreate,
-  ResaleConfigurationCreate,
+  SalePackagingCreate,
 } from '@balcato/core/mrp/domain/structures'
 import type {
   AccompanimentTypesRepository,
@@ -34,7 +34,7 @@ import type {
   ProductAccompanimentsRepository,
   ProductsRepository,
   ProductSizesRepository,
-  ResaleConfigurationsRepository,
+  SalePackagingsRepository,
   StockBalancesRepository,
 } from '@balcato/core/mrp/interfaces'
 import type {
@@ -82,6 +82,7 @@ import { InngestModule } from '@/shared/messaging/inngest/inngest.module'
 import { DrizzleClient } from '@/shared/database/drizzle/drizzle-client'
 import { SharedModule } from '@/shared/shared.module'
 import { RestFixture } from '@/shared/rest/tests/rest-fixture'
+import { orderLineModel } from '@/pdv/database/drizzle/models/order-line-model'
 import { orderModel } from '@/pdv/database/drizzle/models/order-model'
 import { orderSequenceModel } from '@/pdv/database/drizzle/models/order-sequence-model'
 
@@ -104,6 +105,33 @@ type PortionOrderLine = {
   readonly accompanimentIds: string[]
 }
 
+type ResaleOrderLine = {
+  readonly productId: string
+  readonly kind: 'resale'
+  readonly quantity: number
+  readonly salePackagingId: string
+  readonly brandId?: string
+}
+
+type RegisterResaleOrderInput = {
+  readonly authorization: string
+  readonly productName: string
+  readonly idempotencyKey: string
+  readonly packagingName?: string
+  readonly packagingQuantity?: number
+  readonly price?: number
+  readonly quantity?: number
+  readonly stockQuantity?: number
+}
+
+type OrderSubmission = {
+  readonly authorization: string
+  readonly idempotencyKey: string
+  readonly paymentMethod: OrderPaymentMethod
+  readonly channel: { readonly channelId?: string }
+  readonly lines: readonly (PortionOrderLine | ResaleOrderLine)[]
+}
+
 const PORTION_PRODUCT_DEFAULTS = {
   unit: 'un',
   categories: ['portion'],
@@ -112,6 +140,24 @@ const PORTION_PRODUCT_DEFAULTS = {
   allowNegativeStock: false,
   idealStock: 0,
   currentUnitCost: 2,
+} as const
+
+const RESALE_PRODUCT_DEFAULTS = {
+  unit: 'un',
+  categories: ['resale'],
+  stockControl: 'single',
+  status: 'active',
+  allowNegativeStock: false,
+  idealStock: 0,
+  currentUnitCost: 2,
+} as const
+
+const UNIT_SALE_PACKAGING_DEFAULTS = {
+  name: 'Unidade',
+  quantity: 1,
+  price: 10,
+  isActive: true,
+  position: 0,
 } as const
 
 const REGULAR_PRODUCT_SIZE_DEFAULTS = {
@@ -525,8 +571,8 @@ export class PdvModuleFixture {
     return this.get(MRP_REPOSITORIES.productSizes)
   }
 
-  get resaleConfigurations(): ResaleConfigurationsRepository {
-    return this.get(MRP_REPOSITORIES.resaleConfigurations)
+  get salePackagings(): SalePackagingsRepository {
+    return this.get(MRP_REPOSITORIES.salePackagings)
   }
 
   get stockBalances(): StockBalancesRepository {
@@ -577,6 +623,19 @@ export class PdvModuleFixture {
       .update(orderModel)
       .set({ createdAt })
       .where(eq(orderModel.id, orderId))
+  }
+
+  /** Stages Resale lines registered before sale packagings existed. */
+  async clearOrderLineSalePackagings(orderId: string) {
+    await this.get(DrizzleClient)
+      .requireDatabase()
+      .update(orderLineModel)
+      .set({
+        salePackagingId: null,
+        salePackagingName: null,
+        salePackagingQuantity: null,
+      })
+      .where(eq(orderLineModel.orderId, orderId))
   }
 
   /** Stages an order registered before payment methods existed. */
@@ -687,8 +746,21 @@ export class PdvModuleFixture {
     return this.productSizes.add(input)
   }
 
-  addResaleConfiguration(input: ResaleConfigurationCreate): Promise<ResaleConfiguration> {
-    return this.resaleConfigurations.add(input)
+  addSalePackaging(input: SalePackagingCreate): Promise<SalePackaging> {
+    return this.salePackagings.add(input)
+  }
+
+  /** An active `Unidade` of one stock unit, first in its list unless overridden. */
+  addUnitSalePackaging(
+    product: Pick<Product, 'id' | 'establishmentId'>,
+    overrides: Partial<SalePackagingCreate> = {},
+  ): Promise<SalePackaging> {
+    return this.addSalePackaging({
+      ...UNIT_SALE_PACKAGING_DEFAULTS,
+      establishmentId: product.establishmentId,
+      productId: product.id,
+      ...overrides,
+    })
   }
 
   addBrand(input: BrandCreate): Promise<Brand> {
@@ -747,35 +819,64 @@ export class PdvModuleFixture {
         sizeId: size.id,
       },
     ]
-    const preview = await request(this.app.getHttpServer())
-      .post('/orders/preview')
-      .set('Cookie', authorization)
-      .send({ ...channel, lines })
-    const order = await this.submitPortionOrder(
+    const order = await this.previewAndSubmitOrder({
       authorization,
       idempotencyKey,
-      preview.body.previewToken,
       channel,
       lines,
       paymentMethod,
-    )
+    })
 
     return { product, size, order }
   }
 
-  /** Submit the same channel, cart and authorization that were used for the preview. */
-  private async submitPortionOrder(
-    authorization: string,
-    idempotencyKey: string,
-    previewToken: string,
-    channel: { readonly channelId?: string },
-    lines: PortionOrderLine[],
-    paymentMethod: OrderPaymentMethod,
-  ): Promise<Order> {
+  async registerResaleOrder(
+    input: RegisterResaleOrderInput,
+  ): Promise<{ product: Product; salePackaging: SalePackaging; order: Order }> {
+    const { authorization, idempotencyKey, productName } = input
+    const product = await this.addProduct({
+      ...RESALE_PRODUCT_DEFAULTS,
+      establishmentId: PdvModuleFixture.accounts.establishmentId,
+      name: productName,
+    })
+    const salePackaging = await this.addUnitSalePackaging(product, {
+      name: input.packagingName ?? UNIT_SALE_PACKAGING_DEFAULTS.name,
+      quantity: input.packagingQuantity ?? UNIT_SALE_PACKAGING_DEFAULTS.quantity,
+      price: input.price ?? UNIT_SALE_PACKAGING_DEFAULTS.price,
+    })
+    await this.stockBalances.initialize(product.id)
+    await this.stockBalances.add({ productId: product.id }, input.stockQuantity ?? 100)
+
+    const lines: ResaleOrderLine[] = [
+      {
+        productId: product.id,
+        kind: 'resale',
+        quantity: input.quantity ?? 1,
+        salePackagingId: salePackaging.id,
+      },
+    ]
+    const order = await this.previewAndSubmitOrder({
+      authorization,
+      idempotencyKey,
+      channel: {},
+      lines,
+      paymentMethod: 'pix',
+    })
+
+    return { product, salePackaging, order }
+  }
+
+  /** Previews and submits with the same channel, cart and authorization. */
+  private async previewAndSubmitOrder(submission: OrderSubmission): Promise<Order> {
+    const { authorization, channel, ...body } = submission
+    const preview = await request(this.app.getHttpServer())
+      .post('/orders/preview')
+      .set('Cookie', authorization)
+      .send({ ...channel, lines: body.lines })
     const response = await request(this.app.getHttpServer())
       .post('/orders')
       .set('Cookie', authorization)
-      .send({ idempotencyKey, previewToken, paymentMethod, ...channel, lines })
+      .send({ ...body, ...channel, previewToken: preview.body.previewToken })
     return response.body.order as Order
   }
 

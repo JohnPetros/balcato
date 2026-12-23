@@ -1,7 +1,11 @@
 import { act, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
-import type { SalesCatalogListItem } from '@balcato/core/pdv/domain/structures'
+import type {
+  SalesCatalogBrand,
+  SalesCatalogListItem,
+  SalesCatalogSalePackaging,
+} from '@balcato/core/pdv/domain/structures'
 import { SalesCatalogProductFaker } from '@balcato/core/pdv/domain/structures/fakers'
 
 import { useOrderCatalogQuery } from '@/ui/pdv/hooks/use-order-catalog-query'
@@ -18,7 +22,7 @@ const portion: SalesCatalogListItem = SalesCatalogProductFaker.fakeListItem({
   productId: 'portion-1',
   name: 'Açaí tradicional',
   kind: 'portion',
-  resalePrice: undefined,
+  salePackagings: [],
   sizes: [
     {
       sizeId: 'size-inactive',
@@ -50,6 +54,37 @@ const portion: SalesCatalogListItem = SalesCatalogProductFaker.fakeListItem({
   ],
 })
 
+function salePackaging(
+  name: string,
+  basePrice: number,
+  overrides: Partial<SalesCatalogSalePackaging> = {},
+): SalesCatalogSalePackaging {
+  return {
+    salePackagingId: `packaging-${name}-${basePrice}`,
+    name,
+    quantity: 1,
+    basePrice,
+    isActive: true,
+    isAvailable: true,
+    ...overrides,
+  }
+}
+
+function brand(
+  name: string,
+  salePackagings: SalesCatalogSalePackaging[],
+  overrides: Partial<SalesCatalogBrand> = {},
+): SalesCatalogBrand {
+  return {
+    brandId: `brand-${name}`,
+    name,
+    isActive: true,
+    isAvailable: true,
+    salePackagings,
+    ...overrides,
+  }
+}
+
 const singleResale: SalesCatalogListItem = {
   ...portion,
   productId: 'resale-single',
@@ -57,7 +92,7 @@ const singleResale: SalesCatalogListItem = {
   kind: 'resale',
   availability: 'out_of_stock',
   isAvailable: false,
-  resalePrice: 28,
+  salePackagings: [salePackaging('Unidade', 28, { isAvailable: false })],
   sizes: [],
 }
 
@@ -68,29 +103,17 @@ const byBrandResale: SalesCatalogListItem = {
   stockControl: 'by-brand',
   availability: 'available',
   isAvailable: true,
-  resalePrice: undefined,
+  salePackagings: [],
   resaleBrands: [
-    {
-      brandId: 'brand-inactive',
-      name: 'Inativa',
-      basePrice: 1,
-      isActive: false,
-      isAvailable: true,
-    },
-    {
-      brandId: 'brand-a',
-      name: 'Marca A',
-      basePrice: 40,
-      isActive: true,
+    brand('Inativa', [salePackaging('Unidade', 1)], { isActive: false }),
+    brand('Marca A', [salePackaging('Unidade', 40, { isAvailable: false })], {
       isAvailable: false,
-    },
-    {
-      brandId: 'brand-b',
-      name: 'Marca B',
-      basePrice: 35,
-      isActive: true,
-      isAvailable: true,
-    },
+    }),
+    brand('Marca B', [
+      salePackaging('Unidade', 35),
+      salePackaging('Caixa', 60),
+      salePackaging('Antiga', 2, { isActive: false }),
+    ]),
   ],
 }
 
@@ -99,7 +122,7 @@ const unpricedResale: SalesCatalogListItem = {
   productId: 'resale-unpriced',
   name: 'Pote de açaí 500 ml',
   availability: 'missing_price',
-  resalePrice: undefined,
+  salePackagings: [],
 }
 
 const freeResale: SalesCatalogListItem = {
@@ -108,7 +131,7 @@ const freeResale: SalesCatalogListItem = {
   name: 'Brinde',
   availability: 'available',
   isAvailable: true,
-  resalePrice: 0,
+  salePackagings: [salePackaging('Unidade', 0)],
 }
 
 function mockCatalogPage(items: SalesCatalogListItem[], total = items.length) {
@@ -315,16 +338,74 @@ describe('useNewSaleCatalog', () => {
       ],
       [
         'Revenda',
-        'Produto com estoque único',
+        'Unidade',
         'Adicionar outra unidade',
         'Adicionar outra configuração de Pote de açaí 1 L',
       ],
-      [
-        'Revenda',
-        'Escolha a marca e a embalagem',
-        'Adicionar',
-        'Adicionar Creme de avelã',
-      ],
+      ['Revenda', 'Marca B · 2 embalagens', 'Adicionar', 'Adicionar Creme de avelã'],
+    ])
+  })
+
+  it('prices a single stock Resale by the packagings the balance can sell', () => {
+    const pack = salePackaging('Pack', 21, { quantity: 6, isAvailable: false })
+    const lowStock: SalesCatalogListItem = {
+      ...singleResale,
+      availability: 'available',
+      isAvailable: true,
+      salePackagings: [salePackaging('Unidade', 4), pack],
+    }
+    const enoughStock: SalesCatalogListItem = {
+      ...lowStock,
+      productId: 'resale-enough',
+      salePackagings: [salePackaging('Unidade', 4), { ...pack, isAvailable: true }],
+    }
+    mockCatalogPage([lowStock, enoughStock])
+    const { result } = renderCatalog()
+
+    expect(
+      result.current.catalogCards.map((card) => [
+        card.description,
+        card.priceLabel.replace(/\s/g, ' '),
+      ]),
+    ).toEqual([
+      ['Unidade', 'R$ 4,00'],
+      ['2 embalagens', 'A partir de R$ 4,00'],
+    ])
+  })
+
+  it('names the brand of a By-brand card only when one brand can be sold', () => {
+    const kibon = brand('Kibon', [
+      salePackaging('Unidade', 6),
+      salePackaging('Caixa com 12', 60),
+    ])
+    const froneri = brand('Froneri', [salePackaging('Unidade', 2)])
+    const oneBrand: SalesCatalogListItem = {
+      ...byBrandResale,
+      resaleBrands: [kibon, { ...froneri, isAvailable: false }],
+    }
+    const twoBrands: SalesCatalogListItem = {
+      ...byBrandResale,
+      productId: 'resale-two-brands',
+      resaleBrands: [kibon, froneri],
+    }
+    const withoutPackaging: SalesCatalogListItem = {
+      ...byBrandResale,
+      productId: 'resale-without-packaging',
+      availability: 'missing_price',
+      resaleBrands: [brand('Frooty', [])],
+    }
+    mockCatalogPage([oneBrand, twoBrands, withoutPackaging])
+    const { result } = renderCatalog()
+
+    expect(
+      result.current.catalogCards.map((card) => [
+        card.description,
+        card.priceLabel.replace(/\s/g, ' '),
+      ]),
+    ).toEqual([
+      ['Kibon · 2 embalagens', 'A partir de R$ 6,00'],
+      ['3 embalagens', 'A partir de R$ 2,00'],
+      ['Frooty', 'Preço não definido'],
     ])
   })
 

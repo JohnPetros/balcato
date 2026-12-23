@@ -7,7 +7,7 @@ import { productStockControlSchema } from './product-stock-control-schema.ts'
 import { productUnitSchema } from './product-unit-schema.ts'
 import { accompanimentPriceSchema } from './accompaniment-price-schema.ts'
 import { registerProductSizeSchema } from './register-product-size-schema.ts'
-import { resalePriceSchema } from './resale-price-schema.ts'
+import { registerSalePackagingSchema } from './register-sale-packaging-schema.ts'
 
 export const registerProductSchema = z
   .object({
@@ -25,7 +25,7 @@ export const registerProductSchema = z
       .optional(),
     initialStock: z.number().finite().optional(),
     brands: z.array(productRegistrationBrandSchema).optional(),
-    resalePrice: resalePriceSchema.optional(),
+    salePackagings: z.array(registerSalePackagingSchema).optional(),
     accompanimentPrice: accompanimentPriceSchema.optional(),
     sizes: z.array(registerProductSizeSchema).optional(),
   })

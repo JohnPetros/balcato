@@ -1,3 +1,5 @@
+import { CATEGORY_SOFT_CLASSES } from '@/constants/product-category-colors'
+import { CATEGORY_ICONS } from '@/constants/product-category-icons'
 import { Badge } from '@/ui/shadcn/badge'
 import { Button } from '@/ui/shadcn/button'
 import { Checkbox } from '@/ui/shadcn/checkbox'
@@ -11,9 +13,12 @@ import {
 } from '@/ui/shadcn/dialog'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
+import { cn } from '@/ui/shared/lib/utils'
 
+import { ComboOptionGroup } from './combo-option-group'
 import { ComboProductRowItem } from './combo-product-row'
 import { ComboProductSearch } from './combo-product-search'
+import { ComboQuantitySummary } from './combo-quantity-summary'
 import {
   useComboProductDialog,
   type ComboProductDialogProps,
@@ -25,6 +30,8 @@ export type { ComboProductDialogProps }
 export const ComboProductDialog = (props: ComboProductDialogProps) => {
   const {
     accompanimentIds,
+    brandId,
+    brandOptions,
     catalogError,
     configurationError,
     handleAdd,
@@ -34,6 +41,7 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
     handleOpenChange,
     handleSearchChange,
     handleSelectBrand,
+    handleSelectPackaging,
     handleSelectProduct,
     handleSelectSize,
     isCatalogError,
@@ -41,14 +49,17 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
     isRefreshingCatalog,
     isValidConfiguration,
     kind,
+    packagingOptions,
     productRows,
     quantity,
+    resaleRowDescription,
+    salePackagingId,
     search,
-    selectedBrand,
     selectedProduct,
     selectedSize,
     subtotal,
     toggleAccompaniment,
+    unitPrice,
   } = useComboProductDialog(props)
   const formatCurrency = useFormatCurrency()
 
@@ -56,7 +67,7 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
     <Dialog onOpenChange={handleOpenChange} open={props.open}>
       <DialogContent className='max-h-[calc(100vh-2rem)] overflow-y-auto sm:max-w-[900px]'>
         <DialogHeader className='flex-row items-start gap-3 border-b border-border-soft p-6 pr-14'>
-          <span className='grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary'>
+          <span className='grid size-11 shrink-0 place-items-center rounded-xl bg-accent text-primary'>
             <Icon name='package' className='size-5' />
           </span>
           <div className='min-w-0 space-y-1'>
@@ -90,35 +101,52 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
                   Nenhum produto disponível.
                 </p>
               ) : null}
-              {productRows.map((row) => (
-                <ComboProductRowItem
-                  isSelected={selectedProduct?.productId === row.product.productId}
-                  key={row.product.productId}
-                  onSelectProduct={handleSelectProduct}
-                  row={row}
-                />
-              ))}
+              {productRows.map((row) => {
+                const isSelected = selectedProduct?.productId === row.product.productId
+
+                return (
+                  <ComboProductRowItem
+                    description={isSelected ? resaleRowDescription : undefined}
+                    isSelected={isSelected}
+                    key={row.product.productId}
+                    onSelectProduct={handleSelectProduct}
+                    row={row}
+                  />
+                )
+              })}
             </div>
           </section>
 
-          <section
-            aria-label='Configuração do produto'
-            className='min-w-0 rounded-xl border border-border-soft bg-muted/30 p-4 sm:p-5'
-          >
+          <section aria-label='Configuração do produto' className='min-w-0'>
             {!selectedProduct ? (
-              <div className='grid min-h-[260px] place-items-center text-center text-sm text-muted-foreground'>
+              <div className='grid min-h-[260px] place-items-center rounded-xl border border-border-soft bg-muted/30 p-4 text-center text-sm text-muted-foreground'>
                 <div>
                   <Icon name='package' className='mx-auto mb-3 size-8 text-primary' />
                   <p>Selecione um produto para configurar.</p>
                 </div>
               </div>
             ) : (
-              <div className='space-y-5'>
-                <div>
-                  <Badge variant='secondary'>
-                    {selectedProduct.kind === 'portion' ? 'Porção' : 'Revenda'}
-                  </Badge>
-                  <h3 className='mt-2 text-lg font-extrabold'>{selectedProduct.name}</h3>
+              <div className='space-y-4'>
+                <div className='flex items-center gap-3 rounded-xl border border-border-soft bg-muted px-3.5 py-3'>
+                  <span
+                    className={cn(
+                      'grid size-10 shrink-0 place-items-center rounded-[10px]',
+                      CATEGORY_SOFT_CLASSES[selectedProduct.kind],
+                    )}
+                  >
+                    <Icon
+                      name={CATEGORY_ICONS[selectedProduct.kind]}
+                      className='size-5'
+                    />
+                  </span>
+                  <div className='flex min-w-0 flex-col items-start gap-1'>
+                    <h3 className='text-sm font-extrabold break-words'>
+                      {selectedProduct.name}
+                    </h3>
+                    <Badge className={CATEGORY_SOFT_CLASSES[selectedProduct.kind]}>
+                      {selectedProduct.kind === 'portion' ? 'Porção' : 'Revenda'}
+                    </Badge>
+                  </div>
                 </div>
                 {selectedProduct.kind === 'portion' ? (
                   <div className='space-y-4'>
@@ -130,7 +158,7 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
                           .map((size) => (
                             <button
                               aria-pressed={selectedSize?.sizeId === size.sizeId}
-                              className='rounded-lg border p-3 text-left text-sm hover:bg-background aria-pressed:border-primary aria-pressed:bg-primary-soft focus-visible:ring-2 focus-visible:ring-ring/40'
+                              className='rounded-lg border p-3 text-left text-sm hover:bg-background aria-pressed:border-primary aria-pressed:bg-accent focus-visible:ring-2 focus-visible:ring-ring/40'
                               key={size.sizeId}
                               onClick={() => handleSelectSize(size.sizeId)}
                               type='button'
@@ -177,70 +205,35 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
                     ) : null}
                   </div>
                 ) : (
-                  <fieldset className='space-y-2'>
-                    <legend className='text-sm font-extrabold'>Marca</legend>
-                    <div className='grid gap-2'>
-                      {selectedProduct.resaleBrands
-                        .filter((brand) => brand.isActive)
-                        .map((brand) => (
-                          <label
-                            className='flex items-center gap-3 rounded-lg border bg-background p-3 text-left text-sm hover:bg-muted data-[selected=true]:border-primary data-[selected=true]:bg-primary-soft'
-                            data-selected={selectedBrand?.brandId === brand.brandId}
-                            htmlFor={`combo-brand-${brand.brandId}`}
-                            key={brand.brandId}
-                          >
-                            <Checkbox
-                              checked={selectedBrand?.brandId === brand.brandId}
-                              id={`combo-brand-${brand.brandId}`}
-                              onCheckedChange={() => handleSelectBrand(brand.brandId)}
-                            />
-                            <span className='flex-1 font-bold'>{brand.name}</span>
-                            <span className='text-muted-foreground'>
-                              {formatCurrency(brand.basePrice)}
-                            </span>
-                          </label>
-                        ))}
-                    </div>
-                    {selectedProduct.resalePrice !== undefined ? (
-                      <p className='text-xs text-muted-foreground'>
-                        Sem marca: {formatCurrency(selectedProduct.resalePrice)}
-                      </p>
+                  <>
+                    {brandOptions.length > 0 ? (
+                      <ComboOptionGroup
+                        id='combo-brand'
+                        onValueChange={handleSelectBrand}
+                        options={brandOptions}
+                        title='Marca'
+                        value={brandId}
+                      />
                     ) : null}
-                  </fieldset>
+                    {packagingOptions.length > 0 ? (
+                      <ComboOptionGroup
+                        hint='O combo exige exatamente esta embalagem.'
+                        id='combo-packaging'
+                        onValueChange={handleSelectPackaging}
+                        options={packagingOptions}
+                        title='Embalagem'
+                        value={salePackagingId}
+                      />
+                    ) : null}
+                  </>
                 )}
-                <div className='flex items-center justify-between rounded-lg border bg-background p-3'>
-                  <span className='text-sm font-extrabold'>Quantidade</span>
-                  <div className='flex items-center gap-2'>
-                    <Button
-                      aria-label='Diminuir quantidade'
-                      onClick={handleDecreaseQuantity}
-                      size='icon-sm'
-                      type='button'
-                      variant='outline'
-                    >
-                      −
-                    </Button>
-                    <output
-                      aria-label='Quantidade selecionada'
-                      className='w-8 text-center font-extrabold'
-                    >
-                      {quantity}
-                    </output>
-                    <Button
-                      aria-label='Aumentar quantidade'
-                      onClick={handleIncreaseQuantity}
-                      size='icon-sm'
-                      type='button'
-                      variant='outline'
-                    >
-                      +
-                    </Button>
-                  </div>
-                </div>
-                <div className='flex items-center justify-between border-t border-border-soft pt-4'>
-                  <span className='text-sm text-muted-foreground'>Subtotal</span>
-                  <strong>{formatCurrency(subtotal)}</strong>
-                </div>
+                <ComboQuantitySummary
+                  onDecrease={handleDecreaseQuantity}
+                  onIncrease={handleIncreaseQuantity}
+                  quantity={quantity}
+                  subtotalLabel={formatCurrency(subtotal)}
+                  unitPriceLabel={formatCurrency(unitPrice)}
+                />
                 {configurationError ? (
                   <p className='text-sm font-semibold text-destructive' role='alert'>
                     {configurationError}
@@ -256,7 +249,7 @@ export const ComboProductDialog = (props: ComboProductDialogProps) => {
           </Button>
           <Button disabled={!isValidConfiguration} onClick={handleAdd} type='button'>
             <Icon name='plus' />
-            Adicionar produto
+            Adicionar ao combo
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -39,7 +39,9 @@ import type {
   ChangeProductUnitInput,
   ProductRemovalImpact,
   RegisterProductSizeInput,
-  SaveProductResaleConfigurationInput,
+  SalePackagingInput,
+  SalePackagingRemovalImpact,
+  UpdateSalePackagingInput,
   UpdateProductSizeInput,
   AccompanimentPortionCandidate,
   AccompanimentPortionDetails,
@@ -90,15 +92,24 @@ export interface MrpService {
     input: UpdateProductSizeInput,
   ): Promise<RestResponse<ProductPricingDetails>>
   removeProductSize(productId: string, sizeId: string): Promise<RestResponse<void>>
-  saveSingleResaleConfiguration(
+  registerSalePackaging(
     productId: string,
-    input: SaveProductResaleConfigurationInput,
+    input: SalePackagingInput,
+    brandId?: string,
   ): Promise<RestResponse<ProductPricingDetails>>
-  saveBrandResaleConfiguration(
+  updateSalePackaging(
     productId: string,
-    brandId: string,
-    input: SaveProductResaleConfigurationInput,
+    salePackagingId: string,
+    input: UpdateSalePackagingInput,
   ): Promise<RestResponse<ProductPricingDetails>>
+  removeSalePackaging(
+    productId: string,
+    salePackagingId: string,
+  ): Promise<RestResponse<ProductPricingDetails>>
+  getSalePackagingRemovalImpact(
+    productId: string,
+    salePackagingId: string,
+  ): Promise<RestResponse<SalePackagingRemovalImpact>>
   getProductStock(productId: string): Promise<RestResponse<ProductStockDetails>>
   getProductRecipe(productId: string): Promise<RestResponse<ProductRecipeDetails>>
   saveRecipeYield(

@@ -8,6 +8,7 @@ import type {
   OrderLine,
   ProductSizeSnapshot,
   ProductSnapshot,
+  SalePackagingSnapshot,
 } from '@balcato/core/pdv/domain/structures'
 
 import type {
@@ -231,6 +232,7 @@ export class DrizzleOrderMapper {
       ...DrizzleOrderMapper.toDiscountComponentBase(record),
       kind: 'resale',
       ...(record.brandId ? { brandId: record.brandId } : {}),
+      ...(record.salePackagingId ? { salePackagingId: record.salePackagingId } : {}),
     }
   }
 
@@ -414,11 +416,13 @@ export class DrizzleOrderMapper {
     product: ProductSnapshot
     brand?: BrandSnapshot
     size?: ProductSizeSnapshot
+    salePackaging?: SalePackagingSnapshot
   } {
     return {
       product: DrizzleOrderMapper.toProductSnapshot(record),
       ...(DrizzleOrderMapper.toBrandSnapshot(record) ?? {}),
       ...(DrizzleOrderMapper.toProductSizeSnapshot(record) ?? {}),
+      ...(DrizzleOrderMapper.toSalePackagingSnapshot(record) ?? {}),
     }
   }
 
@@ -447,6 +451,26 @@ export class DrizzleOrderMapper {
       sizeId: record.sizeId as string,
       name: record.sizeName as string,
       quantity: Number(record.sizeQuantity),
+    }
+  }
+
+  private static toSalePackagingSnapshot(
+    record: DrizzleOrderLine,
+  ): { salePackaging: SalePackagingSnapshot } | undefined {
+    if (
+      !(
+        record.salePackagingId &&
+        record.salePackagingName &&
+        record.salePackagingQuantity !== null
+      )
+    )
+      return undefined
+    return {
+      salePackaging: {
+        salePackagingId: record.salePackagingId,
+        name: record.salePackagingName,
+        quantity: Number(record.salePackagingQuantity),
+      },
     }
   }
 

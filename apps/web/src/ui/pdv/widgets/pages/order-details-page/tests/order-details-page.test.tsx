@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react'
+import { cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { OrderDetails } from '@balcato/core/pdv/domain/structures'
@@ -92,6 +92,42 @@ describe('OrderDetailsPage', () => {
       HTMLElement,
     )
     expect(screen.getAllByText('Açaí tradicional')[0]).toBeInstanceOf(HTMLElement)
+  })
+
+  it('shows the brand and sale packaging of a Resale line, and only the brand on older orders', () => {
+    const line = makeOrder().lines[0]
+    const brand = { brandId: 'private-brand', name: 'Kibon' }
+    useOrderDetailsPageMock.mockReturnValue({
+      canCancel: false,
+      isCancelOpen: false,
+      isLoadingOrder: false,
+      isRefreshingOrder: false,
+      orderError: null,
+      handleBack: vi.fn(),
+      handleCancelOpenChange: vi.fn(),
+      handleOpenCancel: vi.fn(),
+      handleRetry: vi.fn(),
+      order: makeOrder({
+        lines: [
+          {
+            ...line,
+            brand,
+            salePackaging: {
+              salePackagingId: 'private-packaging',
+              name: 'Caixa com 12',
+              quantity: 12,
+            },
+          },
+          { ...line, brand, baseUnitPrice: 6 },
+        ],
+      }),
+    })
+    render(<OrderDetailsPage orderId='order-1' />)
+
+    const items = within(screen.getAllByRole('region', { name: 'Itens do pedido' })[0])
+    expect(items.getByText('Kibon · Caixa com 12')).toBeInstanceOf(HTMLElement)
+    expect(items.getByText('Kibon')).toBeInstanceOf(HTMLElement)
+    expect(screen.queryByText(/Unidade/)).toBeNull()
   })
 
   it('shows the stored payment method, kept after cancellation, and Não informado for older orders', () => {

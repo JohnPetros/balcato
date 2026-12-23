@@ -29,6 +29,7 @@ export class ComboFaker {
           kind: 'resale',
           productId: resaleProductId,
           quantity: 1,
+          salePackagingId: faker.string.uuid(),
         },
       ],
       createdAt: now,

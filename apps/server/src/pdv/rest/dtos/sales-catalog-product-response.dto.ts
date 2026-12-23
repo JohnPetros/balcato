@@ -7,6 +7,7 @@ import {
 } from '@balcato/core/pdv/domain/structures'
 
 import { SalesCatalogBrandResponseDto } from '@/pdv/rest/dtos/sales-catalog-brand-response.dto'
+import { SalesCatalogSalePackagingResponseDto } from '@/pdv/rest/dtos/sales-catalog-sale-packaging-response.dto'
 import { SalesCatalogSizeResponseDto } from '@/pdv/rest/dtos/sales-catalog-size-response.dto'
 
 export class SalesCatalogProductResponseDto {
@@ -37,8 +38,17 @@ export class SalesCatalogProductResponseDto {
   @ApiProperty({ type: () => SalesCatalogSizeResponseDto, isArray: true })
   sizes!: SalesCatalogSizeResponseDto[]
 
-  @ApiPropertyOptional({ minimum: 0 })
-  resalePrice?: number
+  @ApiPropertyOptional({
+    description: 'Balance of a Single stock Resale in the product stock unit.',
+  })
+  availableQuantity?: number
+
+  @ApiProperty({
+    type: () => SalesCatalogSalePackagingResponseDto,
+    isArray: true,
+    description: 'Single stock Resale list in sale order; empty otherwise.',
+  })
+  salePackagings!: SalesCatalogSalePackagingResponseDto[]
 
   @ApiProperty({ type: () => SalesCatalogBrandResponseDto, isArray: true })
   resaleBrands!: SalesCatalogBrandResponseDto[]
@@ -64,8 +74,13 @@ export class SalesCatalogProductResponseDto {
           ...accompaniment,
         })),
       })),
-      ...(product.resalePrice !== undefined ? { resalePrice: product.resalePrice } : {}),
-      resaleBrands: product.resaleBrands.map((brand) => ({ ...brand })),
+      ...(product.availableQuantity !== undefined
+        ? { availableQuantity: product.availableQuantity }
+        : {}),
+      salePackagings: product.salePackagings.map(
+        SalesCatalogSalePackagingResponseDto.from,
+      ),
+      resaleBrands: product.resaleBrands.map(SalesCatalogBrandResponseDto.from),
     })
   }
 }

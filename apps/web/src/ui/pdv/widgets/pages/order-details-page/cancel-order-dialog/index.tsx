@@ -89,7 +89,7 @@ export const CancelOrderDialog = ({
               {order.lines.map((line, linePosition) => (
                 <fieldset
                   className='rounded-xl border border-border-soft p-2'
-                  key={`${line.product.productId}-${line.size?.sizeId ?? 'default'}-${line.brand?.brandId ?? 'no-brand'}-${line.baseUnitPrice}`}
+                  key={`${line.product.productId}-${line.size?.sizeId ?? 'default'}-${line.brand?.brandId ?? 'no-brand'}-${line.salePackaging?.salePackagingId ?? 'no-packaging'}-${line.baseUnitPrice}`}
                 >
                   <legend className='px-1 text-sm font-bold'>{line.product.name}</legend>
                   <div className='grid grid-cols-2 gap-2'>

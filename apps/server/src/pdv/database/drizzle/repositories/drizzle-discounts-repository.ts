@@ -36,6 +36,7 @@ type ComponentCreateRow = {
   quantity: number
   sizeId: string | null
   brandId: string | null
+  salePackagingId: string | null
   position: number
 }
 
@@ -402,8 +403,7 @@ export class DrizzleDiscountsRepository
       productId: component.productId,
       kind: component.kind,
       quantity: component.quantity,
-      sizeId: component.kind === 'portion' ? component.sizeId : null,
-      brandId: component.kind === 'resale' ? (component.brandId ?? null) : null,
+      ...this.toComponentSelection(component),
       position,
     }))
 
@@ -431,6 +431,16 @@ export class DrizzleDiscountsRepository
     }
   }
 
+  private toComponentSelection(component: ComboUpdate['components'][number]) {
+    if (component.kind === 'portion')
+      return { sizeId: component.sizeId, brandId: null, salePackagingId: null }
+    return {
+      sizeId: null,
+      brandId: component.brandId ?? null,
+      salePackagingId: component.salePackagingId ?? null,
+    }
+  }
+
   private async replaceComponents(
     discountId: string,
     components: ComboUpdate['components'],
@@ -445,8 +455,7 @@ export class DrizzleDiscountsRepository
       productId: component.productId,
       kind: component.kind,
       quantity: component.quantity,
-      sizeId: component.kind === 'portion' ? component.sizeId : null,
-      brandId: component.kind === 'resale' ? (component.brandId ?? null) : null,
+      ...this.toComponentSelection(component),
       position,
     }))
     if (componentRows.length)

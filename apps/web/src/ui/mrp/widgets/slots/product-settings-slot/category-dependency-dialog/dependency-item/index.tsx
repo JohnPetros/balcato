@@ -38,9 +38,9 @@ export const DependencyItem = ({
       description = 'Usado como acompanhamento'
       actionLabel = 'Ver produtos'
       break
-    case 'resale-configuration':
-      description = `${dependency.configurationCount} configuração(ões) de revenda`
-      actionLabel = 'Abrir revenda'
+    case 'sale-packaging':
+      description = `${dependency.salePackagingCount} embalagem(ns) de venda`
+      actionLabel = 'Abrir embalagens'
       break
   }
 

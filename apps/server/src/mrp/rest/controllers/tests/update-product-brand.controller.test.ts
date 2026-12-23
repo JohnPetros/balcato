@@ -6,6 +6,7 @@ import { MrpModuleFixture } from '@/mrp/fixtures/mrp-module-fixture'
 import {
   operatorRequestAuthorization,
   createProduct,
+  createSalePackaging,
   findSalesConfigurationPayloads,
   managerRequestAuthorization,
   prepareMrpFixture,
@@ -60,13 +61,9 @@ describe('Update Product Brand Controller [PATCH /products/:productId/brands/:br
       packagePrice: 20,
       isPrimary: true,
     })
-    await fixture.addResaleConfiguration({
-      establishmentId,
-      productId: product.id,
-      brandId: brand.id,
-      price: 15,
-      isActive: true,
-    })
+    const salePackaging = await fixture.addSalePackaging(
+      createSalePackaging(product, { brandId: brand.id, quantity: 2, price: 15 }),
+    )
 
     const response = await request(fixture.app.getHttpServer())
       .patch(`/products/${product.id}/brands/${brand.id}`)
@@ -89,8 +86,16 @@ describe('Update Product Brand Controller [PATCH /products/:productId/brands/:br
           status: 'active',
           stockControl: 'by-brand',
           sizes: [],
-          resaleConfigurations: [
-            { brandId: brand.id, brandName: 'Renamed', price: 15, isActive: true },
+          salePackagings: [
+            {
+              salePackagingId: salePackaging.id,
+              brandId: brand.id,
+              brandName: 'Renamed',
+              name: 'Unidade',
+              quantity: 2,
+              price: 15,
+              isActive: true,
+            },
           ],
           updatedAt: savedBrand.updatedAt.toISOString(),
         },

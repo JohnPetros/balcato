@@ -126,7 +126,7 @@ describe('Register Order Controller [POST /orders]', () => {
     )
   })
 
-  it('accepts legacy version 1 preview claims for carts without accompaniments', async () => {
+  it('rejects preview tokens of versions 1 and 2 without any write', async () => {
     const { product, size } = await addRegisterablePortion(
       fixture,
       'Legacy Token Portion',
@@ -145,26 +145,258 @@ describe('Register Order Controller [POST /orders]', () => {
       .set('Cookie', managerRequestAuthorization())
       .send({ lines })
     const claims = readPreviewTokenClaims(preview.body.previewToken)
-    const legacyToken = signLegacyPreviewToken(claims)
-    const legacyClaims = readPreviewTokenClaims(legacyToken)
+    const versionOneToken = signOlderPreviewToken(claims, 1)
+    const versionTwoToken = signOlderPreviewToken(claims, 2)
 
     expect(preview.status).toBe(200)
-    expect(claims.version).toBe(1)
-    expect(claims.factsDigest).toBe(legacyFactsDigest(claims.facts))
-    expect(legacyClaims.facts).not.toHaveProperty('selectedAccompanimentPrices')
+    expect(claims.version).toBe(3)
+    expect(readPreviewTokenClaims(versionOneToken).version).toBe(1)
+    expect(readPreviewTokenClaims(versionTwoToken).version).toBe(2)
 
-    const response = await request(fixture.app.getHttpServer())
-      .post('/orders')
-      .set('Cookie', managerRequestAuthorization())
-      .send({
-        idempotencyKey: '55000000-0000-4000-8000-00000000000e',
-        previewToken: legacyToken,
-        paymentMethod: 'pix',
-        lines,
-      })
+    const responses = await Promise.all(
+      [versionOneToken, versionTwoToken].map((previewToken) =>
+        postOrder(fixture, {
+          idempotencyKey: '55000000-0000-4000-8000-00000000000e',
+          previewToken,
+          paymentMethod: 'pix',
+          lines,
+        }),
+      ),
+    )
+
+    expect(responses.map(({ status }) => status)).toEqual([400, 400])
+    await expect(
+      fixture.orders.findMany({
+        establishmentId: PdvModuleFixture.accounts.establishmentId,
+        page: 1,
+        pageSize: 20,
+      }),
+    ).resolves.toMatchObject({ total: 0 })
+  })
+
+  it('stores the packaging snapshot of a Resale line and consumes and costs its quantity', async () => {
+    const { product, pack } = await addRegisterableResale(fixture, 'Packed Resale', 20)
+    const lines = [resaleLine(product.id, pack.id, 2)]
+    const preview = await previewLines(fixture, lines)
+
+    const response = await postOrder(fixture, {
+      idempotencyKey: '55000000-0000-4000-8000-0000000000c1',
+      previewToken: preview.body.previewToken,
+      paymentMethod: 'pix',
+      lines,
+    })
 
     expect(response.status).toBe(201)
-    expect(response.body).toMatchObject({ kind: 'registered', replayed: false })
+    expect(response.body.order.lines).toEqual([
+      expect.objectContaining({
+        baseUnitPrice: 21,
+        subtotal: 42,
+        salePackaging: { salePackagingId: pack.id, name: 'Pack 6', quantity: 6 },
+      }),
+    ])
+    await expect(
+      fixture.stockBalances.findByProductId(
+        PdvModuleFixture.accounts.establishmentId,
+        product.id,
+      ),
+    ).resolves.toMatchObject({ quantity: 8 })
+    const stored = await fixture.orders.findById(
+      PdvModuleFixture.accounts.establishmentId,
+      response.body.order.id,
+    )
+    expect(stored?.lines[0]?.costComponents).toEqual([
+      expect.objectContaining({
+        kind: 'resale-product',
+        productId: product.id,
+        quantity: 12,
+        unitCost: 2,
+        extendedCostCents: 2400,
+      }),
+    ])
+  })
+
+  it('registers a Combo of By brand and Single stock Resale lines with their packagings', async () => {
+    const { product: single, unit } = await addRegisterableResale(
+      fixture,
+      'Combo Single Resale',
+      12,
+    )
+    const byBrand = await fixture.addProduct({
+      establishmentId: PdvModuleFixture.accounts.establishmentId,
+      name: 'Combo Popsicle',
+      unit: ProductUnit.Unit,
+      categories: [ProductCategory.Resale],
+      stockControl: ProductStockControl.ByBrand,
+      status: ProductStatus.Active,
+      allowNegativeStock: false,
+      idealStock: 0,
+    })
+    const brand = await fixture.addBrand({
+      productId: byBrand.id,
+      name: 'Kibon',
+      packageQuantity: 1,
+      packagePrice: 3,
+      isPrimary: true,
+    })
+    const box = await fixture.addUnitSalePackaging(byBrand, {
+      brandId: brand.id,
+      name: 'Caixa com 12',
+      quantity: 12,
+      price: 60,
+    })
+    await fixture.stockBalances.initialize(byBrand.id, brand.id)
+    await fixture.stockBalances.add({ productId: byBrand.id, brandId: brand.id }, 30)
+    const combo = await fixture.addCombo({
+      establishmentId: PdvModuleFixture.accounts.establishmentId,
+      name: 'Resale Combo',
+      status: 'active',
+      fixedPrice: 50,
+      components: [
+        {
+          kind: 'resale',
+          productId: single.id,
+          quantity: 1,
+          salePackagingId: unit.id,
+        },
+        {
+          kind: 'resale',
+          productId: byBrand.id,
+          brandId: brand.id,
+          quantity: 1,
+          salePackagingId: box.id,
+        },
+      ],
+    })
+    const lines = [
+      resaleLine(single.id, unit.id, 1),
+      { ...resaleLine(byBrand.id, box.id, 1), brandId: brand.id },
+    ]
+    const preview = await previewLines(fixture, lines)
+    const body = {
+      idempotencyKey: '55000000-0000-4000-8000-0000000000c5',
+      previewToken: preview.body.previewToken,
+      paymentMethod: 'pix',
+      lines,
+    }
+
+    const response = await postOrder(fixture, body)
+    const replay = await postOrder(fixture, body)
+
+    expect(response.status).toBe(201)
+    expect(response.body.order).toMatchObject({
+      total: 50,
+      discounts: [{ discount: { discountId: combo.id } }],
+    })
+    expect(
+      response.body.order.discounts[0].discount.components.map(
+        (component: { salePackagingId?: string }) => component.salePackagingId,
+      ),
+    ).toEqual([unit.id, box.id])
+    expect(response.body.order.lines[1]).toMatchObject({
+      brand: { brandId: brand.id },
+      salePackaging: { salePackagingId: box.id, name: 'Caixa com 12', quantity: 12 },
+    })
+    expect(replay.status).toBe(200)
+    await expect(
+      fixture.stockBalances.findByProductAndBrand(byBrand.id, brand.id),
+    ).resolves.toMatchObject({ quantity: 18 })
+    const stored = await fixture.orders.findById(
+      PdvModuleFixture.accounts.establishmentId,
+      response.body.order.id,
+    )
+    expect(stored?.lines[1]?.costComponents).toEqual([
+      expect.objectContaining({
+        kind: 'resale-brand',
+        brandId: brand.id,
+        quantity: 12,
+        unitCost: 3,
+        extendedCostCents: 3600,
+      }),
+    ])
+  })
+
+  it('requires review when a packaging needs more than the balance holds', async () => {
+    const { product, pack } = await addRegisterableResale(fixture, 'Short Resale', 12)
+    const lines = [resaleLine(product.id, pack.id, 2)]
+    const preview = await previewLines(fixture, lines)
+    await fixture.stockBalances.replaceQuantity(
+      PdvModuleFixture.accounts.establishmentId,
+      product.id,
+      undefined,
+      11,
+    )
+
+    const response = await postOrder(fixture, {
+      idempotencyKey: '55000000-0000-4000-8000-0000000000c2',
+      previewToken: preview.body.previewToken,
+      paymentMethod: 'pix',
+      lines,
+    })
+
+    expect(response.status).toBe(409)
+    expect(response.body).toMatchObject({ kind: 'review-required' })
+    expect(response.body.shortages).toEqual([
+      expect.objectContaining({
+        productId: product.id,
+        unit: ProductUnit.Unit,
+        requiredQuantity: 12,
+        availableQuantity: 11,
+      }),
+    ])
+  })
+
+  it('requires correction when the packaging is deactivated after preview', async () => {
+    const { product, pack } = await addRegisterableResale(fixture, 'Retired Pack', 12)
+    const lines = [resaleLine(product.id, pack.id, 1)]
+    const preview = await previewLines(fixture, lines)
+    await fixture.salePackagings.replace(product.establishmentId, product.id, pack.id, {
+      isActive: false,
+    })
+
+    const response = await postOrder(fixture, {
+      idempotencyKey: '55000000-0000-4000-8000-0000000000c3',
+      previewToken: preview.body.previewToken,
+      paymentMethod: 'pix',
+      lines,
+    })
+
+    expect(response.status).toBe(409)
+    expect(response.body).toMatchObject({ kind: 'correction-required' })
+    expect(response.body.invalidConfigurations).toEqual([
+      expect.objectContaining({ productId: product.id, selectedKind: 'resale' }),
+    ])
+  })
+
+  it('rejects a token issued for another packaging without any write', async () => {
+    const { product, unit, pack } = await addRegisterableResale(
+      fixture,
+      'Token Resale',
+      12,
+    )
+    const preview = await previewLines(fixture, [resaleLine(product.id, unit.id, 1)])
+
+    const response = await postOrder(fixture, {
+      idempotencyKey: '55000000-0000-4000-8000-0000000000c4',
+      previewToken: preview.body.previewToken,
+      paymentMethod: 'pix',
+      lines: [resaleLine(product.id, pack.id, 1)],
+    })
+
+    expect(preview.status).toBe(200)
+    expect(response.status).toBe(400)
+    await expect(
+      fixture.orders.findMany({
+        establishmentId: PdvModuleFixture.accounts.establishmentId,
+        page: 1,
+        pageSize: 20,
+      }),
+    ).resolves.toMatchObject({ total: 0 })
+    await expect(
+      fixture.stockBalances.findByProductId(
+        PdvModuleFixture.accounts.establishmentId,
+        product.id,
+      ),
+    ).resolves.toMatchObject({ quantity: 12 })
   })
 
   it('keeps selected accompaniment previews valid after name changes but reprices after price changes', async () => {
@@ -214,7 +446,7 @@ describe('Register Order Controller [POST /orders]', () => {
     const claims = readPreviewTokenClaims(preview.body.previewToken)
 
     expect(preview.status).toBe(200)
-    expect(claims.version).toBe(2)
+    expect(claims.version).toBe(3)
     expect(claims.facts.selectedAccompanimentPrices).toEqual([
       expect.objectContaining({
         productId: product.id,
@@ -1000,15 +1232,17 @@ function readPreviewTokenClaims(token: string): PreviewTokenClaimsForTest {
   ) as PreviewTokenClaimsForTest
 }
 
-function signLegacyPreviewToken(claims: PreviewTokenClaimsForTest): string {
+/** Re-signs current claims as an older version, keeping the server's signature valid. */
+function signOlderPreviewToken(
+  claims: PreviewTokenClaimsForTest,
+  version: 1 | 2,
+): string {
   const { selectedAccompanimentPrices: _selectedAccompanimentPrices, ...facts } =
     claims.facts
-  const legacyClaims = {
-    ...claims,
-    version: 1,
-    facts,
-    factsDigest: legacyFactsDigest(facts),
-  }
+  const legacyClaims =
+    version === 1
+      ? { ...claims, version, facts, factsDigest: legacyFactsDigest(facts) }
+      : { ...claims, version }
   const encodedClaims = Buffer.from(JSON.stringify(legacyClaims), 'utf8').toString(
     'base64url',
   )
@@ -1055,9 +1289,41 @@ function portionLine(productId: string, sizeId: string) {
   }
 }
 
+function resaleLine(productId: string, salePackagingId: string, quantity: number) {
+  return { productId, kind: 'resale' as const, quantity, salePackagingId }
+}
+
+async function addRegisterableResale(
+  fixture: PdvModuleFixture,
+  name: string,
+  stockQuantity: number,
+) {
+  const product = await fixture.addProduct({
+    establishmentId: PdvModuleFixture.accounts.establishmentId,
+    name,
+    unit: ProductUnit.Unit,
+    categories: [ProductCategory.Resale],
+    stockControl: ProductStockControl.Single,
+    status: ProductStatus.Active,
+    allowNegativeStock: false,
+    idealStock: 0,
+    currentUnitCost: 2,
+  })
+  const unit = await fixture.addUnitSalePackaging(product, { price: 4 })
+  const pack = await fixture.addUnitSalePackaging(product, {
+    name: 'Pack 6',
+    quantity: 6,
+    price: 21,
+    position: 1,
+  })
+  await fixture.stockBalances.initialize(product.id)
+  await fixture.stockBalances.add({ productId: product.id }, stockQuantity)
+  return { product, unit, pack }
+}
+
 async function previewLines(
   fixture: PdvModuleFixture,
-  lines: ReturnType<typeof portionLine>[],
+  lines: (ReturnType<typeof portionLine> | ReturnType<typeof resaleLine>)[],
 ) {
   return request(fixture.app.getHttpServer())
     .post('/orders/preview')

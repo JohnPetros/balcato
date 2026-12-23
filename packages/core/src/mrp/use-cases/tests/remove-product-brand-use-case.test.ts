@@ -15,7 +15,10 @@ import type {
 } from '#mrp/interfaces/mrp-database.ts'
 import { ProductSalesConfigurationChangedEvent } from '#mrp/domain/events/product-sales-configuration-changed-event.ts'
 import { ProductSalesConfigurationSourceFaker } from '#mrp/domain/structures/fakers/index.ts'
-import { ProductAccompanimentFaker } from '#mrp/domain/entities/fakers/index.ts'
+import {
+  ProductAccompanimentFaker,
+  SalePackagingFaker,
+} from '#mrp/domain/entities/fakers/index.ts'
 import {
   AuthorizationError,
   ConflictError,
@@ -84,7 +87,28 @@ describe('Remove Product Brand Use Case', () => {
   it('publishes the configuration of the product without the removed brand', async () => {
     scope.brandsRepository.countByProductId.mockResolvedValue(1)
     scope.productSalesConfigurationSourcesRepository.findManyByProductIds.mockResolvedValue(
-      [ProductSalesConfigurationSourceFaker.fake({ product })],
+      [
+        ProductSalesConfigurationSourceFaker.fake({
+          product,
+          brands: [{ ...brand, id: 'b2', name: 'B', updatedAt: product.updatedAt }],
+          salePackagings: [
+            SalePackagingFaker.fake({
+              id: 'removed-brand-packaging',
+              establishmentId: 'e1',
+              productId: 'p1',
+              brandId: brand.id,
+              updatedAt: new Date('2030-01-01T00:00:00.000Z'),
+            }),
+            SalePackagingFaker.fake({
+              id: 'kept-packaging',
+              establishmentId: 'e1',
+              productId: 'p1',
+              brandId: 'b2',
+              updatedAt: product.updatedAt,
+            }),
+          ],
+        }),
+      ],
     )
 
     await useCase.execute({ actor, productId: 'p1', brandId: 'b1' })
@@ -105,7 +129,17 @@ describe('Remove Product Brand Use Case', () => {
           status: ProductStatus.Active,
           stockControl: ProductStockControl.ByBrand,
           sizes: [],
-          resaleConfigurations: [],
+          salePackagings: [
+            {
+              salePackagingId: 'kept-packaging',
+              brandId: 'b2',
+              brandName: 'B',
+              name: 'Unidade',
+              quantity: 1,
+              price: 10,
+              isActive: true,
+            },
+          ],
           updatedAt: product.updatedAt,
         },
       }),

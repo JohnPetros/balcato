@@ -16,7 +16,7 @@ import type {
 } from '#mrp/interfaces/mrp-database.ts'
 import {
   ProductAccompanimentFaker,
-  ResaleConfigurationFaker,
+  SalePackagingFaker,
 } from '#mrp/domain/entities/fakers/index.ts'
 import { ProductSalesConfigurationChangedEvent } from '#mrp/domain/events/product-sales-configuration-changed-event.ts'
 import { ProductSalesConfigurationSourceFaker } from '#mrp/domain/structures/fakers/index.ts'
@@ -170,8 +170,9 @@ describe('Set Primary Product Brand Use Case', () => {
         ProductSalesConfigurationSourceFaker.fake({
           product,
           brands: [promoted],
-          resaleConfigurations: [
-            ResaleConfigurationFaker.fake({
+          salePackagings: [
+            SalePackagingFaker.fake({
+              id: 'packaging-1',
               establishmentId: 'e1',
               productId: 'p1',
               brandId: 'b1',
@@ -199,8 +200,16 @@ describe('Set Primary Product Brand Use Case', () => {
           status: ProductStatus.Active,
           stockControl: ProductStockControl.ByBrand,
           sizes: [],
-          resaleConfigurations: [
-            { brandId: 'b1', brandName: promoted.name, price: 18, isActive: true },
+          salePackagings: [
+            {
+              salePackagingId: 'packaging-1',
+              brandId: 'b1',
+              brandName: promoted.name,
+              name: 'Unidade',
+              quantity: 1,
+              price: 18,
+              isActive: true,
+            },
           ],
           updatedAt: brandUpdatedAt,
         },

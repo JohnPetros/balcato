@@ -2,6 +2,7 @@ import type { CartLine } from '#pdv/domain/structures/cart-line.ts'
 import type { OrderPreviewInput } from '#pdv/domain/structures/order-preview.ts'
 import type { OrderRegistrationShortage } from '#pdv/domain/structures/order-registration-shortage.ts'
 import type { SalesCatalogProduct } from '#pdv/domain/structures/sales-catalog-product.ts'
+import type { SalesCatalogSalePackaging } from '#pdv/domain/structures/sales-catalog-sale-packaging.ts'
 import type { StockConsumption } from '#pdv/domain/structures/stock-consumption.ts'
 import { ProductUnit } from '#mrp/domain/structures/product-unit.ts'
 import { OrderMoneyRoundingStrategy } from '#pdv/domain/strategies/order-money-rounding-strategy.ts'
@@ -21,6 +22,7 @@ type LinePriceInput = {
 type LineConfiguration = {
   readonly size: ProductSize | undefined
   readonly brand: ProductBrand | undefined
+  readonly salePackaging: SalesCatalogSalePackaging | undefined
   readonly selectedAccompaniments: readonly ProductAccompaniment[]
 }
 
@@ -37,7 +39,7 @@ export class OrderLinePriceStrategy
   execute(input: LinePriceInput): LineBuild {
     const { inputLine, product, channelPercentage } = input
     const configuration = this.resolveConfiguration(inputLine, product)
-    const baseUnitPrice = this.calculateBaseUnitPrice(inputLine, product, configuration)
+    const baseUnitPrice = this.calculateBaseUnitPrice(inputLine, configuration)
     const finalUnitPrice = this.money.execute({
       amount: baseUnitPrice,
       percentage: channelPercentage,
@@ -51,7 +53,7 @@ export class OrderLinePriceStrategy
         baseUnitPrice,
         finalUnitPrice,
       ),
-      shortages: this.collectShortages(inputLine, product, configuration),
+      shortages: this.collectPortionShortages(inputLine, product, configuration),
     }
   }
 
@@ -70,9 +72,14 @@ export class OrderLinePriceStrategy
           )
         : undefined
 
+    const salePackaging = (brand?.salePackagings ?? product.salePackagings).find(
+      (candidate) => candidate.salePackagingId === inputLine.salePackagingId,
+    )
+
     return {
       size,
       brand,
+      salePackaging,
       selectedAccompaniments:
         inputLine.kind === 'portion'
           ? (size?.accompaniments.filter((item) =>
@@ -82,40 +89,8 @@ export class OrderLinePriceStrategy
     }
   }
 
-  private collectShortages(
-    inputLine: RegistrationLine,
-    product: SalesCatalogProduct,
-    configuration: LineConfiguration,
-  ): readonly OrderRegistrationShortage[] {
-    return [
-      ...this.collectProductShortages(inputLine, product, configuration),
-      ...this.collectConfigurationShortages(inputLine, product, configuration),
-    ]
-  }
-
-  private collectProductShortages(
-    inputLine: RegistrationLine,
-    product: SalesCatalogProduct,
-    configuration: LineConfiguration,
-  ): readonly OrderRegistrationShortage[] {
-    const hasConfigurationAvailability =
-      inputLine.kind === 'portion'
-        ? Boolean(configuration.size)
-        : Boolean(configuration.brand)
-    if (product.isAvailable || hasConfigurationAvailability) return []
-
-    return [
-      {
-        productId: product.productId,
-        productName: product.name,
-        unit: ProductUnit.Unit,
-        requiredQuantity: inputLine.quantity,
-        availableQuantity: product.availableQuantity ?? 0,
-      },
-    ]
-  }
-
-  private collectConfigurationShortages(
+  /** Resale shares one balance across packagings, so the cart strategy checks it. */
+  private collectPortionShortages(
     inputLine: RegistrationLine,
     product: SalesCatalogProduct,
     configuration: LineConfiguration,
@@ -128,17 +103,6 @@ export class OrderLinePriceStrategy
         unit: ProductUnit.Unit,
         requiredQuantity: configuration.size.quantity * inputLine.quantity,
         availableQuantity: configuration.size.availableQuantity ?? 0,
-      })
-    }
-    if (configuration.brand && !configuration.brand.isAvailable) {
-      shortages.push({
-        productId: product.productId,
-        productName: product.name,
-        brandId: configuration.brand.brandId,
-        brandName: configuration.brand.name,
-        unit: ProductUnit.Unit,
-        requiredQuantity: inputLine.quantity,
-        availableQuantity: configuration.brand.availableQuantity ?? 0,
       })
     }
 
@@ -169,7 +133,6 @@ export class OrderLinePriceStrategy
 
   private calculateBaseUnitPrice(
     inputLine: RegistrationLine,
-    product: SalesCatalogProduct,
     configuration: LineConfiguration,
   ): number {
     if (inputLine.kind === 'portion')
@@ -178,7 +141,7 @@ export class OrderLinePriceStrategy
         configuration.selectedAccompaniments,
       )
 
-    return this.money.execute(configuration.brand?.basePrice ?? product.resalePrice ?? 0)
+    return this.money.execute(configuration.salePackaging?.basePrice ?? 0)
   }
 
   private calculatePortionUnitPrice(
@@ -204,6 +167,7 @@ export class OrderLinePriceStrategy
         ? { sizeId: inputLine.sizeId, accompanimentIds: [...inputLine.accompanimentIds] }
         : {
             ...(inputLine.brandId ? { brandId: inputLine.brandId } : {}),
+            salePackagingId: inputLine.salePackagingId,
             accompanimentIds: [],
           }
 
@@ -231,9 +195,15 @@ export class OrderLinePriceStrategy
       {
         productId: product.productId,
         ...(configuration.brand ? { brandId: configuration.brand.brandId } : {}),
-        quantity: inputLine.quantity,
+        quantity: this.roundStockQuantity(
+          (configuration.salePackaging?.quantity ?? 0) * inputLine.quantity,
+        ),
       },
     ]
+  }
+
+  private roundStockQuantity(quantity: number): number {
+    return Math.round(quantity * 1000) / 1000
   }
 
   private buildPortionConsumptions(
