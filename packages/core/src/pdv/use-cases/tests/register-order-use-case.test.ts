@@ -1156,6 +1156,28 @@ describe('Register Order Use Case', () => {
     }
   }
 
+  it('writes off the exact sum of fractional packagings of one balance', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      {
+        ...product,
+        availableQuantity: 0.3,
+        salePackagings: [
+          { ...unit, salePackagingId: 'small', quantity: 0.1 },
+          { ...unit, salePackagingId: 'large', quantity: 0.2 },
+        ],
+      },
+    ])
+    const lines = [resaleLine('small'), resaleLine('large')]
+
+    await expect(useCase.execute({ ...request, lines })).resolves.toMatchObject({
+      kind: 'registered',
+    })
+
+    expect(stockProvider.consume.mock.calls[0][0].payload.consumptions).toEqual([
+      { productId: 'product-1', quantity: 0.3 },
+    ])
+  })
+
   it('snapshots the packaging and writes off the whole consumed quantity', async () => {
     catalog.findByProductIds.mockResolvedValue([
       { ...product, availableQuantity: 12, salePackagings: [unit, pack] },

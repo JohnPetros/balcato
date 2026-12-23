@@ -1,13 +1,7 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger'
 import { ProductUnit } from '@balcato/core/mrp/domain/structures'
 import type { ProductUnitChangePreview } from '@balcato/core/mrp/domain/structures'
-
-class ProductUnitChangeSalePackagingResponseDto {
-  @ApiProperty({ format: 'uuid' }) salePackagingId!: string
-  @ApiProperty() name!: string
-  @ApiPropertyOptional() brandName?: string
-  @ApiProperty() quantity!: number
-}
+import { ProductUnitChangeSalePackagingResponseDto } from './product-unit-change-sale-packaging-response.dto'
 
 class ProductUnitChangeAffectedResponseDto {
   @ApiProperty() balances!: number

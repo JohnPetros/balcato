@@ -3,7 +3,7 @@ feature: "mrp/resale-sale-packagings"
 spec: ./spec.md
 spec_revision: 5
 plan: ./plan.md
-status: completed
+status: ready
 updated_at: 2026-12-22
 ---
 
@@ -136,6 +136,14 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 | FND-21 | medium, evidence | No test typed into the Preços price field and left it, or proved the brand table | AC-31 | resolved | Two browser cases added (EV-23) |
 | FND-22 | CI, defect | `check:complexity` failed on two new components over 70 lines | CI | resolved | Split into `brand-heading`, `single-price-field` and a button component; the check passes (EV-23) |
 | FND-23 | design, non-blocking | Frame `jEEDpiTLEh` does not draw the purchase packaging note under the brand table; frame `NsfRgptVrb` does | AC-31 | accepted | Note kept |
+| FND-24 | medium, defect | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025965556) | AC-23 | resolved | Consolidated stock quantities are rounded to 3 decimals; a register-order test with 0.1 and 0.2 covers it (EV-26) |
+| FND-25 | low, deployment | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025965803) | AC-18 | active | Server CD migrates before it releases, so a resale edit made in between is not copied. A catch-up migration in the same release would not cover it. Waiting for the user's decision |
+| FND-26 | rule | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025966081) | none | resolved | Each new nested response DTO has its own file |
+| FND-27 | rule | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025966415) | none | resolved | Row list and add button are child widgets; brand display rules are in `use-brand-sale-packagings` with a test |
+| FND-28 | rule, evidence | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025966762) | AC-31 | resolved | View hook has its own test and is mocked in the component test |
+| FND-29 | evidence | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025967083) | AC-31 | resolved | Hook cases for an unchanged price and a second blur while saving |
+| FND-30 | rule | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025967518) | AC-09 | resolved | Display mode and handlers moved into the card hook, with tests |
+| FND-31 | rule | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025967884) | none | resolved | Row hook test moved beside its widget |
 | FND-05 | Path map correction, non-material | T5 added one case to `remove-product-brand.controller.test.ts` (AC-13), which the Path map does not list. `product-category-removal-impact-response.dto.ts` and `search-global.controller.test.ts` are listed as Modify and needed no change, as did `revalidate-combos-for-product-job.ts` (it already parses with the new schema). From T9: four new child widgets (three under `resale-configuration-dialog/`, `order-items/order-item-configuration/`) and `cancel-order-dialog/index.tsx` (line key now includes the packaging) are unlisted; `accompaniment-summary`, `new-sale-page/index.tsx`, `new-sale-catalog-card/index.tsx` and `new-sale-page.test.tsx` are listed and needed no change | structural check | resolved | Path map and Plan corrected (33 rows added, 9 removed), non-material; EV-16 passed |
 | EV-05 | core (T1+T2) | `pnpm --filter @balcato/core test`, `check:types`, `check:architecture`, `check:complexity`, `biome check` on changed files | 117 files, 1536 tests passed (1443 before T2); types, architecture and lint clean; complexity passed with 4 warnings | passed |
 | EV-06 | core mutation (PDV, T2) | `test:mutation --files` on list-combos, register-combo, revise-combo, reactivate-combo, register-order, revalidate-combos-for-product; baseline and after reports in the session scratchpad (`t2-mutation-*`) | 47.60 to 77.73, 1.69 to 43.33, 4.48 to 41.18, 7.32 to 69.81, 71.00 to 79.57, 1.61 to 85.53. No score dropped. No survivor in the exact-packaging Combo check, legacy-payload branch or orphan guard | passed |
@@ -158,6 +166,7 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 | EV-23 | revision 5 final web checks | `vitest run src/ui/mrp`; `playwright test tests/mrp/pages/product-prices.page.test.ts`; `check:types`; `check:architecture`; `check:complexity`; `biome check` on `src/ui/mrp` and `tests/mrp`; `check:playwright`; `check:spec-implementation --require-plan` | 779 widget tests and 31 browser tests passed (mocked transport); all checks exit 0 | passed |
 | EV-24 | registration browser tests | `playwright test tests/mrp/pages/new-product.page.test.ts` | 25 passed (mocked transport) | passed |
 | EV-25 | real server, disposable PostgreSQL 17 and Inngest containers, removed afterwards; development database counts unchanged | Playwright script: register a Resale through the single price, save on leave, switch off, reload, switch on, type then switch, add a packaging, remove it | One `POST /products` with `Unidade`; price and status persisted across reloads; one `PATCH` per change; single price returned; no response of 400 or above except the expected 401 before login | passed |
+| EV-26 | review cycle 1 fixes | `vitest run src/pdv` (core), `src/ui/mrp` (web), controllers `src/mrp/rest` (server); `check:types`, `check:architecture`, `check:complexity` in the three; `new-product` and `product-prices` Playwright; `test:mutation --files register-order-use-case.ts`; `check:spec-implementation --require-plan` | 289 core, 793 web, 346 server and 56 browser tests passed; checks clean; mutation score 79.65% (79.57% before) | passed |
 
 Equivalent survivors on changed lines in EV-04:
 
@@ -237,3 +246,4 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 | 2026-12-22 | Spec revision 4: single price view built and tested; independent review pending |
 | 2026-12-22 | Spec revision 5; both reviews run, findings fixed and re-checked; real-server check passed; Evaluation set `ready` |
 | 2026-12-22 | Pull request 113 opened; CI passed on the candidate; Spec, Plan and Evaluation `completed` |
+| 2026-12-22 | Review cycle 1: eight PR comments; seven fixed, FND-25 waits for a decision |

@@ -1,11 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger'
 import type { SalePackagingRemovalImpact } from '@balcato/core/mrp/domain/structures'
-
-class SalePackagingRequiringComboResponseDto {
-  @ApiProperty({ format: 'uuid' }) discountId!: string
-  @ApiProperty() name!: string
-  @ApiProperty({ enum: ['active', 'inactive'] }) status!: 'active' | 'inactive'
-}
+import { SalePackagingRequiringComboResponseDto } from './sale-packaging-requiring-combo-response.dto'
 
 export class SalePackagingRemovalImpactResponseDto {
   @ApiProperty() salePackagingName!: string

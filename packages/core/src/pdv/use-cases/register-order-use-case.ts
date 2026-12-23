@@ -852,7 +852,11 @@ function consolidateConsumptions(cart: Cart): readonly StockConsumption[] {
     const key = `${consumption.productId}:${consumption.brandId ?? ''}:${consumption.accompanimentId ?? ''}`
     const current = totals.get(key)
     if (current)
-      totals.set(key, { ...current, quantity: current.quantity + consumption.quantity })
+      totals.set(key, {
+        ...current,
+        // Stock has three decimals, so a float sum must not exceed the balance it matches.
+        quantity: Math.round((current.quantity + consumption.quantity) * 1000) / 1000,
+      })
     else totals.set(key, { ...consumption })
   }
   return [...totals.values()]

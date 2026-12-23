@@ -2,6 +2,13 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { ProductSalePackagingFields, type ProductSalePackagingFieldsProps } from '..'
+import { useProductSalePackagingFields } from '../use-product-sale-packaging-fields'
+
+vi.mock('../use-product-sale-packaging-fields', () => ({
+  useProductSalePackagingFields: vi.fn(),
+}))
+
+const useProductSalePackagingFieldsMock = vi.mocked(useProductSalePackagingFields)
 
 const onAddSalePackaging = vi.fn()
 const onRemoveSalePackaging = vi.fn()
@@ -44,6 +51,7 @@ function field(name: string) {
 describe('ProductSalePackagingFields', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    useProductSalePackagingFieldsMock.mockReturnValue({ isSinglePrice: false })
   })
 
   afterEach(cleanup)
@@ -124,6 +132,7 @@ describe('ProductSalePackagingFields', () => {
   })
 
   it('shows a lone Unidade as a single price with a link to add packagings', () => {
+    useProductSalePackagingFieldsMock.mockReturnValue({ isSinglePrice: true })
     renderFields({
       salePackagingErrors: [{}],
       salePackagings: [
@@ -149,61 +158,5 @@ describe('ProductSalePackagingFields', () => {
       price: '4,00',
     })
     expect(onAddSalePackaging).toHaveBeenCalledOnce()
-  })
-
-  it('keeps the rows while a typed name and quantity pass through one unit', () => {
-    const row = {
-      id: 'sale-packaging-1',
-      name: 'Unidade',
-      quantity: '',
-      price: '',
-      isSuggested: false,
-    }
-    const props: ProductSalePackagingFieldsProps = {
-      isAccompanimentSelected: false,
-      onAddSalePackaging,
-      onRemoveSalePackaging,
-      onSalePackagingChange,
-      salePackagingErrors: [{}],
-      salePackagings: [row],
-      unit: 'un',
-    }
-    const { rerender } = render(<ProductSalePackagingFields {...props} />)
-
-    rerender(
-      <ProductSalePackagingFields
-        {...props}
-        salePackagings={[{ ...row, quantity: '1' }]}
-      />,
-    )
-
-    expect(field('Quantidade da embalagem 1').value).toBe('1')
-  })
-
-  it('returns to the single price when only the unit row is left', () => {
-    const { rerender } = renderFields()
-    const unit = {
-      id: 'sale-packaging-0',
-      name: 'Unidade',
-      quantity: '1',
-      price: '',
-      isSuggested: true,
-    }
-
-    fireEvent.click(screen.getByRole('button', { name: /Remover.*2|Remover Pack/ }))
-    rerender(
-      <ProductSalePackagingFields
-        isAccompanimentSelected={false}
-        onAddSalePackaging={onAddSalePackaging}
-        onRemoveSalePackaging={onRemoveSalePackaging}
-        onSalePackagingChange={onSalePackagingChange}
-        salePackagingErrors={[{}]}
-        salePackagings={[unit]}
-        unit='un'
-      />,
-    )
-
-    expect(onRemoveSalePackaging).toHaveBeenCalledWith('sale-packaging-1')
-    expect(screen.getByRole('textbox', { name: 'Preço de revenda' })).toBeDefined()
   })
 })

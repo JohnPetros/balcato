@@ -2,7 +2,6 @@ import type { Brand, SalePackaging } from '@balcato/core/mrp/domain/entities'
 import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
 import { ByBrandSalePackagings } from './by-brand-sale-packagings'
-import { isSinglePriceList } from './is-single-price-list'
 import { SalePackagingsHeader } from './sale-packagings-header'
 import { SinglePriceRow } from './single-price-row'
 import { SingleSalePackagings } from './single-sale-packagings'
@@ -29,18 +28,18 @@ export const ProductSalePackagingsCard = ({
   onRemove,
   productId,
 }: ProductSalePackagingsCardProps) => {
-  const { pendingStatuses, handleStatusChange } = useProductSalePackagingsCard(productId)
-  const isByBrand = details.mode === 'resale-by-brand'
-  const lists = details.salePackagingLists
-  const singleList = isByBrand ? [] : (lists[0]?.salePackagings ?? [])
-  const handleAddSingle = canManage
-    ? (target: HTMLElement) => onAdd(undefined, target)
-    : undefined
-  // Operators only read, so they always see the packaging tables.
-  const isSinglePrice =
-    canManage &&
-    lists.length > 0 &&
-    lists.every((list) => isSinglePriceList(list.salePackagings))
+  const {
+    isByBrand,
+    isSinglePrice,
+    lists,
+    singleList,
+    pendingStatuses,
+    handleAddSingle,
+    handleAddPackaging,
+    handleHeaderAdd,
+    handleEditSingle,
+    handleStatusChange,
+  } = useProductSalePackagingsCard({ canManage, details, onAdd, onEdit, productId })
   const tableProps = {
     canManage,
     onRemove,
@@ -61,7 +60,7 @@ export const ProductSalePackagingsCard = ({
         isByBrand={isByBrand}
         isSinglePrice={isSinglePrice}
         lists={lists}
-        onAdd={singleList.length > 0 && !isSinglePrice ? handleAddSingle : undefined}
+        onAdd={handleHeaderAdd}
         unit={details.product.unit}
       />
       {isByBrand ? (
@@ -75,7 +74,7 @@ export const ProductSalePackagingsCard = ({
       ) : isSinglePrice ? (
         <SinglePriceRow
           accessibleLabel='Preço de revenda'
-          onAddPackaging={(target) => onAdd(undefined, target)}
+          onAddPackaging={handleAddPackaging}
           onStatusChange={handleStatusChange}
           pendingStatus={pendingStatuses[singleList[0]?.id ?? '']}
           productId={productId}
@@ -85,7 +84,7 @@ export const ProductSalePackagingsCard = ({
         <SingleSalePackagings
           {...tableProps}
           onAdd={handleAddSingle}
-          onEdit={(salePackaging, target) => onEdit(salePackaging, undefined, target)}
+          onEdit={handleEditSingle}
           salePackagings={singleList}
         />
       )}

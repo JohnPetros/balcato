@@ -18,11 +18,11 @@ vi.mock('@/ui/mrp/widgets/pages/product-details-page', () => ({
 vi.mock('../use-product-pricing-slot', () => ({
   useProductPricingSlot: vi.fn(),
 }))
-vi.mock('../product-sale-packagings-card/use-product-sale-packagings-card', () => ({
-  useProductSalePackagingsCard: () => ({
-    handleStatusChange: vi.fn(),
-    pendingStatuses: {},
-  }),
+vi.mock('@/ui/mrp/hooks/use-update-sale-packaging-action', () => ({
+  useUpdateSalePackagingAction: () => ({ updateSalePackaging: vi.fn() }),
+}))
+vi.mock('@/ui/shared/hooks/use-toast', () => ({
+  useToast: () => ({ showErrorToast: vi.fn() }),
 }))
 vi.mock('@/ui/shared/hooks/use-auth-context', () => ({ useAuthContext: vi.fn() }))
 

@@ -23,6 +23,39 @@ vi.mock('../single-price-row/use-single-price-row', () => ({
 const useSinglePriceRowMock = vi.mocked(useSinglePriceRow)
 const useProductSalePackagingsCardMock = vi.mocked(useProductSalePackagingsCard)
 const handleStatusChange = vi.fn()
+let pendingStatuses: Record<string, boolean> = {}
+
+// Mirrors what the card hook derives; its own test covers the rules.
+function mockCardHook() {
+  useProductSalePackagingsCardMock.mockImplementation(
+    ({ canManage, details, onAdd, onEdit }) => {
+      const lists = details.salePackagingLists
+      const isByBrand = details.mode === 'resale-by-brand'
+      const singleList = isByBrand ? [] : (lists[0]?.salePackagings ?? [])
+      const isSinglePrice =
+        canManage &&
+        lists.length > 0 &&
+        lists.every(({ salePackagings }) =>
+          salePackagings.every((item) => item.id === 'unit'),
+        )
+      const add = (target: HTMLElement) => onAdd(undefined, target)
+      return {
+        isByBrand,
+        isSinglePrice,
+        lists,
+        singleList,
+        pendingStatuses,
+        handleAddSingle: canManage ? add : undefined,
+        handleAddPackaging: add,
+        handleHeaderAdd:
+          canManage && singleList.length > 0 && !isSinglePrice ? add : undefined,
+        handleEditSingle: (salePackaging, target) =>
+          onEdit(salePackaging, undefined, target),
+        handleStatusChange,
+      }
+    },
+  )
+}
 
 const UNIT = SalePackagingFaker.fake({ id: 'unit', name: 'Unidade', price: 4 })
 const PACK = SalePackagingFaker.fake({
@@ -84,10 +117,8 @@ function row(name: string) {
 describe('ProductSalePackagingsCard', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    useProductSalePackagingsCardMock.mockReturnValue({
-      handleStatusChange,
-      pendingStatuses: {},
-    })
+    pendingStatuses = {}
+    mockCardHook()
     useSinglePriceRowMock.mockReturnValue({
       error: undefined,
       isSaving: false,
@@ -118,7 +149,9 @@ describe('ProductSalePackagingsCard', () => {
     expect(within(row('Fardo com 12')).getByText('Inativa · fora do PDV')).toBeDefined()
     expect(screen.getByText(/Só as embalagens ativas aparecem no PDV\./)).toBeDefined()
     expect(document.getElementById('sale-packagings')).not.toBeNull()
-    expect(useProductSalePackagingsCardMock).toHaveBeenCalledWith('product-1')
+    expect(useProductSalePackagingsCardMock).toHaveBeenCalledWith(
+      expect.objectContaining({ canManage: true, productId: 'product-1' }),
+    )
   })
 
   it('delegates adding, editing, removing and switching a sale packaging', () => {
@@ -139,10 +172,7 @@ describe('ProductSalePackagingsCard', () => {
   })
 
   it('shows the requested status and locks the switch while it is being saved', () => {
-    useProductSalePackagingsCardMock.mockReturnValue({
-      handleStatusChange,
-      pendingStatuses: { pack: false },
-    })
+    pendingStatuses = { pack: false }
     renderCard()
 
     const pack = screen.getByRole('switch', { name: 'Embalagem Pack com 6 ativa' })
@@ -217,10 +247,7 @@ describe('ProductSalePackagingsCard', () => {
   })
 
   it('shows an inactive single price as out of PDV', () => {
-    useProductSalePackagingsCardMock.mockReturnValue({
-      handleStatusChange,
-      pendingStatuses: { unit: false },
-    })
+    pendingStatuses = { unit: false }
     renderCard({
       details: createDetails({
         salePackagingLists: [{ isPrimaryBrand: false, salePackagings: [UNIT] }],

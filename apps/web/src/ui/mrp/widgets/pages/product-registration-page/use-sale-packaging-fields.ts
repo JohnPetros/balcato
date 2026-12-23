@@ -1,8 +1,9 @@
 import { useEffect, useRef } from 'react'
 
-import { SINGLE_UNIT_PACKAGING_NAME } from '@/ui/mrp/utils/is-single-unit-packaging'
-
-import { isSinglePriceDraftList } from './product-sale-packaging-fields/use-product-sale-packaging-fields'
+import {
+  isSinglePriceDraftList,
+  SINGLE_UNIT_PACKAGING_NAME,
+} from '@/ui/mrp/utils/is-single-unit-packaging'
 
 import type {
   ProductSalePackagingFieldsModel,

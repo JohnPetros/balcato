@@ -7,7 +7,7 @@ import { useRegisterSalePackagingAction } from '@/ui/mrp/hooks/use-register-sale
 import { useUpdateSalePackagingAction } from '@/ui/mrp/hooks/use-update-sale-packaging-action'
 import { useToast } from '@/ui/shared/hooks/use-toast'
 
-import { useSinglePriceRow } from '../single-price-row/use-single-price-row'
+import { useSinglePriceRow } from '../use-single-price-row'
 
 vi.mock('@/ui/mrp/hooks/use-register-sale-packaging-action', () => ({
   useRegisterSalePackagingAction: vi.fn(),
@@ -86,5 +86,31 @@ describe('useSinglePriceRow', () => {
 
     expect(result.current.value).toBe('5')
     expect(showErrorToast).toHaveBeenCalledExactlyOnceWith('Falhou')
+  })
+
+  it('does not save a price that did not change', async () => {
+    const result = await typeAndLeave('4,00', UNIT)
+
+    expect(updateSalePackaging).not.toHaveBeenCalled()
+    expect(result.current.value).toBe('4,00')
+  })
+
+  it('saves once while a save is pending', async () => {
+    let resolve: () => void = () => undefined
+    registerSalePackaging.mockReturnValue(
+      new Promise<void>((done) => {
+        resolve = done
+      }),
+    )
+    const { result } = renderHook(() => useSinglePriceRow({ productId: 'product-1' }))
+    act(() => result.current.handleChange('4,50'))
+
+    act(() => void result.current.handleBlur())
+    expect(result.current.isSaving).toBe(true)
+    act(() => void result.current.handleBlur())
+
+    expect(registerSalePackaging).toHaveBeenCalledTimes(1)
+    await act(async () => resolve())
+    expect(result.current.isSaving).toBe(false)
   })
 })

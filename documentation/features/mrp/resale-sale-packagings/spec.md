@@ -1,6 +1,6 @@
 ---
 title: Resale sale packagings
-status: completed
+status: in_progress
 revision: 5
 source:
   type: issue
@@ -938,10 +938,17 @@ write stays in the MRP transaction of each packaging use case.
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/index.tsx` | Create | FR-05, AC-09 | Brand group |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/by-brand-sale-packagings/index.tsx` | Create | FR-05, AC-09 | By-brand list |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/packagings-note/index.tsx` | Create | FR-05, AC-09 | Note |
-| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/tests/use-single-price-row.test.ts` | Create | FR-19, AC-31 | Save tests |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/is-single-price-list.ts` | Create | FR-19, AC-31 | Which lists show one price |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-heading/index.tsx` | Create | FR-19, AC-31 | Brand name and badges |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/single-price-field/index.tsx` | Create | FR-19, AC-31 | Price input |
+| `apps/server/src/mrp/rest/dtos/sale-packaging-requiring-combo-response.dto.ts` | Create | FR-06, AC-12 | Combo in a removal impact |
+| `apps/server/src/mrp/rest/dtos/product-unit-change-sale-packaging-response.dto.ts` | Create | FR-08, AC-15 | Packaging in a unit change preview |
+| `apps/web/src/ui/mrp/widgets/pages/product-registration-page/product-sale-packaging-fields/sale-packaging-list/index.tsx` | Create | FR-01, AC-01 | Row list |
+| `apps/web/src/ui/mrp/widgets/pages/product-registration-page/product-sale-packaging-fields/tests/use-product-sale-packaging-fields.test.ts` | Create | FR-19, AC-31 | View hook tests |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/add-packaging-button/index.tsx` | Create | FR-05, AC-09 | Add action of a brand |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/use-brand-sale-packagings.ts` | Create | FR-05, FR-19, AC-31 | Brand display rules |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/tests/use-brand-sale-packagings.test.ts` | Create | FR-05, AC-09 | Brand hook tests |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/tests/use-single-price-row.test.ts` | Create | FR-19, AC-31 | Save tests |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-columns.ts` | Create | FR-19, AC-31 | Columns of the brand price table |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/use-single-price-row.ts` | Create | FR-19, AC-31 | Save on leaving the field |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/index.tsx` | Create | FR-19, AC-31 | Single price on Preços |

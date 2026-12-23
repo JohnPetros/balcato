@@ -1,17 +1,15 @@
 import type { Brand, SalePackaging } from '@balcato/core/mrp/domain/entities'
 import type { SalePackagingPricing } from '@balcato/core/mrp/domain/structures'
 
-import { Button } from '@/ui/shadcn/button'
-import { Icon } from '@/ui/shared/widgets/components/icon'
-
 import { BrandHeading } from '../brand-heading'
-import { isSinglePriceList } from '../is-single-price-list'
 import { SalePackagingsEmptyState } from '../sale-packagings-empty-state'
 import { SinglePriceRow } from '../single-price-row'
 import {
   SalePackagingsTable,
   type SalePackagingsTableProps,
 } from '../sale-packagings-table'
+import { AddPackagingButton } from './add-packaging-button'
+import { useBrandSalePackagings } from './use-brand-sale-packagings'
 
 export type BrandSalePackagingsProps = Omit<
   SalePackagingsTableProps,
@@ -28,27 +26,6 @@ export type BrandSalePackagingsProps = Omit<
   productId: string
 }
 
-const AddPackagingButton = ({ onAdd }: { onAdd: (target: HTMLElement) => void }) => (
-  <Button
-    className='ml-auto min-h-11 text-primary'
-    onClick={(event) => onAdd(event.currentTarget)}
-    size='sm'
-    type='button'
-    variant='outline'
-  >
-    <Icon name='plus' /> Adicionar embalagem
-  </Button>
-)
-
-function getBrandSummary(salePackagings: readonly SalePackaging[]) {
-  const count = salePackagings.length
-  const inactiveCount = salePackagings.filter((item) => !item.isActive).length
-  const total = `${count} ${count === 1 ? 'embalagem' : 'embalagens'}`
-  if (inactiveCount === 0) return total
-
-  return `${total} · ${inactiveCount} ${inactiveCount === 1 ? 'inativa' : 'inativas'}`
-}
-
 export const BrandSalePackagings = ({
   isTableRow,
   list: { brand, isPrimaryBrand, salePackagings },
@@ -57,12 +34,14 @@ export const BrandSalePackagings = ({
   productId,
   ...tableProps
 }: BrandSalePackagingsProps) => {
-  const isEmpty = salePackagings.length === 0
-  const handleAdd = tableProps.canManage
-    ? (target: HTMLElement) => onAdd(brand, target)
-    : undefined
+  const { isEmpty, isSinglePrice, summary, handleAdd } = useBrandSalePackagings({
+    brand,
+    canManage: tableProps.canManage,
+    onAdd,
+    salePackagings,
+  })
 
-  if (tableProps.canManage && isSinglePriceList(salePackagings)) {
+  if (isSinglePrice) {
     return (
       <section
         aria-label={brand?.name}
@@ -97,9 +76,7 @@ export const BrandSalePackagings = ({
     <section aria-label={brand?.name} className='grid gap-3'>
       <BrandHeading brand={brand} isEmpty={isEmpty} isPrimaryBrand={isPrimaryBrand}>
         {isEmpty ? null : (
-          <span className='text-sm text-muted-foreground'>
-            {getBrandSummary(salePackagings)}
-          </span>
+          <span className='text-sm text-muted-foreground'>{summary}</span>
         )}
         {handleAdd && !isEmpty ? <AddPackagingButton onAdd={handleAdd} /> : null}
       </BrandHeading>

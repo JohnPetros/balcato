@@ -3,7 +3,7 @@ title: Resale sale packagings — plan
 spec: ./spec.md
 spec_revision: 5
 evaluation: ./evaluation.md
-status: completed
+status: in_progress
 updated_at: 2026-12-22
 ---
 
@@ -304,11 +304,18 @@ unassigned or a kebab-case <responsibility>-builder name. -->
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/index.tsx` | Create | T7 | FR-05, AC-09 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/by-brand-sale-packagings/index.tsx` | Create | T7 | FR-05, AC-09 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/packagings-note/index.tsx` | Create | T7 | FR-05, AC-09 | completed | none |
-| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/tests/use-single-price-row.test.ts` | Create | T7 | FR-19, AC-31 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/is-single-price-list.ts` | Create | T7 | FR-19, AC-31 | completed | none |
 | `apps/web/src/ui/mrp/widgets/pages/product-registration-page/product-sale-packaging-fields/use-product-sale-packaging-fields.ts` | Create | T7 | FR-19, AC-31 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-heading/index.tsx` | Create | T7 | FR-19, AC-31 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/single-price-field/index.tsx` | Create | T7 | FR-19, AC-31 | completed | none |
+| `apps/server/src/mrp/rest/dtos/sale-packaging-requiring-combo-response.dto.ts` | Create | T5 | FR-06, AC-12 | completed | review feedback |
+| `apps/server/src/mrp/rest/dtos/product-unit-change-sale-packaging-response.dto.ts` | Create | T5 | FR-08, AC-15 | completed | review feedback |
+| `apps/web/src/ui/mrp/widgets/pages/product-registration-page/product-sale-packaging-fields/sale-packaging-list/index.tsx` | Create | T7 | FR-01, AC-01 | completed | review feedback |
+| `apps/web/src/ui/mrp/widgets/pages/product-registration-page/product-sale-packaging-fields/tests/use-product-sale-packaging-fields.test.ts` | Create | T7 | FR-19, AC-31 | completed | review feedback |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/add-packaging-button/index.tsx` | Create | T7 | FR-05, AC-09 | completed | review feedback |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/use-brand-sale-packagings.ts` | Create | T7 | FR-05, FR-19, AC-31 | completed | review feedback |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/brand-sale-packagings/tests/use-brand-sale-packagings.test.ts` | Create | T7 | FR-05, AC-09 | completed | review feedback |
+| `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/tests/use-single-price-row.test.ts` | Create | T7 | FR-19, AC-31 | completed | review feedback |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-columns.ts` | Create | T7 | FR-19, AC-31 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/use-single-price-row.ts` | Create | T7 | FR-19, AC-31 | completed | none |
 | `apps/web/src/ui/mrp/widgets/slots/product-pricing-slot/product-sale-packagings-card/single-price-row/index.tsx` | Create | T7 | FR-19, AC-31 | completed | none |
