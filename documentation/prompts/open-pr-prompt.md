@@ -268,5 +268,29 @@ gh pr view <number> --json number,url,headRefName,baseRefName,commits,statusChec
 Return the PR URL, number, base, head, head SHA, changed-path summary and current check/review
 state. Do not merge or deploy.
 
-Reviewer comments may arrive later. They are handled by `resolve-pr-feedback`, not by this
-workflow.
+## Wait for the automated review and resolve it
+
+The automated reviewer, `openbotgit`, usually comments some minutes after the PR is opened.
+Publication is not finished until its review is handled:
+
+1. After CI reaches a final result, check whether `openbotgit` has reviewed the PR:
+
+   ```bash
+   gh api repos/{owner}/{repo}/pulls/<number>/reviews \
+     --jq '[.[] | select(.user.login == "openbotgit[bot]")] | length'
+   ```
+
+2. While the count is `0`, check again every minute in a background command, for up to 30
+   minutes after the PR became ready for review.
+3. Once the review exists and CI is complete, invoke `resolve-pr-feedback` for the PR. It
+   classifies every unresolved conversation, including failed-CI findings it affects, and
+   routes corrections through `implement-spec` and `conclude-spec`.
+4. If no review arrives in time, say so in the result and finish. Do not report it as approved.
+
+This wait applies to the first review only. When the PR already had an `openbotgit` review
+before the current push, do not wait for another one.
+
+When `conclude-spec` calls this prompt, skip this section: `conclude-spec` runs it after its
+final head passes CI.
+
+Comments that arrive after this step are handled by `resolve-pr-feedback` when requested.
