@@ -201,7 +201,9 @@ When this conclusion completes a review cycle started by `resolve-pr-feedback`, 
 resolve each addressed thread after the final head passes, as that workflow requires; do not
 leave addressed threads open.
 
-Later reviewer comments belong to `resolve-pr-feedback`. Do not wait indefinitely for comments.
+After the final head passes CI, follow "Wait for the automated review and resolve it" in
+`documentation/prompts/open-pr-prompt.md` before returning the conclusion summary. Later
+reviewer comments belong to `resolve-pr-feedback`. Do not wait indefinitely for comments.
 Do not merge or deploy automatically.
 
 ## Conclusion summary
