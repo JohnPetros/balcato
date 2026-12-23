@@ -137,7 +137,7 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 | FND-22 | CI, defect | `check:complexity` failed on two new components over 70 lines | CI | resolved | Split into `brand-heading`, `single-price-field` and a button component; the check passes (EV-23) |
 | FND-23 | design, non-blocking | Frame `jEEDpiTLEh` does not draw the purchase packaging note under the brand table; frame `NsfRgptVrb` does | AC-31 | accepted | Note kept |
 | FND-24 | medium, defect | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025965556) | AC-23 | resolved | Consolidated stock quantities are rounded to 3 decimals; a register-order test with 0.1 and 0.2 covers it (EV-26) |
-| FND-25 | low, deployment | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025965803) | AC-18 | active | Server CD migrates before it releases, so a resale edit made in between is not copied. A catch-up migration in the same release would not cover it. Waiting for the user's decision |
+| FND-25 | low, deployment | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025965803) | AC-18 | accepted | By user decision, resale product and price edits are paused while the release runs: from before migration 0038 applies until the new server is live. No code change |
 | FND-26 | rule | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025966081) | none | resolved | Each new nested response DTO has its own file |
 | FND-27 | rule | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025966415) | none | resolved | Row list and add button are child widgets; brand display rules are in `use-brand-sale-packagings` with a test |
 | FND-28 | rule, evidence | [PR review](https://github.com/JohnPetros/balcato/pull/113#discussion_r5025966762) | AC-31 | resolved | View hook has its own test and is mocked in the component test |
@@ -218,8 +218,8 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 - **Interrupted/uncommitted paths:** none after the delivery commits
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** no blocker; no stale evidence
-- **Latest checkers:** CI-05 passed; FND-25 waits for a decision
-- **Next useful action:** review and merge the pull request; apply migration 0038 where it is deployed
+- **Latest checkers:** CI-05 passed
+- **Next useful action:** review and merge the pull request; pause resale edits while releasing to production (FND-25)
 
 ## History
 
@@ -249,3 +249,4 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 | 2026-12-22 | Pull request 113 opened; CI passed on the candidate; Spec, Plan and Evaluation `completed` |
 | 2026-12-22 | Review cycle 1: eight PR comments; seven fixed, FND-25 waits for a decision |
 | 2026-12-22 | CI passed on the corrected candidate; Spec, Plan and Evaluation `completed` |
+| 2026-12-22 | User chose to pause resale edits during the release (FND-25) |
