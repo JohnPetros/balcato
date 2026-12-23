@@ -3,7 +3,7 @@ feature: "mrp/resale-sale-packagings"
 spec: ./spec.md
 spec_revision: 5
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-22
 ---
 
@@ -14,6 +14,28 @@ Evaluation of Spec revision `3` against the current implementation. Revision 2 c
 Revisions 4 and 5 add the single price view (FR-19, AC-31). On 2026-12-22 both reviews ran over revisions 3 and 4, their findings were fixed (FND-18 to FND-22), both reviewers re-checked the fixes, and EV-23 to EV-25 passed on the fixed code. EV-24 ran before the last two component splits, which moved markup without changing behavior; the widget and Preços browser tests ran again after them.
 
 Current result: implementation complete and verified on the final code; every criterion has passing evidence and neither review has a blocking finding. FND-11, the Spec wording, is resolved by revision 2. FND-03, an integrity error already on `main`, stays open. The environment preflight found no missing service or variable (FND-01 superseded).
+
+## Delivery disposition
+
+Delivered as contracted by Spec revision 5 in [pull request 113](https://github.com/JohnPetros/balcato/pull/113): every AC below passed. The disposition of each requirement is the one the Spec declares, verified against that evidence.
+
+| Requirement | Disposition | What is delivered |
+| --- | --- | --- |
+| MRP PRQ-01 | partial | The `Sale packagings and prices` registration section and its atomic creation. Other registration behavior is unchanged. |
+| MRP PRQ-05 | partial | Product removal impact, category dependencies and unit changes naming sale packagings. |
+| MRP PRQ-08 | partial | The Accompaniment price proposal rule only. |
+| MRP PRQ-09 | full for Resale | Sale packaging rules, the Preços surface, permissions and removal. Size and Accompaniment pricing are unchanged. |
+| MRP PRQ-10 | partial | Unit change impact listing, and Resale dependencies opening Prices focused on sale packagings. |
+| MRP PRQ-11 | deferred | No Tax consumer exists. |
+| PDV PRQ-02 | partial | Resale sellability, partial availability and card price. |
+| PDV PRQ-04 | full | — |
+| PDV PRQ-05 | partial | The cart line shows and edits the packaging. |
+| PDV PRQ-07, PRQ-08 | partial | Price, stock and Combo revalidation by packaging, and the preview token. |
+| PDV PRQ-09 | partial | Sale packaging snapshot, older orders and cost per packaging quantity. |
+| PDV PRQ-10, PRQ-16 | partial | Order detail and prints show the packaging. |
+| PDV PRQ-13, PRQ-14 | partial | Exact Resale component with packaging, automatic deactivation and matching. |
+
+No PRD, Rule or Architecture change: the MRP, PDV and Tax PRDs were amended before this Spec (`1533ae92`), and the review findings are local to this feature. FND-22 needs no rule change, since CI already runs the complexity check.
 
 ## Acceptance matrix
 
@@ -174,16 +196,20 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 
 | ID | Workflow | Head SHA | Result | Run |
 | --- | --- | --- | --- | --- |
+| CI-01 | Core CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: 1536 tests; coverage 92.09% lines, 87.87% branches; changed-line floors and mutation score gate passed (MRP 83.04% to 84.13%, PDV 61.42% to 75.86%, others unchanged) | [51207807995](https://github.com/JohnPetros/balcato/actions/runs/51207807995) |
+| CI-02 | Web CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: 1632 widget tests, 586 route tests; coverage 72.46% lines, 66.74% branches; changed-line floors, build, types, architecture and complexity passed | [51207808042](https://github.com/JohnPetros/balcato/actions/runs/51207808042) |
+| CI-03 | Server CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: 839 tests; coverage 85.73% lines, 69.51% branches; changed-line floors, build, types and architecture passed | [51207808074](https://github.com/JohnPetros/balcato/actions/runs/51207808074) |
+| CI-04 | Validation CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: types, code, architecture and complexity | [51207808242](https://github.com/JohnPetros/balcato/actions/runs/51207808242) |
 
 ## Continuation handoff
 
-- **Branch/candidate:** `feat/resale-sale-packagings`; the whole delivery, port defaults included, goes in one pull request
+- **Branch/candidate:** `feat/resale-sale-packagings`, [pull request 113](https://github.com/JohnPetros/balcato/pull/113)
 - **Progress:** T1 to T11 completed and inspected
 - **Interrupted/uncommitted paths:** none after the delivery commits
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** no blocker; no stale evidence
-- **Latest checkers:** EV-23 to EV-25 passed; full suites are left to PR CI
-- **Next useful action:** publish the pull request and record the CI result
+- **Latest checkers:** CI-01 to CI-04 passed
+- **Next useful action:** review and merge the pull request; apply migration 0038 where it is deployed
 
 ## History
 
@@ -210,3 +236,4 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 | 2026-12-22 | Spec revision 3: packaging card moved after Stock on registration; AC-01 re-verified |
 | 2026-12-22 | Spec revision 4: single price view built and tested; independent review pending |
 | 2026-12-22 | Spec revision 5; both reviews run, findings fixed and re-checked; real-server check passed; Evaluation set `ready` |
+| 2026-12-22 | Pull request 113 opened; CI passed on the candidate; Spec, Plan and Evaluation `completed` |

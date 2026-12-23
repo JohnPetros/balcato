@@ -1,6 +1,6 @@
 ---
 title: Resale sale packagings
-status: in_progress
+status: completed
 revision: 5
 source:
   type: issue
@@ -14,6 +14,8 @@ last_updated_at: 2026-12-22
 ---
 
 # Resale sale packagings
+
+> **Outcome:** delivered in [pull request 113](https://github.com/JohnPetros/balcato/pull/113). Evidence and requirement dispositions are in [evaluation.md](./evaluation.md).
 
 ## 1. Context and scope
 
