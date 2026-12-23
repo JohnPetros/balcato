@@ -27,6 +27,8 @@ describe('useUserMenu', () => {
 
     expect(manager.result.current.profileLabel).toBe('Gerente')
     expect(operator.result.current.profileLabel).toBe('Operador')
+    expect(manager.result.current.isManager).toBe(true)
+    expect(operator.result.current.isManager).toBe(false)
   })
 
   it('delegates logout through its public handler', () => {
@@ -36,5 +38,15 @@ describe('useUserMenu', () => {
     act(() => result.current.handleLogout())
 
     expect(props.onLogout).toHaveBeenCalledOnce()
+  })
+
+  it('opens and closes the support dialog', () => {
+    const { result } = renderHook(() => useUserMenu(createProps('manager')))
+
+    expect(result.current.isSupportOpen).toBe(false)
+    act(() => result.current.handleSupportOpenChange(true))
+    expect(result.current.isSupportOpen).toBe(true)
+    act(() => result.current.handleSupportOpenChange(false))
+    expect(result.current.isSupportOpen).toBe(false)
   })
 })
