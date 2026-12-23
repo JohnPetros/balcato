@@ -3,7 +3,7 @@ feature: "mrp/resale-sale-packagings"
 spec: ./spec.md
 spec_revision: 5
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-22
 ---
 
@@ -209,6 +209,7 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 | CI-02 | Web CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: 1632 widget tests, 586 route tests; coverage 72.46% lines, 66.74% branches; changed-line floors, build, types, architecture and complexity passed | [51207808042](https://github.com/JohnPetros/balcato/actions/runs/51207808042) |
 | CI-03 | Server CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: 839 tests; coverage 85.73% lines, 69.51% branches; changed-line floors, build, types and architecture passed | [51207808074](https://github.com/JohnPetros/balcato/actions/runs/51207808074) |
 | CI-04 | Validation CI | `b9236f2a9e380d4225d3d5ffc665641ca85de749` | passed: types, code, architecture and complexity | [51207808242](https://github.com/JohnPetros/balcato/actions/runs/51207808242) |
+| CI-05 | Core, Web, Server and Validation CI after review cycle 1 | `033065c24264457033eed6fed32a3ef804901b08` | passed: 42 of 42 checks | [51221264860](https://github.com/JohnPetros/balcato/actions/runs/51221264860), [51221264882](https://github.com/JohnPetros/balcato/actions/runs/51221264882), [51221264890](https://github.com/JohnPetros/balcato/actions/runs/51221264890), [51221264952](https://github.com/JohnPetros/balcato/actions/runs/51221264952) |
 
 ## Continuation handoff
 
@@ -217,7 +218,7 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 - **Interrupted/uncommitted paths:** none after the delivery commits
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** no blocker; no stale evidence
-- **Latest checkers:** CI-01 to CI-04 passed
+- **Latest checkers:** CI-05 passed; FND-25 waits for a decision
 - **Next useful action:** review and merge the pull request; apply migration 0038 where it is deployed
 
 ## History
@@ -247,3 +248,4 @@ Revision 4 and 5 reviews (read-only, 2026-12-22): the Implementation Reviewer fo
 | 2026-12-22 | Spec revision 5; both reviews run, findings fixed and re-checked; real-server check passed; Evaluation set `ready` |
 | 2026-12-22 | Pull request 113 opened; CI passed on the candidate; Spec, Plan and Evaluation `completed` |
 | 2026-12-22 | Review cycle 1: eight PR comments; seven fixed, FND-25 waits for a decision |
+| 2026-12-22 | CI passed on the corrected candidate; Spec, Plan and Evaluation `completed` |

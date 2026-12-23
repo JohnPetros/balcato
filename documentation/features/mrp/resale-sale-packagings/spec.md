@@ -1,6 +1,6 @@
 ---
 title: Resale sale packagings
-status: in_progress
+status: completed
 revision: 5
 source:
   type: issue

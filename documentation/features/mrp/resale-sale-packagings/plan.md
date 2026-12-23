@@ -3,7 +3,7 @@ title: Resale sale packagings — plan
 spec: ./spec.md
 spec_revision: 5
 evaluation: ./evaluation.md
-status: in_progress
+status: completed
 updated_at: 2026-12-22
 ---
 
