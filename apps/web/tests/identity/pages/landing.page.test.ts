@@ -66,6 +66,24 @@ test.describe('LandingPage', () => {
     ).toBeGreaterThan(0)
   })
 
+  test('shows the hero headline and copy without waiting for the entrance', async ({
+    identityFixture,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await identityFixture.openLandingPage()
+    const hero = page.getByRole('region', { name: HERO_HEADING, exact: true })
+
+    // Visibility assertions pass at zero opacity, so the animation itself is checked.
+    await expect(hero.getByRole('heading', { name: HERO_HEADING })).toHaveCSS(
+      'animation-name',
+      'none',
+    )
+    await expect(
+      hero.getByText(/^Vendas, estoque e produção em um só lugar\./),
+    ).toHaveCSS('animation-name', 'none')
+  })
+
   test('explains the connected operation in order across desktop and narrow viewports', async ({
     identityFixture,
     page,
@@ -264,17 +282,23 @@ test.describe('LandingPage', () => {
     const manager = team.getByRole('button', { name: 'Explorar Gerente', exact: true })
     const operator = team.getByRole('button', { name: 'Explorar Operador', exact: true })
     const history = team.getByRole('button', { name: 'Explorar Histórico', exact: true })
+    const details = team.getByRole('heading', { level: 3 })
+    const historyExample = team.getByText('Exemplo ilustrativo', { exact: true })
     await manager.hover()
     await expect(manager).toHaveAttribute('aria-pressed', 'true')
     await expect(
       team.getByRole('heading', { name: 'Gerente', exact: true }),
     ).toBeVisible()
+    await expect(details).toHaveCount(1)
+    await expect(historyExample).toBeHidden()
     await operator.click()
     await expect(operator).toHaveAttribute('aria-pressed', 'true')
     await expect(manager).toHaveAttribute('aria-pressed', 'false')
     await expect(
       team.getByRole('heading', { name: 'Operador', exact: true }),
     ).toBeVisible()
+    await expect(details).toHaveCount(1)
+    await expect(historyExample).toBeHidden()
 
     await page.keyboard.press('Tab')
     await expect(history).toBeFocused()
@@ -285,7 +309,8 @@ test.describe('LandingPage', () => {
         exact: true,
       }),
     ).toBeVisible()
-    await expect(team.getByText('Exemplo ilustrativo', { exact: true })).toBeVisible()
+    await expect(details).toHaveCount(1)
+    await expect(historyExample).toBeVisible()
     await expect(team.getByText('Marina promoveu Lucas a Gerente')).toBeVisible()
     await expect(page).toHaveURL(ROUTES.root)
   })
