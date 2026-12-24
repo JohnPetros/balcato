@@ -487,6 +487,31 @@ test.describe('LandingPage', () => {
     await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
   })
 
+  test('never overflows the minimum viewport while loading with reduced motion', async ({
+    identityFixture,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    // The overflow lasts only a few frames, so every frame is measured.
+    await page.addInitScript(() => {
+      let widest = 0
+      function measureFrame() {
+        widest = Math.max(widest, document.documentElement?.scrollWidth ?? 0)
+        document.documentElement?.setAttribute('data-widest-frame', String(widest))
+        requestAnimationFrame(measureFrame)
+      }
+      measureFrame()
+    })
+    await identityFixture.openLandingPage()
+    await expect(
+      page.getByRole('region', { name: 'Sua equipe alinhada. Cada um com seu acesso.' }),
+    ).toHaveAttribute('data-reduced-motion', 'true')
+    await page.waitForTimeout(500)
+
+    await expect(page.locator('html')).toHaveAttribute('data-widest-frame', '320')
+  })
+
   test('fits the minimum viewport with reduced motion and navigates from the mobile trial link', async ({
     identityFixture,
     page,

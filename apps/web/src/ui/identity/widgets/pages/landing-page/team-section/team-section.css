@@ -55,6 +55,8 @@
 .landing-team[data-reduced-motion="true"] .landing-team-card-motion {
   /* biome-ignore lint/complexity/noImportantStyles: Immediately override Motion's inline transform without replacing the focused button. */
   transform: none !important;
+  /* The global reduced-motion rule adds a tiny transition that would delay the override and overflow narrow screens. */
+  transition-property: none;
 }
 
 .landing-team-card {
