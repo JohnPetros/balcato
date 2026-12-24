@@ -1,3 +1,4 @@
+import manropeLatin from '@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2?url'
 import { createRootRoute } from '@tanstack/react-router'
 
 import appCss from '@/ui/shared/styles/global.css?url'
@@ -18,6 +19,13 @@ export const Route = createRootRoute({
       },
     ],
     links: [
+      {
+        rel: 'preload',
+        href: manropeLatin,
+        as: 'font',
+        type: 'font/woff2',
+        crossOrigin: 'anonymous',
+      },
       {
         rel: 'stylesheet',
         href: appCss,
