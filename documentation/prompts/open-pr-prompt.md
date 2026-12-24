@@ -191,13 +191,15 @@ in-Contract discrepancy should be fixed.
 and commit it through `commit`. Never ask whether to fix it, and never publish it as a known
 limitation instead. This covers:
 
-- any defect or flaky test in the screens, routes or tests that the PR changes, even when it
-  already exists on `main`;
-- any failure found while preparing the PR or in its CI, unless it is outside those files.
+- every failure the PR causes, wherever it shows up, including in files it does not change;
+- any defect or flaky test in the files the PR changes, or in the behavior they implement, even
+  when it already exists on `main`.
+
+The only exemption is a failure in files the PR does not change that is shown to happen on `main`
+too. Without that evidence, treat the failure as caused by the PR.
 
 Stop and ask only when the fix would change product behavior, need a destructive action or grow
-into work of its own. Report a problem outside the changed area to the user, with the evidence
-that it also happens on `main`.
+into work of its own. Report an exempt failure to the user, with the evidence from `main`.
 
 ## PR contract
 
@@ -278,8 +280,9 @@ will report later" is not a valid final message.
 
 Before the final message, confirm all of these for the current head SHA:
 
-- every check has a final result, and every failure is fixed or explained;
-- the CI logs show no flaky test in the changed area;
+- every check has a final result, and every failure is fixed or exempt under
+  `## Fix what you find`;
+- the CI logs show no flaky test that the same section requires fixing;
 - the automated review below is handled;
 - no problem that this prompt requires fixing is left as a question or a limitation.
 
