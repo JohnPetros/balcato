@@ -13,6 +13,57 @@ const PRODUCTS_JSON = [
   },
 ]
 
+type SalesChannelRowJson = {
+  snapshotId: string | null
+  name: string
+  currentId: string | null
+  netSalesCents: number
+  sharePercentage: number
+  validOrders: number
+  averageTicketCents: number
+}
+
+export const LONG_CHANNEL_NAME = 'Delivery'.repeat(15)
+
+export const salesChannelRowsJson = (): SalesChannelRowJson[] => [
+  {
+    snapshotId: 'channel-snapshot-long',
+    name: LONG_CHANNEL_NAME,
+    currentId: 'channel-long',
+    netSalesCents: 50000,
+    sharePercentage: 40,
+    validOrders: 17,
+    averageTicketCents: 2941,
+  },
+  {
+    snapshotId: 'channel-snapshot-counter',
+    name: 'Balcão',
+    currentId: 'channel-counter',
+    netSalesCents: 40000,
+    sharePercentage: 32,
+    validOrders: 13,
+    averageTicketCents: 3077,
+  },
+  {
+    snapshotId: 'channel-snapshot-deleted',
+    name: 'Delivery próprio',
+    currentId: null,
+    netSalesCents: 25000,
+    sharePercentage: 20,
+    validOrders: 8,
+    averageTicketCents: 3125,
+  },
+  {
+    snapshotId: null,
+    name: 'Sem canal',
+    currentId: null,
+    netSalesCents: 10000,
+    sharePercentage: 8,
+    validOrders: 4,
+    averageTicketCents: 2500,
+  },
+]
+
 export const salesAnalyticsJson = () => ({
   period: 'last-30-days',
   selected: {
@@ -91,19 +142,50 @@ export const stockAttentionJson = () => ({
   ],
 })
 
-export async function mockAnalytics(page: Page) {
+export type AnalyticsReply = { status: number; body: unknown }
+
+export type AnalyticsMockOptions = {
+  sales?: (period: string) => AnalyticsReply | Promise<AnalyticsReply>
+  stock?: () => AnalyticsReply | Promise<AnalyticsReply>
+}
+
+export const analyticsReply = (body: unknown): AnalyticsReply => ({ status: 200, body })
+
+export const analyticsFailure = (): AnalyticsReply => ({
+  status: 500,
+  body: { title: 'Erro', message: 'Indisponível' },
+})
+
+export function holdAnalyticsReply() {
+  let release: (reply: AnalyticsReply) => void = () => undefined
+  const reply = new Promise<AnalyticsReply>((resolve) => {
+    release = resolve
+  })
+
+  return { reply, release }
+}
+
+export async function mockAnalytics(page: Page, options: AnalyticsMockOptions = {}) {
+  const {
+    sales = () => analyticsReply(salesAnalyticsJson()),
+    stock = () => analyticsReply(stockAttentionJson()),
+  } = options
+
   await page.route('**/analytics/sales?period=*', async (route) => {
+    const period = new URL(route.request().url()).searchParams.get('period') ?? ''
+    const reply = await sales(period)
     await route.fulfill({
       contentType: 'application/json',
-      status: 200,
-      body: JSON.stringify(salesAnalyticsJson()),
+      status: reply.status,
+      body: JSON.stringify(reply.body),
     })
   })
   await page.route('**/analytics/stock-attention', async (route) => {
+    const reply = await stock()
     await route.fulfill({
       contentType: 'application/json',
-      status: 200,
-      body: JSON.stringify(stockAttentionJson()),
+      status: reply.status,
+      body: JSON.stringify(reply.body),
     })
   })
 }
