@@ -1,4 +1,7 @@
-import { ProductFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import {
+  ProductFaker,
+  SalePackagingFaker,
+} from '@balcato/core/mrp/domain/entities/fakers'
 
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import type { MrpFixture } from '../../fixtures/mrp-module-fixture'
@@ -32,6 +35,7 @@ const COMPATIBLE_PREVIEW = {
     recipeYields: 1,
     recipeIngredients: 2,
     sizes: 0,
+    salePackagings: [],
     accompanimentLinks: 0,
     hasIdealStock: true,
     hasCurrentUnitCost: true,
@@ -47,6 +51,7 @@ const CROSS_DIMENSION_PREVIEW = {
     recipeYields: 1,
     recipeIngredients: 1,
     sizes: 1,
+    salePackagings: [],
     accompanimentLinks: 0,
     hasIdealStock: true,
     hasCurrentUnitCost: true,
@@ -72,12 +77,31 @@ const REMOVAL_IMPACT = {
     balances: 2,
     ownedRecipe: 0,
     sizes: 0,
-    resaleConfigurations: 0,
+    salePackagings: 6,
     ownedAccompanimentLinks: 0,
     consumingRecipeLinks: 1,
     inverseAccompanimentLinks: 0,
   },
   retainedHistory: { stockTransactions: 3, productions: 1, orders: 2 },
+}
+
+const SALE_PACKAGINGS = [
+  { name: 'Unidade', quantity: 250, price: 6, isActive: true },
+  { name: 'Pack com 6', quantity: 1500, price: 30, isActive: true },
+  { name: 'Caixa com 12', quantity: 3000, price: 60, isActive: false },
+].map((packaging, position) =>
+  SalePackagingFaker.fake({ ...packaging, productId: PRODUCT_ID, position }),
+)
+
+const RESALE_PRODUCT = { ...PRODUCT, categories: ['resale', 'ingredient'] as const }
+
+const RESALE_PRICING = {
+  product: RESALE_PRODUCT,
+  mode: 'resale-single',
+  sizes: [],
+  salePackagingLists: [{ isPrimaryBrand: false, salePackagings: SALE_PACKAGINGS }],
+  accompanimentPrice: null,
+  suggestedAccompanimentPrice: null,
 }
 
 const CATEGORY_BLOCKER_SCENARIOS = [
@@ -147,22 +171,10 @@ const CATEGORY_BLOCKER_SCENARIOS = [
     product: { ...PRODUCT, categories: ['resale', 'ingredient'] as const },
     dependencies: [
       {
-        kind: 'resale-configuration' as const,
-        productId: '00000000-0000-4000-8000-000000000027',
-        productName: 'Frooty — R$ 29,90 / un',
-        configurationCount: 1,
-      },
-      {
-        kind: 'resale-configuration' as const,
-        productId: '00000000-0000-4000-8000-000000000028',
-        productName: 'Açaí Brasil — R$ 15,90 / un',
-        configurationCount: 1,
-      },
-      {
-        kind: 'resale-configuration' as const,
-        productId: '00000000-0000-4000-8000-000000000029',
-        productName: 'Marca da Casa — R$ 54,90 / un',
-        configurationCount: 1,
+        kind: 'sale-packaging' as const,
+        productId: PRODUCT_ID,
+        productName: PRODUCT.name,
+        salePackagingCount: 3,
       },
     ],
   },
@@ -287,6 +299,9 @@ test.describe('ProductSettingsPage', () => {
               },
             }
           }
+          if (request.url.pathname.endsWith('/pricing')) {
+            return { body: RESALE_PRICING }
+          }
           return { body: { product: scenario.product } }
         },
       })
@@ -319,6 +334,112 @@ test.describe('ProductSettingsPage', () => {
       ).toBe(true)
     })
   }
+
+  test('lists every sale packaging on a blocked Resale removal and opens Prices on them', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    await mrpFixture.mockProductStock({
+      respond: (request) => {
+        if (request.url.pathname.endsWith('/category-removal-impact')) {
+          return {
+            body: {
+              category: 'resale',
+              canRemove: false,
+              dependencies: [
+                {
+                  kind: 'sale-packaging',
+                  productId: PRODUCT_ID,
+                  productName: PRODUCT.name,
+                  salePackagingCount: SALE_PACKAGINGS.length,
+                },
+              ],
+            },
+          }
+        }
+        if (request.url.pathname.endsWith('/pricing')) return { body: RESALE_PRICING }
+        return { body: { product: RESALE_PRODUCT } }
+      },
+    })
+    await page.setViewportSize({ width: 1440, height: 1050 })
+    await page.goto(`/products/${PRODUCT_ID}/settings`)
+    await page
+      .getByRole('region', { name: 'Categorias do produto' })
+      .getByRole('button', { name: 'Revenda' })
+      .click()
+
+    const dialog = page.getByRole('dialog', { name: 'Categoria Revenda em uso' })
+    await expect(
+      dialog.getByText('Este produto tem embalagens de venda configuradas.'),
+    ).toBeVisible()
+    await expect(
+      dialog.getByRole('list', { name: 'Embalagens de venda' }).getByRole('listitem'),
+    ).toHaveText([
+      'Unidade · R$ 6,00',
+      'Pack com 6 · R$ 30,00',
+      'Caixa com 12 · R$ 60,00',
+    ])
+    await dialog.getByRole('button', { name: 'Ver embalagens' }).click()
+
+    await expect(page).toHaveURL(
+      new RegExp(`/products/${PRODUCT_ID}/prices\\?.*focus=sale-packagings`),
+    )
+    await expect(page.locator('#sale-packagings')).toBeFocused()
+  })
+
+  test('lists each sale packaging before and after the new unit', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    await mrpFixture.mockProductStock({
+      respond: (request) => {
+        if (request.url.pathname.endsWith('/unit-change-preview')) {
+          return {
+            body: {
+              ...COMPATIBLE_PREVIEW,
+              affected: {
+                ...COMPATIBLE_PREVIEW.affected,
+                recipeYields: 0,
+                recipeIngredients: 0,
+                salePackagings: SALE_PACKAGINGS.map(({ id, name, quantity }) => ({
+                  salePackagingId: id,
+                  name,
+                  quantity,
+                })),
+              },
+            },
+          }
+        }
+        return { body: { product: RESALE_PRODUCT } }
+      },
+    })
+    await page.setViewportSize({ width: 1440, height: 1050 })
+    await page.goto(`/products/${PRODUCT_ID}/settings`)
+    await page.getByRole('combobox', { name: 'Unidade de estoque' }).click()
+    await page.getByRole('option', { name: 'Quilogramas (kg)' }).click()
+
+    const dialog = page.getByRole('dialog', { name: 'Alterar unidade de estoque' })
+    await expect(
+      dialog.getByRole('list', { name: 'Embalagens de venda' }).getByRole('listitem'),
+    ).toHaveText([
+      'Unidade · 250 g → 250 kg',
+      'Pack com 6 · 1500 g → 1500 kg',
+      'Caixa com 12 · 3000 g → 3000 kg',
+    ])
+    await expect(dialog.getByText('Sem impacto:')).toBeVisible()
+    await expect(dialog).toContainText(
+      'Sem impacto: Ingredientes em receitas, Rendimentos de receitas, Tamanhos, Acompanhamentos',
+    )
+    await expect(dialog.getByRole('note')).toHaveCount(0)
+    await dialog.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(dialog).toBeHidden()
+  })
 
   test.describe('Accompaniment dependency navigation', () => {
     const ACCOMPANIMENT_DEPENDENCY = {
@@ -505,12 +626,18 @@ test.describe('ProductSettingsPage', () => {
         })
       },
     })
+    // The loading status can show before the mock receives the request.
+    const releaseLoading = async () => {
+      await expect.poll(() => finishLoading).toBeDefined()
+      finishLoading?.()
+      finishLoading = undefined
+    }
     await page.setViewportSize({ width: 1560, height: 1450 })
     const navigation = page.goto(`/products/${PRODUCT_ID}/settings`)
     await expect(
       page.getByRole('status', { name: 'Carregando configurações do produto' }),
     ).toBeVisible()
-    finishLoading?.()
+    await releaseLoading()
     await navigation
     await expect(page.getByRole('heading', { name: PRODUCT.name })).toBeVisible()
 
@@ -519,7 +646,7 @@ test.describe('ProductSettingsPage', () => {
     await expect(
       page.getByRole('status', { name: 'Carregando configurações do produto' }),
     ).toBeVisible()
-    finishLoading?.()
+    await releaseLoading()
     await narrowNavigation
     await expect(page.getByRole('heading', { name: PRODUCT.name })).toBeVisible()
 
@@ -700,6 +827,7 @@ test.describe('ProductSettingsPage', () => {
     await page.goto(`/products/${PRODUCT_ID}/settings`)
     await page.getByRole('button', { name: 'Remover produto' }).click()
     await expect(page.getByRole('heading', { name: 'Remover produto?' })).toBeVisible()
+    await expect(page.getByText('6 embalagens de venda')).toBeVisible()
   })
 
   test('covers unit preview and confirms cross-dimension numeric preservation', async ({

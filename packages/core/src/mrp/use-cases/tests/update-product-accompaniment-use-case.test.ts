@@ -9,7 +9,7 @@ import {
   ProductAccompanimentFaker,
   ProductFaker,
   ProductSizeFaker,
-  ResaleConfigurationFaker,
+  SalePackagingFaker,
 } from '#mrp/domain/entities/fakers/index.ts'
 import { ProductSalesConfigurationChangedEvent } from '#mrp/domain/events/product-sales-configuration-changed-event.ts'
 import { ProductSalesConfigurationSourceFaker } from '#mrp/domain/structures/fakers/index.ts'
@@ -196,26 +196,26 @@ describe('Update Product Accompaniment Use Case', () => {
       id: 'unrelated-brand',
       productId: anotherOwner.id,
     })
-    const brandedResale = ResaleConfigurationFaker.fake({
-      id: 'branded-resale',
+    const brandedPackaging = SalePackagingFaker.fake({
+      id: 'branded-packaging',
       establishmentId,
       productId: owner.id,
       brandId: brand.id,
       price: 18,
     })
-    const unbrandedResale = ResaleConfigurationFaker.fake({
-      id: 'unbranded-resale',
+    const unbrandedPackaging = SalePackagingFaker.fake({
+      id: 'unbranded-packaging',
       establishmentId,
       productId: owner.id,
       price: 20,
     })
-    const foreignResale = ResaleConfigurationFaker.fake({
-      id: 'foreign-resale',
+    const foreignPackaging = SalePackagingFaker.fake({
+      id: 'foreign-packaging',
       establishmentId: 'another-establishment',
       productId: owner.id,
     })
-    const unrelatedResale = ResaleConfigurationFaker.fake({
-      id: 'unrelated-resale',
+    const unrelatedPackaging = SalePackagingFaker.fake({
+      id: 'unrelated-packaging',
       establishmentId,
       productId: anotherOwner.id,
     })
@@ -235,11 +235,11 @@ describe('Update Product Accompaniment Use Case', () => {
           product: portion,
           sizes: [size, foreignSize, unrelatedSize],
           links: [pricedLink, legacyLink],
-          resaleConfigurations: [
-            brandedResale,
-            unbrandedResale,
-            foreignResale,
-            unrelatedResale,
+          salePackagings: [
+            brandedPackaging,
+            unbrandedPackaging,
+            foreignPackaging,
+            unrelatedPackaging,
           ],
           brands: [brand, unrelatedBrand],
           accompanimentProducts: [target, legacyTarget],
@@ -306,9 +306,15 @@ describe('Update Product Accompaniment Use Case', () => {
             ],
           },
         ],
-        resaleConfigurations: [
-          { brandId: brand.id, brandName: brand.name, price: 18, isActive: true },
-          { price: 20, isActive: true },
+        salePackagings: [
+          {
+            salePackagingId: brandedPackaging.id,
+            brandId: brand.id,
+            brandName: brand.name,
+            price: 18,
+            isActive: true,
+          },
+          { salePackagingId: unbrandedPackaging.id, price: 20, isActive: true },
         ],
       },
     })

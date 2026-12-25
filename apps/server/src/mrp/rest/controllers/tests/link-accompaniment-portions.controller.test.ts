@@ -212,7 +212,7 @@ describe('Link Accompaniment Portions Controller [POST /products/:productId/port
               ],
             },
           ],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: latestIso(
             portionA.updatedAt,
             size.updatedAt,

@@ -111,9 +111,9 @@ PRQ-11.
 
 **Provides:** Establishment product catalog, category assignments, product stock unit, stock
 control, status, ideal-stock target, negative-stock policy, current single-stock ingredient
-unit cost, the optional initial Resale and Accompaniment sale prices, and the optional initial
-Portion sizes with their sale prices for PRQ-02, PRQ-03,
-PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
+unit cost, the optional initial Accompaniment sale price, the optional initial Resale sale
+packagings with their prices, and the optional initial Portion sizes with their sale prices for
+PRQ-02, PRQ-03, PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
 
 #### Capabilities
 
@@ -130,8 +130,9 @@ PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
   `Manufacturable + Portion` is allowed, and a Manufacturable without Portion may be produced
   without appearing in PDV.
 - A Portion represents fractional sale of bulk stock and requires at least one active size to
-  appear in PDV. An Accompaniment can be linked to a Portion. A Resale represents sale of an
-  entire package. `Portion + Accompaniment` is not allowed on product registration or category
+  appear in PDV. An Accompaniment can be linked to a Portion. A Resale represents sale of whole
+  items through its sale packagings (PRQ-09) and requires at least one active sale packaging to
+  appear in PDV. `Portion + Accompaniment` is not allowed on product registration or category
   changes; `Accompaniment + Resale` remains allowed.
 - An inactive product remains registered but is unavailable to new operations.
 - Ideal stock is optional and enables Normal or Low stock classification.
@@ -142,15 +143,19 @@ PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
   a positive stock entry. The latest explicit value applies to future recipe and production
   calculations without rewriting historical transactions or productions, and must be at least
   zero. Weighted-average costing is not used in this version.
-- A Single-stock product categorized as Resale and/or Accompaniment may receive its sale price
-  during registration: a Resale price for Resale and an Accompaniment price for Accompaniment. A
-  By-brand product receives no registration sale price, because its Resale prices belong to each
-  brand and are set in PRQ-09. A Portion receives no single registration price; it may instead
-  receive initial sizes, described below. Each price is optional and follows the PRQ-09 rules;
-  a price left empty is not saved, and the product has no commercial configuration for it until
-  one is set. A Resale price entered at registration creates the Single-stock Resale
-  configuration as available. An Accompaniment price entered at registration becomes the
-  Accompaniment's default price defined in PRQ-08 and PRQ-09.
+- A Single-stock Accompaniment may receive its Accompaniment price during registration. The
+  price is optional and follows the PRQ-09 rules; a price left empty is not saved. An
+  Accompaniment price entered at registration becomes the Accompaniment's default price defined
+  in PRQ-08 and PRQ-09. A Portion receives no single registration price; it may instead receive
+  initial sizes, described below.
+- A Single-stock Resale may receive zero or more initial sale packagings during registration.
+  Each has a Name, a quantity in the product stock unit and a sale price, follows the PRQ-09
+  sale-packaging rules, and is created active. A Resale registered without sale packagings is
+  saved but does not appear in PDV until an active sale packaging exists. Any invalid sale
+  packaging rejects the whole registration and nothing is saved; the product and its sale
+  packagings are created together or not at all. A By-brand product receives no sale packagings
+  at registration, because they belong to each brand and are set in PRQ-09. Registration creates
+  no sale packagings for a product that is not a Resale.
 - A Portion may receive zero or more initial sizes during registration. Each size has a Name, a
   quantity in the product stock unit and a sale price, follows the PRQ-09 size rules, and is
   created active. A Portion registered without sizes is saved but does not appear in PDV until an
@@ -170,12 +175,22 @@ PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, and PDV.
 - The registration page contains Name, Unit, Categories, and Stock Control; for a Single-stock
   Ingredient, it may also capture current unit cost. The page is used instead of a modal so the
   manager can review the complete product setup without constrained scrolling.
-- For a Single-stock Resale or Accompaniment, the Catalog section, after the Categories,
-  also shows `Resale price` or `Accompaniment price`; a product with both categories shows both. The
-  fields are hidden for Portion and By-brand products and appear or disappear as the category and
-  stock-control selections change, without discarding other entered values. When both are shown,
-  each starts empty and is entered independently; registration does not copy or propose the
-  Resale price for the Accompaniment price, and later changes to one price never change the other.
+- For a Single-stock Accompaniment, the Catalog section, after the Categories, also shows
+  `Accompaniment price`. The field is hidden for Portion and By-brand products and appears or
+  disappears as the category and stock-control selections change, without discarding other
+  entered values. It starts empty; registration does not copy or propose a sale-packaging price
+  for it, and later changes to either price never change the other.
+- When Resale is selected with Single stock, a `Sale packagings and prices` section appears
+  between the Catalog and Stock sections. It starts with one row suggesting the Name `Unit` and
+  the quantity `1`, with an empty price, and an `Add sale packaging` action. Each row captures
+  Name, quantity (with the product unit shown) and price, and can be removed; the number of rows
+  is not limited. A completely empty row, or the suggested row left with an empty price and its
+  suggested values unchanged, is ignored on submit. Any other partly filled row requires Name,
+  quantity and price, shows its validation beside the field and blocks submission without
+  discarding entered values. Names must be unique within the registration without case
+  sensitivity. Rows typed before Resale or Single stock is unselected are kept, neither
+  validated nor sent, and return if the selection is restored. The section stacks its fields on
+  narrow screens and is absent for By-brand products.
 - When Portion is selected, a `Sizes and prices` section appears between the Catalog and Stock
   sections. It starts with one empty row and an `Add size` action. Each row captures Name,
   quantity (with the product unit shown) and price, and can be removed; the number of rows is not
@@ -403,9 +418,9 @@ PRQ-09, PRQ-10, and PRQ-11.
   save, the dialog proposes the applicable existing Resale price when available; otherwise a
   Manager enters it. Later Resale-price changes do not change a saved Accompaniment price.
 - A category in use cannot be removed until its dependencies are resolved.
-- Unit changes affect product-owned balances, ideal stock, costs, recipes, sizes, consumption,
-  and product-dependent operations and require impact review before confirmation. Existing brand
-  units and brand package quantities are not rewritten.
+- Unit changes affect product-owned balances, ideal stock, costs, recipes, sizes, sale
+  packagings, consumption, and product-dependent operations and require impact review before
+  confirmation. Existing brand units and brand package quantities are not rewritten.
 - Every confirmed unit change updates the product unit and causes product-owned quantities and
   costs to adopt the new unit while preserving their existing numeric values exactly. No
   multiplication, division, rounding, density assumption, or conversion factor is applied.
@@ -698,38 +713,53 @@ MRP.
 **Consumes:** Product categories, units, and status from PRQ-01; brand facts from PRQ-02;
 product-page context from PRQ-05; accompaniment links from PRQ-08.
 
-**Provides:** Accompaniment link and global sale prices, active Portion sizes and their sale prices,
-Resale packaging and brand availability, and current operating-cost facts
-for PRQ-10, PRQ-11, PDV, and Analytics.
+**Provides:** Accompaniment link and global sale prices, active Portion sizes and their sale
+prices, Resale sale packagings with their quantities, prices and availability, and current
+operating-cost facts for PRQ-10, PRQ-11, PDV, and Analytics.
 
 #### Capabilities
 
 - Each Portion size has a Name, quantity in the product stock unit, sale price, and status. Every
   salable Portion has at least one active size.
-- Resale configuration has sale price and availability. A Single-stock Resale sells and writes
-  off one product stock unit per sale. A By-brand Resale defines price and availability per
-  existing brand while inheriting that brand's packaging quantity as read-only commercial
-  context; it has no unbranded fallback configuration.
+- A Resale is sold through sale packagings. Each sale packaging has a Name, a quantity in the
+  product stock unit, a sale price, and a status. A Single-stock Resale owns one list of sale
+  packagings. A By-brand Resale owns one list per existing brand, each independent of every
+  other brand's, and has no unbranded fallback list.
+- Each sale of a sale packaging writes off its quantity from the product balance, or from the
+  selected brand's balance under By-brand stock control. A sale packaging is separate from the
+  brand's purchase packaging of PRQ-02, which never affects a sale price or a sale write-off.
+- A sale-packaging name is trimmed, mandatory, and unique within its list without case
+  sensitivity. Quantity is positive with at most three decimal places, and sale price is
+  non-negative with at most two decimal places. New sale packagings are active by default.
+- A Manager can add a sale packaging and edit its name, quantity, sale price, and status.
+  Invalid values are rejected. Any sale packaging may be deactivated, including the last active
+  one. A Resale, or a brand of a By-brand Resale, without an active sale packaging is
+  unavailable to future PDV operations.
+- Sale-packaging removal requires confirmation, states that Combos requiring it are deactivated
+  under PDV PRQ-13, and does not rewrite previous orders. Deleting a brand removes its sale
+  packagings.
+- A sale packaging created during product registration (PRQ-01) follows the same rules and is
+  indistinguishable from one added here; later edits, activation and removal use this surface.
 - Each Accompaniment link, and each global Accompaniment, has one required sale price for use as
   an accompaniment, separate from acquisition cost and Resale price. The price is non-negative
   and allows at most two decimal places. A zero price represents a free accompaniment; the
   accompaniment type is descriptive and does not change the price.
-- Before an Accompaniment price is first saved, propose the existing Resale price when available:
-  use the product's single Resale price for Single stock control, or the current main brand's
-  configured Resale price for By-brand stock control. The proposal is not saved automatically. If
-  the applicable Resale price is not configured, require the Manager to enter the Accompaniment
-  price. After it is saved, the Accompaniment price is independent; later Resale-price changes do
-  not update it.
+- Before an Accompaniment price is first saved, propose the applicable Resale price when
+  available: the price of the earliest-created active sale packaging with quantity `1`, taken
+  from the product for Single stock control or from the current main brand for By-brand stock
+  control. The proposal is not saved automatically. If no such sale packaging exists, require
+  the Manager to enter the Accompaniment price. After it is saved, the Accompaniment price is
+  independent; later sale-packaging changes do not update it.
 - The Accompaniment product keeps a default price that only prefills new links and global
   settings. It is set at registration or, when still unset, by the first saved link, and no later
   Link or Edit save changes it. A link or global whose price is not configured stays inactive for
   PDV.
 - Registration is also a first-save moment for the Accompaniment default price. For a
-  Single-stock product with both Resale and Accompaniment categories, the Manager enters each
-  price independently; the Resale price typed in the same form is not proposed for or copied into
-  the Accompaniment price. If the Accompaniment price is left empty, the Link and Edit dialogs
-  later propose the saved Resale price under the rule above. After registration, both prices
-  follow the rules above.
+  Single-stock product with both Resale and Accompaniment categories, the Manager enters the
+  Accompaniment price and the sale packagings independently; no sale-packaging price typed in
+  the same form is proposed for or copied into the Accompaniment price. If the Accompaniment
+  price is left empty, the Link and Edit dialogs later propose the applicable Resale price under
+  the rule above. After registration, both follow the rules above.
 - Before an Accompaniment product can be linked to a Portion, a sale price must be set as part of
   the Link action when the default is not already configured.
 - Each individual link's sale price applies across every size of its Portion and is independent
@@ -756,7 +786,7 @@ for PRQ-10, PRQ-11, PDV, and Analytics.
 #### Experience
 
 - Prices—Sizes appears for Portion and Prices—Resale for Resale. Accompaniment-only products have
-  no Prices tab; Accompaniment+Resale products show only Resale settings there. Accompaniment
+  no Prices tab; Accompaniment+Resale products show only sale packagings there. Accompaniment
   pricing is edited in a linked Portion's Link or Edit accompaniment dialog.
 - The size table displays Name, Quantity, Operating Cost, Price, available Profit/Margin values,
   and Movements.
@@ -767,9 +797,15 @@ for PRQ-10, PRQ-11, PDV, and Analytics.
   Portion size's sale price.
 - The Accompaniments table displays each link's own sale price. That price applies to every size
   of that Portion and may differ from the same Accompaniment's price in other Portions.
-- Sizes and Resale brand configurations can be activated or deactivated without automatically
-  deleting configuration. By-brand packaging is displayed from the current brand and is not
-  edited in the pricing surface.
+- Prices—Resale displays the `Sale packagings` table with Name, Quantity, Price, Status and
+  Actions, plus `Add sale packaging`. A By-brand Resale shows one table per brand, identified by
+  the brand name; a brand without sale packagings shows an empty state offering
+  `Add sale packaging`. The brand's purchase packaging is neither displayed nor edited in the
+  pricing surface.
+- Add and Edit open a dialog with Name, quantity (with the product unit shown) and price.
+  Invalid values preserve the editing context and show validation beside the field.
+- Sizes and sale packagings can be activated or deactivated without deleting them.
+- Operators see sale packagings read-only, without add, edit, status or removal actions.
 - Products without active commercial configuration do not appear in PDV.
 - Invalid size edits preserve the editing context and show validation; successful edits refresh
   future commercial availability without changing historical orders.
@@ -790,19 +826,19 @@ PRQ-01, PRQ-02, PRQ-05, PRQ-06, PRQ-08, and PRQ-09.
 #### Capabilities
 
 - Operators receive only the Products destination from MRP and cannot access MRP administration,
-  production, Price Modifiers, or Accompaniment Types. Managers retain the existing MRP navigation
-  and contextual Accompaniment Types access.
-- Product, size or brand removal never alters documents Tax has already issued.
-- MRP navigation provides Products context without unnecessary sub-navigation. Dashboard, PDV,
-  Order History, and Price Modifiers remain destinations of their owning product areas;
-  Accompaniment Types is reached contextually rather than from the global sidebar.
+  production, or Accompaniment Types. Managers retain the existing MRP navigation and contextual
+  Accompaniment Types access.
+- Product, size, sale-packaging or brand removal never alters documents Tax has already issued.
+- MRP navigation provides Products context without unnecessary sub-navigation. Dashboard,
+  `New sale`, `Orders`, `Sales channels` and `Discounts` remain destinations of their owning
+  modules; Accompaniment Types is reached contextually rather than from the global sidebar.
 - Opening a product row or Details action opens its dedicated page.
 - Category removal is blocked only by configuration whose validity depends on that category:
   recipes consuming an Ingredient, the owned recipe of a Manufacturable, sizes and accompaniment
-  links of a Portion, Portion products using an Accompaniment, and resale configurations of a
-  Resale product.
-- Products, brands, recipe ingredients, accompaniment links, and sizes require warning and
-  confirmation before destructive removal. Danger Zone lists affected records.
+  links of a Portion, Portion products using an Accompaniment, and sale packagings of a Resale
+  product.
+- Products, brands, recipe ingredients, accompaniment links, sizes, and sale packagings require
+  warning and confirmation before destructive removal. Danger Zone lists affected records.
 - Identity owns authentication, profiles, permissions, and users.
 - Unit changes require warning before save. The confirmed product unit changes while product-owned
   current values keep their numeric values unchanged and adopt the new unit; existing brand units
@@ -822,7 +858,7 @@ PRQ-01, PRQ-02, PRQ-05, PRQ-06, PRQ-08, and PRQ-09.
   removal. Ingredient dependencies open affected recipes; Manufacturable dependencies open its
   Recipe; Accompaniment dependencies open the Accompaniment product's `Porções` tab; a legacy
   product that also has the Portion category opens Products filtered to Portions using that
-  accompaniment; Resale dependencies open Prices focused on resale settings; Portion dependencies
+  accompaniment; Resale dependencies open Prices focused on sale packagings; Portion dependencies
   offer separate Prices and Accompaniments actions.
 - Closing a dependency dialog changes nothing. Following an action preserves the attempted
   category change so it can be retried after dependencies are resolved.
@@ -843,7 +879,7 @@ tax data from the product's own pages without MRP storing any of it.
 
 **Consumes:** the current-plan fact from Billing; categories, stock control and status from
 PRQ-01; brands from PRQ-02; product-page context from PRQ-05; accompaniment links and global
-settings from PRQ-08; sizes, Resale configuration and accompaniment prices from PRQ-09; tax
+settings from PRQ-08; sizes, sale packagings and accompaniment prices from PRQ-09; tax
 profiles from Tax PRQ-03; product tax data, item codes, barcodes and completeness from Tax PRQ-04.
 
 **Provides:** sellable-item facts consumed by Tax PRQ-04; the hosting of Tax's registration field
@@ -851,14 +887,15 @@ and `Tax data` card in PRQ-01 and PRQ-05.
 
 #### Capabilities
 
-- **Sellable items:** MRP provides each product's sellable items: each Portion size, each brand of
-  a By-brand Resale, a Single-stock Resale product, and an Accompaniment product, with their
-  current names, product, category and status.
+- **Sellable items:** MRP provides each product's sellable items: each Portion size, each sale
+  packaging of a Resale, with its brand under By-brand stock control, and an Accompaniment
+  product, with their current names, product, category and status.
 - **Invoiceable products:** MRP states whether each product is a Portion, a Resale, or an
   Accompaniment with at least one link or global setting priced above zero, the facts Tax uses to
   decide which products need tax data.
-- **Changes:** creating, renaming, deactivating or removing a product, size or brand, and changing
-  categories or accompaniment prices, update the sellable-item facts that Tax reads.
+- **Changes:** creating, renaming, deactivating or removing a product, size, sale packaging or
+  brand, and changing categories or accompaniment prices, update the sellable-item facts that
+  Tax reads.
 - **Hosting:** on `Balcato Fiscal`, product registration hosts Tax's required tax-profile field, and
   the product's Settings tab hosts Tax's `Tax data` card. MRP stores none of their values and
   applies none of their rules.
@@ -979,8 +1016,9 @@ Tax consumes the sellable-item facts of PRQ-11 and provides the registration pro
 
 1. The Manager selects `New Product`.
 2. The system presents Name, Unit, Categories, and Stock Control; a Single-stock Ingredient may
-   also receive current unit cost, a Single-stock Resale or Accompaniment may also receive its
-   optional sale price, and a Portion may also receive its initial sizes and their prices.
+   also receive current unit cost, a Single-stock Accompaniment its optional sale price, a
+   Single-stock Resale its initial sale packagings and their prices, and a Portion its initial
+   sizes and their prices.
 3. The Manager completes the fields.
 4. The system validates:
    - **Success:** creates an active product with zero balance and opens its page.
@@ -1078,7 +1116,7 @@ Tax consumes the sellable-item facts of PRQ-11 and provides the registration pro
 
 1. The Manager attempts to remove a category that has dependencies.
 2. The system blocks the change and lists direct actions for the relevant recipes, prices,
-   accompaniments, brands, or Resale settings.
+   accompaniments, brands, or sale packagings.
 3. The Manager may cancel with no change or follow a dependency action.
 4. After resolving dependencies, the preserved attempt can be retried.
 5. The system applies the category change only when all dependencies are valid.
@@ -1107,10 +1145,30 @@ Tax consumes the sellable-item facts of PRQ-11 and provides the registration pro
 
 Tax profiles, bulk classification and the other fiscal journeys are in the [Tax PRD](tax.md).
 
+### Journey L — Manager configures sale packagings
+
+1. The Manager opens a Resale product and selects Prices.
+2. The system shows the `Sale packagings` table, one per brand for a By-brand Resale.
+3. The Manager selects `Add sale packaging` and enters Name, quantity and price, such as
+   `Pack of 6`, `6` and its price.
+4. The system validates:
+   - **Success:** creates the active sale packaging, which becomes available to future PDV
+     operations and writes off its quantity on each sale.
+   - **Failure:** a duplicate name, a non-positive quantity or an invalid price is shown beside
+     its field, and the entered values are preserved.
+5. The Manager may edit, deactivate or remove a sale packaging. Removal asks for confirmation
+   and states that Combos requiring it are deactivated.
+6. With no active sale packaging, the Resale, or that brand, leaves PDV until one is active
+   again.
+
 ## 8. Out of Scope
 
 - PDV cart, sale processing, sales write-off rules, and order history.
-- Price modifiers.
+- Sales channels and Combo discounts; PDV owns them.
+- Sale packagings for Portions, and Portion and Resale on the same product.
+- Sale packagings of each brand inside product registration.
+- A sale-packaging price calculated automatically from another sale packaging.
+- A different sale-packaging price for each sales channel.
 - Payment methods, cash, change, and reconciliation.
 - Total stock value, profit, margin reporting, and financial reports.
 - Physical inventory.
@@ -1148,3 +1206,19 @@ Tax profiles, bulk classification and the other fiscal journeys are in the [Tax 
 - **Tax data owned by MRP:** the earlier tax-profile and product-tax-data requirements moved to
   the Tax module, which owns product classification; MRP keeps only the sellable-item facts and
   hosts Tax's field and card. Their discarded alternatives are recorded in the Tax PRD.
+- **Previous rule — one Resale price and one stock unit per sale:** replaced by sale
+  packagings, so the same stock can be sold as a unit, a pack or a case, each with its own
+  price and write-off quantity. An existing Resale price becomes a sale packaging named `Unit`
+  with quantity `1`, the same price and the same availability.
+- **A fixed unit price plus optional extra packagings:** discarded because it keeps two paths
+  for price and write-off; the unit is one sale packaging among the others.
+- **Portion sizes reused for Resale:** discarded because it requires a product to be both
+  Portion and Resale.
+- **Sale packagings shared by all brands of a product:** discarded because brands come in
+  different packs and already have their own prices.
+- **Previous rule — a single `Resale price` field at registration:** replaced by the
+  `Sale packagings and prices` section, so packs can be defined when the product is registered.
+- **Sale packagings of each brand at registration:** discarded because a list inside each brand
+  row makes the form too heavy; they are added in Prices.
+- **Naming the concept `Sizes` or `Sale forms`:** discarded for `Sale packagings`
+  (`Embalagens de venda`), shown to the Operator as `Packaging` (`Embalagem`).

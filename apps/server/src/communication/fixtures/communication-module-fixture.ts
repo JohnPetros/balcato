@@ -70,7 +70,7 @@ export class CommunicationModuleFixture {
     foreignManagerToken: 'communication-foreign-manager-token',
   } as const
 
-  private readonly mailpitBaseUrl = 'http://127.0.0.1:54324'
+  private readonly mailpitBaseUrl = 'http://127.0.0.1:8045'
 
   private constructor(
     private readonly restFixture: RestFixture,
@@ -147,7 +147,7 @@ export class CommunicationModuleFixture {
     process.env.BALCATO_SERVER_APP_MODE = 'test'
     process.env.BALCATO_EMAIL_PROVIDER = 'smtp'
     process.env.SMTP_HOST = '127.0.0.1'
-    process.env.SMTP_PORT = '54325'
+    process.env.SMTP_PORT = '1045'
     process.env.BALCATO_EMAIL_SENDER = 'no-reply@balcato.local'
     process.env.BALCATO_TEAM_ALERT_EMAIL = `team-alert-${randomUUID()}@example.com`
 

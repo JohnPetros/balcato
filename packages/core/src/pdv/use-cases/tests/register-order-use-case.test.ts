@@ -34,6 +34,15 @@ type Actor = {
   profile: UserProfile
 }
 
+const unit = {
+  salePackagingId: 'unit',
+  name: 'Unidade',
+  quantity: 1,
+  basePrice: 12.5,
+  isActive: true,
+  isAvailable: true,
+}
+
 const request = {
   actor: {
     id: 'operator-1',
@@ -49,6 +58,7 @@ const request = {
       productId: 'product-1',
       kind: 'resale' as const,
       quantity: 1,
+      salePackagingId: 'unit',
     },
   ],
 } satisfies OrderRegistrationInput & { actor: Actor }
@@ -62,7 +72,7 @@ const product = {
   isAvailable: true,
   availableQuantity: 10,
   sizes: [],
-  resalePrice: 12.5,
+  salePackagings: [unit],
   resaleBrands: [],
 }
 
@@ -199,6 +209,7 @@ describe('Register Order Use Case', () => {
             name: 'Produto',
             kind: 'resale',
           },
+          salePackaging: { salePackagingId: 'unit', name: 'Unidade', quantity: 1 },
           accompaniments: [],
           quantity: 1,
           baseUnitPrice: 12.5,
@@ -298,6 +309,7 @@ describe('Register Order Use Case', () => {
       lines: [
         {
           product: { productId: 'product-1', name: 'Produto', kind: 'resale' },
+          salePackaging: { salePackagingId: 'unit', name: 'Unidade', quantity: 1 },
           accompaniments: [],
           quantity: 1,
           baseUnitPrice: 12.5,
@@ -333,6 +345,7 @@ describe('Register Order Use Case', () => {
         lines: [
           {
             product: { productId: 'product-1', name: 'Produto', kind: 'resale' },
+            salePackaging: { salePackagingId: 'unit', name: 'Unidade', quantity: 1 },
             accompaniments: [],
             quantity: 1,
             baseUnitPrice: 12.5,
@@ -522,8 +535,8 @@ describe('Register Order Use Case', () => {
       changes: expect.arrayContaining([
         {
           kind: 'catalog',
-          previous: { label: 'Produto', amount: 0 },
-          current: { label: 'Produto', amount: 12.5 },
+          previous: { label: 'Produto · Unidade', amount: 0 },
+          current: { label: 'Produto · Unidade', amount: 12.5 },
         },
         {
           kind: 'catalog',
@@ -612,6 +625,7 @@ describe('Register Order Use Case', () => {
             ],
           },
         ],
+        salePackagings: [],
         resaleBrands: [],
       },
     ])
@@ -713,7 +727,14 @@ describe('Register Order Use Case', () => {
   })
 
   it('returns review-required before registering when a valid preview has a shortage', async () => {
-    catalog.findByProductIds.mockResolvedValue([{ ...product, isAvailable: false }])
+    catalog.findByProductIds.mockResolvedValue([
+      {
+        ...product,
+        isAvailable: false,
+        availableQuantity: 0,
+        salePackagings: [{ ...unit, isAvailable: false }],
+      },
+    ])
 
     await expect(useCase.execute(request)).resolves.toMatchObject({
       kind: 'review-required',
@@ -831,6 +852,7 @@ describe('Register Order Use Case', () => {
           ],
         },
       ],
+      salePackagings: [],
       resaleBrands: [],
     }
     catalog.findByProductIds.mockResolvedValue([portionProduct])
@@ -924,15 +946,15 @@ describe('Register Order Use Case', () => {
       ...product,
       name: 'Sorbet',
       stockControl: 'by-brand' as const,
-      resalePrice: undefined,
+      salePackagings: [],
       resaleBrands: [
         {
           brandId: 'brand-1',
           name: 'Vanilla Co.',
-          basePrice: 6,
           isActive: true,
           isAvailable: true,
           availableQuantity: 10,
+          salePackagings: [{ ...unit, basePrice: 6 }],
         },
       ],
     }
@@ -945,6 +967,7 @@ describe('Register Order Use Case', () => {
           kind: 'resale' as const,
           quantity: 1,
           brandId: 'brand-1',
+          salePackagingId: 'unit',
         },
       ],
     }
@@ -965,8 +988,8 @@ describe('Register Order Use Case', () => {
       changes: expect.arrayContaining([
         {
           kind: 'catalog',
-          previous: { label: 'Sorbet · Vanilla Co.', amount: 0 },
-          current: { label: 'Sorbet · Vanilla Co.', amount: 6 },
+          previous: { label: 'Sorbet · Vanilla Co. · Unidade', amount: 0 },
+          current: { label: 'Sorbet · Vanilla Co. · Unidade', amount: 6 },
         },
       ]),
     })
@@ -976,6 +999,7 @@ describe('Register Order Use Case', () => {
     expect(orders.add.mock.calls[0][0].lines[0]).toMatchObject({
       product: { productId: 'product-1', name: 'Sorbet', kind: 'resale' },
       brand: { brandId: 'brand-1', name: 'Vanilla Co.' },
+      salePackaging: { salePackagingId: 'unit', name: 'Unidade', quantity: 1 },
       baseUnitPrice: 6,
       finalUnitPrice: 6,
       subtotal: 6,
@@ -987,7 +1011,7 @@ describe('Register Order Use Case', () => {
     const products = ['product-a', 'product-b', 'product-c'].map((productId) => ({
       ...product,
       productId,
-      resalePrice: 0.34,
+      salePackagings: [{ ...unit, basePrice: 0.34 }],
     }))
     catalog.findByProductIds.mockResolvedValue(products)
     const combo = ComboFaker.fake({
@@ -999,6 +1023,7 @@ describe('Register Order Use Case', () => {
         kind: 'resale' as const,
         productId,
         quantity: 1,
+        salePackagingId: 'unit',
       })),
     })
     discounts.findActive.mockResolvedValue([combo])
@@ -1008,6 +1033,7 @@ describe('Register Order Use Case', () => {
         productId,
         kind: 'resale' as const,
         quantity: 1,
+        salePackagingId: 'unit',
       })),
     }
 
@@ -1042,8 +1068,18 @@ describe('Register Order Use Case', () => {
     const repeatedLineRequest = {
       ...request,
       lines: [
-        { productId: 'product-1', kind: 'resale' as const, quantity: 1 },
-        { productId: 'product-1', kind: 'resale' as const, quantity: 1 },
+        {
+          productId: 'product-1',
+          kind: 'resale' as const,
+          quantity: 1,
+          salePackagingId: 'unit',
+        },
+        {
+          productId: 'product-1',
+          kind: 'resale' as const,
+          quantity: 1,
+          salePackagingId: 'unit',
+        },
       ],
     }
 
@@ -1062,5 +1098,575 @@ describe('Register Order Use Case', () => {
 
     await expect(useCase.execute(request)).rejects.toThrow('provider failed')
     expect(orders.add).toHaveBeenCalledTimes(1)
+  })
+
+  const pack = {
+    ...unit,
+    salePackagingId: 'pack',
+    name: 'Pack com 6',
+    quantity: 6,
+    basePrice: 21,
+  }
+
+  function resaleLine(
+    salePackagingId: string,
+    quantity = 1,
+    overrides: { productId?: string; brandId?: string } = {},
+  ) {
+    return {
+      productId: 'product-1',
+      kind: 'resale' as const,
+      quantity,
+      salePackagingId,
+      ...overrides,
+    }
+  }
+
+  const brand = (brandId: string, availableQuantity: number) => ({
+    brandId,
+    name: brandId,
+    isActive: true,
+    isAvailable: true,
+    availableQuantity,
+    salePackagings: [pack, unit],
+  })
+
+  function emptyFacts(lines: OrderPreviewFacts['cart']['lines'] = []) {
+    return {
+      cart: {
+        establishmentId: 'establishment-1',
+        lines,
+        discounts: [],
+        subtotal: 0,
+        totalDiscount: 0,
+        total: 0,
+      },
+    }
+  }
+
+  function previousLine(salePackagingId: string | undefined, price: number) {
+    return {
+      ...resaleLine(''),
+      salePackagingId,
+      accompanimentIds: [],
+      baseUnitPrice: price,
+      finalUnitPrice: price,
+      subtotal: price,
+      consumptions: [{ productId: 'product-1', quantity: 1 }],
+    }
+  }
+
+  it('writes off the exact sum of fractional packagings of one balance', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      {
+        ...product,
+        availableQuantity: 0.3,
+        salePackagings: [
+          { ...unit, salePackagingId: 'small', quantity: 0.1 },
+          { ...unit, salePackagingId: 'large', quantity: 0.2 },
+        ],
+      },
+    ])
+    const lines = [resaleLine('small'), resaleLine('large')]
+
+    await expect(useCase.execute({ ...request, lines })).resolves.toMatchObject({
+      kind: 'registered',
+    })
+
+    expect(stockProvider.consume.mock.calls[0][0].payload.consumptions).toEqual([
+      { productId: 'product-1', quantity: 0.3 },
+    ])
+  })
+
+  it('snapshots the packaging and writes off the whole consumed quantity', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      { ...product, availableQuantity: 12, salePackagings: [unit, pack] },
+    ])
+    const costProvider = mock<OrderCostProvider>()
+    costProvider.resolve.mockResolvedValue([])
+    repositories = { ...repositories, orderCostProvider: costProvider }
+    const lines = [resaleLine('pack', 2)]
+
+    await expect(useCase.execute({ ...request, lines })).resolves.toMatchObject({
+      kind: 'registered',
+    })
+
+    expect(costProvider.resolve).toHaveBeenCalledWith({
+      establishmentId: 'establishment-1',
+      lines,
+    })
+    expect(orders.add.mock.calls[0][0].lines[0]).toMatchObject({
+      salePackaging: { salePackagingId: 'pack', name: 'Pack com 6', quantity: 6 },
+      baseUnitPrice: 21,
+      subtotal: 42,
+      consumptions: [{ productId: 'product-1', quantity: 12 }],
+    })
+    expect(stockProvider.consume.mock.calls[0][0].payload.consumptions).toEqual([
+      { productId: 'product-1', quantity: 12 },
+    ])
+  })
+
+  it.each([
+    ['one packaging', [resaleLine('pack', 2)], 12],
+    ['two packagings of the product', [resaleLine('unit', 6), resaleLine('pack')], 12],
+  ])(
+    'reports the shortage of %s in the product unit',
+    async (_label, lines, requiredQuantity) => {
+      catalog.findByProductIds.mockResolvedValue([
+        {
+          ...product,
+          unit: 'l' as const,
+          availableQuantity: 11,
+          salePackagings: [unit, pack],
+        },
+      ])
+
+      const result = await useCase.execute({ ...request, lines })
+
+      expect(result).toMatchObject({ kind: 'review-required' })
+      expect(result).toHaveProperty('shortages', [
+        {
+          productId: 'product-1',
+          productName: 'Produto',
+          unit: 'l',
+          requiredQuantity,
+          availableQuantity: 11,
+        },
+      ])
+      expect(orders.add).not.toHaveBeenCalled()
+      expect(stockProvider.consume).not.toHaveBeenCalled()
+    },
+  )
+
+  it('checks each brand balance apart and names the short brand', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      {
+        ...product,
+        stockControl: 'by-brand' as const,
+        salePackagings: [],
+        resaleBrands: [brand('kibon', 10), brand('froneri', 7)],
+      },
+    ])
+    const lines = [
+      resaleLine('unit', 8, { brandId: 'kibon' }),
+      resaleLine('pack', 1, { brandId: 'froneri' }),
+      resaleLine('unit', 2, { brandId: 'froneri' }),
+    ]
+
+    const result = await useCase.execute({ ...request, lines })
+
+    expect(result).toHaveProperty('shortages', [
+      {
+        productId: 'product-1',
+        productName: 'Produto',
+        brandId: 'froneri',
+        brandName: 'froneri',
+        unit: 'un',
+        requiredQuantity: 8,
+        availableQuantity: 7,
+      },
+    ])
+  })
+
+  it.each([
+    ['a removed packaging', {}, resaleLine('removed'), 'removed'],
+    [
+      'an inactive packaging',
+      { salePackagings: [{ ...pack, isActive: false }] },
+      resaleLine('pack'),
+      'pack',
+    ],
+    [
+      'a packaging of another brand',
+      {
+        stockControl: 'by-brand' as const,
+        resaleBrands: [{ ...brand('kibon', 10), salePackagings: [unit] }],
+      },
+      resaleLine('pack', 1, { brandId: 'kibon' }),
+      'pack',
+    ],
+  ])('asks to correct %s before writing', async (_label, overrides, line, selectedId) => {
+    catalog.findByProductIds.mockResolvedValue([{ ...product, ...overrides }])
+
+    const result = await useCase.execute({ ...request, lines: [line] })
+
+    expect(result).toMatchObject({ kind: 'correction-required', shortages: [] })
+    expect(result).toHaveProperty('invalidConfigurations', [
+      {
+        productId: 'product-1',
+        productName: 'Produto',
+        selectedKind: 'resale',
+        selectedId,
+        reason: 'resale',
+        correctiveMessage: 'A embalagem de venda selecionada não está mais disponível.',
+      },
+    ])
+    expect(orders.add).not.toHaveBeenCalled()
+  })
+
+  it('refuses a token that the service does not bind to the sent packaging', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      { ...product, salePackagings: [unit, pack] },
+    ])
+    tokenService.verify.mockReturnValue('invalid')
+    const lines = [resaleLine('pack')]
+
+    await expect(useCase.execute({ ...request, lines })).rejects.toBeInstanceOf(
+      BadRequestError,
+    )
+
+    expect(tokenService.verify.mock.calls[0][1]).toEqual({ lines })
+    expect(orders.add).not.toHaveBeenCalled()
+  })
+
+  it('replays by packaging and rejects the key for another packaging', async () => {
+    orders.findByIdempotencyKey.mockResolvedValue(
+      OrderFaker.fake({
+        establishmentId: 'establishment-1',
+        lines: [
+          {
+            ...OrderFaker.fake().lines[0],
+            product: { productId: 'product-1', name: 'Produto', kind: 'resale' },
+            salePackaging: { salePackagingId: 'pack', name: 'Pack com 6', quantity: 6 },
+          },
+        ],
+      }),
+    )
+
+    await expect(
+      useCase.execute({ ...request, lines: [resaleLine('pack')] }),
+    ).resolves.toMatchObject({ replayed: true })
+    await expect(
+      useCase.execute({ ...request, lines: [resaleLine('unit')] }),
+    ).rejects.toBeInstanceOf(ConflictError)
+  })
+
+  it('stores the Combo packaging it matched', async () => {
+    const products = ['product-1', 'product-2'].map((productId) => ({
+      ...product,
+      productId,
+      salePackagings: [unit, pack],
+    }))
+    catalog.findByProductIds.mockResolvedValue(products)
+    const components = [
+      {
+        kind: 'resale' as const,
+        productId: 'product-1',
+        quantity: 1,
+        salePackagingId: 'pack',
+      },
+      {
+        kind: 'resale' as const,
+        productId: 'product-2',
+        quantity: 1,
+        salePackagingId: 'unit',
+      },
+    ]
+    discounts.findActive.mockResolvedValue([
+      ComboFaker.fake({ fixedPrice: 25, components }),
+    ])
+
+    await useCase.execute({
+      ...request,
+      lines: [resaleLine('pack'), resaleLine('unit', 1, { productId: 'product-2' })],
+    })
+
+    expect(orders.add.mock.calls[0][0].discounts[0]?.discount.components).toEqual(
+      components,
+    )
+  })
+
+  it('writes no packaging snapshot on a Portion line', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      {
+        ...product,
+        kind: 'portion' as const,
+        salePackagings: [],
+        sizes: [
+          {
+            sizeId: 'size-1',
+            name: 'Médio',
+            quantity: 1,
+            basePrice: 10,
+            isActive: true,
+            isAvailable: true,
+            accompaniments: [],
+          },
+        ],
+      },
+    ])
+
+    await useCase.execute({
+      ...request,
+      lines: [
+        {
+          productId: 'product-1',
+          kind: 'portion',
+          quantity: 1,
+          sizeId: 'size-1',
+          accompanimentIds: [],
+        },
+      ],
+    })
+
+    expect(orders.add.mock.calls[0][0].lines[0]).not.toHaveProperty('salePackaging')
+  })
+
+  it('reports a changed packaging apart from the other packaging of the product', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      { ...product, salePackagings: [unit, pack] },
+    ])
+    tokenService.verify.mockReturnValue('stale')
+    tokenService.getFacts.mockReturnValue(
+      emptyFacts([previousLine('pack', 20), previousLine('unit', 12.5)]),
+    )
+
+    const result = await useCase.execute({
+      ...request,
+      lines: [resaleLine('unit'), resaleLine('pack')],
+    })
+
+    expect(result).toHaveProperty('changes', [
+      {
+        kind: 'catalog',
+        previous: { label: 'Produto · Pack com 6', amount: 20 },
+        current: { label: 'Produto · Pack com 6', amount: 21 },
+      },
+      {
+        kind: 'catalog',
+        previous: { label: 'Total do pedido', amount: 0 },
+        current: { label: 'Total do pedido', amount: 33.5 },
+      },
+    ])
+  })
+
+  it.each([
+    ['a removed packaging', 'removed', 'Produto · removed'],
+    ['a line without a packaging', undefined, 'Produto'],
+  ])('labels %s in the stale changes', async (_label, salePackagingId, previousLabel) => {
+    tokenService.verify.mockReturnValue('stale')
+    tokenService.getFacts.mockReturnValue(
+      emptyFacts([previousLine(salePackagingId, 12.5)]),
+    )
+
+    const result = await useCase.execute(request)
+
+    expect(result).toHaveProperty(
+      'changes',
+      expect.arrayContaining([
+        {
+          kind: 'catalog',
+          previous: { label: previousLabel, amount: 12.5 },
+          current: { label: previousLabel, amount: 0 },
+        },
+        {
+          kind: 'catalog',
+          previous: { label: 'Produto · Unidade', amount: 0 },
+          current: { label: 'Produto · Unidade', amount: 12.5 },
+        },
+      ]),
+    )
+  })
+
+  it('keeps the brand id of a removed brand in the stale changes', async () => {
+    tokenService.verify.mockReturnValue('stale')
+    tokenService.getFacts.mockReturnValue(
+      emptyFacts([{ ...previousLine('unit', 12.5), brandId: 'gone' }]),
+    )
+
+    const result = await useCase.execute(request)
+
+    expect(result).toHaveProperty(
+      'changes',
+      expect.arrayContaining([
+        {
+          kind: 'catalog',
+          previous: { label: 'Produto · gone · Unidade', amount: 12.5 },
+          current: { label: 'Produto · gone · Unidade', amount: 0 },
+        },
+      ]),
+    )
+  })
+
+  it.each([
+    ['another packaging', ['other', 'unit'], ['combo', 'catalog']],
+    ['the same packagings in another order', ['unit-2', 'unit'], ['catalog']],
+  ])('compares Combo facts with %s', async (_label, previousIds, expectedKinds) => {
+    catalog.findByProductIds.mockResolvedValue(
+      ['product-1', 'product-2'].map((productId) => ({
+        ...product,
+        productId,
+        salePackagings: [unit, { ...unit, salePackagingId: 'unit-2' }],
+      })),
+    )
+    const components = [
+      {
+        kind: 'resale' as const,
+        productId: 'product-1',
+        quantity: 1,
+        salePackagingId: 'unit',
+      },
+      {
+        kind: 'resale' as const,
+        productId: 'product-2',
+        quantity: 1,
+        salePackagingId: 'unit-2',
+      },
+    ]
+    discounts.findActive.mockResolvedValue([
+      ComboFaker.fake({ id: 'combo-1', name: 'Dupla', fixedPrice: 20, components }),
+    ])
+    tokenService.verify.mockReturnValue('stale')
+    tokenService.getFacts.mockReturnValue({
+      cart: {
+        ...emptyFacts().cart,
+        discounts: [
+          {
+            discountId: 'combo-1',
+            name: 'Dupla',
+            type: 'combo',
+            fixedPrice: 20,
+            savings: 5,
+            lineProductIds: ['product-1', 'product-2'],
+            components: previousIds.map((salePackagingId, index) => ({
+              ...components[index],
+              salePackagingId,
+            })),
+          },
+        ],
+      },
+    })
+
+    const result = await useCase.execute({
+      ...request,
+      lines: [resaleLine('unit'), resaleLine('unit-2', 1, { productId: 'product-2' })],
+    })
+
+    const changes = result.kind === 'repriced' ? result.changes : []
+    expect([...new Set(changes.map((change) => change.kind))]).toEqual(expectedKinds)
+  })
+
+  it('labels a stale change with the brand and packaging of its line', async () => {
+    catalog.findByProductIds.mockResolvedValue([
+      {
+        ...product,
+        stockControl: 'by-brand' as const,
+        salePackagings: [],
+        resaleBrands: [brand('kibon', 10), brand('froneri', 10)],
+      },
+    ])
+    tokenService.verify.mockReturnValue('stale')
+    tokenService.getFacts.mockReturnValue(emptyFacts())
+
+    const result = await useCase.execute({
+      ...request,
+      lines: [resaleLine('pack', 1, { brandId: 'froneri' })],
+    })
+
+    expect(result).toHaveProperty(
+      'changes',
+      expect.arrayContaining([
+        {
+          kind: 'catalog',
+          previous: { label: 'Produto · froneri · Pack com 6', amount: 0 },
+          current: { label: 'Produto · froneri · Pack com 6', amount: 21 },
+        },
+      ]),
+    )
+  })
+
+  it.each([
+    ['the unavailable one comes first', ['pack', 'unit']],
+    ['the unavailable one comes last', ['unit', 'pack']],
+  ])(
+    'reports an unavailable packaging without a known balance when %s',
+    async (_label, packagingIds) => {
+      catalog.findByProductIds.mockResolvedValue([
+        {
+          ...product,
+          availableQuantity: undefined,
+          salePackagings: [unit, { ...pack, isAvailable: false }],
+        },
+      ])
+
+      const result = await useCase.execute({
+        ...request,
+        lines: packagingIds.map((salePackagingId) => resaleLine(salePackagingId)),
+      })
+
+      expect(result).toHaveProperty('shortages', [
+        {
+          productId: 'product-1',
+          productName: 'Produto',
+          unit: 'un',
+          requiredQuantity: 7,
+          availableQuantity: 0,
+        },
+      ])
+    },
+  )
+
+  it('asks to correct a Single-stock line sent with a brand', async () => {
+    const result = await useCase.execute({
+      ...request,
+      lines: [resaleLine('unit', 1, { brandId: 'kibon' })],
+    })
+
+    expect(result).toHaveProperty('invalidConfigurations', [
+      {
+        productId: 'product-1',
+        productName: 'Produto',
+        selectedKind: 'resale',
+        selectedId: 'kibon',
+        reason: 'resale',
+        correctiveMessage: 'A configuração de revenda mudou.',
+      },
+    ])
+    expect(orders.add).not.toHaveBeenCalled()
+  })
+
+  it('records an unknown cost of goods when a component has no cost', async () => {
+    const known = {
+      kind: 'resale-product' as const,
+      productId: 'product-1',
+      quantity: 1,
+      unitCost: 2,
+      extendedCostCents: 200,
+    }
+    const costProvider = mock<OrderCostProvider>()
+    costProvider.resolve.mockResolvedValue([
+      {
+        linePosition: 0,
+        components: [known, { ...known, unitCost: null, extendedCostCents: null }],
+      },
+    ])
+    repositories = { ...repositories, orderCostProvider: costProvider }
+
+    await useCase.execute(request)
+
+    expect(orders.add.mock.calls[0][0].lines[0]?.cogsCents).toBeNull()
+  })
+
+  it('replays lines of different products sent in another order', async () => {
+    const storedLine = (productId: string) => ({
+      ...OrderFaker.fake().lines[0],
+      product: { productId, name: 'Produto', kind: 'resale' as const },
+      salePackaging: { salePackagingId: 'unit', name: 'Unidade', quantity: 1 },
+    })
+    orders.findByIdempotencyKey.mockResolvedValue(
+      OrderFaker.fake({
+        establishmentId: 'establishment-1',
+        lines: [storedLine('product-2'), storedLine('product-1')],
+      }),
+    )
+    const first = resaleLine('unit')
+    const second = resaleLine('unit', 1, { productId: 'product-2' })
+
+    await expect(
+      useCase.execute({ ...request, lines: [first, second] }),
+    ).resolves.toMatchObject({ replayed: true })
+    await expect(
+      useCase.execute({ ...request, lines: [second, first] }),
+    ).resolves.toMatchObject({ replayed: true })
   })
 })

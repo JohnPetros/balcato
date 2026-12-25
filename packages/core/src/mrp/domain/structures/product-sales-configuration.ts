@@ -23,7 +23,18 @@ export type ProductSalesConfiguration = {
       isActive: boolean
     }[]
   }[]
-  readonly resaleConfigurations: readonly {
+  /** Absent only in events serialized before sale packagings existed. */
+  readonly salePackagings?: readonly {
+    salePackagingId: string
+    brandId?: string
+    brandName?: string
+    name: string
+    quantity: number
+    price: number
+    isActive: boolean
+  }[]
+  /** @deprecated Pre-release event payload only. No producer sets it. */
+  readonly resaleConfigurations?: readonly {
     brandId?: string
     brandName?: string
     price: number

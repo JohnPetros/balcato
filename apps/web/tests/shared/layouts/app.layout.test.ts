@@ -63,4 +63,38 @@ test.describe('AppLayout', () => {
     await page.keyboard.press('Escape')
     await expect(mobileNavigation).toBeHidden()
   })
+
+  test('lets a manager open support by keyboard and copy the address', async ({
+    page,
+    context,
+    identityFixture,
+  }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    await page.goto(ROUTES.account)
+
+    const menuTrigger = page.getByRole('button', { name: /Manager Browser/ })
+    await menuTrigger.focus()
+    await page.keyboard.press('Enter')
+    const supportItem = page.getByRole('menuitem', { name: 'Falar com o suporte' })
+    await expect(supportItem).toBeVisible()
+    await supportItem.press('Enter')
+
+    const dialog = page.getByRole('dialog', { name: 'Falar com o suporte' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByRole('link', { name: 'Abrir WhatsApp' })).toHaveAttribute(
+      'href',
+      /^https:\/\/wa\.me\/5512988815499\?text=.*Manager%20Browser/,
+    )
+    await dialog.getByRole('button', { name: 'Copiar endereço' }).click()
+    await expect(dialog.getByRole('button', { name: 'Endereço copiado' })).toBeVisible()
+    expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+      'balcato.team@gmail.com',
+    )
+
+    await page.keyboard.press('Escape')
+    await expect(dialog).toBeHidden()
+    await expect(menuTrigger).toBeFocused()
+  })
 })

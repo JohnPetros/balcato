@@ -11,6 +11,8 @@ import { PdvModuleFixture } from '@/pdv/fixtures/pdv-module-fixture'
 
 const firstProductId = '51000000-0000-4000-8000-000000000001'
 const secondProductId = '51000000-0000-4000-8000-000000000002'
+const firstSalePackagingId = '52000000-0000-4000-8000-000000000001'
+const secondSalePackagingId = '52000000-0000-4000-8000-000000000002'
 export const BALCATO_SESSION_COOKIE_NAME = 'balcato.session_token'
 
 export function comboCreate(overrides: Partial<ComboCreate> = {}): ComboCreate {
@@ -24,11 +26,13 @@ export function comboCreate(overrides: Partial<ComboCreate> = {}): ComboCreate {
         kind: 'resale',
         productId: firstProductId,
         quantity: 1,
+        salePackagingId: firstSalePackagingId,
       },
       {
         kind: 'resale',
         productId: secondProductId,
         quantity: 1,
+        salePackagingId: secondSalePackagingId,
       },
     ],
     ...overrides,
@@ -46,6 +50,22 @@ export function productCreate(overrides: Partial<ProductCreate> = {}): ProductCr
     allowNegativeStock: false,
     ...overrides,
   }
+}
+
+/** Persists two Single stock Resale products and returns Combo components for them. */
+export async function addResaleComponents(fixture: PdvModuleFixture) {
+  return Promise.all(
+    ['Combo Resale One', 'Combo Resale Two'].map(async (name) => {
+      const product = await fixture.addProduct(productCreate({ name }))
+      const salePackaging = await fixture.addUnitSalePackaging(product)
+      return {
+        kind: 'resale' as const,
+        productId: product.id,
+        quantity: 1,
+        salePackagingId: salePackaging.id,
+      }
+    }),
+  )
 }
 
 export function expectedUpdatedAt(value: { updatedAt: Date }) {
@@ -99,12 +119,7 @@ export async function addPortionWithGlobalAccompaniment(fixture: PdvModuleFixtur
   const resale = await fixture.addProduct(
     productCreate({ name: 'Combo Resale', categories: [ProductCategory.Resale] }),
   )
-  await fixture.addResaleConfiguration({
-    establishmentId,
-    productId: resale.id,
-    price: 5,
-    isActive: true,
-  })
+  const salePackaging = await fixture.addUnitSalePackaging(resale, { price: 5 })
   const components = [
     {
       kind: 'portion' as const,
@@ -113,7 +128,12 @@ export async function addPortionWithGlobalAccompaniment(fixture: PdvModuleFixtur
       sizeId: size.id,
       accompanimentIds: [row.id],
     },
-    { kind: 'resale' as const, productId: resale.id, quantity: 1 },
+    {
+      kind: 'resale' as const,
+      productId: resale.id,
+      quantity: 1,
+      salePackagingId: salePackaging.id,
+    },
   ]
-  return { portion, size, target, type, global, row, resale, components }
+  return { portion, size, target, type, global, row, resale, salePackaging, components }
 }

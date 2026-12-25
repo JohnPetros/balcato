@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   AccompanimentTypeFaker,
   ProductAccompanimentFaker,
+  SalePackagingFaker,
 } from '@balcato/core/mrp/domain/entities/fakers'
 import type {
   GlobalAccompanimentDetails,
@@ -88,6 +89,16 @@ const editItem: ProductAccompanimentDetails = {
   hasOtherPortionLinks: false,
 }
 
+const PROPOSAL_SOURCE = {
+  product: { unit: 'un' },
+  salePackagingLists: [
+    {
+      isPrimaryBrand: false,
+      salePackagings: [SalePackagingFaker.fake({ name: 'Unidade', quantity: 1 })],
+    },
+  ],
+}
+
 describe('useProductAccompanimentDialog', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -115,6 +126,7 @@ describe('useProductAccompanimentDialog', () => {
       pricing: {
         accompanimentPrice: null,
         suggestedAccompanimentPrice: 3,
+        ...PROPOSAL_SOURCE,
         mode: 'resale-single',
       },
       pricingError: false,
@@ -434,6 +446,7 @@ describe('useProductAccompanimentDialog', () => {
       pricing: {
         accompanimentPrice: null,
         suggestedAccompanimentPrice: 3,
+        ...PROPOSAL_SOURCE,
         mode: 'resale-single',
       },
       pricingError: true,
@@ -465,7 +478,7 @@ describe('useProductAccompanimentDialog', () => {
       accompanimentPriceError: true,
       accompanimentPriceIsSaved: false,
       accompanimentPriceLoading: false,
-      accompanimentPriceSuggestion: 3,
+      accompanimentPriceSuggestion: { name: 'Unidade', quantity: 1, unit: 'un' },
       accompanimentPriceSuggestionMode: 'resale-single',
       brandName: result.current.source?.name ?? 'Não disponível',
       canSave: false,
@@ -1029,6 +1042,7 @@ describe('useProductAccompanimentDialog', () => {
         pricing: {
           accompanimentPrice: price,
           suggestedAccompanimentPrice: price === null ? 3 : null,
+          ...PROPOSAL_SOURCE,
           mode: price === null ? 'resale-single' : 'accompaniment',
         },
         pricingError: false,

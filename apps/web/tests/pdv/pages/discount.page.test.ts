@@ -9,7 +9,12 @@ const combo = {
       sizeId: 'size-1',
       accompanimentIds: [],
     },
-    { kind: 'resale', productId: 'resale-1', quantity: 1 },
+    {
+      kind: 'resale',
+      productId: 'resale-1',
+      quantity: 1,
+      salePackagingId: 'packaging-1',
+    },
   ],
   createdAt: '2026-08-01T12:00:00.000Z',
   establishmentId: 'establishment-1',
@@ -46,7 +51,7 @@ test('renders the Combo detail page and delete recovery boundary', async ({
           {
             component: combo.components[1],
             productName: 'Brownie',
-            configurationName: 'Preço padrão',
+            configurationName: 'Unidade',
             accompanimentNames: [],
             unitPrice: 10,
             subtotal: 10,
@@ -66,6 +71,7 @@ test('renders the Combo detail page and delete recovery boundary', async ({
   })
   await page.goto('/discounts/combo-1')
   await expect(page.getByRole('heading', { name: 'Editar desconto' })).toBeVisible()
+  await expect(page.getByText('Brownie · Unidade')).toBeVisible()
   await page.getByRole('button', { name: 'Excluir' }).click()
   await expect(page.getByRole('alertdialog', { name: 'Excluir combo?' })).toBeVisible()
 })
@@ -95,7 +101,7 @@ test('lets Operators read Combo details without management controls', async ({
           {
             component: combo.components[1],
             productName: 'Brownie',
-            configurationName: 'Preço padrão',
+            configurationName: 'Unidade',
             accompanimentNames: [],
             unitPrice: 10,
             subtotal: 10,
@@ -112,6 +118,7 @@ test('lets Operators read Combo details without management controls', async ({
   await expect(page.getByText('Combo Açaí + Brownie')).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Açaí', exact: true })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Brownie', exact: true })).toBeVisible()
+  await expect(page.getByText('Unidade', { exact: true })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Excluir' })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Salvar' })).toHaveCount(0)
 })

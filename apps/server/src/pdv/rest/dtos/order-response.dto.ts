@@ -34,7 +34,30 @@ export class OrderResponseDto {
   @ApiPropertyOptional({ type: Object }) channel?: object
   @ApiPropertyOptional({ enum: Object.values(OrderPaymentMethod) })
   paymentMethod?: OrderPaymentMethod
-  @ApiProperty({ type: Object, isArray: true }) lines!: readonly object[]
+  @ApiProperty({
+    type: 'array',
+    items: {
+      type: 'object',
+      additionalProperties: true,
+      properties: {
+        salePackaging: {
+          type: 'object',
+          description:
+            'Resale lines only. Omitted on lines sold before sale packagings existed.',
+          required: ['salePackagingId', 'name', 'quantity'],
+          properties: {
+            salePackagingId: { type: 'string', format: 'uuid' },
+            name: { type: 'string' },
+            quantity: {
+              type: 'number',
+              description: 'Stock units consumed per unit sold.',
+            },
+          },
+        },
+      },
+    },
+  })
+  lines!: readonly object[]
   @ApiProperty({ type: Object, isArray: true }) discounts!: readonly object[]
   @ApiProperty() subtotal!: number
   @ApiProperty() totalDiscount!: number

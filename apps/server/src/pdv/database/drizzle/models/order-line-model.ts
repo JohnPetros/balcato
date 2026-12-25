@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm'
 import {
+  type AnyPgColumn,
   check,
   index,
   integer,
@@ -12,6 +13,19 @@ import {
 
 import { discountComponentKindModel } from '@/pdv/database/drizzle/models/discount-component-kind-model'
 import { orderModel } from '@/pdv/database/drizzle/models/order-model'
+
+type SalePackagingColumns = Record<
+  'kind' | 'salePackagingId' | 'salePackagingName' | 'salePackagingQuantity',
+  AnyPgColumn
+>
+
+/** A sale packaging snapshot is stored whole, and only on Resale lines. */
+function salePackagingFieldsCheck(table: SalePackagingColumns) {
+  return check(
+    'pdv_order_lines_sale_packaging_fields_valid',
+    sql`(${table.salePackagingId} is null and ${table.salePackagingName} is null and ${table.salePackagingQuantity} is null) or (${table.kind} = 'resale' and ${table.salePackagingId} is not null and ${table.salePackagingName} is not null and ${table.salePackagingQuantity} is not null and ${table.salePackagingQuantity} > 0)`,
+  )
+}
 
 export const orderLineModel = pgTable(
   'order_lines',
@@ -29,6 +43,12 @@ export const orderLineModel = pgTable(
     sizeId: uuid('size_id'),
     sizeName: text('size_name'),
     sizeQuantity: numeric('size_quantity', { precision: 18, scale: 3 }),
+    salePackagingId: uuid('sale_packaging_id'),
+    salePackagingName: text('sale_packaging_name'),
+    salePackagingQuantity: numeric('sale_packaging_quantity', {
+      precision: 18,
+      scale: 3,
+    }),
     quantity: integer('quantity').notNull(),
     baseUnitPrice: numeric('base_unit_price', { precision: 18, scale: 2 }).notNull(),
     finalUnitPrice: numeric('final_unit_price', { precision: 18, scale: 2 }).notNull(),
@@ -63,6 +83,7 @@ export const orderLineModel = pgTable(
       'pdv_order_lines_kind_fields_valid',
       sql`(${table.kind} = 'portion' and ${table.sizeId} is not null and ${table.sizeName} is not null and ${table.sizeQuantity} is not null and ${table.brandId} is null and ${table.brandName} is null) or (${table.kind} = 'resale' and ${table.sizeId} is null and ${table.sizeName} is null and ${table.sizeQuantity} is null and ((${table.brandId} is null and ${table.brandName} is null) or (${table.brandId} is not null and ${table.brandName} is not null)))`,
     ),
+    salePackagingFieldsCheck(table),
     check(
       'pdv_order_lines_size_quantity_positive',
       sql`${table.sizeQuantity} is null or ${table.sizeQuantity} > 0`,

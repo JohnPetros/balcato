@@ -124,9 +124,9 @@ pnpm --filter web dev
 | --- | --- |
 | Web app | http://localhost:4000 |
 | Server API | http://localhost:4444 |
-| PostgreSQL | `postgresql://postgres:postgres@localhost:54322/postgres` |
-| Mailpit | http://localhost:54324 |
-| Inngest Dev Server | http://localhost:8298 |
+| PostgreSQL | `postgresql://postgres:postgres@localhost:5442/postgres` |
+| Mailpit | http://localhost:8045 |
+| Inngest Dev Server | http://localhost:8488 |
 
 ## Common commands
 

@@ -53,11 +53,27 @@ function createState(
     initialStock: '0',
     isAccompanimentPriceVisible: false,
     isPending: false,
-    isResalePriceVisible: false,
+    isSalePackagingsSectionVisible: false,
     isSizesSectionVisible: false,
     name: 'Polpa',
     register: vi.fn(() => ({ name: 'field' })) as never,
-    resalePrice: '',
+    salePackagingFields: {
+      isAccompanimentSelected: false,
+      onAddSalePackaging: vi.fn(),
+      onRemoveSalePackaging: vi.fn(),
+      onSalePackagingChange: vi.fn(),
+      salePackagingErrors: [{}],
+      salePackagings: [
+        {
+          id: 'sale-packaging-0',
+          name: 'Unidade',
+          quantity: '1',
+          price: '',
+          isSuggested: true,
+        },
+      ],
+      unit: 'un',
+    },
     sizeFields: {
       onAddSize: vi.fn(),
       onRemoveSize: vi.fn(),
@@ -81,7 +97,6 @@ function createState(
     handleProductCategoryToggle: vi.fn(),
     handleRegister: vi.fn() as never,
     handleRemoveBrand: vi.fn(),
-    handleResalePriceChange: vi.fn(),
     handleStockControlChange: vi.fn(),
     handleUnitChange: vi.fn(),
     isCategoryDisabled: vi.fn(() => false),
@@ -339,44 +354,58 @@ describe('ProductRegistrationPage', () => {
   })
 
   describe('sale prices', () => {
+    const salePackagingState = {
+      brands: [],
+      categories: [ProductCategory.Resale],
+      isSalePackagingsSectionVisible: true,
+      stockControl: 'single' as const,
+    }
+
     it('renders no price field for a product that cannot receive a sale price', () => {
       useProductRegistrationPageMock.mockReturnValue(
         createState({ categories: [ProductCategory.Ingredient], stockControl: 'single' }),
       )
       render(<ProductRegistrationPage />)
 
-      expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
+      expect(screen.queryByRole('textbox', { name: 'Preço da embalagem 1' })).toBeNull()
       expect(
         screen.queryByRole('textbox', { name: 'Preço como acompanhamento' }),
       ).toBeNull()
     })
 
     it('renders the typed prices and delegates their changes to the page hook', () => {
+      const salePackagingFields = createState().salePackagingFields
       const state = createState({
+        ...salePackagingState,
         accompanimentPrice: '9',
-        brands: [],
         categories: [ProductCategory.Resale, ProductCategory.Accompaniment],
         isAccompanimentPriceVisible: true,
-        isResalePriceVisible: true,
-        resalePrice: '12,00',
-        stockControl: 'single',
+        salePackagingFields: {
+          ...salePackagingFields,
+          salePackagings: salePackagingFields.salePackagings.map((row) => ({
+            ...row,
+            price: '12,00',
+          })),
+        },
       })
       useProductRegistrationPageMock.mockReturnValue(state)
       render(<ProductRegistrationPage />)
 
-      const resalePrice = screen.getByRole('textbox', {
+      const packagingPrice = screen.getByRole('textbox', {
         name: 'Preço de revenda',
       }) as HTMLInputElement
       const accompanimentPrice = screen.getByRole('textbox', {
         name: 'Preço como acompanhamento',
       }) as HTMLInputElement
-      expect(resalePrice.value).toBe('12,00')
+      expect(packagingPrice.value).toBe('12,00')
       expect(accompanimentPrice.value).toBe('9')
 
-      fireEvent.change(resalePrice, { target: { value: '15,50' } })
+      fireEvent.change(packagingPrice, { target: { value: '15,50' } })
       fireEvent.change(accompanimentPrice, { target: { value: '0' } })
 
-      expect(state.handleResalePriceChange).toHaveBeenCalledExactlyOnceWith('15,50')
+      expect(
+        state.salePackagingFields.onSalePackagingChange,
+      ).toHaveBeenCalledExactlyOnceWith('sale-packaging-0', { price: '15,50' })
       expect(state.handleAccompanimentPriceChange).toHaveBeenCalledExactlyOnceWith('0')
     })
 
@@ -395,7 +424,9 @@ describe('ProductRegistrationPage', () => {
       )
       render(<ProductRegistrationPage />)
 
-      expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
+      expect(
+        screen.queryByRole('heading', { name: 'Embalagens de venda e preços' }),
+      ).toBeNull()
       const accompanimentPrice = screen.getByRole('textbox', {
         name: 'Preço como acompanhamento',
       })
@@ -408,26 +439,49 @@ describe('ProductRegistrationPage', () => {
     })
 
     it('keeps typed prices and shows the page-level alert after a server rejection', () => {
+      const salePackagingFields = createState().salePackagingFields
       useProductRegistrationPageMock.mockReturnValue(
         createState({
-          brands: [],
-          categories: [ProductCategory.Resale],
-          formError:
-            'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
-          isResalePriceVisible: true,
-          resalePrice: '12,00',
-          stockControl: 'single',
+          ...salePackagingState,
+          formError: 'Já existe uma embalagem com este nome neste produto.',
+          salePackagingFields: {
+            ...salePackagingFields,
+            salePackagings: salePackagingFields.salePackagings.map((row) => ({
+              ...row,
+              price: '12,00',
+            })),
+          },
         }),
       )
       render(<ProductRegistrationPage />)
 
       expect(screen.getByRole('alert').textContent).toContain(
-        'O preço de revenda é permitido apenas',
+        'Já existe uma embalagem com este nome',
       )
       expect(
-        (screen.getByRole('textbox', { name: 'Preço de revenda' }) as HTMLInputElement)
-          .value,
+        (
+          screen.getByRole('textbox', {
+            name: 'Preço de revenda',
+          }) as HTMLInputElement
+        ).value,
       ).toBe('12,00')
+    })
+
+    it('renders the sale packagings after the Estoque card', () => {
+      useProductRegistrationPageMock.mockReturnValue(createState(salePackagingState))
+      render(<ProductRegistrationPage />)
+
+      const packagings = screen.getByRole('heading', {
+        name: 'Preço de revenda',
+      })
+      const catalog = screen.getByRole('heading', { name: 'Catálogo' })
+      const stock = screen.getByRole('heading', { name: 'Estoque' })
+      expect(
+        catalog.compareDocumentPosition(stock) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
+      expect(
+        stock.compareDocumentPosition(packagings) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy()
     })
   })
 

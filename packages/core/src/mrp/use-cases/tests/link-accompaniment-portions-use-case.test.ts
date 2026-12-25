@@ -199,7 +199,7 @@ describe('Link Accompaniment Portions Use Case', () => {
             ]
           : [],
         links: rows.filter((row) => row.productId === product.id),
-        resaleConfigurations: [],
+        salePackagings: [],
         brands: [],
         accompanimentProducts: [currentAccompaniment],
         accompanimentTypes: [type, otherType],

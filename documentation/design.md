@@ -76,7 +76,9 @@ Sources: Global CSS of the app, reference **Purple Stream** and screens drawn on
 
 ### Typography
 
-**Family:** `Manrope`, with fallback `"Segoe UI", system-ui, sans-serif`.
+**Family:** `Manrope`, with fallback `"Segoe UI", system-ui, sans-serif`. The web app serves it
+itself from `@fontsource-variable/manrope` and preloads the Latin file; do not load it from a
+third-party stylesheet, which blocks the first paint.
 
 **Weights used:** 500, 600, 700, 800, 900.
 
@@ -572,8 +574,9 @@ changes; a CSS gradient remains available when WebGL initialization or context
 fails. This marketing-only exception does not apply to operational app surfaces.
 
 
-The public hero also has a single CSS entrance on first paint: navigation, headline,
-copy, actions and order preview arrive over 1.85s, starting at opacity zero,
+The public hero shows its headline and copy immediately, without an entrance, so the main
+text is readable on first paint. Around them a single CSS entrance plays: navigation,
+actions and order preview arrive over 1.85s, starting at opacity zero,
 with decelerating movement and a bounded reveal of the preview. It starts with the
 server HTML and does not wait for JavaScript, so hydration never hides content that is
 already visible. Reduced-motion users skip the entrance. Activating
@@ -644,7 +647,8 @@ The public FAQ follows pricing with a white/card surface, large dark heading,
 primary-purple crescent with a defined thin core, soft halo and four question Buttons. Muted body text and
 neutral dividers support purple selected/hover states and visible purple focus.
 The light FAQ separates pricing from the dark closing invitation. All questions stay
-visible; exactly one answer is active, initially the first. Desktop uses questions
+visible; exactly one answer is active, initially the first. Inactive answers, like
+inactive team descriptions, stay in the server HTML with `hidden` so search engines read them. Desktop uses questions
 left/answer right; narrow puts the answer directly after the selected question.
 Use expanded/control relationships and visible purple focus, manual selection only.
 A short opacity response transition preserves visible initial content. The inert

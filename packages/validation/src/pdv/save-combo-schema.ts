@@ -36,6 +36,7 @@ const resaleComponentSchema = z.strictObject({
   productId: productIdSchema,
   quantity: positiveIntegerSchema,
   brandId: z.uuid().optional(),
+  salePackagingId: z.uuid(),
 })
 
 const discountComponentSchema = z.discriminatedUnion('kind', [

@@ -10,7 +10,7 @@ export class ProductSalesConfigurationSourceFaker {
       product: ProductFaker.fake({ categories: [ProductCategory.Portion] }),
       sizes: [],
       links: [],
-      resaleConfigurations: [],
+      salePackagings: [],
       brands: [],
       accompanimentProducts: [],
       accompanimentTypes: [],

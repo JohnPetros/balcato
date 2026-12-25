@@ -8,188 +8,143 @@ import {
 } from '@/ui/shadcn/dialog'
 import { CATEGORY_SOFT_CLASSES } from '@/constants/product-category-colors'
 import { CATEGORY_ICONS } from '@/constants/product-category-icons'
+import { Badge } from '@/ui/shadcn/badge'
 import { Button } from '@/ui/shadcn/button'
-import { Input } from '@/ui/shadcn/input'
 import { Icon } from '@/ui/shared/widgets/components/icon'
-import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
 import { cn } from '@/ui/shared/lib/utils'
 
+import { ResaleOptionGroup } from './resale-option-group'
+import { ResalePriceSummary } from './resale-price-summary'
+import { ResaleQuantityField } from './resale-quantity-field'
 import type { ResaleConfigurationDialogProps } from './use-resale-configuration-dialog'
 import { useResaleConfigurationDialog } from './use-resale-configuration-dialog'
 
 export type { ResaleConfigurationDialogProps }
 
+const MISSING_CHOICE_ID = 'resale-missing-choice'
+
 export const ResaleConfigurationDialog = (props: ResaleConfigurationDialogProps) => {
-  const formatCurrency = useFormatCurrency()
   const {
     brandId,
-    estimatedUnitPrice,
-    formError,
+    brandMeta,
+    brandOptions,
+    canSubmit,
+    isAvailable,
+    isByBrand,
+    missingChoiceReason,
+    packagingMeta,
+    packagingOptions,
+    priceSummary,
+    quantity,
+    salePackagingId,
+    singleOptionNote,
+    writeOffNote,
     handleBrandChange,
     handleClose,
+    handlePackagingChange,
     handleQuantityChange,
     handleSubmit,
-    quantity,
-    selectedBrand,
   } = useResaleConfigurationDialog(props)
   const product = props.product
-  const hasBrands =
-    product?.stockControl === 'by-brand' && Boolean(product.resaleBrands.length)
 
   return (
     <Dialog open={props.isOpen} onOpenChange={props.onOpenChange}>
       {product ? (
-        <DialogContent className='max-h-[min(92vh,966px)] sm:!max-w-2xl'>
+        <DialogContent className='flex max-h-[min(92vh,966px)] flex-col sm:!max-w-2xl'>
           <DialogHeader className='border-b border-border-soft p-6 pr-16'>
             <span
-              className={`row-span-2 grid size-11 place-items-center rounded-xl ${CATEGORY_SOFT_CLASSES.resale}`}
+              className={cn(
+                'grid size-11 place-items-center rounded-xl',
+                CATEGORY_SOFT_CLASSES.resale,
+              )}
             >
               <Icon name={CATEGORY_ICONS.resale} className='size-6' />
             </span>
-            <DialogTitle>{product.name}</DialogTitle>
-            <DialogDescription>
-              Escolha a marca e a quantidade antes de adicionar.
-            </DialogDescription>
-          </DialogHeader>
-          <div className='max-h-[calc(92vh-170px)] space-y-6 overflow-y-auto p-5 sm:p-6'>
-            {hasBrands ? (
-              <fieldset>
-                <legend className='flex w-full items-center justify-between gap-3 text-sm font-extrabold'>
-                  <span>1. Escolha a marca e a embalagem</span>
-                  <span className='text-xs font-medium text-muted-foreground'>
-                    Obrigatório
-                  </span>
-                </legend>
-                <label
-                  className='mt-3 flex h-10 items-center gap-3 rounded-lg border px-3 focus-within:border-ring focus-within:ring-2 focus-within:ring-ring/20'
-                  htmlFor='resale-brand-search'
+            <div className='flex min-w-0 flex-col gap-1'>
+              <div className='flex flex-wrap items-center gap-2'>
+                <span className='text-[11px] font-extrabold tracking-wide text-category-resale uppercase'>
+                  Revenda
+                </span>
+                <Badge
+                  className={
+                    isAvailable
+                      ? 'bg-success-soft text-success'
+                      : 'bg-danger-soft text-danger'
+                  }
                 >
-                  <Icon className='size-4 text-muted-foreground' name='search' />
-                  <Input
-                    aria-label='Buscar marca'
-                    className='h-8 border-0 px-0 shadow-none focus-visible:border-transparent focus-visible:ring-0'
-                    data-focus-ring='delegated'
-                    id='resale-brand-search'
-                    placeholder='Buscar marca...'
-                  />
-                </label>
-                <div className='mt-3 grid gap-2 sm:grid-cols-3'>
-                  {product.resaleBrands.map((brand) => {
-                    const isDisabled = !brand.isActive || !brand.isAvailable
-                    const isSelected = brand.brandId === brandId
-                    return (
-                      <Button
-                        aria-pressed={isSelected}
-                        className={cn(
-                          'h-auto min-h-24 flex-col items-start gap-0.5 rounded-xl border p-3 text-left whitespace-normal',
-                          isSelected &&
-                            'border-info bg-info-soft text-info ring-1 ring-info',
-                          isDisabled && 'bg-muted text-muted-foreground opacity-60',
-                        )}
-                        disabled={isDisabled}
-                        key={brand.brandId}
-                        onClick={() => handleBrandChange(brand.brandId)}
-                        type='button'
-                        variant='outline'
-                      >
-                        <span className='flex w-full items-center justify-between font-extrabold'>
-                          {brand.name}
-                          {isSelected ? <Icon name='check' /> : null}
-                        </span>
-                        <span className='text-xs font-medium text-muted-foreground'>
-                          Unidade
-                        </span>
-                        <span className='font-extrabold'>
-                          {formatCurrency(brand.basePrice)}
-                        </span>
-                        <span
-                          className={cn(
-                            'text-xs',
-                            isDisabled ? 'text-danger' : 'text-success',
-                          )}
-                        >
-                          {isDisabled ? 'Sem estoque' : 'Disponível'}
-                        </span>
-                      </Button>
-                    )
-                  })}
-                </div>
-              </fieldset>
+                  <Icon name={isAvailable ? 'check' : 'circle-off'} />
+                  {isAvailable ? 'Disponível' : 'Sem estoque'}
+                </Badge>
+              </div>
+              <DialogTitle>{product.name}</DialogTitle>
+              <DialogDescription>
+                {isByBrand
+                  ? 'Escolha a marca, a embalagem e a quantidade antes de adicionar.'
+                  : 'Escolha a embalagem e a quantidade antes de adicionar.'}
+              </DialogDescription>
+            </div>
+          </DialogHeader>
+          <div className='min-h-0 flex-1 space-y-4 overflow-y-auto p-5 sm:p-6'>
+            {isByBrand ? (
+              <ResaleOptionGroup
+                id='resale-brand'
+                meta={brandMeta}
+                onValueChange={handleBrandChange}
+                options={brandOptions}
+                title='1. Marca'
+                value={brandId}
+              />
             ) : null}
-
-            <section
-              className='rounded-2xl bg-muted p-4'
-              aria-labelledby='resale-quantity-title'
-            >
-              <div className='flex items-center justify-between gap-4'>
-                <div>
-                  <h3 className='font-extrabold' id='resale-quantity-title'>
-                    {hasBrands ? '2.' : '1.'} Quantidade
-                  </h3>
-                  <p className='text-xs text-muted-foreground'>
-                    {selectedBrand
-                      ? `A baixa será feita no estoque da marca ${selectedBrand.name}.`
-                      : 'Informe quantas unidades serão adicionadas.'}
-                  </p>
-                </div>
-                <div className='flex h-10 items-center rounded-lg border bg-card'>
-                  <Button
-                    aria-label='Diminuir quantidade'
-                    className='size-10 rounded-none'
-                    disabled={quantity <= 1}
-                    onClick={() => handleQuantityChange(quantity - 1)}
-                    size='icon'
-                    type='button'
-                    variant='ghost'
-                  >
-                    <span aria-hidden='true'>−</span>
-                  </Button>
-                  <output
-                    aria-label='Quantidade'
-                    className='min-w-8 text-center font-extrabold'
-                  >
-                    {quantity}
-                  </output>
-                  <Button
-                    aria-label='Aumentar quantidade'
-                    className='size-10 rounded-none'
-                    disabled={quantity >= 999}
-                    onClick={() => handleQuantityChange(quantity + 1)}
-                    size='icon'
-                    type='button'
-                    variant='ghost'
-                  >
-                    <Icon name='plus' />
-                  </Button>
-                </div>
-              </div>
-            </section>
-
-            <section
-              className='rounded-2xl bg-info-soft p-4 text-info'
-              aria-label='Preço'
-            >
-              <div className='flex flex-wrap items-center justify-between gap-4'>
-                <div>
-                  <p className='text-xs font-bold uppercase tracking-wide'>Preço</p>
-                </div>
-                <p className='text-2xl font-black'>
-                  {formatCurrency(estimatedUnitPrice * quantity)}
-                </p>
-              </div>
-            </section>
-            {formError ? (
-              <p className='text-sm font-bold text-danger' role='alert'>
-                {formError}
+            <ResaleOptionGroup
+              id='resale-packaging'
+              meta={packagingMeta}
+              onValueChange={handlePackagingChange}
+              options={packagingOptions}
+              placeholder='Escolha uma marca para ver as embalagens dela.'
+              title={isByBrand ? '2. Embalagem' : '1. Embalagem'}
+              value={salePackagingId}
+            />
+            {singleOptionNote ? (
+              <p className='flex items-start gap-1.5 text-xs font-medium text-muted-foreground'>
+                <Icon className='mt-px size-3.5 shrink-0' name='info' />
+                {singleOptionNote}
               </p>
             ) : null}
+            <ResaleQuantityField
+              note={writeOffNote}
+              onQuantityChange={handleQuantityChange}
+              quantity={quantity}
+              title={isByBrand ? '3. Quantidade' : '2. Quantidade'}
+            />
+            {priceSummary ? <ResalePriceSummary {...priceSummary} /> : null}
           </div>
-          <DialogFooter className='sm:flex-row sm:justify-end'>
-            <Button onClick={handleClose} type='button' variant='outline'>
+          <DialogFooter className='sm:items-center'>
+            {missingChoiceReason ? (
+              <p
+                className='order-last text-xs font-medium text-muted-foreground sm:order-none sm:mr-auto'
+                id={MISSING_CHOICE_ID}
+              >
+                {missingChoiceReason}
+              </p>
+            ) : null}
+            <Button
+              className='h-11'
+              onClick={handleClose}
+              type='button'
+              variant='outline'
+            >
               Cancelar
             </Button>
-            <Button onClick={handleSubmit} type='button'>
-              <Icon name='shopping-cart' /> Adicionar ao carrinho
+            <Button
+              aria-describedby={missingChoiceReason ? MISSING_CHOICE_ID : undefined}
+              className='h-11'
+              disabled={!canSubmit}
+              onClick={handleSubmit}
+              type='button'
+            >
+              <Icon name='shopping-cart' />
+              Adicionar ao carrinho
+              {priceSummary ? ` · ${priceSummary.subtotalLabel}` : null}
             </Button>
           </DialogFooter>
         </DialogContent>

@@ -1,8 +1,12 @@
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '../../playwright'
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
-import type { PdvFixture } from '../../fixtures/pdv-module-fixture'
+import {
+  type PdvFixture,
+  type PdvResaleProductJson,
+  salePackagingResponse,
+} from '../../fixtures/pdv-module-fixture'
 
 const PRODUCT_ID = 'product-portion'
 const SIZE_ID = 'size-medium'
@@ -27,6 +31,7 @@ const product = {
       accompaniments: [],
     },
   ],
+  salePackagings: [],
   resaleBrands: [],
 }
 
@@ -59,15 +64,107 @@ const resaleProduct = {
   isActive: true,
   isAvailable: true,
   sizes: [],
+  salePackagings: [],
   resaleBrands: [
     {
       brandId: 'brand-1',
       name: 'Marca Frooty',
-      basePrice: 15,
       isActive: true,
       isAvailable: true,
+      salePackagings: [salePackagingResponse('packaging-unit', 'Unidade', 1, 15)],
     },
   ],
+}
+
+const popsicleProduct: PdvResaleProductJson = {
+  productId: 'product-popsicle',
+  name: 'Picolé de morango',
+  unit: 'un',
+  kind: 'resale',
+  stockControl: 'by-brand',
+  isActive: true,
+  isAvailable: true,
+  sizes: [],
+  salePackagings: [],
+  resaleBrands: [
+    {
+      brandId: 'brand-kibon',
+      name: 'Kibon',
+      isActive: true,
+      isAvailable: true,
+      availableQuantity: 24,
+      salePackagings: [
+        salePackagingResponse('kibon-unit', 'Unidade', 1, 6),
+        salePackagingResponse('kibon-box', 'Caixa com 12', 12, 60),
+      ],
+    },
+    {
+      brandId: 'brand-froneri',
+      name: 'Froneri',
+      isActive: true,
+      isAvailable: false,
+      availableQuantity: 0,
+      salePackagings: [salePackagingResponse('froneri-unit', 'Unidade', 1, 5, false)],
+    },
+  ],
+}
+
+const waterProduct: PdvResaleProductJson = {
+  productId: 'product-water',
+  name: 'Água mineral',
+  unit: 'un',
+  kind: 'resale',
+  stockControl: 'single',
+  isActive: true,
+  isAvailable: true,
+  availableQuantity: 5,
+  sizes: [],
+  salePackagings: [
+    salePackagingResponse('water-unit', 'Unidade', 1, 4),
+    salePackagingResponse('water-pack', 'Pack 6', 6, 21, false),
+  ],
+  resaleBrands: [],
+}
+
+const REGISTERED_RESALE_BODY = {
+  kind: 'registered',
+  order: {
+    id: 'order-registered-2',
+    establishmentId: 'establishment-1',
+    idempotencyKey: 'registration-key-2',
+    sequenceNumber: 43,
+    createdBy: 'manager-1',
+    createdByName: 'Maria Manager',
+    status: 'registered',
+    lines: [
+      {
+        product: {
+          productId: 'product-popsicle',
+          name: 'Picolé de morango',
+          kind: 'resale',
+        },
+        brand: { brandId: 'brand-kibon', name: 'Kibon' },
+        salePackaging: {
+          salePackagingId: 'kibon-unit',
+          name: 'Unidade',
+          quantity: 1,
+        },
+        accompaniments: [],
+        quantity: 2,
+        baseUnitPrice: 6,
+        finalUnitPrice: 6,
+        subtotal: 12,
+        consumptions: [],
+      },
+    ],
+    discounts: [],
+    subtotal: 12,
+    totalDiscount: 0,
+    total: 12,
+    paymentMethod: 'pix',
+    createdAt: '2026-08-27T12:00:00.000Z',
+  },
+  replayed: false,
 }
 
 const REGISTERED_PIX_RESPONSE = {
@@ -365,7 +462,7 @@ test.describe('NewSalePage', () => {
     await expect(page.getByText('Taça de morango').last()).toBeVisible()
   })
 
-  test('restores a cart saved in the previous storage format without a payment method', async ({
+  test('discards a cart saved in the previous storage format', async ({
     page,
     identityFixture,
     pdvFixture,
@@ -373,7 +470,7 @@ test.describe('NewSalePage', () => {
     await page.addInitScript(([key, cart]) => window.localStorage.setItem(key, cart), [
       CART_STORAGE_KEY,
       JSON.stringify({
-        version: 1,
+        version: 2,
         channelId: 'channel-delivery',
         lineInputs: [
           {
@@ -397,11 +494,11 @@ test.describe('NewSalePage', () => {
       false,
     )
 
-    await expect(page.getByText('Taça de morango').last()).toBeVisible({
+    await expect(page.getByText('Seu pedido está vazio.')).toBeVisible({
       timeout: INITIAL_PAGE_READY_TIMEOUT_MS,
     })
     await expect(page.getByRole('combobox', { name: 'Canal de venda' })).toContainText(
-      'Delivery próprio',
+      'Sem canal',
     )
     for (const radio of await page.getByRole('radio').all()) {
       await expect(radio).not.toBeChecked()
@@ -702,7 +799,7 @@ test.describe('NewSalePage', () => {
         stockControl: 'single',
         availability: 'out_of_stock',
         isAvailable: false,
-        resalePrice: 28,
+        salePackagings: [salePackagingResponse('packaging-pot', 'Unidade', 1, 28, false)],
         resaleBrands: [],
       }
       const missingPriceProduct = {
@@ -710,7 +807,7 @@ test.describe('NewSalePage', () => {
         productId: 'product-missing-price',
         name: 'Pote de açaí 500 ml',
         availability: 'missing_price',
-        resalePrice: undefined,
+        salePackagings: [],
       }
       await identityFixture.mockManagerSession()
       await identityFixture.mockManagerAccount()
@@ -959,6 +1056,162 @@ test.describe('NewSalePage', () => {
     ).toBe(false)
   })
 
+  for (const viewport of [
+    { height: 1050, width: 1481, name: 'desktop' },
+    { height: 844, width: 390, name: 'narrow' },
+  ]) {
+    test(`sells a sale packaging with the keyboard, edits it and registers it at ${viewport.name} viewport`, async ({
+      page,
+      identityFixture,
+      pdvFixture,
+    }) => {
+      const consoleErrors: string[] = []
+      page.on('console', (message) => {
+        if (message.type() === 'error') consoleErrors.push(message.text())
+      })
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      await pdvFixture.mockSalesChannels()
+      const catalog = await pdvFixture.mockSaleCatalog([popsicleProduct, waterProduct])
+      const registrations: unknown[] = []
+      await page.route('**/orders', async (route) => {
+        registrations.push(route.request().postDataJSON())
+        await route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify(REGISTERED_RESALE_BODY),
+          status: 201,
+        })
+      })
+      await page.setViewportSize(viewport)
+      await page.goto('/sales/new')
+
+      const popsicleCard = page.getByRole('button', {
+        name: 'Adicionar Picolé de morango',
+      })
+      await expect(popsicleCard).toBeVisible({ timeout: INITIAL_PAGE_READY_TIMEOUT_MS })
+      await expect(page.getByText('Kibon · 2 embalagens')).toBeVisible()
+      await expect(page.getByText('A partir de R$ 6,00')).toBeVisible()
+      // Only the unit fits a balance of 5, so its card shows that price and name.
+      await expect(page.getByText('R$ 4,00', { exact: true })).toBeVisible()
+      await expect(page.getByText('Unidade', { exact: true })).toBeVisible()
+
+      await popsicleCard.focus()
+      await popsicleCard.press('Enter')
+      const dialog = page.getByRole('dialog', { name: 'Picolé de morango' })
+      const addButton = dialog.getByRole('button', { name: /Adicionar ao carrinho/ })
+      const kibon = dialog.getByRole('radio', { name: 'Kibon' })
+      await expect(kibon).not.toBeChecked()
+      await expect(dialog.getByRole('radio', { name: 'Froneri' })).toBeDisabled()
+      await expect(addButton).toBeDisabled()
+      await expect(
+        dialog.getByText('Falta escolher a marca e a embalagem.'),
+      ).toBeVisible()
+
+      await tabTo(page, kibon)
+      await page.keyboard.press('Space')
+      await expect(kibon).toBeChecked()
+      const unit = dialog.getByRole('radio', { name: 'Unidade' })
+      const box = dialog.getByRole('radio', { name: 'Caixa com 12' })
+      await tabTo(page, unit)
+      await page.keyboard.press('ArrowRight')
+      await expect(box).toBeFocused()
+      await expect(box).toBeChecked()
+      await tabTo(page, dialog.getByRole('button', { name: 'Aumentar quantidade' }))
+      await page.keyboard.press('Enter')
+      await expect(
+        dialog.getByText(
+          '2 × Caixa com 12: a baixa será de 24 un no estoque da marca Kibon.',
+        ),
+      ).toBeVisible()
+      await expect(addButton).toContainText('R$ 120,00')
+      expect(
+        await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth),
+      ).toBe(true)
+      await tabTo(page, addButton)
+      await page.keyboard.press('Enter')
+      await expect(dialog).toBeHidden()
+
+      await expect(
+        page.getByText('Kibon · Caixa com 12 · baixa 12 un cada'),
+      ).toBeVisible()
+      await expect
+        .poll(() => catalog.previewRequests.at(-1)?.lines)
+        .toEqual([
+          {
+            brandId: 'brand-kibon',
+            kind: 'resale',
+            productId: 'product-popsicle',
+            quantity: 2,
+            salePackagingId: 'kibon-box',
+          },
+        ])
+
+      await page.getByRole('button', { name: 'Editar Picolé de morango' }).click()
+      await expect(kibon).toBeChecked()
+      await expect(box).toBeChecked()
+      await expect(dialog.getByRole('status', { name: 'Quantidade' })).toHaveText('2')
+      await unit.click()
+      await addButton.click()
+      await expect(page.getByText('Kibon · Unidade · baixa 1 un cada')).toBeVisible()
+      await expect
+        .poll(() =>
+          page.evaluate((key) => window.localStorage.getItem(key), CART_STORAGE_KEY),
+        )
+        .toContain('"version":3')
+
+      await page.reload()
+      await expect(page.getByText('Kibon · Unidade · baixa 1 un cada')).toBeVisible({
+        timeout: INITIAL_PAGE_READY_TIMEOUT_MS,
+      })
+
+      await page.getByRole('radio', { name: 'Pix' }).click()
+      const registerButton = page.getByRole('button', { name: 'Registrar pedido' })
+      await expect(registerButton).toBeEnabled()
+      await registerButton.click()
+      await page
+        .getByRole('dialog', { name: 'Registrar pedido?' })
+        .getByRole('button', { name: 'Registrar pedido' })
+        .click()
+      await expect(page.getByRole('heading', { name: 'Pedido registrado' })).toBeVisible()
+      await expect(
+        page.getByRole('main').getByText('Kibon · Unidade · 2 un.'),
+      ).toBeVisible()
+      expect(registrations).toEqual([
+        expect.objectContaining({
+          lines: [expect.objectContaining({ salePackagingId: 'kibon-unit' })],
+        }),
+      ])
+      expect(consoleErrors).toEqual([])
+    })
+  }
+
+  test('keeps the only sellable packaging selected and states why the others are not', async ({
+    page,
+    identityFixture,
+    pdvFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    await pdvFixture.mockSalesChannels()
+    await pdvFixture.mockSaleCatalog([waterProduct])
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/sales/new')
+
+    await page
+      .getByRole('button', { name: 'Adicionar Água mineral' })
+      .click({ timeout: INITIAL_PAGE_READY_TIMEOUT_MS })
+    const dialog = page.getByRole('dialog', { name: 'Água mineral' })
+    await expect(dialog.getByRole('radio', { name: 'Unidade' })).toBeChecked()
+    await expect(dialog.getByRole('radio', { name: 'Pack 6' })).toBeDisabled()
+    await expect(dialog.getByText('Estoque insuficiente: restam 5 un')).toBeVisible()
+    await expect(
+      dialog.getByText('Unidade é a única embalagem disponível e já está selecionada.'),
+    ).toBeVisible()
+    const addButton = dialog.getByRole('button', { name: /Adicionar ao carrinho/ })
+    await expect(addButton).toBeEnabled()
+    await expect(addButton).toBeInViewport()
+  })
+
   test('redirects an anonymous visitor to login', async ({ page }) => {
     await page.goto('/sales/new')
     await expect(page).toHaveURL(/\/login/, { timeout: INITIAL_PAGE_READY_TIMEOUT_MS })
@@ -1018,9 +1271,9 @@ test.describe('NewSalePage', () => {
     const resaleDialog = page.getByRole('dialog', { name: 'Pote pronto' })
     await expect(resaleDialog).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(1)
-    const brandButton = resaleDialog.getByRole('button', { name: /Marca Frooty/ })
-    await brandButton.focus()
-    await expect(brandButton).toBeFocused()
+    const brandOption = resaleDialog.getByRole('radio', { name: 'Marca Frooty' })
+    await brandOption.focus()
+    await expect(brandOption).toBeFocused()
     const resaleCancelButton = resaleDialog.getByRole('button', { name: 'Cancelar' })
     await resaleCancelButton.focus()
     await expect(resaleCancelButton).toBeFocused()
@@ -1666,4 +1919,13 @@ async function prepareSale(
       })
     }
   }
+}
+
+/** Moves the keyboard focus forward until it reaches the target. */
+async function tabTo(page: Page, target: Locator) {
+  for (let step = 0; step < 20; step += 1) {
+    if (await target.evaluate((element) => element === document.activeElement)) return
+    await page.keyboard.press('Tab')
+  }
+  await expect(target).toBeFocused()
 }

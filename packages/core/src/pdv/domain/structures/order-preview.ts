@@ -10,6 +10,7 @@ type PortionPreviewLine = {
   readonly sizeId: string
   readonly accompanimentIds: readonly string[]
   readonly brandId?: never
+  readonly salePackagingId?: never
 }
 
 type ResalePreviewLine = {
@@ -17,6 +18,7 @@ type ResalePreviewLine = {
   readonly kind: Extract<SaleItemKind, 'resale'>
   readonly quantity: number
   readonly brandId?: string
+  readonly salePackagingId: string
   readonly sizeId?: never
   readonly accompanimentIds?: readonly string[]
 }

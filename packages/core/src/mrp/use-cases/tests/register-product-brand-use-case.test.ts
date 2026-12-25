@@ -422,7 +422,7 @@ describe('Register Product Brand Use Case', () => {
           status: ProductStatus.Active,
           stockControl: ProductStockControl.ByBrand,
           sizes: [],
-          resaleConfigurations: [],
+          salePackagings: [],
           updatedAt: brandUpdatedAt,
         },
       }),

@@ -18,7 +18,7 @@ export const LandingFaqQuestionButton = ({
     className='landing-faq-question'
     variant='ghost'
     aria-expanded={isSelected}
-    aria-controls='landing-faq-answer'
+    aria-controls={`landing-faq-answer-${question.id}`}
     onClick={() => onSelect(question.id)}
   >
     <span>{question.question}</span>

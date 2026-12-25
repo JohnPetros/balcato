@@ -333,40 +333,44 @@ describe('Register Product Controller [POST /products]', () => {
         .set('Cookie', authorization)
     }
 
-    it('registers a Single Resale product with an available configuration at the typed price', async () => {
+    const unit = { name: 'Unidade', quantity: 1, price: 4 }
+    const pack = { name: 'Pack com 6', quantity: 6, price: 21 }
+
+    it('registers a Single Resale product with its active sale packagings in row order', async () => {
       const response = await registerProduct({
         name: 'Paçoca',
         categories: ['resale'],
         initialStock: 10,
-        resalePrice: 12.5,
+        salePackagings: [{ ...unit, name: ' Unidade ' }, pack],
       })
 
       expect(response.status).toBe(201)
       expect(response.body).not.toHaveProperty('accompanimentPrice')
-      const configurations = await fixture.resaleConfigurations.findManyByProductId(
+      const salePackagings = await fixture.salePackagings.findManyByProductId(
         establishmentId,
         response.body.id,
       )
-      expect(configurations).toHaveLength(1)
-      expect(configurations[0]).toMatchObject({
+      expect(salePackagings).toHaveLength(2)
+      expect(salePackagings[0]).toMatchObject({
         establishmentId,
         productId: response.body.id,
-        price: 12.5,
+        ...unit,
         isActive: true,
+        position: 0,
       })
-      expect(configurations[0]?.brandId).toBeFalsy()
+      expect(salePackagings[1]).toMatchObject({ ...pack, isActive: true, position: 1 })
+      expect(salePackagings[0]?.brandId).toBeFalsy()
       const pricing = await readPricing(response.body.id)
       expect(pricing.status).toBe(200)
-      expect(pricing.body.resale).toHaveLength(1)
-      expect(pricing.body.resale[0]).toMatchObject({
-        price: 12.5,
-        isActive: true,
-        packageQuantity: 1,
-      })
+      expect(pricing.body.salePackagingLists).toHaveLength(1)
+      expect(pricing.body.salePackagingLists[0].salePackagings).toMatchObject([
+        { ...unit, isActive: true, position: 0 },
+        { ...pack, isActive: true, position: 1 },
+      ])
     })
 
     it.each([0, 2.9])(
-      'saves the product-owned Accompaniment price %s without a Resale configuration',
+      'saves the product-owned Accompaniment price %s without a sale packaging',
       async (accompanimentPrice) => {
         const response = await registerProduct({
           name: 'Granola',
@@ -380,38 +384,36 @@ describe('Register Product Controller [POST /products]', () => {
           fixture.products.findById(establishmentId, response.body.id),
         ).resolves.toMatchObject({ accompanimentPrice })
         await expect(
-          fixture.resaleConfigurations.findManyByProductId(
-            establishmentId,
-            response.body.id,
-          ),
+          fixture.salePackagings.findManyByProductId(establishmentId, response.body.id),
         ).resolves.toEqual([])
       },
     )
 
-    it('keeps both prices independent, including after a later Resale price change', async () => {
+    it('keeps both prices independent, including after a later packaging price change', async () => {
       const response = await registerProduct({
         name: 'Brigadeiro',
         categories: ['resale', 'accompaniment'],
         initialStock: 4,
-        resalePrice: 12,
+        salePackagings: [{ ...unit, price: 12 }],
         accompanimentPrice: 9,
       })
       expect(response.status).toBe(201)
+      const [registered] = await fixture.salePackagings.findManyByProductId(
+        establishmentId,
+        response.body.id,
+      )
 
-      const resaleSave = await request(fixture.app.getHttpServer())
-        .put(`/products/${response.body.id}/resale-configuration`)
+      const priceChange = await request(fixture.app.getHttpServer())
+        .patch(`/products/${response.body.id}/sale-packagings/${registered?.id}`)
         .set('Cookie', managerRequestAuthorization())
-        .send({ price: 15, isActive: true })
+        .send({ price: 15 })
 
-      expect(resaleSave.status).toBe(200)
+      expect(priceChange.status).toBe(200)
       await expect(
         fixture.products.findById(establishmentId, response.body.id),
       ).resolves.toMatchObject({ accompanimentPrice: 9 })
       await expect(
-        fixture.resaleConfigurations.findManyByProductId(
-          establishmentId,
-          response.body.id,
-        ),
+        fixture.salePackagings.findManyByProductId(establishmentId, response.body.id),
       ).resolves.toEqual([expect.objectContaining({ price: 15, isActive: true })])
     })
 
@@ -419,39 +421,40 @@ describe('Register Product Controller [POST /products]', () => {
       const response = await registerProduct({
         name: 'Doce de leite',
         categories: ['resale', 'accompaniment'],
-        resalePrice: 12,
+        salePackagings: [{ ...unit, price: 12 }],
       })
 
       expect(response.status).toBe(201)
       expect(response.body).not.toHaveProperty('accompanimentPrice')
       await expect(
-        fixture.resaleConfigurations.findManyByProductId(
-          establishmentId,
-          response.body.id,
-        ),
+        fixture.salePackagings.findManyByProductId(establishmentId, response.body.id),
       ).resolves.toEqual([expect.objectContaining({ price: 12 })])
     })
 
-    it('saves nothing and leaves the product unpriced when no price is sent', async () => {
-      const response = await registerProduct({
-        name: 'Sem preço',
-        categories: ['resale', 'accompaniment'],
-      })
+    it.each([
+      ['no sale packagings key', {}],
+      ['an empty sale packagings list', { salePackagings: [] }],
+    ])(
+      'saves nothing and leaves the product unpriced with %s',
+      async (_name, salePackagings) => {
+        const response = await registerProduct({
+          name: 'Sem preço',
+          categories: ['resale', 'accompaniment'],
+          ...salePackagings,
+        })
 
-      expect(response.status).toBe(201)
-      expect(response.body).not.toHaveProperty('accompanimentPrice')
-      await expect(
-        fixture.resaleConfigurations.findManyByProductId(
-          establishmentId,
-          response.body.id,
-        ),
-      ).resolves.toEqual([])
-      const pricing = await readPricing(response.body.id)
-      expect(pricing.body.resale[0]).toMatchObject({ isActive: false })
-      expect(pricing.body.resale[0]).not.toHaveProperty('configuration')
-    })
+        expect(response.status).toBe(201)
+        expect(response.body).not.toHaveProperty('accompanimentPrice')
+        await expect(
+          fixture.salePackagings.findManyByProductId(establishmentId, response.body.id),
+        ).resolves.toEqual([])
+        const pricing = await readPricing(response.body.id)
+        expect(pricing.body.salePackagingLists).toHaveLength(1)
+        expect(pricing.body.salePackagingLists[0].salePackagings).toEqual([])
+      },
+    )
 
-    it('registers a By-brand Resale product without a price as before', async () => {
+    it('registers a By-brand Resale product without sale packagings as before', async () => {
       const response = await registerProduct({
         name: 'Refrigerante',
         categories: ['resale'],
@@ -460,21 +463,29 @@ describe('Register Product Controller [POST /products]', () => {
 
       expect(response.status).toBe(201)
       await expect(
-        fixture.resaleConfigurations.findManyByProductId(
-          establishmentId,
-          response.body.id,
-        ),
+        fixture.salePackagings.findManyByProductId(establishmentId, response.body.id),
       ).resolves.toEqual([])
     })
 
     it.each([
-      ['a negative Resale price', { categories: ['resale'], resalePrice: -1 }],
-      ['a three-decimal Resale price', { categories: ['resale'], resalePrice: 1.234 }],
+      ['a negative packaging price', { salePackagings: [{ ...unit, price: -1 }] }],
       [
-        'a Resale price at the numeric limit',
-        { categories: ['resale'], resalePrice: 10_000_000_000_000_000 },
+        'a three-decimal packaging price',
+        { salePackagings: [{ ...unit, price: 1.234 }] },
       ],
-      ['a non-numeric Resale price', { categories: ['resale'], resalePrice: 'abc' }],
+      [
+        'a packaging price at the numeric limit',
+        { salePackagings: [{ ...unit, price: 10_000_000_000_000_000 }] },
+      ],
+      ['a non-numeric packaging price', { salePackagings: [{ ...unit, price: 'abc' }] }],
+      ['a zero packaging quantity', { salePackagings: [unit, { ...pack, quantity: 0 }] }],
+      [
+        'a packaging quantity with four decimals',
+        { salePackagings: [{ ...unit, quantity: 1.2345 }] },
+      ],
+      ['an empty packaging name', { salePackagings: [{ ...unit, name: '  ' }] }],
+      ['an unknown packaging key', { salePackagings: [{ ...unit, isActive: false }] }],
+      ['the removed Resale price field', { resalePrice: 5 }],
       [
         'a negative Accompaniment price',
         { categories: ['accompaniment'], accompanimentPrice: -1 },
@@ -492,22 +503,33 @@ describe('Register Product Controller [POST /products]', () => {
         { categories: ['accompaniment'], accompanimentPrice: 'abc' },
       ],
     ])('rejects %s as malformed without persisting anything', async (_name, body) => {
-      const response = await registerProduct({ name: 'Rejected price', ...body })
+      const response = await registerProduct({
+        name: 'Rejected price',
+        categories: ['resale'],
+        initialStock: 3,
+        ...body,
+      })
 
       expect(response.status).toBe(422)
       await expectNothingRegistered('Rejected price')
     })
 
     it.each([
-      ['a Resale price on an Ingredient', { categories: ['ingredient'], resalePrice: 1 }],
-      ['a Resale price on a Portion', { categories: ['portion'], resalePrice: 1 }],
       [
-        'a Resale price on an Accompaniment-only product',
-        { categories: ['accompaniment'], resalePrice: 1 },
+        'sale packagings on an Ingredient',
+        { categories: ['ingredient'], salePackagings: [unit] },
       ],
       [
-        'a Resale price on a By-brand Resale product',
-        { categories: ['resale'], ...byBrandStock, resalePrice: 1 },
+        'sale packagings on a Portion',
+        { categories: ['portion'], salePackagings: [unit] },
+      ],
+      [
+        'sale packagings on an Accompaniment-only product',
+        { categories: ['accompaniment'], salePackagings: [unit] },
+      ],
+      [
+        'sale packagings on a By-brand Resale product',
+        { categories: ['resale'], ...byBrandStock, salePackagings: [unit] },
       ],
       [
         'an Accompaniment price on an Ingredient',
@@ -532,8 +554,29 @@ describe('Register Product Controller [POST /products]', () => {
       await expectNothingRegistered('Rejected price')
     })
 
+    it('rejects packaging names that repeat ignoring case without persisting anything', async () => {
+      const response = await registerProduct({
+        name: 'Repeated names',
+        categories: ['resale'],
+        initialStock: 3,
+        salePackagings: [
+          { ...pack, name: 'Pack' },
+          { ...pack, name: ' pACK ' },
+        ],
+      })
+
+      expect(response.status).toBe(409)
+      await expectNothingRegistered('Repeated names')
+      await expect(countRows(fixture, 'sale_packagings')).resolves.toBe(0)
+      await expect(countRows(fixture, 'stock_balances')).resolves.toBe(0)
+    })
+
     it('refuses a priced registration from anonymous users and Operators', async () => {
-      const body = { name: 'Protected priced', categories: ['resale'], resalePrice: 5 }
+      const body = {
+        name: 'Protected priced',
+        categories: ['resale'],
+        salePackagings: [unit],
+      }
 
       const anonymous = await registerProduct(body, null)
       const operator = await registerProduct(body, operatorRequestAuthorization())
@@ -547,7 +590,7 @@ describe('Register Product Controller [POST /products]', () => {
       const body = {
         name: 'Tenant priced',
         categories: ['resale', 'accompaniment'],
-        resalePrice: 12.5,
+        salePackagings: [{ ...unit, price: 12.5 }],
         accompanimentPrice: 3,
       }
       const manager = await registerProduct(body)
@@ -556,7 +599,7 @@ describe('Register Product Controller [POST /products]', () => {
         foreignManagerRequestAuthorization(),
       )
       const foreign = await registerProduct(
-        { ...body, resalePrice: 20, accompanimentPrice: 4 },
+        { ...body, salePackagings: [{ ...unit, price: 20 }], accompanimentPrice: 4 },
         foreignManagerRequestAuthorization(),
       )
 
@@ -565,7 +608,7 @@ describe('Register Product Controller [POST /products]', () => {
       expect(foreign.status).toBe(201)
       const foreignEstablishmentId = MrpModuleFixture.accounts.foreignEstablishmentId
       await expect(
-        fixture.resaleConfigurations.findManyByProductId(
+        fixture.salePackagings.findManyByProductId(
           foreignEstablishmentId,
           foreign.body.id,
         ),
@@ -576,18 +619,15 @@ describe('Register Product Controller [POST /products]', () => {
         }),
       ])
       await expect(
-        fixture.resaleConfigurations.findManyByProductId(
-          establishmentId,
-          manager.body.id,
-        ),
+        fixture.salePackagings.findManyByProductId(establishmentId, manager.body.id),
       ).resolves.toEqual([expect.objectContaining({ price: 12.5 })])
       await expect(
         fixture.products.findById(establishmentId, manager.body.id),
       ).resolves.toMatchObject({ accompanimentPrice: 3 })
     })
 
-    it('rolls the whole registration back when the Resale configuration cannot be saved', async () => {
-      const removeFailure = await failInsertInto(fixture, 'resale_configurations')
+    it('rolls the whole registration back when the second packaging cannot be saved', async () => {
+      const removeFailure = await failInsertInto(fixture, 'sale_packagings', 1)
 
       let response: request.Response
       try {
@@ -595,7 +635,7 @@ describe('Register Product Controller [POST /products]', () => {
           name: 'Atomic priced',
           categories: ['resale', 'accompaniment'],
           initialStock: 10,
-          resalePrice: 12.5,
+          salePackagings: [unit, pack],
           accompanimentPrice: 3,
         })
       } finally {
@@ -604,12 +644,13 @@ describe('Register Product Controller [POST /products]', () => {
 
       expect(response.status).toBe(500)
       await expectNothingRegistered('Atomic priced')
+      await expect(countRows(fixture, 'sale_packagings')).resolves.toBe(0)
       await expect(
         findEvents(fixture, ProductStockAlertStateEnteredEvent._NAME),
       ).resolves.toEqual([])
     })
 
-    it('rolls resale configuration, balance and product back when a later write fails', async () => {
+    it('rolls sale packagings, balance and product back when a later write fails', async () => {
       const removeFailure = await failInsertInto(fixture, 'stock_transactions')
 
       let response: request.Response
@@ -618,7 +659,7 @@ describe('Register Product Controller [POST /products]', () => {
           name: 'Atomic late failure',
           categories: ['resale'],
           initialStock: 10,
-          resalePrice: 12.5,
+          salePackagings: [unit, pack],
         })
       } finally {
         await removeFailure()
@@ -626,7 +667,7 @@ describe('Register Product Controller [POST /products]', () => {
 
       expect(response.status).toBe(500)
       await expectNothingRegistered('Atomic late failure')
-      await expect(countRows(fixture, 'resale_configurations')).resolves.toBe(0)
+      await expect(countRows(fixture, 'sale_packagings')).resolves.toBe(0)
       await expect(countRows(fixture, 'stock_balances')).resolves.toBe(0)
       await expect(countRows(fixture, 'stock_transactions')).resolves.toBe(0)
       await expect(

@@ -353,6 +353,61 @@ describe('Preview Order Controller [POST /orders/preview]', () => {
     expect(response.body).not.toHaveProperty('cart')
   })
 
+  it('prices a Resale line by its packaging and rejects one the product cannot sell', async () => {
+    const createResale = (name: string) =>
+      fixture.addProduct({
+        establishmentId: PdvModuleFixture.accounts.establishmentId,
+        name,
+        unit: ProductUnit.Unit,
+        categories: [ProductCategory.Resale],
+        stockControl: ProductStockControl.Single,
+        status: ProductStatus.Active,
+        allowNegativeStock: false,
+        idealStock: 0,
+        currentUnitCost: 2,
+      })
+    const product = await createResale('Preview Resale')
+    const other = await createResale('Preview Other Resale')
+    const pack = await fixture.addUnitSalePackaging(product, {
+      name: 'Pack 6',
+      quantity: 6,
+      price: 21,
+    })
+    const inactive = await fixture.addUnitSalePackaging(product, {
+      isActive: false,
+      position: 1,
+    })
+    const foreign = await fixture.addUnitSalePackaging(other)
+    await fixture.stockBalances.initialize(product.id)
+    await fixture.stockBalances.add({ productId: product.id }, 20)
+    const preview = (salePackagingId: string) =>
+      request(fixture.app.getHttpServer())
+        .post('/orders/preview')
+        .set('Cookie', managerRequestAuthorization())
+        .send({
+          lines: [
+            { productId: product.id, kind: 'resale', quantity: 2, salePackagingId },
+          ],
+        })
+
+    const response = await preview(pack.id)
+    const rejected = await Promise.all([preview(inactive.id), preview(foreign.id)])
+
+    expect(response.status).toBe(200)
+    expect(response.body.cart).toMatchObject({
+      total: 42,
+      subtotal: 42,
+      lines: [
+        expect.objectContaining({
+          baseUnitPrice: 21,
+          salePackagingId: pack.id,
+          consumptions: [expect.objectContaining({ quantity: 12 })],
+        }),
+      ],
+    })
+    expect(rejected.map(({ status }) => status)).toEqual([400, 400])
+  })
+
   it('requires an authenticated Manager or Operator', async () => {
     const response = await request(fixture.app.getHttpServer())
       .post('/orders/preview')

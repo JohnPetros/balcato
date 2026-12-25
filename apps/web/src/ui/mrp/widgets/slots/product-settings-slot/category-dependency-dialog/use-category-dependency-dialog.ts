@@ -1,6 +1,10 @@
-import type { ProductCategory } from '@balcato/core/mrp/domain/structures'
-import type { ProductCategoryDependency } from '@balcato/core/mrp/domain/structures'
+import type {
+  ProductCategory,
+  ProductCategoryDependency,
+  ProductPricingDetails,
+} from '@balcato/core/mrp/domain/structures'
 
+import { useProductPricingQuery } from '@/ui/mrp/hooks/use-product-pricing-query'
 import { useNavigation } from '@/ui/shared/hooks/use-navigation'
 
 import { getDependencyPath } from './get-dependency-path'
@@ -22,8 +26,24 @@ export type CategoryDependencyDialogProps = {
   onRetry: () => void
 }
 
+export type BlockingSalePackaging = {
+  brandName?: string
+  id: string
+  name: string
+  price: number
+}
+
 export function useCategoryDependencyDialog(props: CategoryDependencyDialogProps) {
+  // Sale packagings block the Resale removal with their own list. The impact only counts
+  // them, so the list comes from the product pricing.
+  const salePackagingDependency =
+    props.isLoading || props.error
+      ? undefined
+      : props.dependencies.find(({ kind }) => kind === 'sale-packaging')
+  const { pricing, pricingError, isLoadingPricing, isRefreshingPricing, retryPricing } =
+    useProductPricingQuery(salePackagingDependency?.productId ?? '')
   const { navigateToPath } = useNavigation()
+  const salePackagings = listSalePackagings(pricing)
 
   function handleOpenChange(open: boolean) {
     if (props.isPending) return
@@ -34,5 +54,36 @@ export function useCategoryDependencyDialog(props: CategoryDependencyDialogProps
     void navigateToPath(getDependencyPath(dependency, props))
   }
 
-  return { handleDependencyAction, handleOpenChange }
+  function handleViewPackagings() {
+    if (salePackagingDependency) handleDependencyAction(salePackagingDependency)
+  }
+
+  function handleRetryPackagings() {
+    void retryPricing()
+  }
+
+  return {
+    hasPackagingsError: pricingError,
+    isLoadingPackagings: isLoadingPricing,
+    isRefreshingPackagings: isRefreshingPricing,
+    salePackagingDependency,
+    salePackagings,
+    handleDependencyAction,
+    handleOpenChange,
+    handleRetryPackagings,
+    handleViewPackagings,
+  }
+}
+
+function listSalePackagings(
+  pricing: ProductPricingDetails | undefined,
+): readonly BlockingSalePackaging[] {
+  return (pricing?.salePackagingLists ?? []).flatMap(({ brand, salePackagings }) =>
+    salePackagings.map(({ id, name, price }) => ({
+      brandName: brand?.name,
+      id,
+      name,
+      price,
+    })),
+  )
 }

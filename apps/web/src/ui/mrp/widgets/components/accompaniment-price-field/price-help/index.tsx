@@ -1,5 +1,6 @@
 import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
+import type { SuggestedPackaging } from '../find-suggested-packaging'
 import { PriceSuggestion } from './price-suggestion'
 
 export type PriceHelpVariant = 'all-portions' | 'selected-portions' | 'single-link'
@@ -12,7 +13,7 @@ const HELP_TEXT: Record<PriceHelpVariant, string> = {
 
 export type PriceHelpProps = {
   accompanimentPriceIsSaved: boolean
-  accompanimentPriceSuggestion: number | null
+  accompanimentPriceSuggestion: SuggestedPackaging | null
   accompanimentPriceSuggestionMode?: ProductPricingDetails['mode']
   variant: PriceHelpVariant
 }
@@ -30,8 +31,11 @@ export const PriceHelp = ({
     {HELP_TEXT[variant]}
     {accompanimentPriceIsSaved ? (
       <span className='block'>Preço já configurado.</span>
-    ) : accompanimentPriceSuggestion !== null ? (
-      <PriceSuggestion mode={accompanimentPriceSuggestionMode} />
+    ) : accompanimentPriceSuggestion ? (
+      <PriceSuggestion
+        mode={accompanimentPriceSuggestionMode}
+        packaging={accompanimentPriceSuggestion}
+      />
     ) : null}
   </span>
 )

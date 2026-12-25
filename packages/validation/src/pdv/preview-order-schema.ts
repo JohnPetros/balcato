@@ -16,6 +16,7 @@ const orderLineSchema = z.discriminatedUnion('kind', [
     kind: z.literal(SaleItemKind.Resale),
     quantity: quantitySchema,
     brandId: z.uuid().optional(),
+    salePackagingId: z.uuid(),
   }),
 ])
 

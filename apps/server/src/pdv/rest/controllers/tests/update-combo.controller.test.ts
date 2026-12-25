@@ -12,6 +12,7 @@ import {
 
 import {
   addPortionWithGlobalAccompaniment,
+  addResaleComponents,
   comboCreate,
   expectedUpdatedAt,
 } from './combo-controller-test-helpers'
@@ -25,7 +26,9 @@ describe('Update Combo Controller [PATCH /discounts/:discountId]', () => {
   afterAll(async () => fixture?.close())
 
   it('updates an inactive Combo and rejects a stale optimistic version', async () => {
-    const combo = await fixture.addCombo(comboCreate({ name: 'Before' }))
+    const combo = await fixture.addCombo(
+      comboCreate({ name: 'Before', components: await addResaleComponents(fixture) }),
+    )
     const body = {
       name: '  After  ',
       fixedPrice: 12.5,

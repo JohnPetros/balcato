@@ -1,4 +1,4 @@
-import { ProductStockControl } from '@balcato/core/mrp/domain/structures'
+import { ProductCategory, ProductStockControl } from '@balcato/core/mrp/domain/structures'
 import request from 'supertest'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
@@ -8,6 +8,7 @@ import type { MrpModuleFixture as MrpFixture } from '@/mrp/fixtures/mrp-module-f
 
 import {
   createProduct,
+  createSalePackaging,
   foreignManagerRequestAuthorization,
   managerRequestAuthorization,
   operatorRequestAuthorization,
@@ -110,13 +111,36 @@ describe('Get Product Removal Impact Controller [GET /products/:productId/remova
         balances: 1,
         ownedRecipe: 1,
         sizes: 0,
-        resaleConfigurations: 0,
+        salePackagings: 0,
         ownedAccompanimentLinks: 0,
         consumingRecipeLinks: 0,
         inverseAccompanimentLinks: 0,
       },
       retainedHistory: { stockTransactions: 2, productions: 1, orders: 0 },
     })
+  })
+
+  it('counts every sale packaging of a Resale, active or not', async () => {
+    const product = await fixture.addProduct(
+      createProduct({ categories: [ProductCategory.Resale] }),
+    )
+    for (let position = 0; position < 6; position += 1) {
+      await fixture.addSalePackaging(
+        createSalePackaging(product, {
+          name: `Pack ${position + 1}`,
+          quantity: position + 1,
+          isActive: position % 2 === 0,
+          position,
+        }),
+      )
+    }
+
+    const response = await request(fixture.app.getHttpServer())
+      .get(`/products/${product.id}/removal-impact`)
+      .set('Cookie', managerRequestAuthorization())
+
+    expect(response.status).toBe(200)
+    expect(response.body.removable).toMatchObject({ salePackagings: 6 })
   })
 
   it('enforces anonymous, operator, and tenant-safe not-found behavior', async () => {

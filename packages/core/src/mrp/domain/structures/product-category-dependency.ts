@@ -15,8 +15,8 @@ export type ProductCategoryDependency =
     }
   | { kind: 'accompaniment-user'; productId: string; productName: string }
   | {
-      kind: 'resale-configuration'
+      kind: 'sale-packaging'
       productId: string
       productName: string
-      configurationCount: number
+      salePackagingCount: number
     }

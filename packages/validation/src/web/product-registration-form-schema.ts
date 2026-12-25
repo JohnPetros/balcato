@@ -7,7 +7,8 @@ import { z } from 'zod'
 
 import { accompanimentPriceSchema } from '../mrp/accompaniment-price-schema.ts'
 import { registerProductSizeSchema } from '../mrp/register-product-size-schema.ts'
-import { resalePriceSchema } from '../mrp/resale-price-schema.ts'
+import { isValidScaleNumber } from './is-valid-scale-number.ts'
+import { salePackagingFormSchema } from './sale-packaging-form-schema.ts'
 
 const SALE_PRICE_PATTERN = /^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/
 const SIZE_QUANTITY_PATTERN = /^(?:\d+|\d*\.\d{1,3})$/
@@ -18,29 +19,26 @@ const SIZE_MESSAGES = {
   price: 'Informe um preço válido, com até duas casas decimais.',
   duplicate: 'Já existe um tamanho com esse nome.',
 } as const
-const SALE_PRICE_FIELDS = [
-  {
-    category: ProductCategory.Resale,
-    field: 'resalePrice',
-    message:
-      'Informe um preço de revenda maior ou igual a zero, com até duas casas decimais.',
-    priceSchema: resalePriceSchema,
-  },
-  {
-    category: ProductCategory.Accompaniment,
-    field: 'accompanimentPrice',
-    message: 'Informe um preço maior ou igual a zero, com até duas casas decimais.',
-    priceSchema: accompanimentPriceSchema,
-  },
-] as const
+const ACCOMPANIMENT_PRICE_MESSAGE =
+  'Informe um preço maior ou igual a zero, com até duas casas decimais.'
+const SALE_PACKAGING_FIELDS = ['name', 'quantity', 'price'] as const
+const DUPLICATE_SALE_PACKAGING_MESSAGE =
+  'Já existe uma embalagem com este nome neste produto.'
+const SUGGESTED_SALE_PACKAGING_NAME = 'unidade'
 
 type SizeFormRow = { id: string; name: string; quantity: string; price: string }
+
+type SalePackagingFormRow = {
+  id: string
+  name: string
+  quantity: string
+  price: string
+  isSuggested: boolean
+}
 
 type SalePriceFormValues = {
   categories: ProductCategory[]
   stockControl: ProductStockControl
-  resalePrice: string
-  accompanimentPrice: string
 }
 
 export const productRegistrationFormSchema = z
@@ -59,7 +57,6 @@ export const productRegistrationFormSchema = z
           value.trim() === '' || (Number.isFinite(Number(value)) && Number(value) >= 0),
         'Informe um custo unitário válido.',
       ),
-    resalePrice: z.string(),
     accompanimentPrice: z.string(),
     initialStock: z
       .string()
@@ -93,9 +90,19 @@ export const productRegistrationFormSchema = z
         price: z.string(),
       }),
     ),
+    salePackagings: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        quantity: z.string(),
+        price: z.string(),
+        isSuggested: z.boolean(),
+      }),
+    ),
   })
   .superRefine((values, context) => {
-    validateSalePrices(values, context)
+    validateAccompanimentPrice(values, context)
+    validateSalePackagings(values, context)
     validateSizes(values, context)
 
     if (values.stockControl === ProductStockControl.ByBrand) {
@@ -195,19 +202,87 @@ function isSalePriceVisible(
   )
 }
 
-function validateSalePrices(values: SalePriceFormValues, context: z.RefinementCtx): void {
-  for (const { category, field, message, priceSchema } of SALE_PRICE_FIELDS) {
-    const price = values[field].trim().replace(',', '.')
-    const isChecked = price !== '' && isSalePriceVisible(values, category)
+function validateAccompanimentPrice(
+  values: SalePriceFormValues & { accompanimentPrice: string },
+  context: z.RefinementCtx,
+): void {
+  const price = values.accompanimentPrice.trim().replace(',', '.')
+  const isChecked =
+    price !== '' && isSalePriceVisible(values, ProductCategory.Accompaniment)
 
-    if (isChecked && !isValidSalePrice(price, priceSchema)) {
-      context.addIssue({ code: z.ZodIssueCode.custom, path: [field], message })
-    }
+  if (isChecked && !isValidSalePrice(price, accompanimentPriceSchema)) {
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['accompanimentPrice'],
+      message: ACCOMPANIMENT_PRICE_MESSAGE,
+    })
   }
 }
 
 function isValidSalePrice(price: string, priceSchema: z.ZodType<number>): boolean {
   return SALE_PRICE_PATTERN.test(price) && priceSchema.safeParse(Number(price)).success
+}
+
+// Sale packaging rows are validated only while their section is visible (FR-01); ignored
+// rows take no part and a duplicate name is reported on the later row.
+function validateSalePackagings(
+  values: SalePriceFormValues & { salePackagings: SalePackagingFormRow[] },
+  context: z.RefinementCtx,
+): void {
+  if (!isSalePriceVisible(values, ProductCategory.Resale)) return
+
+  const seenNames = new Set<string>()
+  values.salePackagings.forEach((row, index) => {
+    if (isIgnoredSalePackagingRow(row)) return
+
+    validateSalePackagingFields(row, index, context)
+
+    const name = row.name.trim().toLocaleLowerCase()
+    if (name === '') return
+    if (seenNames.has(name)) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['salePackagings', index, 'name'],
+        message: DUPLICATE_SALE_PACKAGING_MESSAGE,
+      })
+    }
+    seenNames.add(name)
+  })
+}
+
+function validateSalePackagingFields(
+  row: SalePackagingFormRow,
+  index: number,
+  context: z.RefinementCtx,
+): void {
+  for (const field of SALE_PACKAGING_FIELDS) {
+    const result = salePackagingFormSchema.shape[field].safeParse(row[field])
+    if (result.success) continue
+
+    context.addIssue({
+      code: z.ZodIssueCode.custom,
+      path: ['salePackagings', index, field],
+      message: result.error.issues[0]?.message,
+    })
+  }
+}
+
+// Empty rows and the untouched suggested row (D-07) are neither validated nor sent; the
+// web input builder applies this same rule.
+export function isIgnoredSalePackagingRow({
+  name,
+  quantity,
+  price,
+  isSuggested,
+}: Omit<SalePackagingFormRow, 'id'>): boolean {
+  if (price.trim() !== '') return false
+  if (name.trim() === '' && quantity.trim() === '') return true
+
+  return (
+    isSuggested &&
+    name.trim().toLocaleLowerCase() === SUGGESTED_SALE_PACKAGING_NAME &&
+    isValidScaleNumber(quantity, SIZE_QUANTITY_PATTERN, (value) => value === 1)
+  )
 }
 
 // Size rows are validated only while Porção is selected (FR-12); a completely empty row is

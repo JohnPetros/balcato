@@ -9,7 +9,7 @@ import type { ProductionIngredientsRepository } from '#mrp/interfaces/production
 import type { ProductionsRepository } from '#mrp/interfaces/productions-repository.ts'
 import type { RecipeIngredientsRepository } from '#mrp/interfaces/recipe-ingredients-repository.ts'
 import type { RecipesRepository } from '#mrp/interfaces/recipes-repository.ts'
-import type { ResaleConfigurationsRepository } from '#mrp/interfaces/resale-configurations-repository.ts'
+import type { SalePackagingsRepository } from '#mrp/interfaces/sale-packagings-repository.ts'
 import type { StockBalancesRepository } from '#mrp/interfaces/stock-balances-repository.ts'
 import type { StockTransactionsRepository } from '#mrp/interfaces/stock-transactions-repository.ts'
 import type { StockAttentionFactsRepository } from '#mrp/interfaces/stock-attention-facts-repository.ts'
@@ -28,7 +28,7 @@ export type MrpDatabaseRepositories = {
   accompanimentTypesRepository: AccompanimentTypesRepository
   productAccompanimentsRepository: ProductAccompanimentsRepository
   globalAccompanimentsRepository: GlobalAccompanimentsRepository
-  resaleConfigurationsRepository: ResaleConfigurationsRepository
+  salePackagingsRepository: SalePackagingsRepository
   productSalesConfigurationSourcesRepository: ProductSalesConfigurationSourcesRepository
   stockAttentionFactsRepository?: StockAttentionFactsRepository
   eventsRepository: Pick<EventsRepository, 'add'>

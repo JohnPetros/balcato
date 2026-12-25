@@ -4,6 +4,7 @@ import type { ProductPricingDetails } from '@balcato/core/mrp/domain/structures'
 
 import { Label } from '@/ui/shadcn/label'
 
+import type { SuggestedPackaging } from './find-suggested-packaging'
 import { PriceFeedback } from './price-feedback'
 import { PriceHelp, type PriceHelpVariant } from './price-help'
 import { PriceInput } from './price-input'
@@ -14,7 +15,7 @@ export type AccompanimentPriceFieldProps = {
   accompanimentPriceError: boolean
   accompanimentPriceIsSaved: boolean
   accompanimentPriceLoading: boolean
-  accompanimentPriceSuggestion: number | null
+  accompanimentPriceSuggestion: SuggestedPackaging | null
   accompanimentPriceSuggestionMode?: ProductPricingDetails['mode']
   priceDescribedBy: string
   priceError?: string

@@ -1,5 +1,7 @@
 import type { FieldErrors, UseFormReturn } from 'react-hook-form'
 
+import { findSuggestedPackaging } from '@/ui/mrp/widgets/components/accompaniment-price-field/find-suggested-packaging'
+
 import type { LinkPortionsFormValues } from './use-link-portions-form'
 import type { LinkPortionsQueries } from './use-link-portions-queries'
 
@@ -74,8 +76,7 @@ function getPriceFields(
     accompanimentPriceError: pricingQuery.pricingError,
     accompanimentPriceIsSaved: savedPrice !== null,
     accompanimentPriceLoading: pricingQuery.isLoadingPricing,
-    accompanimentPriceSuggestion:
-      pricingQuery.pricing?.suggestedAccompanimentPrice ?? null,
+    accompanimentPriceSuggestion: findSuggestedPackaging(pricingQuery.pricing),
     accompanimentPriceSuggestionMode: pricingQuery.pricing?.mode,
     priceDescribedBy: getPriceDescription(
       errors.accompanimentPrice?.message,

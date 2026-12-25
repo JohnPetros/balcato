@@ -26,7 +26,7 @@ describe('useOrderConfirmation', () => {
     ])
     expect(result.current.metadata[0][1]).toContain('2026')
     expect(result.current.lines[0]).toMatchObject({
-      details: 'Unidade · 1 un.',
+      details: '1 un.',
       subtotal: 'R$ 10,00',
     })
     expect(result.current.total).toBe('R$ 10,00')
@@ -54,6 +54,20 @@ describe('useOrderConfirmation', () => {
     })
     expect(result.current.metadata).toContainEqual(['Canal de venda', 'Balcão · -5%'])
     expect(result.current.lines[0].details).toBe('Marca · 1 un.')
+    rerender({
+      order: {
+        ...order,
+        lines: [
+          {
+            ...order.lines[0],
+            brand: { brandId: 'id', name: 'Kibon' },
+            salePackaging: { salePackagingId: 'id', name: 'Caixa com 12', quantity: 12 },
+          },
+        ],
+      },
+      onNewSale,
+    })
+    expect(result.current.lines[0].details).toBe('Kibon · Caixa com 12 · 1 un.')
   })
 
   it.each([

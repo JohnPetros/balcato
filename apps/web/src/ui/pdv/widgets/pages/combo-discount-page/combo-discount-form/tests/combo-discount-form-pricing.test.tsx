@@ -26,6 +26,7 @@ const initialDetails = {
         kind: 'resale' as const,
         productId: '11111111-1111-4111-8111-111111111113',
         quantity: 1,
+        salePackagingId: '11111111-1111-4111-8111-111111111117',
       },
     ],
     createdAt: new Date('2026-08-01T12:00:00.000Z'),
@@ -59,8 +60,9 @@ const initialDetails = {
         kind: 'resale' as const,
         productId: '11111111-1111-4111-8111-111111111113',
         quantity: 1,
+        salePackagingId: '11111111-1111-4111-8111-111111111117',
       },
-      configurationName: 'Preço padrão',
+      configurationName: 'Kibon · Unidade',
       productName: 'Brownie',
       subtotal: 10,
       unitPrice: 10,
@@ -123,5 +125,43 @@ describe('ComboDiscountForm pricing validation', () => {
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce())
     expect(screen.queryByText(pricingError)).toBeNull()
+  })
+
+  it('asks for a packaging instead of saving a Combo whose Resale has none', async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined)
+    const { salePackagingId: _id, ...orphan } = initialDetails.combo.components[1] as {
+      kind: 'resale'
+      productId: string
+      quantity: number
+      salePackagingId: string
+    }
+    render(
+      <ComboDiscountForm
+        initialDetails={{
+          ...initialDetails,
+          combo: {
+            ...initialDetails.combo,
+            components: [initialDetails.combo.components[0], orphan],
+            status: 'inactive',
+          },
+        }}
+        isPending={false}
+        mode='edit'
+        onCancel={vi.fn()}
+        onRequestStatusChange={vi.fn()}
+        onSubmit={onSubmit}
+        submitError={null}
+      />,
+    )
+
+    fireEvent.submit(
+      screen.getByLabelText('Nome do combo').closest('form') as HTMLFormElement,
+    )
+
+    expect((await screen.findByRole('alert')).textContent).toBe(
+      'Escolha uma embalagem de venda ativa para cada produto de revenda do combo.',
+    )
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(screen.getByText('Brownie · Kibon · Unidade')).toBeTruthy()
   })
 })

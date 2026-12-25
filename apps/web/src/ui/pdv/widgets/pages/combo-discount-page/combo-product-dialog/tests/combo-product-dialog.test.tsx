@@ -43,6 +43,7 @@ function createView() {
     handleFilterChange: vi.fn(),
     handleSearchChange: vi.fn(),
     handleSelectBrand: vi.fn(),
+    handleSelectPackaging: vi.fn(),
     handleSelectSize: vi.fn(),
     handleSelectProduct: vi.fn(),
     isCatalogError: false,
@@ -53,7 +54,12 @@ function createView() {
     productRows: [createAvailableRow(portionProduct), createAvailableRow(resaleProduct)],
     quantity: 1,
     search: '',
-    selectedBrand: undefined,
+    brandId: undefined,
+    brandOptions: [],
+    packagingOptions: [],
+    resaleRowDescription: undefined,
+    salePackagingId: undefined,
+    unitPrice: 0,
     selectedProduct: undefined,
     selectedSize: undefined,
     subtotal: 0,
@@ -111,15 +117,21 @@ describe('ComboProductDialog', () => {
     ).toHaveBeenCalledWith(portionProduct)
   })
 
-  it('renders and adds a single-stock resale with its default price', () => {
+  it('renders and adds a single-stock resale with its sale packaging', () => {
     const handleAdd = vi.fn()
     const view = {
       ...createView(),
       handleAdd,
       isValidConfiguration: true,
+      packagingOptions: [
+        { value: 'packaging-unit', name: 'Unidade', detail: '1 un · R$ 10,00' },
+      ],
       quantity: 3,
+      resaleRowDescription: 'Revenda · Unidade',
+      salePackagingId: 'packaging-unit',
       selectedProduct: resaleProduct,
       subtotal: 30,
+      unitPrice: 10,
     }
     vi.mocked(useComboProductDialog).mockReturnValue(view)
 
@@ -132,41 +144,41 @@ describe('ComboProductDialog', () => {
       />,
     )
 
-    expect(screen.getByText('Sem marca: R$ 10,00')).toBeTruthy()
+    const packaging = screen.getByRole('radio', { name: 'Unidade' })
+    expect(packaging.getAttribute('aria-checked')).toBe('true')
+    expect(
+      document.getElementById(packaging.getAttribute('aria-describedby') ?? '')
+        ?.textContent,
+    ).toBe('1 un · R$ 10,00')
+    expect(screen.getByRole('radiogroup', { name: 'Embalagem' }).textContent).toContain(
+      'Unidade',
+    )
+    expect(screen.getByText('O combo exige exatamente esta embalagem.')).toBeTruthy()
+    expect(screen.queryByRole('radiogroup', { name: 'Marca' })).toBeNull()
+    expect(screen.getByRole('button', { name: /Brownie/ }).textContent).toContain(
+      'Revenda · Unidade',
+    )
+    expect(screen.getByText('R$ 10,00')).toBeTruthy()
     expect(screen.getByText('R$ 30,00')).toBeTruthy()
-    const addButton = screen.getByRole('button', { name: 'Adicionar produto' })
+    const addButton = screen.getByRole('button', { name: 'Adicionar ao combo' })
     expect(addButton).toHaveProperty('disabled', false)
     fireEvent.click(addButton)
     expect(handleAdd).toHaveBeenCalledOnce()
   })
 
-  it('renders resale brands as single-choice checkboxes and delegates canonical brand ids', () => {
-    const handleSelectBrand = vi.fn()
-    const selectedProduct = {
-      ...resaleProduct,
-      resalePrice: 10,
-      resaleBrands: [
-        {
-          brandId: 'brand-nutella',
-          name: 'Nutella',
-          basePrice: 75,
-          isActive: true,
-          isAvailable: true,
-        },
-        {
-          brandId: 'brand-oats',
-          name: 'Aveia',
-          basePrice: 62.86,
-          isActive: true,
-          isAvailable: true,
-        },
-      ],
-    }
+  it('renders brands and packagings as single-choice radios and delegates canonical ids', () => {
     const view = {
       ...createView(),
-      handleSelectBrand,
-      selectedBrand: selectedProduct.resaleBrands[0],
-      selectedProduct,
+      brandId: 'brand-crystal',
+      brandOptions: [
+        { value: 'brand-crystal', name: 'Crystal', detail: '2 embalagens' },
+        { value: 'brand-bonafont', name: 'Bonafont', detail: '1 embalagem' },
+      ],
+      packagingOptions: [
+        { value: 'packaging-unit', name: 'Unidade', detail: '1 un · R$ 6,00' },
+        { value: 'packaging-pack', name: 'Pack com 6', detail: '6 un · R$ 30,00' },
+      ],
+      selectedProduct: resaleProduct,
     }
     vi.mocked(useComboProductDialog).mockReturnValue(view)
 
@@ -179,14 +191,22 @@ describe('ComboProductDialog', () => {
       />,
     )
 
-    const nutellaCheckbox = screen.getByRole('checkbox', { name: /Nutella/ })
-    const aveiaCheckbox = screen.getByRole('checkbox', { name: /Aveia/ })
+    const crystal = screen.getByRole('radio', { name: 'Crystal' })
+    const bonafont = screen.getByRole('radio', { name: 'Bonafont' })
+    const pack = screen.getByRole('radio', { name: 'Pack com 6' })
 
-    expect(nutellaCheckbox.getAttribute('aria-checked')).toBe('true')
-    expect(aveiaCheckbox.getAttribute('aria-checked')).toBe('false')
+    expect(crystal.getAttribute('aria-checked')).toBe('true')
+    expect(bonafont.getAttribute('aria-checked')).toBe('false')
+    expect(pack.getAttribute('aria-checked')).toBe('false')
 
-    fireEvent.click(aveiaCheckbox)
-    expect(handleSelectBrand).toHaveBeenCalledWith('brand-oats')
+    fireEvent.click(bonafont)
+    expect(view.handleSelectBrand).toHaveBeenCalledWith('brand-bonafont')
+    fireEvent.click(pack)
+    expect(view.handleSelectPackaging).toHaveBeenCalledWith('packaging-pack')
+    expect(screen.getByRole('button', { name: 'Adicionar ao combo' })).toHaveProperty(
+      'disabled',
+      true,
+    )
   })
 
   it('delegates accompaniment toggling to the owning hook', () => {

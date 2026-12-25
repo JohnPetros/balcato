@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
 
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
+import type { MrpFixture } from '../../fixtures/mrp-module-fixture'
 import { expect, test } from '../../playwright'
 
 const CREATED_PRODUCT = {
@@ -45,6 +46,41 @@ async function openRegistration(page: Page, identityFixture: IdentityModuleFixtu
   await identityFixture.mockManagerAccount()
   await page.goto('/products/new')
   await expect(page.getByRole('heading', { name: 'Novo produto' })).toBeVisible()
+}
+
+async function mockRegistration(page: Page, mrpFixture: MrpFixture) {
+  const mock = await mrpFixture.mockProducts({
+    getResponse: {
+      body: {
+        items: [],
+        page: 1,
+        pageSize: 10,
+        totalItems: 0,
+        totalPages: 0,
+        kpis: {},
+      },
+    },
+    postResponse: { body: CREATED_PRODUCT, status: 201 },
+  })
+  await page.route('**/products/product-1/stock', async (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(STOCK_RESPONSE),
+    }),
+  )
+  await page.route('**/products/product-1/stock-transactions**', async (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: [],
+        page: 1,
+        pageSize: 10,
+        totalItems: 0,
+        totalPages: 0,
+      }),
+    }),
+  )
+  return mock
 }
 
 async function assertDiagnostics(
@@ -293,38 +329,38 @@ test.describe('NewProductPage', () => {
   }) => {
     const { consoleErrors, failedRequests } = addDiagnostics(page)
     await openRegistration(page, identityFixture)
-    const resalePrice = page.getByRole('textbox', { name: 'Preço de revenda' })
+    const packagingPrice = page.getByRole('textbox', { name: 'Preço de revenda' })
     const accompanimentPrice = page.getByRole('textbox', {
       name: 'Preço como acompanhamento',
     })
 
     await page.getByRole('checkbox', { name: 'Ingrediente' }).check()
-    await expect(resalePrice).toHaveCount(0)
+    await expect(packagingPrice).toHaveCount(0)
     await expect(accompanimentPrice).toHaveCount(0)
 
     await page.getByRole('checkbox', { name: 'Revenda' }).check()
-    await expect(resalePrice).toBeVisible()
-    await expect(resalePrice).toHaveAttribute('placeholder', '0,00')
+    await expect(packagingPrice).toBeVisible()
+    await expect(packagingPrice).toHaveAttribute('placeholder', '0,00')
     await expect(
-      page.getByText('Opcional. Sem preço, o produto fica indisponível no PDV.'),
+      page.getByText('Sem preço, o produto fica indisponível no PDV.'),
     ).toBeVisible()
     await expect(accompanimentPrice).toHaveCount(0)
-    await resalePrice.fill('12,50')
+    await packagingPrice.fill('12,50')
 
     await page.getByRole('checkbox', { name: 'Acompanhamento' }).check()
     await expect(accompanimentPrice).toBeVisible()
     await expect(accompanimentPrice).toHaveValue('')
 
     await page.getByRole('checkbox', { name: 'Revenda' }).uncheck()
-    await expect(resalePrice).toHaveCount(0)
+    await expect(packagingPrice).toHaveCount(0)
     await page.getByRole('checkbox', { name: 'Revenda' }).check()
-    await expect(resalePrice).toHaveValue('12,50')
+    await expect(packagingPrice).toHaveValue('12,50')
 
     await page.getByRole('button', { name: 'Por marca' }).click()
-    await expect(resalePrice).toHaveCount(0)
+    await expect(packagingPrice).toHaveCount(0)
     await expect(accompanimentPrice).toHaveCount(0)
     await page.getByRole('button', { name: 'Estoque único' }).click()
-    await expect(resalePrice).toHaveValue('12,50')
+    await expect(packagingPrice).toHaveValue('12,50')
 
     await assertDiagnostics(page, consoleErrors, failedRequests)
   })
@@ -335,42 +371,12 @@ test.describe('NewProductPage', () => {
     mrpFixture,
   }) => {
     await openRegistration(page, identityFixture)
-    const { registrations } = await mrpFixture.mockProducts({
-      getResponse: {
-        body: {
-          items: [],
-          page: 1,
-          pageSize: 10,
-          totalItems: 0,
-          totalPages: 0,
-          kpis: {},
-        },
-      },
-      postResponse: { body: CREATED_PRODUCT, status: 201 },
-    })
-    await page.route('**/products/product-1/stock', async (route) =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify(STOCK_RESPONSE),
-      }),
-    )
-    await page.route('**/products/product-1/stock-transactions**', async (route) =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify({
-          items: [],
-          page: 1,
-          pageSize: 10,
-          totalItems: 0,
-          totalPages: 0,
-        }),
-      }),
-    )
+    const { registrations } = await mockRegistration(page, mrpFixture)
     await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Paçoca')
     await page.getByRole('checkbox', { name: 'Ingrediente' }).check()
     await page.getByRole('checkbox', { name: 'Revenda' }).check()
     await page.getByRole('checkbox', { name: 'Acompanhamento' }).check()
-    await page.getByRole('textbox', { name: 'Preço de revenda' }).fill('12,50')
+    await page.getByRole('textbox', { name: 'Preço de revenda' }).fill('abc')
     await page.getByRole('textbox', { name: 'Preço como acompanhamento' }).fill('-1')
     await page.getByRole('checkbox', { name: 'Revenda' }).uncheck()
     await page.getByRole('checkbox', { name: 'Acompanhamento' }).uncheck()
@@ -378,40 +384,41 @@ test.describe('NewProductPage', () => {
     await page.getByRole('button', { name: 'Criar produto' }).click()
 
     await expect.poll(() => registrations).toHaveLength(1)
-    expect(registrations[0]).not.toHaveProperty('resalePrice')
+    expect(registrations[0]).not.toHaveProperty('salePackagings')
     expect(registrations[0]).not.toHaveProperty('accompanimentPrice')
     expect(registrations[0]).toMatchObject({ categories: ['ingredient'] })
     await expect(page).toHaveURL('/products/product-1/stock')
   })
 
-  test('lays the price fields side by side on desktop and stacks them on narrow screens', async ({
+  test('lays the packaging fields side by side on desktop and stacks them on narrow screens', async ({
     page,
     identityFixture,
   }) => {
     const { consoleErrors, failedRequests } = addDiagnostics(page)
     await openRegistration(page, identityFixture)
     await page.getByRole('checkbox', { name: 'Revenda' }).check()
-    await page.getByRole('checkbox', { name: 'Acompanhamento' }).check()
-    const resalePrice = page.getByRole('textbox', { name: 'Preço de revenda' })
-    const accompanimentPrice = page.getByRole('textbox', {
-      name: 'Preço como acompanhamento',
-    })
+    await page.getByRole('button', { name: 'Vender também em pacotes ou caixas' }).click()
+    // The unit suffix and the `R$` prefix shift the inputs, so compare the whole controls.
+    const quantity = page
+      .getByRole('textbox', { name: 'Quantidade da embalagem 1' })
+      .locator('..')
+    const price = page
+      .getByRole('textbox', { name: 'Preço da embalagem 1' })
+      .locator('..')
 
     await page.setViewportSize({ width: 1440, height: 900 })
-    const desktopResale = await resalePrice.boundingBox()
-    const desktopAccompaniment = await accompanimentPrice.boundingBox()
-    expect(
-      Math.abs((desktopResale?.y ?? 0) - (desktopAccompaniment?.y ?? 1)),
-    ).toBeLessThan(2)
-    expect(desktopAccompaniment?.x ?? 0).toBeGreaterThan(desktopResale?.x ?? 0)
+    const desktopQuantity = await quantity.boundingBox()
+    const desktopPrice = await price.boundingBox()
+    expect(Math.abs((desktopQuantity?.y ?? 0) - (desktopPrice?.y ?? 1))).toBeLessThan(2)
+    expect(desktopPrice?.x ?? 0).toBeGreaterThan(desktopQuantity?.x ?? 0)
 
     await page.setViewportSize({ width: 390, height: 844 })
-    const narrowResale = await resalePrice.boundingBox()
-    const narrowAccompaniment = await accompanimentPrice.boundingBox()
-    expect(narrowAccompaniment?.y ?? 0).toBeGreaterThan(narrowResale?.y ?? 0)
-    expect(Math.abs((narrowResale?.x ?? 0) - (narrowAccompaniment?.x ?? 1))).toBeLessThan(
-      2,
-    )
+    const narrowQuantity = await quantity.boundingBox()
+    const narrowPrice = await price.boundingBox()
+    expect(narrowPrice?.y ?? 0).toBeGreaterThan(narrowQuantity?.y ?? 0)
+    expect(Math.abs((narrowQuantity?.x ?? 0) - (narrowPrice?.x ?? 1))).toBeLessThan(2)
+    const remove = page.getByRole('button', { name: 'Remover embalagem 1' })
+    expect((await remove.boundingBox())?.height).toBeGreaterThanOrEqual(44)
 
     await assertDiagnostics(page, consoleErrors, failedRequests)
   })
@@ -422,18 +429,7 @@ test.describe('NewProductPage', () => {
     mrpFixture,
   }) => {
     await openRegistration(page, identityFixture)
-    const { registrations } = await mrpFixture.mockProducts({
-      getResponse: {
-        body: {
-          items: [],
-          page: 1,
-          pageSize: 10,
-          totalItems: 0,
-          totalPages: 0,
-          kpis: {},
-        },
-      },
-    })
+    const { registrations } = await mockRegistration(page, mrpFixture)
     await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Paçoca')
     await page.getByRole('checkbox', { name: 'Revenda' }).check()
     await page.getByRole('checkbox', { name: 'Acompanhamento' }).check()
@@ -464,42 +460,16 @@ test.describe('NewProductPage', () => {
     mrpFixture,
   }) => {
     await openRegistration(page, identityFixture)
-    const { registrations } = await mrpFixture.mockProducts({
-      getResponse: {
-        body: {
-          items: [],
-          page: 1,
-          pageSize: 10,
-          totalItems: 0,
-          totalPages: 0,
-          kpis: {},
-        },
-      },
-      postResponse: { body: CREATED_PRODUCT, status: 201 },
-    })
-    await page.route('**/products/product-1/stock', async (route) =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify(STOCK_RESPONSE),
-      }),
-    )
-    await page.route('**/products/product-1/stock-transactions**', async (route) =>
-      route.fulfill({
-        contentType: 'application/json',
-        body: JSON.stringify({
-          items: [],
-          page: 1,
-          pageSize: 10,
-          totalItems: 0,
-          totalPages: 0,
-        }),
-      }),
-    )
+    const { registrations } = await mockRegistration(page, mrpFixture)
 
     await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Paçoca')
     await page.getByRole('checkbox', { name: 'Revenda' }).check()
     await page.getByRole('checkbox', { name: 'Acompanhamento' }).check()
     await page.getByRole('textbox', { name: 'Preço de revenda' }).fill('12,00')
+    await page.getByRole('button', { name: 'Vender também em pacotes ou caixas' }).click()
+    await page.getByRole('textbox', { name: 'Nome da embalagem 2' }).fill(' Pack ')
+    await page.getByRole('textbox', { name: 'Quantidade da embalagem 2' }).fill('1,5')
+    await page.getByRole('textbox', { name: 'Preço da embalagem 2' }).fill('20,00')
     await page.getByRole('textbox', { name: 'Preço como acompanhamento' }).fill('0')
     await page.getByRole('spinbutton', { name: 'Estoque inicial' }).fill('10')
     await page.getByRole('button', { name: 'Criar produto' }).click()
@@ -513,7 +483,10 @@ test.describe('NewProductPage', () => {
       allowNegativeStock: false,
       idealStock: 0,
       initialStock: 10,
-      resalePrice: 12,
+      salePackagings: [
+        { name: 'Unidade', quantity: 1, price: 12 },
+        { name: 'Pack', quantity: 1.5, price: 20 },
+      ],
       accompanimentPrice: 0,
     })
     await expect(page).toHaveURL('/products/product-1/stock')
@@ -529,10 +502,9 @@ test.describe('NewProductPage', () => {
       bodies.push(route.request().postDataJSON())
       await route.fulfill({
         contentType: 'application/json',
-        status: 400,
+        status: 409,
         body: JSON.stringify({
-          message:
-            'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
+          message: 'Já existe uma embalagem com este nome neste produto.',
         }),
       })
     })
@@ -543,13 +515,108 @@ test.describe('NewProductPage', () => {
     await page.getByRole('button', { name: 'Criar produto' }).click()
 
     await expect(page.getByRole('alert')).toContainText(
-      'O preço de revenda é permitido apenas para produtos de revenda com estoque único.',
+      'Já existe uma embalagem com este nome neste produto.',
     )
     await expect(page.getByRole('textbox', { name: 'Preço de revenda' })).toHaveValue(
       '12,00',
     )
-    expect(bodies).toEqual([expect.objectContaining({ resalePrice: 12 })])
+    expect(bodies).toEqual([
+      expect.objectContaining({
+        salePackagings: [{ name: 'Unidade', quantity: 1, price: 12 }],
+      }),
+    ])
     await expect(page).toHaveURL('/products/new')
+  })
+
+  test('blocks partial and repeated packaging rows and ignores the untouched suggested row', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await openRegistration(page, identityFixture)
+    const { registrations } = await mockRegistration(page, mrpFixture)
+    await page.getByRole('textbox', { name: 'Nome', exact: true }).fill('Água')
+    await page.getByRole('checkbox', { name: 'Revenda' }).check()
+    await expect(page.getByRole('textbox', { name: 'Preço de revenda' })).toBeVisible()
+    await page.getByRole('button', { name: 'Vender também em pacotes ou caixas' }).click()
+    await expect(page.getByRole('textbox', { name: 'Nome da embalagem 1' })).toHaveValue(
+      'Unidade',
+    )
+    await expect(
+      page.getByRole('textbox', { name: 'Quantidade da embalagem 1' }),
+    ).toHaveValue('1')
+    await page.getByRole('textbox', { name: 'Nome da embalagem 2' }).fill('Pack')
+
+    await page.getByRole('button', { name: 'Criar produto' }).click()
+    await expect(
+      page.getByText(
+        'Informe uma quantidade maior que zero, com até três casas decimais.',
+      ),
+    ).toBeVisible()
+    await expect(
+      page.getByText('Informe um preço válido, com até duas casas decimais.'),
+    ).toBeVisible()
+
+    await page.getByRole('textbox', { name: 'Nome da embalagem 1' }).fill(' pack ')
+    await page.getByRole('textbox', { name: 'Preço da embalagem 1' }).fill('4')
+    await page.getByRole('textbox', { name: 'Quantidade da embalagem 2' }).fill('6')
+    await page.getByRole('textbox', { name: 'Preço da embalagem 2' }).fill('20')
+    await page.getByRole('button', { name: 'Criar produto' }).click()
+    await expect(
+      page.getByText('Já existe uma embalagem com este nome neste produto.'),
+    ).toBeVisible()
+    expect(registrations).toHaveLength(0)
+
+    await page.getByRole('button', { name: 'Remover embalagem 2' }).click()
+    await page.getByRole('textbox', { name: 'Nome da embalagem 1' }).fill('Unidade')
+    // Typing the unit name keeps the rows on screen.
+    await page.getByRole('textbox', { name: 'Preço da embalagem 1' }).fill('')
+    await page.getByRole('button', { name: 'Criar produto' }).click()
+
+    await expect.poll(() => registrations).toHaveLength(1)
+    expect(registrations[0]).not.toHaveProperty('salePackagings')
+  })
+
+  test('returns to the single price after every packaging row is removed', async ({
+    page,
+    identityFixture,
+  }) => {
+    await openRegistration(page, identityFixture)
+    await page.getByRole('checkbox', { name: 'Revenda' }).check()
+    const link = page.getByRole('button', { name: 'Vender também em pacotes ou caixas' })
+    await link.click()
+
+    await page.getByRole('button', { name: 'Remover embalagem 1' }).click()
+    await page.getByRole('button', { name: 'Remover embalagem 1' }).click()
+
+    await expect(page.getByRole('textbox', { name: 'Preço de revenda' })).toHaveValue('')
+    await expect(link).toBeFocused()
+  })
+
+  test('keeps keyboard focus next to a sale packaging row removed with the keyboard', async ({
+    page,
+    identityFixture,
+  }) => {
+    await openRegistration(page, identityFixture)
+    await page.getByRole('checkbox', { name: 'Revenda' }).check()
+    const addButton = page.getByRole('button', { name: 'Adicionar embalagem' })
+    const link = page.getByRole('button', { name: 'Vender também em pacotes ou caixas' })
+    await link.click()
+    await addButton.click()
+    await page.getByRole('textbox', { name: 'Nome da embalagem 3' }).fill('Fardo')
+
+    // The row that takes the removed place keeps the focus on its remove button.
+    await page.getByRole('button', { name: 'Remover embalagem 2' }).press('Enter')
+    await expect(page.getByRole('textbox', { name: 'Nome da embalagem 2' })).toHaveValue(
+      'Fardo',
+    )
+    await expect(page.getByRole('button', { name: 'Remover embalagem 2' })).toBeFocused()
+
+    await page.getByRole('button', { name: 'Remover embalagem 2' }).press('Space')
+    await expect(page.getByRole('textbox', { name: 'Nome da embalagem 2' })).toHaveCount(
+      0,
+    )
+    await expect(link).toBeFocused()
   })
 
   test('shows the sizes section only for Portion, between the Catálogo and Estoque cards, and restores hidden rows', async ({

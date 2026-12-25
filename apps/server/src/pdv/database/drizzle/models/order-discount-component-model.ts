@@ -24,6 +24,7 @@ export const orderDiscountComponentModel = pgTable(
     quantity: integer('quantity').notNull(),
     sizeId: uuid('size_id'),
     brandId: uuid('brand_id'),
+    salePackagingId: uuid('sale_packaging_id'),
     unitPrice: numeric('unit_price', { precision: 18, scale: 2 }).notNull(),
     subtotal: numeric('subtotal', { precision: 18, scale: 2 }).notNull(),
     position: integer('position').notNull(),
@@ -52,7 +53,7 @@ export const orderDiscountComponentModel = pgTable(
     ),
     check(
       'pdv_order_discount_components_kind_fields_valid',
-      sql`(${table.kind} = 'portion' and ${table.sizeId} is not null and ${table.brandId} is null) or (${table.kind} = 'resale' and ${table.sizeId} is null)`,
+      sql`(${table.kind} = 'portion' and ${table.sizeId} is not null and ${table.brandId} is null and ${table.salePackagingId} is null) or (${table.kind} = 'resale' and ${table.sizeId} is null)`,
     ),
   ],
 )

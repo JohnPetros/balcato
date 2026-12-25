@@ -104,7 +104,8 @@ PRQ-03, PRQ-04, PRQ-06, and PRQ-08.
 - Recipient selection must be retained with each in-product notification. A notification addressed
   to a user who is later inactive remains part of that user's permanent history and becomes
   accessible again after reactivation.
-- The MVP must not use SMS, WhatsApp, or push notifications.
+- The MVP must not use SMS, WhatsApp, or push notifications to send messages. The support link in
+  PRQ-10, which the Manager opens, is not a message sent by Balcato.
 
 #### Experience
 
@@ -362,6 +363,30 @@ from their content.
 - When no action is applicable, the message must remain sufficient to explain what happened and who
   was affected.
 
+---
+
+### PRQ-10 — Support Contact
+
+**Outcome:** a Manager can reach the Balcato team from any signed-in screen that shows the user menu.
+
+**Actors:** Manager.
+
+#### Capabilities
+
+- The user menu must offer “Falar com o suporte” to Managers only.
+- The option must open a dialog offering WhatsApp and the support email address.
+- The WhatsApp option must open a conversation with a prefilled message identifying the Manager by
+  name and email.
+- The support email address must be visible and copyable, and must offer a link to write the email.
+- The option must remain available when the establishment's commercial access is blocked.
+- The product must not store support conversations or track support tickets.
+
+#### Experience
+
+- The Manager must be able to copy the email address without an email application configured on the
+  device.
+- The dialog must confirm that the address was copied and must say when copying fails.
+
 ## 6. Product Dependency Graph
 
 ```mermaid
@@ -423,9 +448,18 @@ the source. It does not express implementation order.
 6. The user can revisit the stored content to understand what happened, when it happened, who was
    affected, and what action is required when applicable.
 
+### Journey C — Contact Support
+
+1. The Manager opens the user menu and selects “Falar com o suporte”.
+2. The product shows the WhatsApp and email options.
+3. The Manager continues in the chosen channel, outside Balcato:
+   - WhatsApp: a conversation opens with a message that identifies the Manager.
+   - Email: the Manager copies the address or opens a new email.
+
 ## 8. Out of Scope
 
-- SMS, WhatsApp, and push notifications.
+- Messages sent by Balcato through SMS, WhatsApp, or push notifications.
+- Storing support conversations or tracking support tickets in the product.
 - A separate read/unread notification filter.
 - A notification-history retention limit.
 - User customization of message content.

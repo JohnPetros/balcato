@@ -13,10 +13,11 @@ const REQUIRED_PRODUCT_FIELDS = [
   'name',
   'productId',
   'resaleBrands',
+  'salePackagings',
   'sizes',
   'stockControl',
 ]
-const OPTIONAL_PRODUCT_FIELDS = ['resalePrice', 'unit']
+const OPTIONAL_PRODUCT_FIELDS = ['availableQuantity', 'unit']
 
 /** Returns the serialized fields that are not part of the documented product response. */
 export function undocumentedProductFields(item: object): string[] {
@@ -149,12 +150,7 @@ async function addCatalogProduct(
   }
   if (variant === 'single-resale') {
     if (hasPrice)
-      await fixture.addResaleConfiguration({
-        establishmentId,
-        productId: product.id,
-        price,
-        isActive: isPriceActive,
-      })
+      await fixture.addUnitSalePackaging(product, { price, isActive: isPriceActive })
     await addStock(fixture, product.id, scenario.hasStock)
     return product.id
   }
@@ -166,9 +162,7 @@ async function addCatalogProduct(
     isPrimary: true,
   })
   if (hasPrice)
-    await fixture.addResaleConfiguration({
-      establishmentId,
-      productId: product.id,
+    await fixture.addUnitSalePackaging(product, {
       brandId: brand.id,
       price,
       isActive: isPriceActive,

@@ -247,6 +247,84 @@ test.describe('OrderPage', () => {
     await expect(panel.getByText('Não informado')).toBeVisible()
   })
 
+  for (const viewport of [
+    { width: 1481, height: 1050, name: 'desktop' },
+    { width: 390, height: 844, name: 'narrow' },
+  ]) {
+    test(`shows and prints the sale packaging saved on each line at ${viewport.name} viewport`, async ({
+      page,
+      identityFixture,
+      pdvFixture,
+    }) => {
+      const snapshot = orderResponse('registered', false)
+      const resaleLine = {
+        product: {
+          productId: '00000000-0000-4000-8000-000000000050',
+          name: 'Picolé de morango',
+          kind: 'resale',
+        },
+        brand: { brandId: '00000000-0000-4000-8000-000000000051', name: 'Kibon' },
+        accompaniments: [],
+        quantity: 1,
+        baseUnitPrice: 60,
+        finalUnitPrice: 60,
+        subtotal: 60,
+        consumptions: [],
+      }
+      const olderLine = {
+        ...resaleLine,
+        product: { ...resaleLine.product, name: 'Picolé de limão' },
+        baseUnitPrice: 6,
+        finalUnitPrice: 6,
+        subtotal: 6,
+      }
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      await pdvFixture.mockOrders({
+        detail: {
+          body: {
+            ...snapshot,
+            lines: [
+              {
+                ...resaleLine,
+                salePackaging: {
+                  salePackagingId: '00000000-0000-4000-8000-000000000052',
+                  name: 'Caixa com 12',
+                  quantity: 12,
+                },
+              },
+              olderLine,
+            ],
+            subtotal: 66,
+            total: 66,
+          },
+        },
+      })
+      await page.setViewportSize(viewport)
+      await page.goto(`/orders/${ORDER_ID}`)
+
+      const rows = page.getByRole('main').locator('[data-slot="order-item-row"]')
+      await expect(rows).toHaveCount(2)
+      const isNarrow = viewport.name === 'narrow'
+      await expect(rows.nth(0).locator('p').first()).toHaveText(/^Kibon · Caixa com 12/)
+      await expect(rows.nth(1).locator('p').first()).toHaveText(/^Kibon( · 1 × |$)/)
+      await expect(rows.nth(1)).not.toContainText('Unidade')
+      // The narrow frame folds quantity and unit price into the configuration line.
+      await expect(rows.nth(0).getByText('· 1 × R$ 60,00')).toBeVisible({
+        visible: isNarrow,
+      })
+      const printDocument = page.locator('body > .order-print-document')
+      await expect(printDocument).toContainText('Kibon · Caixa com 12')
+      await expect(printDocument).not.toContainText('Unidade')
+      expect(
+        await page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      ).toBe(true)
+    })
+  }
+
   test('protects unknown detail URLs and renders a safe not-found state', async ({
     page,
     identityFixture,

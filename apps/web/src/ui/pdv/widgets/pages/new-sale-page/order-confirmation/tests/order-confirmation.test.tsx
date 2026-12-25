@@ -29,7 +29,9 @@ describe('OrderConfirmation', () => {
         ['Forma de pagamento', 'Cartão de crédito', 'credit-card'],
         ['Quantidade', '1 itens'],
       ],
-      lines: [{ name: 'Pote pronto', details: 'Unidade · 1 un.', subtotal: 'R$ 20,00' }],
+      lines: [
+        { name: 'Pote pronto', details: 'Kibon · Unidade · 1 un.', subtotal: 'R$ 20,00' },
+      ],
       total: 'R$ 20,00',
       handleNewSale: vi.fn(),
     }),
@@ -42,6 +44,7 @@ describe('OrderConfirmation', () => {
     )
     expect(screen.getByText('#0042')).toBeInstanceOf(HTMLElement)
     expect(screen.getByText('Pote pronto')).toBeInstanceOf(HTMLElement)
+    expect(screen.getByText('Kibon · Unidade · 1 un.')).toBeInstanceOf(HTMLElement)
     expect(screen.getByRole('link', { name: 'Ver pedido' }).getAttribute('href')).toBe(
       ROUTES.orderDetails,
     )

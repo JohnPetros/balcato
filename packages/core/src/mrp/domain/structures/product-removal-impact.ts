@@ -5,7 +5,7 @@ export type ProductRemovalImpact = {
     balances: number
     ownedRecipe: number
     sizes: number
-    resaleConfigurations: number
+    salePackagings: number
     ownedAccompanimentLinks: number
     consumingRecipeLinks: number
     inverseAccompanimentLinks: number

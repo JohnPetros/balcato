@@ -9,7 +9,8 @@ import { Inject, Injectable } from '@nestjs/common'
 
 import { EnvProvider } from '@/shared/provision/env/env-provider'
 
-const [LEGACY_TOKEN_VERSION, TOKEN_VERSION] = [1, 2]
+/** Version 3 binds each Resale line's sale packaging; earlier versions are invalid. */
+const TOKEN_VERSION = 3
 const TOKEN_TTL_MS = 10 * 60 * 1000
 
 type PreviewTokenClaims = {
@@ -31,12 +32,12 @@ export class NodePreviewTokenService implements OrderPreviewTokenService {
   }
 
   issue(input: OrderPreviewInput, establishmentId: string, facts: OrderPreviewFacts) {
-    const [issuedAt, version] = [Date.now(), this.getTokenVersion(facts)]
+    const issuedAt = Date.now()
     const claims: PreviewTokenClaims = {
-      version,
+      version: TOKEN_VERSION,
       establishmentId,
       inputDigest: this.digest(this.canonicalizeInput(input)),
-      factsDigest: this.digest(this.canonicalizeFacts(facts, version)),
+      factsDigest: this.digest(this.canonicalizeFacts(facts)),
       facts,
       issuedAt,
       expiresAt: issuedAt + TOKEN_TTL_MS,
@@ -55,17 +56,16 @@ export class NodePreviewTokenService implements OrderPreviewTokenService {
     const claims = this.readClaims(token)
     if (!claims) return 'invalid'
     if (
-      (claims.version !== LEGACY_TOKEN_VERSION && claims.version !== TOKEN_VERSION) ||
+      claims.version !== TOKEN_VERSION ||
       claims.establishmentId !== establishmentId ||
       !Number.isSafeInteger(claims.expiresAt) ||
-      claims.expiresAt <= Date.now() ||
-      (claims.version === LEGACY_TOKEN_VERSION && this.hasSelectedAccompaniments(facts))
+      claims.expiresAt <= Date.now()
     )
       return 'invalid'
 
     if (!this.matches(claims.inputDigest, this.canonicalizeInput(input))) return 'invalid'
 
-    const factsDigest = this.digest(this.canonicalizeFacts(facts, claims.version))
+    const factsDigest = this.digest(this.canonicalizeFacts(facts))
     return this.equalDigest(claims.factsDigest, factsDigest) ? 'valid' : 'stale'
   }
 
@@ -120,13 +120,14 @@ export class NodePreviewTokenService implements OrderPreviewTokenService {
               kind: line.kind,
               quantity: line.quantity,
               ...(line.brandId ? { brandId: line.brandId } : {}),
+              salePackagingId: line.salePackagingId,
             },
       )
       .sort((left, right) => JSON.stringify(left).localeCompare(JSON.stringify(right)))
     return JSON.stringify({ channelId: input.channelId ?? null, lines })
   }
 
-  private canonicalizeFacts(facts: OrderPreviewFacts, version: number): string {
+  private canonicalizeFacts(facts: OrderPreviewFacts): string {
     return JSON.stringify({
       cart: {
         ...facts.cart,
@@ -149,37 +150,21 @@ export class NodePreviewTokenService implements OrderPreviewTokenService {
         ),
       },
       channel: facts.channel ?? null,
-      ...(version === TOKEN_VERSION
-        ? {
-            selectedAccompanimentPrices: [...(facts.selectedAccompanimentPrices ?? [])]
-              .sort(
-                (left, right) =>
-                  left.productId.localeCompare(right.productId) ||
-                  left.sizeId.localeCompare(right.sizeId) ||
-                  left.accompanimentId.localeCompare(right.accompanimentId) ||
-                  left.basePrice - right.basePrice,
-              )
-              .map(({ productId, sizeId, accompanimentId, basePrice }) => ({
-                productId,
-                sizeId,
-                accompanimentId,
-                basePrice,
-              })),
-          }
-        : {}),
+      selectedAccompanimentPrices: [...(facts.selectedAccompanimentPrices ?? [])]
+        .sort(
+          (left, right) =>
+            left.productId.localeCompare(right.productId) ||
+            left.sizeId.localeCompare(right.sizeId) ||
+            left.accompanimentId.localeCompare(right.accompanimentId) ||
+            left.basePrice - right.basePrice,
+        )
+        .map(({ productId, sizeId, accompanimentId, basePrice }) => ({
+          productId,
+          sizeId,
+          accompanimentId,
+          basePrice,
+        })),
     })
-  }
-
-  private getTokenVersion(facts: OrderPreviewFacts): number {
-    return this.hasSelectedAccompaniments(facts) ? TOKEN_VERSION : LEGACY_TOKEN_VERSION
-  }
-
-  private hasSelectedAccompaniments(facts: OrderPreviewFacts): boolean {
-    return (
-      facts.cart.lines.some(
-        (line) => 'accompanimentIds' in line && line.accompanimentIds.length > 0,
-      ) || Boolean(facts.selectedAccompanimentPrices?.length)
-    )
   }
 
   private digest(value: string): string {

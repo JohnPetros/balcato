@@ -107,9 +107,11 @@ function getLineIdentity(line: SavedLine, currency: PrintFormatters['currency'])
 }
 
 function getConfigurations(line: SavedLine, currency: PrintFormatters['currency']) {
+  const configuration = [line.size?.name, line.brand?.name, line.salePackaging?.name]
+    .filter(Boolean)
+    .join(' · ')
   const names = [
-    line.size?.name,
-    line.brand?.name,
+    configuration,
     ...line.accompaniments.map(
       (item) =>
         `${item.name} · ${item.basePrice > 0 ? '+ ' : ''}${currency(item.basePrice)}`,

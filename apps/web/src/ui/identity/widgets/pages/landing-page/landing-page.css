@@ -8,16 +8,6 @@
   animation-delay: 100ms;
 }
 
-.landing-page [data-landing-enter="title"] {
-  --landing-enter-offset: 20px;
-  animation-delay: 350ms;
-}
-
-.landing-page [data-landing-enter="copy"] {
-  --landing-enter-offset: 14px;
-  animation-delay: 650ms;
-}
-
 .landing-page [data-landing-enter="actions"] {
   --landing-enter-offset: 10px;
   animation-delay: 950ms;

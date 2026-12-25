@@ -15,6 +15,11 @@ export class OrderFaker {
         name: faker.commerce.productName(),
         kind: 'resale' as const,
       },
+      salePackaging: {
+        salePackagingId: faker.string.uuid(),
+        name: 'Unidade',
+        quantity: 1,
+      },
       accompaniments: [],
       quantity: 1,
       baseUnitPrice: 10,

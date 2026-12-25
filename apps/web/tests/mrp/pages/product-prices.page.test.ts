@@ -1,4 +1,8 @@
-import { ProductFaker, ProductSizeFaker } from '@balcato/core/mrp/domain/entities/fakers'
+import {
+  ProductFaker,
+  ProductSizeFaker,
+  SalePackagingFaker,
+} from '@balcato/core/mrp/domain/entities/fakers'
 
 import { expect, test } from '../../playwright'
 
@@ -34,6 +38,40 @@ const RESALE_PRODUCT = ProductFaker.fake({
   stockControl: 'single',
   status: 'active',
 })
+
+const UNIT_PACKAGING = SalePackagingFaker.fake({
+  id: 'packaging-unit',
+  establishmentId: 'establishment-1',
+  productId: PRODUCT_ID,
+  name: 'Unidade',
+  quantity: 1,
+  price: 12,
+})
+
+const PACK_PACKAGING = SalePackagingFaker.fake({
+  id: 'packaging-pack',
+  establishmentId: 'establishment-1',
+  productId: PRODUCT_ID,
+  name: 'Pack com 6',
+  quantity: 6,
+  price: 60,
+  position: 1,
+})
+
+const FROOTY = {
+  id: 'brand-frooty',
+  establishmentId: 'establishment-1',
+  productId: PRODUCT_ID,
+  name: 'Frooty',
+  unit: 'un',
+  packageQuantity: 2,
+  packagePrice: 20,
+  isPrimary: true,
+  createdAt: new Date('2026-01-01T00:00:00.000Z'),
+  updatedAt: new Date('2026-01-01T00:00:00.000Z'),
+}
+
+const DUPLICATE_NAME_MESSAGE = 'Já existe uma embalagem com este nome neste produto.'
 
 test.describe('ProductPricesPage', () => {
   test('redirects anonymous access and preserves the semantic product path', async ({
@@ -105,7 +143,7 @@ test.describe('ProductPricesPage', () => {
     await expect(page.getByRole('button', { name: 'Remover 300 ml' })).toHaveCount(0)
   })
 
-  test('keeps accompaniment pricing in Link/Edit and retains Resale prices for combined products', async ({
+  test('keeps accompaniment pricing in Link/Edit and retains sale packagings for combined products', async ({
     page,
     identityFixture,
     mrpFixture,
@@ -133,21 +171,11 @@ test.describe('ProductPricesPage', () => {
             product,
             mode: isCombined ? 'resale-single' : 'accompaniment',
             sizes: [],
-            resale: isCombined
+            salePackagingLists: isCombined
               ? [
                   {
-                    configuration: {
-                      id: 'resale-config-accompaniment',
-                      establishmentId: 'establishment-1',
-                      productId: combinedProduct.id,
-                      price: 15,
-                      isActive: true,
-                      createdAt: new Date('2026-01-01T00:00:00.000Z'),
-                      updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-                    },
-                    packageQuantity: 1,
-                    price: 15,
-                    isActive: true,
+                    isPrimaryBrand: false,
+                    salePackagings: [{ ...UNIT_PACKAGING, price: 15 }],
                   },
                 ]
               : [],
@@ -208,8 +236,8 @@ test.describe('ProductPricesPage', () => {
     await page.goto(`/products/${combinedProduct.id}/prices`)
     await expect(page.getByRole('heading', { name: combinedProduct.name })).toBeVisible()
     await expect(page.getByRole('tab', { name: 'Preços' })).toBeVisible()
-    await expect(page.getByRole('heading', { name: 'Preço de Revenda' })).toBeVisible()
-    await expect(page.getByRole('textbox', { name: 'Preço de venda' })).toHaveValue(
+    await expect(page.getByRole('heading', { name: 'Preço de revenda' })).toBeVisible()
+    await expect(page.getByRole('textbox', { name: 'Preço de revenda' })).toHaveValue(
       '15,00',
     )
     await expect(page.getByLabel('Preço do acompanhamento')).toHaveCount(0)
@@ -308,8 +336,12 @@ test.describe('ProductPricesPage', () => {
 
     await page.setViewportSize({ width: 1560, height: 1178 })
     await page.goto(`/products/${PRODUCT_ID}/prices`)
-    await expect(page.getByRole('heading', { name: 'Preço de Revenda' })).toBeVisible()
-    await expect(page.getByLabel('Preço de venda')).toBeVisible()
+    await expect(
+      page.getByRole('heading', { name: 'Embalagens de venda (2)' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('row', { name: /Pack com 6.*6 un.*R\$\s60,00.*Ativa/ }),
+    ).toBeVisible()
   })
 
   test('covers Portion loading at desktop', async ({
@@ -332,6 +364,8 @@ test.describe('ProductPricesPage', () => {
     await expect(
       page.getByRole('status', { name: 'Carregando preços do produto' }),
     ).toBeVisible()
+    // The loading state renders before the mocked request reaches its handler.
+    await expect.poll(() => finishLoading).toBeDefined()
     finishLoading?.()
     await expect(page.getByRole('heading', { name: 'Tamanhos e preços' })).toBeVisible()
   })
@@ -356,6 +390,8 @@ test.describe('ProductPricesPage', () => {
     await expect(
       page.getByRole('status', { name: 'Carregando preços do produto' }),
     ).toBeVisible()
+    // The loading state renders before the mocked request reaches its handler.
+    await expect.poll(() => finishLoading).toBeDefined()
     finishLoading?.()
     await expect(page.getByRole('heading', { name: 'Tamanhos e preços' })).toBeVisible()
   })
@@ -593,7 +629,7 @@ test.describe('ProductPricesPage', () => {
     await expect(page.getByText('Nenhum tamanho cadastrado')).toBeVisible()
   })
 
-  test('renders Single Resale without a package field and saves availability and price', async ({
+  test('switches a sale packaging off at once and reverts it when saving fails', async ({
     page,
     identityFixture,
     mrpFixture,
@@ -601,44 +637,427 @@ test.describe('ProductPricesPage', () => {
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
     let isActive = true
-    let price = 12
+    let patchCalls = 0
     const { requests } = await mrpFixture.mockProductPricing({
-      respond: ({ method, body }) => ({
-        body: resalePricingResponse({
-          isActive:
-            method === 'PUT'
-              ? (isActive = Boolean((body as { isActive: boolean }).isActive))
-              : isActive,
-          price:
-            method === 'PUT'
-              ? (price = Number((body as { price: number }).price))
-              : price,
-        }),
-        status: 200,
-      }),
+      respond: ({ method, body }) => {
+        if (method === 'PATCH') {
+          patchCalls += 1
+          if (patchCalls === 2) {
+            return { body: { message: 'Não foi possível salvar o status' }, status: 503 }
+          }
+          isActive = Boolean((body as { isActive: boolean }).isActive)
+        }
+        return {
+          body: resalePricingResponse([{ ...UNIT_PACKAGING, isActive }, PACK_PACKAGING]),
+        }
+      },
     })
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/products/${PRODUCT_ID}/prices`)
-    await expect(page.getByRole('heading', { name: 'Preço de Revenda' })).toBeVisible()
-    await expect(
-      page.getByText(
-        'O produto é vendido avulso como uma unidade da unidade de estoque.',
-      ),
-    ).toBeVisible()
-    await expect(page.getByLabel('Preço de venda')).toBeVisible()
+    const toggle = page.getByRole('switch', { name: 'Embalagem Unidade ativa' })
+    await expect(toggle).toBeChecked()
     await expect(page.getByLabel('Quantidade por embalagem')).toHaveCount(0)
-    await page.getByLabel('Preço de venda').fill('15,50')
-    await page.getByLabel('Disponível no PDV').focus()
-    await page.getByLabel('Disponível no PDV').press('Space')
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByLabel('Disponível no PDV')).not.toBeChecked()
-    const request = requests.find(({ method }) => method === 'PUT')
-    expect(request?.url.pathname).toBe(`/products/${PRODUCT_ID}/resale-configuration`)
-    expect(request?.body).toEqual({ price: 15.5, isActive: false })
+    await toggle.focus()
+    await toggle.press('Space')
+
+    await expect(toggle).not.toBeChecked()
+    await expect(page.getByText('Inativa · fora do PDV')).toBeVisible()
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    const request = requests.find(({ method }) => method === 'PATCH')
+    expect(request?.url.pathname).toBe(
+      `/products/${PRODUCT_ID}/sale-packagings/packaging-unit`,
+    )
+    expect(request?.body).toEqual({ isActive: false })
+
+    await toggle.click()
+    await expect(page.getByText('Não foi possível salvar o status')).toBeVisible()
+    await expect(toggle).not.toBeChecked()
   })
 
-  test('covers Single-stock validation at 390x844', async ({
+  test('switches a single price off and back on', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    let isActive = true
+    const { requests } = await mrpFixture.mockProductPricing({
+      respond: ({ method, body }) => {
+        if (method === 'PATCH') {
+          isActive = Boolean((body as { isActive: boolean }).isActive)
+        }
+        return { body: resalePricingResponse([{ ...UNIT_PACKAGING, isActive }]) }
+      },
+    })
+
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+    const toggle = page.getByRole('switch', {
+      name: 'Preço de revenda: venda no PDV ativa',
+    })
+    await toggle.click()
+    await expect(toggle).not.toBeChecked()
+    await expect(page.getByText('Inativa · fora do PDV')).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    await toggle.click()
+    await expect(toggle).toBeChecked()
+    expect(
+      requests.filter(({ method }) => method === 'PATCH').map(({ body }) => body),
+    ).toEqual([{ isActive: false }, { isActive: true }])
+  })
+
+  test('saves a single price on leaving the field and keeps the focus', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    let salePackagings: (typeof UNIT_PACKAGING)[] = []
+    const { requests } = await mrpFixture.mockProductPricing({
+      respond: ({ method, body }) => {
+        if (method === 'POST' || method === 'PATCH') {
+          salePackagings = [
+            { ...UNIT_PACKAGING, price: (body as { price: number }).price },
+          ]
+        }
+        return { body: resalePricingResponse(salePackagings) }
+      },
+    })
+
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+    const price = page.getByRole('textbox', { name: 'Preço de revenda' })
+    await price.fill('4,50')
+    await price.press('Tab')
+
+    await expect(page.getByRole('switch')).toBeChecked()
+    await expect(price).toHaveValue('4,50')
+    // The first save must not remount the row under the keyboard user.
+    await expect(
+      page.getByRole('button', { name: 'Vender também em pacotes ou caixas' }),
+    ).toBeFocused()
+
+    await price.fill('5,00')
+    await price.press('Enter')
+    await expect(price).toHaveValue('5,00')
+    await expect(price).toBeEnabled()
+
+    await price.fill('9,00')
+    await price.press('Escape')
+    await expect(price).toHaveValue('5,00')
+
+    await expect(page.getByRole('dialog')).toHaveCount(0)
+    expect(
+      requests
+        .filter(({ method }) => method !== 'GET')
+        .map(({ method, body }) => ({ method, body })),
+    ).toEqual([
+      { method: 'POST', body: { name: 'Unidade', quantity: 1, price: 4.5 } },
+      { method: 'PATCH', body: { price: 5 } },
+    ])
+  })
+
+  test('lists one price per brand in a table that fits from 1024px to desktop', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    await mrpFixture.mockProductPricing({
+      respond: () => ({
+        body: byBrandPricingResponse([
+          {
+            brand: FROOTY,
+            isPrimaryBrand: true,
+            salePackagings: [{ ...UNIT_PACKAGING, brandId: FROOTY.id }],
+          },
+          {
+            brand: { ...FROOTY, id: 'brand-polpa', name: 'Polpa', isPrimary: false },
+            isPrimaryBrand: false,
+            salePackagings: [],
+          },
+        ]),
+      }),
+    })
+    const price = page.getByRole('textbox', { name: 'Preço de revenda de Frooty' })
+    const link = page
+      .getByRole('button', { name: 'Vender também em pacotes ou caixas' })
+      .first()
+    const brand = page.getByRole('heading', { name: 'Frooty' })
+    const card = page.locator('#sale-packagings')
+
+    for (const width of [1024, 1280, 1440]) {
+      await page.setViewportSize({ width, height: 900 })
+      await page.goto(`/products/${PRODUCT_ID}/prices`)
+      await expect(price).toHaveValue('12,00')
+      await expect(page.getByRole('switch')).toBeChecked()
+      await expect(page.getByRole('table')).toHaveCount(0)
+      await expect(page.getByText('Fora do PDV', { exact: true })).toBeVisible()
+      // The column headings only show where the brands fit side by side.
+      for (const heading of ['Marca', 'Preço', 'Status']) {
+        await expect(card.getByText(heading, { exact: true })).toBeVisible({
+          visible: width >= 1280,
+        })
+      }
+
+      const cardBox = await card.boundingBox()
+      const linkBox = await link.boundingBox()
+      const brandBox = await brand.boundingBox()
+      expect(brandBox?.width).toBeGreaterThan(30)
+      expect((linkBox?.x ?? 0) + (linkBox?.width ?? 0)).toBeLessThanOrEqual(
+        (cardBox?.x ?? 0) + (cardBox?.width ?? 0),
+      )
+    }
+  })
+
+  test('adds a sale packaging and keeps the dialog values on invalid input and duplicate name at 390x844', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    let salePackagings = [UNIT_PACKAGING]
+    let postCalls = 0
+    const { requests } = await mrpFixture.mockProductPricing({
+      respond: ({ method }) => {
+        if (method === 'POST') {
+          postCalls += 1
+          if (postCalls === 1) {
+            return { body: { message: DUPLICATE_NAME_MESSAGE }, status: 409 }
+          }
+          salePackagings = [UNIT_PACKAGING, PACK_PACKAGING]
+          return { body: resalePricingResponse(salePackagings), status: 201 }
+        }
+        return { body: resalePricingResponse(salePackagings) }
+      },
+    })
+
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+    const addButton = page.getByRole('button', {
+      name: 'Vender também em pacotes ou caixas',
+    })
+    await addButton.click()
+    const dialog = page.getByRole('dialog', { name: 'Adicionar embalagem de venda' })
+    await expect(dialog.getByLabel('Nome')).toBeFocused()
+    await dialog.getByLabel('Quantidade').fill('0')
+    await dialog.getByRole('button', { name: 'Adicionar embalagem' }).click()
+
+    await expect(dialog.getByRole('alert')).toHaveCount(3)
+    await expect(dialog.getByLabel('Nome')).toBeFocused()
+    await expect(dialog.getByLabel('Nome')).toHaveAttribute('aria-invalid', 'true')
+    expect(requests.filter(({ method }) => method === 'POST')).toHaveLength(0)
+
+    await dialog.getByLabel('Nome').fill('Pack com 6')
+    await dialog.getByLabel('Quantidade').fill('6')
+    await dialog.getByLabel('Preço de venda').fill('60,00')
+    await expect(
+      dialog.getByText('Cada Pack com 6 vendido baixa 6 un do estoque.'),
+    ).toBeVisible()
+    await dialog.getByRole('button', { name: 'Adicionar embalagem' }).click()
+
+    await expect(dialog.getByRole('alert')).toHaveText(DUPLICATE_NAME_MESSAGE)
+    await expect(dialog.getByLabel('Nome')).toBeFocused()
+    await expect(dialog.getByLabel('Preço de venda')).toHaveValue('60,00')
+    await dialog.getByRole('button', { name: 'Adicionar embalagem' }).click()
+
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole('row', { name: /Pack com 6/ })).toBeVisible()
+    // The link is gone with the single price, so the card takes the focus.
+    await expect(
+      page.getByRole('region', { name: 'Embalagens de venda (2)' }),
+    ).toBeFocused()
+    expect(requests.find(({ method }) => method === 'POST')?.body).toEqual({
+      name: 'Pack com 6',
+      quantity: 6,
+      price: 60,
+    })
+  })
+
+  test('edits a sale packaging, including its status, through the dialog', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    let salePackaging = PACK_PACKAGING
+    const { requests } = await mrpFixture.mockProductPricing({
+      respond: ({ method, body }) => {
+        if (method === 'PATCH') {
+          salePackaging = { ...salePackaging, ...(body as Partial<typeof salePackaging>) }
+        }
+        return { body: resalePricingResponse([salePackaging]) }
+      },
+    })
+
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+    const editButton = page.getByRole('button', { name: 'Editar Pack com 6' })
+    await editButton.click()
+    const dialog = page.getByRole('dialog', { name: 'Editar embalagem de venda' })
+    await expect(dialog.getByText('Pack com 6 de Pote de açaí.')).toBeVisible()
+    await dialog.getByLabel('Preço de venda').fill('57,50')
+    await dialog.getByRole('switch').click()
+    await expect(dialog.getByText('Inativa', { exact: true })).toBeVisible()
+    await dialog.getByRole('button', { name: 'Salvar alterações' }).click()
+
+    await expect(dialog).toBeHidden()
+    await expect(
+      page.getByRole('row', { name: /Pack com 6.*R\$\s57,50.*Inativa/ }),
+    ).toBeVisible()
+    await expect(editButton).toBeFocused()
+    expect(requests.find(({ method }) => method === 'PATCH')?.body).toEqual({
+      name: 'Pack com 6',
+      quantity: 6,
+      price: 57.5,
+      isActive: false,
+    })
+  })
+
+  test('lists the Combos in the removal confirmation and removes the sale packaging', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    let salePackagings = [UNIT_PACKAGING, PACK_PACKAGING]
+    const { requests } = await mrpFixture.mockProductPricing({
+      respond: ({ method, url }) => {
+        if (url.pathname.endsWith('/removal-impact')) {
+          const isPack = url.pathname.includes(PACK_PACKAGING.id)
+          return {
+            body: {
+              salePackagingName: isPack ? 'Pack com 6' : 'Unidade',
+              combos: isPack
+                ? [
+                    { discountId: 'combo-1', name: 'Combo Churrasco', status: 'active' },
+                    { discountId: 'combo-2', name: 'Combo Família', status: 'active' },
+                  ]
+                : [],
+            },
+          }
+        }
+        if (method === 'DELETE') {
+          salePackagings = salePackagings.filter(
+            (item) => !url.pathname.endsWith(item.id),
+          )
+        }
+        return { body: resalePricingResponse(salePackagings) }
+      },
+    })
+
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+    const removePack = page.getByRole('button', { name: 'Remover Pack com 6' })
+    await removePack.click()
+    const packDialog = page.getByRole('dialog', { name: 'Remover Pack com 6?' })
+    await expect(packDialog.getByRole('listitem')).toHaveText([
+      'Combo Churrasco',
+      'Combo Família',
+    ])
+    await packDialog.getByRole('button', { name: 'Cancelar' }).click()
+    await expect(removePack).toBeFocused()
+    expect(requests.some(({ method }) => method === 'DELETE')).toBe(false)
+
+    await removePack.click()
+    await packDialog.getByRole('button', { name: 'Remover e desativar combos' }).click()
+    await expect(packDialog).toBeHidden()
+    await expect(removePack).toHaveCount(0)
+    // With only the Unidade left, the card goes back to the single price field.
+    await expect(page.getByRole('region', { name: 'Preço de revenda' })).toBeFocused()
+    await expect(page.getByRole('textbox', { name: 'Preço de revenda' })).toBeVisible()
+    await expect(page.getByRole('table')).toHaveCount(0)
+    expect(
+      requests.filter(({ method }) => method === 'DELETE').map(({ url }) => url.pathname),
+    ).toEqual([`/products/${PRODUCT_ID}/sale-packagings/packaging-pack`])
+  })
+
+  test('focuses the card after a removal that follows a dismissed confirmation', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+    let salePackagings = [UNIT_PACKAGING, PACK_PACKAGING]
+    await mrpFixture.mockProductPricing({
+      respond: ({ method, url }) => {
+        if (url.pathname.endsWith('/removal-impact')) {
+          return { body: { salePackagingName: 'Unidade', combos: [] } }
+        }
+        if (method === 'DELETE') salePackagings = [UNIT_PACKAGING]
+        return { body: resalePricingResponse(salePackagings) }
+      },
+    })
+
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+    const removeUnit = page.getByRole('button', { name: 'Remover Unidade' })
+    await removeUnit.press('Enter')
+    await expect(page.getByRole('dialog', { name: 'Remover Unidade?' })).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(removeUnit).toBeFocused()
+
+    await page.getByRole('button', { name: 'Remover Pack com 6' }).press('Enter')
+    const dialog = page.getByRole('dialog', { name: 'Remover Pack com 6?' })
+    const confirm = dialog.getByRole('button', { name: 'Remover embalagem' })
+    // Disabled until the Combos are known; a key press would not wait for it.
+    await expect(confirm).toBeEnabled()
+    await confirm.press('Enter')
+
+    await expect(dialog).toBeHidden()
+    await expect(page.getByRole('button', { name: 'Remover Pack com 6' })).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Preço de revenda' })).toBeFocused()
+  })
+
+  test('shows Operators the sale packagings read-only with status badges', async ({
+    page,
+    identityFixture,
+    mrpFixture,
+  }) => {
+    await identityFixture.mockOperatorSession()
+    await identityFixture.mockOperatorAccount()
+    await mrpFixture.mockProductPricing({
+      respond: () => ({
+        body: resalePricingResponse([
+          UNIT_PACKAGING,
+          { ...PACK_PACKAGING, isActive: false },
+        ]),
+      }),
+    })
+
+    await page.goto(`/products/${PRODUCT_ID}/prices`)
+
+    await expect(page.getByText('Só gerentes podem alterar as embalagens.')).toBeVisible()
+    await expect(page.getByText('Inativa · fora do PDV')).toBeVisible()
+    await expect(page.getByRole('switch')).toHaveCount(0)
+    await expect(page.getByRole('columnheader', { name: 'Ações' })).toHaveCount(0)
+    await expect(
+      page.getByRole('button', { name: /Adicionar embalagem|Editar|Remover/ }),
+    ).toHaveCount(0)
+  })
+
+  for (const focus of ['sale-packagings', 'resale']) {
+    test(`focuses the sale packagings card from focus=${focus}`, async ({
+      page,
+      identityFixture,
+      mrpFixture,
+    }) => {
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      await mrpFixture.mockProductPricing({
+        respond: () => ({ body: byBrandPricingResponse() }),
+      })
+
+      await page.goto(`/products/${PRODUCT_ID}/prices?focus=${focus}`)
+
+      await expect(page.getByRole('region', { name: 'Preço de revenda' })).toBeFocused()
+    })
+  }
+
+  test('covers Single-stock table scrolling without page overflow at 390x844', async ({
     page,
     identityFixture,
     mrpFixture,
@@ -651,9 +1070,16 @@ test.describe('ProductPricesPage', () => {
 
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`/products/${PRODUCT_ID}/prices`)
-    await page.getByLabel('Preço de venda').fill('-1')
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
+
+    await expect(page.getByRole('row', { name: /Pack com 6/ })).toBeVisible()
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            document.documentElement.scrollWidth <= document.documentElement.clientWidth,
+        ),
+      )
+      .toBe(true)
   })
 
   test('renders By-brand no-brands guidance without an unbranded fallback', async ({
@@ -664,9 +1090,7 @@ test.describe('ProductPricesPage', () => {
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
     await mrpFixture.mockProductPricing({
-      respond: () => ({
-        body: resalePricingResponse({ mode: 'resale-by-brand', resale: [] }),
-      }),
+      respond: () => ({ body: byBrandPricingResponse([]) }),
     })
 
     await page.setViewportSize({ width: 1560, height: 1178 })
@@ -684,81 +1108,68 @@ test.describe('ProductPricesPage', () => {
     await expect(page.getByText('Nenhuma marca cadastrada')).toBeVisible()
   })
 
-  test('covers By-brand failed row save and recovery at desktop', async ({
-    page,
-    identityFixture,
-    mrpFixture,
-  }) => {
-    await identityFixture.mockManagerSession()
-    await identityFixture.mockManagerAccount()
-    let saveCalls = 0
-    const { requests } = await mrpFixture.mockProductPricing({
-      respond: ({ method }) => {
-        if (method === 'PUT') {
-          saveCalls += 1
-          return saveCalls === 1
-            ? { body: { message: 'Não foi possível salvar a marca' }, status: 503 }
-            : { body: byBrandPricingResponse() }
-        }
-        return { body: byBrandPricingResponse() }
-      },
+  for (const viewport of [
+    { label: 'desktop', width: 1560, height: 1178 },
+    { label: '390x844', width: 390, height: 844 },
+  ]) {
+    test(`covers By-brand failed add and recovery at ${viewport.label}`, async ({
+      page,
+      identityFixture,
+      mrpFixture,
+    }) => {
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      let saveCalls = 0
+      let salePackagings: (typeof UNIT_PACKAGING)[] = []
+      const { requests } = await mrpFixture.mockProductPricing({
+        respond: ({ method }) => {
+          if (method === 'POST') {
+            saveCalls += 1
+            if (saveCalls === 1) {
+              return { body: { message: 'Não foi possível salvar a marca' }, status: 503 }
+            }
+            salePackagings = [{ ...UNIT_PACKAGING, brandId: FROOTY.id }]
+          }
+          return {
+            body: byBrandPricingResponse([
+              { brand: FROOTY, isPrimaryBrand: true, salePackagings },
+            ]),
+          }
+        },
+      })
+
+      await page.setViewportSize(viewport)
+      await page.goto(`/products/${PRODUCT_ID}/prices`)
+      await expect(page.getByText('Fora do PDV', { exact: true })).toBeVisible()
+      await page
+        .getByRole('button', { name: 'Vender também em pacotes ou caixas' })
+        .click()
+      const dialog = page.getByRole('dialog', {
+        name: 'Adicionar embalagem de venda da marca Frooty',
+      })
+      await dialog.getByLabel('Nome').fill('Unidade')
+      await dialog.getByLabel('Quantidade').fill('1')
+      await dialog.getByLabel('Preço de venda').fill('12,00')
+      await dialog.getByRole('button', { name: 'Adicionar embalagem' }).click()
+      await expect(dialog.getByRole('alert')).toBeVisible()
+      await dialog.getByRole('button', { name: 'Adicionar embalagem' }).click()
+
+      await expect(dialog).toBeHidden()
+      await expect(
+        page.getByRole('textbox', { name: 'Preço de revenda de Frooty' }),
+      ).toBeVisible()
+      await expect(page.getByText('Marca principal')).toBeVisible()
+      expect(
+        requests
+          .filter(({ method }) => method === 'POST')
+          .every(
+            ({ url }) =>
+              url.pathname ===
+              `/products/${PRODUCT_ID}/brands/brand-frooty/sale-packagings`,
+          ),
+      ).toBe(true)
     })
-
-    await page.setViewportSize({ width: 1560, height: 1178 })
-    await page.goto(`/products/${PRODUCT_ID}/prices`)
-    await page.getByLabel('Preço Frooty').fill('28,00')
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByRole('alert')).toHaveCount(0)
-    expect(
-      requests
-        .filter(({ method }) => method === 'PUT')
-        .every(
-          ({ url }) =>
-            url.pathname ===
-            `/products/${PRODUCT_ID}/brands/brand-frooty/resale-configuration`,
-        ),
-    ).toBe(true)
-  })
-
-  test('covers By-brand failed row save and recovery at 390x844', async ({
-    page,
-    identityFixture,
-    mrpFixture,
-  }) => {
-    await identityFixture.mockManagerSession()
-    await identityFixture.mockManagerAccount()
-    let saveCalls = 0
-    const { requests } = await mrpFixture.mockProductPricing({
-      respond: ({ method }) => {
-        if (method === 'PUT') {
-          saveCalls += 1
-          return saveCalls === 1
-            ? { body: { message: 'Não foi possível salvar a marca' }, status: 503 }
-            : { body: byBrandPricingResponse() }
-        }
-        return { body: byBrandPricingResponse() }
-      },
-    })
-
-    await page.setViewportSize({ width: 390, height: 844 })
-    await page.goto(`/products/${PRODUCT_ID}/prices`)
-    await page.getByLabel('Preço Frooty').fill('28,00')
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByRole('alert')).toBeVisible()
-    await page.getByRole('button', { name: 'Salvar' }).click()
-    await expect(page.getByRole('alert')).toHaveCount(0)
-    expect(
-      requests
-        .filter(({ method }) => method === 'PUT')
-        .every(
-          ({ url }) =>
-            url.pathname ===
-            `/products/${PRODUCT_ID}/brands/brand-frooty/resale-configuration`,
-        ),
-    ).toBe(true)
-  })
+  }
 })
 
 function portionPricingResponse(sizes: readonly (typeof PORTION_SIZE)[]) {
@@ -771,78 +1182,34 @@ function portionPricingResponse(sizes: readonly (typeof PORTION_SIZE)[]) {
       profit: size.price - 7.5,
       marginPercentage: ((size.price - 7.5) / size.price) * 100,
     })),
-    resale: [],
+    salePackagingLists: [],
   }
 }
 
-function resalePricingResponse({
-  isActive = true,
-  mode = 'resale-single',
-  price = 12,
-  resale,
-}: {
-  isActive?: boolean
-  mode?: 'resale-single' | 'resale-by-brand'
-  price?: number
-  resale?: readonly unknown[]
-} = {}) {
+function resalePricingResponse(
+  salePackagings: readonly unknown[] = [UNIT_PACKAGING, PACK_PACKAGING],
+) {
   return {
-    product:
-      mode === 'resale-single'
-        ? RESALE_PRODUCT
-        : { ...RESALE_PRODUCT, stockControl: 'by-brand' },
-    mode,
+    product: RESALE_PRODUCT,
+    mode: 'resale-single',
     sizes: [],
-    resale: resale ?? [
-      {
-        configuration: {
-          id: 'resale-config-1',
-          establishmentId: 'establishment-1',
-          productId: PRODUCT_ID,
-          price,
-          isActive,
-          createdAt: new Date('2026-01-01T00:00:00.000Z'),
-          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-        },
-        packageQuantity: 1,
-        price,
-        isActive,
-      },
-    ],
+    salePackagingLists: [{ isPrimaryBrand: false, salePackagings }],
   }
 }
 
-function byBrandPricingResponse() {
-  return resalePricingResponse({
+function byBrandPricingResponse(
+  salePackagingLists: readonly unknown[] = [
+    {
+      brand: FROOTY,
+      isPrimaryBrand: true,
+      salePackagings: [{ ...UNIT_PACKAGING, brandId: FROOTY.id }],
+    },
+  ],
+) {
+  return {
+    product: { ...RESALE_PRODUCT, stockControl: 'by-brand' },
     mode: 'resale-by-brand',
-    resale: [
-      {
-        brand: {
-          id: 'brand-frooty',
-          establishmentId: 'establishment-1',
-          productId: PRODUCT_ID,
-          name: 'Frooty',
-          unit: 'kg',
-          packageQuantity: 2,
-          packagePrice: 20,
-          isPrimary: true,
-          createdAt: new Date('2026-01-01T00:00:00.000Z'),
-          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-        },
-        configuration: {
-          id: 'resale-brand-config-1',
-          establishmentId: 'establishment-1',
-          productId: PRODUCT_ID,
-          brandId: 'brand-frooty',
-          price: 24,
-          isActive: true,
-          createdAt: new Date('2026-01-01T00:00:00.000Z'),
-          updatedAt: new Date('2026-01-01T00:00:00.000Z'),
-        },
-        packageQuantity: 2,
-        price: 24,
-        isActive: true,
-      },
-    ],
-  })
+    sizes: [],
+    salePackagingLists,
+  }
 }

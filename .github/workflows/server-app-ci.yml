@@ -122,8 +122,8 @@ jobs:
       mailpit:
         image: axllent/mailpit:v1.21
         ports:
-          - 54324:8025
-          - 54325:1025
+          - 8045:8025
+          - 1045:1025
     env:
       INNGEST_BASE_URL: http://127.0.0.1:8288
       BALCATO_PDV_PREVIEW_TOKEN_SECRET: balcato-ci-preview-token-secret-at-least-32-characters
@@ -196,8 +196,8 @@ jobs:
       mailpit:
         image: axllent/mailpit:v1.21
         ports:
-          - 54324:8025
-          - 54325:1025
+          - 8045:8025
+          - 1045:1025
     env:
       INNGEST_BASE_URL: http://127.0.0.1:8288
       BALCATO_PDV_PREVIEW_TOKEN_SECRET: balcato-ci-preview-token-secret-at-least-32-characters

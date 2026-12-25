@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ProductSalePriceFields, type ProductSalePriceFieldsProps } from '..'
 
 const HINT = 'Opcional. Sem preço, o produto fica indisponível no PDV.'
-const RESALE_LABEL = 'Preço de revenda'
 const ACCOMPANIMENT_LABEL = 'Preço como acompanhamento'
 
 const registerMock = vi.fn((name: string) => ({ name })) as never
@@ -15,14 +14,15 @@ function renderFields(overrides: Partial<ProductSalePriceFieldsProps> = {}) {
       accompanimentPrice=''
       fieldErrors={{}}
       isAccompanimentPriceVisible={false}
-      isResalePriceVisible={false}
       onAccompanimentPriceChange={vi.fn()}
-      onResalePriceChange={vi.fn()}
       register={registerMock}
-      resalePrice=''
       {...overrides}
     />,
   )
+}
+
+function accompanimentField() {
+  return screen.getByRole('textbox', { name: ACCOMPANIMENT_LABEL }) as HTMLInputElement
 }
 
 describe('ProductSalePriceFields', () => {
@@ -32,7 +32,7 @@ describe('ProductSalePriceFields', () => {
 
   afterEach(cleanup)
 
-  it('renders nothing when neither price field is visible', () => {
+  it('renders nothing when the price field is not visible', () => {
     const { container } = renderFields()
 
     expect(container.firstChild).toBeNull()
@@ -40,110 +40,76 @@ describe('ProductSalePriceFields', () => {
   })
 
   it.each([
-    ['only the Resale price', true, false, [RESALE_LABEL]],
-    ['only the Accompaniment price', false, true, [ACCOMPANIMENT_LABEL]],
-    ['both prices in order', true, true, [RESALE_LABEL, ACCOMPANIMENT_LABEL]],
-  ])(
-    'shows %s',
-    (_name, isResalePriceVisible, isAccompanimentPriceVisible, expectedLabels) => {
-      renderFields({ isAccompanimentPriceVisible, isResalePriceVisible })
+    ['without a typed value', ''],
+    ['with a typed value', '12,50'],
+    ['with a zero price', '0'],
+  ])('shows only the Accompaniment price %s', (_name, accompanimentPrice) => {
+    renderFields({ accompanimentPrice, isAccompanimentPriceVisible: true })
 
-      expect(
-        screen.getAllByRole('textbox').map((input) => input.getAttribute('id')),
-      ).toEqual(
-        expectedLabels.map((label) =>
-          label === RESALE_LABEL ? 'resale-price-input' : 'accompaniment-price-input',
-        ),
-      )
-      for (const label of expectedLabels) {
-        expect(screen.getByRole('textbox', { name: label })).toBeDefined()
-      }
-      expect(screen.getAllByText(HINT)).toHaveLength(expectedLabels.length)
-    },
-  )
+    expect(
+      screen.getAllByRole('textbox').map((input) => input.getAttribute('id')),
+    ).toEqual(['accompaniment-price-input'])
+    expect(accompanimentField().value).toBe(accompanimentPrice)
+    expect(screen.getAllByText(HINT)).toHaveLength(1)
+    expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
+  })
 
   it('presents an optional affixed decimal field with the R$ prefix, placeholder and hint', () => {
-    renderFields({ isResalePriceVisible: true })
+    renderFields({ isAccompanimentPriceVisible: true })
 
-    const input = screen.getByRole('textbox', { name: RESALE_LABEL }) as HTMLInputElement
+    const input = accompanimentField()
     expect(screen.getByText('R$')).toBeDefined()
     expect(input.type).toBe('text')
     expect(input.getAttribute('inputmode')).toBe('decimal')
     expect(input.placeholder).toBe('0,00')
     expect(input.getAttribute('data-focus-ring')).toBe('delegated')
     expect(input.getAttribute('aria-invalid')).toBe('false')
-    expect(input.getAttribute('aria-describedby')).toBe('resale-price-hint')
-    expect(screen.getByText(HINT).id).toBe('resale-price-hint')
-    expect(registerMock).toHaveBeenCalledWith('resalePrice')
-  })
-
-  it('shows each typed value, including a decimal comma', () => {
-    renderFields({
-      accompanimentPrice: '0',
-      isAccompanimentPriceVisible: true,
-      isResalePriceVisible: true,
-      resalePrice: '12,50',
-    })
-
-    expect(
-      (screen.getByRole('textbox', { name: RESALE_LABEL }) as HTMLInputElement).value,
-    ).toBe('12,50')
-    expect(
-      (screen.getByRole('textbox', { name: ACCOMPANIMENT_LABEL }) as HTMLInputElement)
-        .value,
-    ).toBe('0')
+    expect(input.getAttribute('aria-describedby')).toBe('accompaniment-price-hint')
+    expect(screen.getByText(HINT).id).toBe('accompaniment-price-hint')
     expect(registerMock).toHaveBeenCalledWith('accompanimentPrice')
   })
 
-  it('delegates each change to its own handler', () => {
-    const onAccompanimentPriceChange = vi.fn()
-    const onResalePriceChange = vi.fn()
-    renderFields({
-      isAccompanimentPriceVisible: true,
-      isResalePriceVisible: true,
-      onAccompanimentPriceChange,
-      onResalePriceChange,
-    })
+  it('shows the typed value, including a decimal comma', () => {
+    renderFields({ accompanimentPrice: '9,75', isAccompanimentPriceVisible: true })
 
-    fireEvent.change(screen.getByRole('textbox', { name: RESALE_LABEL }), {
-      target: { value: '12,00' },
-    })
-    expect(onResalePriceChange).toHaveBeenCalledExactlyOnceWith('12,00')
-    expect(onAccompanimentPriceChange).not.toHaveBeenCalled()
-
-    fireEvent.change(screen.getByRole('textbox', { name: ACCOMPANIMENT_LABEL }), {
-      target: { value: '9' },
-    })
-    expect(onAccompanimentPriceChange).toHaveBeenCalledExactlyOnceWith('9')
-    expect(onResalePriceChange).toHaveBeenCalledOnce()
+    expect(accompanimentField().value).toBe('9,75')
+    expect(screen.getByDisplayValue('9,75').getAttribute('name')).toBe(
+      'accompanimentPrice',
+    )
+    expect(registerMock).toHaveBeenCalledWith('accompanimentPrice')
   })
 
-  it('links each error to its field and marks only that field invalid', () => {
+  it('delegates each change to the handler', () => {
+    const onAccompanimentPriceChange = vi.fn()
+    renderFields({ isAccompanimentPriceVisible: true, onAccompanimentPriceChange })
+
+    fireEvent.change(accompanimentField(), { target: { value: '12,00' } })
+    expect(onAccompanimentPriceChange).toHaveBeenCalledExactlyOnceWith('12,00')
+    expect(onAccompanimentPriceChange).toHaveBeenCalledOnce()
+
+    fireEvent.change(accompanimentField(), { target: { value: '9' } })
+    expect(onAccompanimentPriceChange).toHaveBeenLastCalledWith('9')
+    expect(onAccompanimentPriceChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('links the error to its field and marks it invalid', () => {
     renderFields({
-      fieldErrors: { resalePrice: 'Preço de revenda inválido.' },
+      fieldErrors: { accompanimentPrice: 'Preço inválido.' },
       isAccompanimentPriceVisible: true,
-      isResalePriceVisible: true,
     })
 
-    const resalePrice = screen.getByRole('textbox', { name: RESALE_LABEL })
-    expect(resalePrice.getAttribute('aria-invalid')).toBe('true')
-    expect(resalePrice.getAttribute('aria-describedby')).toBe(
-      'resale-price-hint resale-price-error',
-    )
-    expect(screen.getByText('Preço de revenda inválido.').id).toBe('resale-price-error')
-
-    const accompanimentPrice = screen.getByRole('textbox', { name: ACCOMPANIMENT_LABEL })
-    expect(accompanimentPrice.getAttribute('aria-invalid')).toBe('false')
+    const accompanimentPrice = accompanimentField()
+    expect(accompanimentPrice.getAttribute('aria-invalid')).toBe('true')
     expect(accompanimentPrice.getAttribute('aria-describedby')).toBe(
-      'accompaniment-price-hint',
+      'accompaniment-price-hint accompaniment-price-error',
     )
+    expect(screen.getByText('Preço inválido.').id).toBe('accompaniment-price-error')
+    expect(screen.getByText(HINT).id).toBe('accompaniment-price-hint')
+    expect(screen.getAllByRole('textbox')).toHaveLength(1)
   })
 
   it('does not show an error for a hidden field', () => {
-    renderFields({
-      fieldErrors: { accompanimentPrice: 'Preço inválido.' },
-      isResalePriceVisible: true,
-    })
+    renderFields({ fieldErrors: { accompanimentPrice: 'Preço inválido.' } })
 
     expect(screen.queryByText('Preço inválido.')).toBeNull()
   })

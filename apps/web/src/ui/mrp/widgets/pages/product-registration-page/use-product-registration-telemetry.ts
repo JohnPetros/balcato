@@ -9,11 +9,14 @@ import {
   ProductCategory,
   type RegisterProductInput,
 } from '@balcato/core/mrp/domain/structures'
+import { isIgnoredSalePackagingRow } from '@balcato/validation'
 
 import type {
   BrandDraft,
   ProductRegistrationFieldErrors,
   ProductRegistrationFormValues,
+  SalePackagingDraft,
+  SalePackagingFieldErrors,
   SizeDraft,
   SizeFieldErrors,
 } from './use-product-registration-page'
@@ -103,11 +106,21 @@ export function isSalePriceVisible(
   )
 }
 
-function getResalePriceInput(values: ProductRegistrationFormValues) {
-  return isSalePriceVisible(values, ProductCategory.Resale) &&
-    values.resalePrice.trim() !== ''
-    ? { resalePrice: parseBrazilianDecimal(values.resalePrice) }
-    : {}
+// Rows are sent only while the sale packagings section is shown; empty rows and the
+// untouched suggested row are omitted.
+function getProductRegistrationSalePackagingsInput(
+  values: ProductRegistrationFormValues,
+) {
+  if (!isSalePriceVisible(values, ProductCategory.Resale)) return {}
+
+  const salePackagings = values.salePackagings
+    .filter((row) => !isIgnoredSalePackagingRow(row))
+    .map((row) => ({
+      name: row.name.trim(),
+      quantity: parseBrazilianDecimal(row.quantity),
+      price: parseBrazilianDecimal(row.price),
+    }))
+  return salePackagings.length > 0 ? { salePackagings } : {}
 }
 
 function getAccompanimentPriceInput(values: ProductRegistrationFormValues) {
@@ -135,10 +148,6 @@ function isEmptySizeDraft({ name, price, quantity }: SizeDraft) {
   return [name, quantity, price].every((value) => value.trim() === '')
 }
 
-function getProductRegistrationPrices(values: ProductRegistrationFormValues) {
-  return { ...getResalePriceInput(values), ...getAccompanimentPriceInput(values) }
-}
-
 export function buildProductRegistrationInput(
   values: ProductRegistrationFormValues,
 ): RegisterProductInput {
@@ -159,7 +168,8 @@ function getProductRegistrationCatalogInput(
     unit: values.unit,
     categories: values.categories,
     stockControl,
-    ...getProductRegistrationPrices(values),
+    ...getAccompanimentPriceInput(values),
+    ...getProductRegistrationSalePackagingsInput(values),
     ...getProductRegistrationSizesInput(values),
   }
 }
@@ -186,11 +196,15 @@ export function mapProductRegistrationErrors(
   errors: FieldErrors<ProductRegistrationFormValues>,
   brands: BrandDraft[],
   sizes: SizeDraft[],
+  salePackagings: SalePackagingDraft[],
 ) {
   return {
     brandErrors: brands.map((_, index) => getProductBrandFieldErrors(errors, index)),
     fieldErrors: getProductScalarFieldErrors(errors),
     sizeErrors: sizes.map((_, index) => getProductSizeFieldErrors(errors, index)),
+    salePackagingErrors: salePackagings.map((_, index) =>
+      getProductSalePackagingFieldErrors(errors, index),
+    ),
   }
 }
 
@@ -202,7 +216,6 @@ const PRODUCT_REGISTRATION_ERROR_FIELDS = [
   'idealStock',
   'initialStock',
   'name',
-  'resalePrice',
 ] as const
 
 function getProductScalarFieldErrors(
@@ -246,6 +259,22 @@ function getProductSizeFieldErrors(
   ) as SizeFieldErrors
 }
 
+const PRODUCT_SALE_PACKAGING_ERROR_FIELDS = ['name', 'quantity', 'price'] as const
+
+function getProductSalePackagingFieldErrors(
+  errors: FieldErrors<ProductRegistrationFormValues>,
+  index: number,
+): SalePackagingFieldErrors {
+  const error = errors.salePackagings?.[index] as
+    | Partial<
+        Record<(typeof PRODUCT_SALE_PACKAGING_ERROR_FIELDS)[number], { message?: string }>
+      >
+    | undefined
+  return Object.fromEntries(
+    PRODUCT_SALE_PACKAGING_ERROR_FIELDS.map((field) => [field, error?.[field]?.message]),
+  ) as SalePackagingFieldErrors
+}
+
 const PRODUCT_CREATION_SCALAR_FIELDS = [
   'name',
   'unit',
@@ -253,7 +282,6 @@ const PRODUCT_CREATION_SCALAR_FIELDS = [
   'stockControl',
   'allowNegativeStock',
   'currentUnitCost',
-  'resalePrice',
   'accompanimentPrice',
   'initialStock',
   'idealStock',
@@ -296,6 +324,18 @@ function getProductCreationSizeErrorFields(
   ).map((field) => `sizes.*.${field}` as const)
 }
 
+function getProductCreationSalePackagingErrorFields(
+  errors: FieldErrors<ProductRegistrationFormValues>,
+) {
+  const rowErrors = Array.isArray(errors.salePackagings) ? errors.salePackagings : []
+  return [
+    ...(errors.salePackagings?.message ? (['salePackagings'] as const) : []),
+    ...PRODUCT_SALE_PACKAGING_ERROR_FIELDS.filter((field) =>
+      rowErrors.some((item) => Boolean(item?.[field])),
+    ).map((field) => `salePackagings.*.${field}` as const),
+  ]
+}
+
 function hasProductCreationBrandFieldError(
   error: FieldErrors<ProductRegistrationFormValues>['brands'],
   field: (typeof PRODUCT_CREATION_BRAND_FIELDS)[number],
@@ -318,6 +358,7 @@ function getProductRegistrationTelemetryFields(
     ...getProductCreationScalarErrorFields(errors),
     ...getProductCreationBrandErrorFields(errors),
     ...getProductCreationSizeErrorFields(errors),
+    ...getProductCreationSalePackagingErrorFields(errors),
   ]
   const [firstField, ...remainingFields] = fields
   return firstField ? [firstField, ...remainingFields] : undefined

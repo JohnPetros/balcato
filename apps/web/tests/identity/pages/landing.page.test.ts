@@ -27,6 +27,24 @@ test.describe('LandingPage', () => {
     )
   })
 
+  test('sends every FAQ answer and team description in the server HTML', async ({
+    request,
+  }) => {
+    const html = await (await request.get(ROUTES.root)).text()
+
+    for (const copy of [
+      'O período de teste começa quando você confirma seu e-mail.',
+      'O Balcato Completo custa R$ 99,90 por mês',
+      'Você pode cadastrar usuários ilimitados',
+      'As receitas indicam os ingredientes necessários.',
+      'Gerencia a equipe, os produtos, a produção',
+      'Registra vendas, consulta pedidos',
+      'O gerente consulta quem alterou o acesso',
+    ]) {
+      expect(html).toContain(copy)
+    }
+  })
+
   test('renders the public hero and a loaded illustrative order for anonymous visitors', async ({
     identityFixture,
     page,
@@ -46,6 +64,24 @@ test.describe('LandingPage', () => {
     expect(
       await preview.evaluate((image: HTMLImageElement) => image.naturalWidth),
     ).toBeGreaterThan(0)
+  })
+
+  test('shows the hero headline and copy without waiting for the entrance', async ({
+    identityFixture,
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await identityFixture.openLandingPage()
+    const hero = page.getByRole('region', { name: HERO_HEADING, exact: true })
+
+    // Visibility assertions pass at zero opacity, so the animation itself is checked.
+    await expect(hero.getByRole('heading', { name: HERO_HEADING })).toHaveCSS(
+      'animation-name',
+      'none',
+    )
+    await expect(
+      hero.getByText(/^Vendas, estoque e produção em um só lugar\./),
+    ).toHaveCSS('animation-name', 'none')
   })
 
   test('explains the connected operation in order across desktop and narrow viewports', async ({
@@ -246,17 +282,23 @@ test.describe('LandingPage', () => {
     const manager = team.getByRole('button', { name: 'Explorar Gerente', exact: true })
     const operator = team.getByRole('button', { name: 'Explorar Operador', exact: true })
     const history = team.getByRole('button', { name: 'Explorar Histórico', exact: true })
+    const details = team.getByRole('heading', { level: 3 })
+    const historyExample = team.getByText('Exemplo ilustrativo', { exact: true })
     await manager.hover()
     await expect(manager).toHaveAttribute('aria-pressed', 'true')
     await expect(
       team.getByRole('heading', { name: 'Gerente', exact: true }),
     ).toBeVisible()
+    await expect(details).toHaveCount(1)
+    await expect(historyExample).toBeHidden()
     await operator.click()
     await expect(operator).toHaveAttribute('aria-pressed', 'true')
     await expect(manager).toHaveAttribute('aria-pressed', 'false')
     await expect(
       team.getByRole('heading', { name: 'Operador', exact: true }),
     ).toBeVisible()
+    await expect(details).toHaveCount(1)
+    await expect(historyExample).toBeHidden()
 
     await page.keyboard.press('Tab')
     await expect(history).toBeFocused()
@@ -267,7 +309,8 @@ test.describe('LandingPage', () => {
         exact: true,
       }),
     ).toBeVisible()
-    await expect(team.getByText('Exemplo ilustrativo', { exact: true })).toBeVisible()
+    await expect(details).toHaveCount(1)
+    await expect(historyExample).toBeVisible()
     await expect(team.getByText('Marina promoveu Lucas a Gerente')).toBeVisible()
     await expect(page).toHaveURL(ROUTES.root)
   })
@@ -467,6 +510,31 @@ test.describe('LandingPage', () => {
     await menu.getByRole('menuitem', { name: 'Entrar', exact: true }).click()
     await expect(page).toHaveURL(ROUTES.login)
     await expect(page.getByRole('heading', { name: 'Entre no Balcato' })).toBeVisible()
+  })
+
+  test('never overflows the minimum viewport while loading with reduced motion', async ({
+    identityFixture,
+    page,
+  }) => {
+    await page.setViewportSize({ width: 320, height: 720 })
+    await page.emulateMedia({ reducedMotion: 'reduce' })
+    // The overflow lasts only a few frames, so every frame is measured.
+    await page.addInitScript(() => {
+      let widest = 0
+      function measureFrame() {
+        widest = Math.max(widest, document.documentElement?.scrollWidth ?? 0)
+        document.documentElement?.setAttribute('data-widest-frame', String(widest))
+        requestAnimationFrame(measureFrame)
+      }
+      measureFrame()
+    })
+    await identityFixture.openLandingPage()
+    await expect(
+      page.getByRole('region', { name: 'Sua equipe alinhada. Cada um com seu acesso.' }),
+    ).toHaveAttribute('data-reduced-motion', 'true')
+    await page.waitForTimeout(500)
+
+    await expect(page.locator('html')).toHaveAttribute('data-widest-frame', '320')
   })
 
   test('fits the minimum viewport with reduced motion and navigates from the mobile trial link', async ({

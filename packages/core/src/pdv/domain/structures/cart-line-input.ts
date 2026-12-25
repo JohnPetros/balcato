@@ -6,5 +6,7 @@ export type CartLineInput = {
   readonly quantity: number
   readonly sizeId?: string
   readonly brandId?: string
+  /** Required for Resale lines; Portion lines never carry it. */
+  readonly salePackagingId?: string
   readonly accompanimentIds: readonly string[]
 }
