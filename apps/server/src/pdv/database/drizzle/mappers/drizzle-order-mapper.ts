@@ -4,6 +4,7 @@ import type {
   AccompanimentSnapshot,
   BrandSnapshot,
   DiscountComponent,
+  OrderActivity,
   OrderDiscount,
   OrderLine,
   ProductSizeSnapshot,
@@ -13,6 +14,8 @@ import type {
 
 import type {
   DrizzleOrder,
+  DrizzleOrderActivity,
+  DrizzleOrderActivityLine,
   DrizzleOrderDiscount,
   DrizzleOrderDiscountComponent,
   DrizzleOrderDiscountComponentAccompaniment,
@@ -97,6 +100,27 @@ export class DrizzleOrderMapper {
       ...(cancellation ? { cancellation } : {}),
       createdAt: record.createdAt,
     }
+  }
+
+  static toActivities(
+    records: readonly DrizzleOrderActivity[],
+    lines: readonly DrizzleOrderActivityLine[],
+  ): OrderActivity[] {
+    const linesByOrderId = DrizzleOrderMapper.groupBy(lines, (line) => line.orderId)
+
+    return records.map((record) => ({
+      orderId: record.id,
+      createdAt: record.createdAt,
+      status: record.status,
+      canceledAt: record.canceledAt,
+      total: Number(record.total),
+      channel: record.channelId
+        ? { channelId: record.channelId, name: record.channelName as string }
+        : null,
+      lines: (linesByOrderId.get(record.id) ?? []).map(
+        ({ orderId: _orderId, ...line }) => line,
+      ),
+    }))
   }
 
   private static toChannelAndPaymentMethod(record: DrizzleOrder) {

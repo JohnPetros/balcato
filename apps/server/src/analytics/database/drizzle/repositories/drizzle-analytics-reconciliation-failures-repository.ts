@@ -23,8 +23,6 @@ export class DrizzleAnalyticsReconciliationFailuresRepository
   async addOccurrences(
     inputs: readonly AnalyticsReconciliationFailureCreate[],
   ): Promise<readonly AnalyticsReconciliationFailure[]> {
-    if (inputs.length === 0) return []
-
     try {
       const records = await this.database
         .insert(analyticsReconciliationFailureModel)

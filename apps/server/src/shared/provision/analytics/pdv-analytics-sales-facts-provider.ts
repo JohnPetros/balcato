@@ -1,9 +1,5 @@
-import type { Order } from '@balcato/core/pdv/domain/entities'
-import type {
-  OrdersRepository,
-  PdvDatabase,
-  SalesChannelsRepository,
-} from '@balcato/core/pdv/interfaces'
+import type { OrderActivity } from '@balcato/core/pdv/domain/structures'
+import type { OrdersRepository, PdvDatabase } from '@balcato/core/pdv/interfaces'
 import type { MrpDatabase } from '@balcato/core/mrp/interfaces'
 import type {
   AnalyticsInterval,
@@ -34,6 +30,7 @@ export class PdvAnalyticsSalesFactsProvider implements AnalyticsSalesFactsProvid
         const channels = await repositories.salesChannelsRepository.findMany(
           input.establishmentId,
         )
+        const currentChannelIds = this.findCurrentIds(channels, input.establishmentId)
         let cursor: string | undefined
         do {
           const page = await repositories.ordersRepository.findActivityBatch({
@@ -45,11 +42,11 @@ export class PdvAnalyticsSalesFactsProvider implements AnalyticsSalesFactsProvid
             ...(cursor ? { cursor } : {}),
             limit: 500,
           })
-          if (page.orders.length > 0) {
+          if (page.activities.length > 0) {
             const productIds = [
               ...new Set(
-                page.orders.flatMap((order) =>
-                  order.lines.map((line) => line.product.productId),
+                page.activities.flatMap((activity) =>
+                  activity.lines.map((line) => line.productId),
                 ),
               ),
             ]
@@ -59,9 +56,13 @@ export class PdvAnalyticsSalesFactsProvider implements AnalyticsSalesFactsProvid
                 productIds,
               ),
             )
+            const currentProductIds = this.findCurrentIds(
+              currentProducts,
+              input.establishmentId,
+            )
             await consume(
-              page.orders.map((order) =>
-                this.toFact(order, input.establishmentId, currentProducts, channels),
+              page.activities.map((activity) =>
+                this.toFact(activity, currentProductIds, currentChannelIds),
               ),
             )
           }
@@ -102,42 +103,40 @@ export class PdvAnalyticsSalesFactsProvider implements AnalyticsSalesFactsProvid
     }
   }
 
-  private toFact(
-    order: Order,
+  private findCurrentIds(
+    records: readonly { id: string; establishmentId: string }[],
     establishmentId: string,
-    currentProducts: readonly { id: string; establishmentId: string }[],
-    channels: Awaited<ReturnType<SalesChannelsRepository['findMany']>>,
+  ): ReadonlySet<string> {
+    return new Set(
+      records
+        .filter((record) => record.establishmentId === establishmentId)
+        .map((record) => record.id),
+    )
+  }
+
+  private toFact(
+    activity: OrderActivity,
+    currentProductIds: ReadonlySet<string>,
+    currentChannelIds: ReadonlySet<string>,
   ): AnalyticsSalesFact {
-    const currentProductIds = new Set(
-      currentProducts
-        .filter((product) => product.establishmentId === establishmentId)
-        .map((product) => product.id),
-    )
-    const currentChannelIds = new Set(
-      channels
-        .filter((channel) => channel.establishmentId === establishmentId)
-        .map((channel) => channel.id),
-    )
     return {
-      orderId: order.id,
-      registeredAt: order.createdAt,
-      status: order.status,
-      canceledAt: order.cancellation?.canceledAt ?? null,
-      totalCents: Math.round(order.total * 100),
+      orderId: activity.orderId,
+      registeredAt: activity.createdAt,
+      status: activity.status,
+      canceledAt: activity.canceledAt,
+      totalCents: Math.round(activity.total * 100),
       channel: {
-        snapshotId: order.channel?.channelId ?? null,
-        name: order.channel?.name ?? 'Sem canal',
+        snapshotId: activity.channel?.channelId ?? null,
+        name: activity.channel?.name ?? 'Sem canal',
         currentId:
-          order.channel && currentChannelIds.has(order.channel.channelId)
-            ? order.channel.channelId
+          activity.channel && currentChannelIds.has(activity.channel.channelId)
+            ? activity.channel.channelId
             : null,
       },
-      lines: order.lines.map((line) => ({
-        productSnapshotId: line.product.productId,
-        productName: line.product.name,
-        currentProductId: currentProductIds.has(line.product.productId)
-          ? line.product.productId
-          : null,
+      lines: activity.lines.map((line) => ({
+        productSnapshotId: line.productId,
+        productName: line.productName,
+        currentProductId: currentProductIds.has(line.productId) ? line.productId : null,
         quantity: line.quantity,
         allocatedNetSalesCents: line.allocatedNetSalesCents,
         cogsCents: line.cogsCents,

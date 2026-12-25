@@ -36,7 +36,6 @@ type AggregatedChannel = {
 type SalesAggregate = {
   netSalesCents: number
   validOrders: number
-  averageTicketCents: number | null
   coveredNetSalesCents: number
   cogsCents: number
   uncoveredNetSalesCents: number
@@ -54,15 +53,20 @@ type IntervalPair = {
   selected: AnalyticsInterval
   comparison: AnalyticsInterval
 }
+type EvolutionTotals = EvolutionBucket & { netSalesCents: number; validOrders: number }
+type SalesTotals = {
+  selected: SalesAggregate
+  comparison: SalesAggregate
+  cancellations: { count: number; valueCents: number }
+  evolution: EvolutionTotals[]
+}
 type SalesAnalyticsBuildInput = IntervalPair & {
   period: AnalyticsPeriod
   updatedAt: Date
-  facts: readonly AnalyticsSalesFact[]
-  selectedAggregate: SalesAggregate
-  comparisonAggregate: SalesAggregate
+  totals: SalesTotals
 }
 type LoadedSales = {
-  facts: readonly AnalyticsSalesFact[]
+  totals: SalesTotals
   sourceTotals: AnalyticsSalesSourceTotals | null
 }
 type TotalsComparison = {
@@ -90,20 +94,17 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
     const context = await this.resolveContext(actor)
     const updatedAt = this.datetimeProvider.now()
     const intervals = this.buildIntervals(updatedAt, period, context.timeZone)
-    const { facts, sourceTotals } = await this.loadSales(
+    const { totals, sourceTotals } = await this.loadSales(
       context.establishmentId,
+      period,
       intervals,
     )
-    const selectedAggregate = this.aggregate(facts, intervals.selected)
-    const comparisonAggregate = this.aggregate(facts, intervals.comparison)
 
     const analytics = this.buildSalesAnalytics({
       period,
       updatedAt,
-      facts,
+      totals,
       ...intervals,
-      selectedAggregate,
-      comparisonAggregate,
     })
     await this.recordMismatches(context.establishmentId, analytics, sourceTotals)
 
@@ -213,33 +214,67 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
 
   private async loadSales(
     establishmentId: string,
+    period: AnalyticsPeriod,
     intervals: IntervalPair,
   ): Promise<LoadedSales> {
-    const facts: AnalyticsSalesFact[] = []
+    const totals = this.createEmptyTotals(period, intervals.selected)
     const sourceTotals = await this.salesFactsProvider.forEachBatch(
       { establishmentId, ...intervals },
       async (batch) => {
-        facts.push(...batch)
+        for (const fact of batch) this.addFact(totals, fact, intervals)
       },
     )
-    return { facts, sourceTotals }
+    return { totals, sourceTotals }
   }
 
-  private buildSalesAnalytics(input: SalesAnalyticsBuildInput): SalesAnalytics {
+  private createEmptyTotals(
+    period: AnalyticsPeriod,
+    selected: AnalyticsInterval,
+  ): SalesTotals {
+    return {
+      selected: this.createEmptyAggregate(),
+      comparison: this.createEmptyAggregate(),
+      cancellations: { count: 0, valueCents: 0 },
+      evolution: this.buildEvolutionBuckets(period, selected).map((bucket) => ({
+        ...bucket,
+        netSalesCents: 0,
+        validOrders: 0,
+      })),
+    }
+  }
+
+  private addFact(
+    totals: SalesTotals,
+    fact: AnalyticsSalesFact,
+    { selected, comparison }: IntervalPair,
+  ): void {
+    if (fact.status === 'canceled') {
+      this.addCancellation(totals.cancellations, fact, selected)
+      return
+    }
+    this.addSale(totals.selected, fact, selected)
+    this.addSale(totals.comparison, fact, comparison)
+    this.addToEvolution(totals.evolution, fact)
+  }
+
+  private buildSalesAnalytics({
+    totals,
+    ...input
+  }: SalesAnalyticsBuildInput): SalesAnalytics {
     return {
       period: input.period,
       selected: input.selected,
       comparison: input.comparison,
       updatedAt: input.updatedAt,
-      summary: this.buildSummary(input.selectedAggregate, input.comparisonAggregate),
-      margin: this.buildMargin(input.selectedAggregate, input.comparisonAggregate),
-      cancellations: this.buildCancellations(input.facts, input.selected),
-      evolution: this.buildEvolution(input.facts, input.period, input.selected),
+      summary: this.buildSummary(totals.selected, totals.comparison),
+      margin: this.buildMargin(totals.selected, totals.comparison),
+      cancellations: totals.cancellations,
+      evolution: totals.evolution,
       products: {
-        byNetSales: this.buildProductRows(input.selectedAggregate, false),
-        byQuantity: this.buildProductRows(input.selectedAggregate, true),
+        byNetSales: this.buildProductRows(totals.selected, false),
+        byQuantity: this.buildProductRows(totals.selected, true),
       },
-      channels: this.buildChannels(input.selectedAggregate),
+      channels: this.buildChannels(totals.selected),
     }
   }
 
@@ -247,16 +282,17 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
     selected: SalesAggregate,
     comparison: SalesAggregate,
   ): SalesAnalytics['summary'] {
+    const averageTicketCents = this.calculateAverageTicket(selected)
     return {
       netSalesCents: selected.netSalesCents,
       validOrders: selected.validOrders,
-      averageTicketCents: selected.averageTicketCents,
+      averageTicketCents,
       comparison: {
         netSales: this.calculateDelta(selected.netSalesCents, comparison.netSalesCents),
         validOrders: this.calculateDelta(selected.validOrders, comparison.validOrders),
         averageTicket: this.calculateDelta(
-          selected.averageTicketCents,
-          comparison.averageTicketCents,
+          averageTicketCents,
+          this.calculateAverageTicket(comparison),
         ),
       },
     }
@@ -302,20 +338,21 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
       : aggregate.coveredNetSalesCents - aggregate.cogsCents
   }
 
-  private buildCancellations(
-    facts: readonly AnalyticsSalesFact[],
+  private calculateAverageTicket(aggregate: SalesAggregate): number | null {
+    return aggregate.validOrders === 0
+      ? null
+      : Math.round(aggregate.netSalesCents / aggregate.validOrders)
+  }
+
+  private addCancellation(
+    cancellations: SalesTotals['cancellations'],
+    fact: AnalyticsSalesFact,
     interval: AnalyticsInterval,
-  ): SalesAnalytics['cancellations'] {
-    const cancellations = facts.filter(
-      (fact) =>
-        fact.status === 'canceled' &&
-        fact.canceledAt !== null &&
-        this.isInRange(fact.canceledAt, interval),
-    )
-    return {
-      count: cancellations.length,
-      valueCents: cancellations.reduce((sum, fact) => sum + fact.totalCents, 0),
-    }
+  ): void {
+    if (fact.canceledAt === null || !this.isInRange(fact.canceledAt, interval)) return
+
+    cancellations.count += 1
+    cancellations.valueCents += fact.totalCents
   }
 
   private buildChannels(aggregate: SalesAggregate): SalesAnalytics['channels'] {
@@ -362,26 +399,18 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
       }))
   }
 
-  private aggregate(
-    facts: readonly AnalyticsSalesFact[],
+  private addSale(
+    aggregate: SalesAggregate,
+    fact: AnalyticsSalesFact,
     interval: AnalyticsInterval,
-  ): SalesAggregate {
-    const aggregate = this.createEmptyAggregate()
-    for (const fact of facts) {
-      if (fact.status === 'canceled' || !this.isInRange(fact.registeredAt, interval))
-        continue
+  ): void {
+    if (!this.isInRange(fact.registeredAt, interval)) return
 
-      aggregate.netSalesCents += fact.totalCents
-      aggregate.validOrders += 1
-      const coverage = this.aggregateProducts(aggregate, fact)
-      this.aggregateCoverage(aggregate, coverage)
-      this.aggregateChannel(aggregate, fact)
-    }
-    aggregate.averageTicketCents =
-      aggregate.validOrders === 0
-        ? null
-        : Math.round(aggregate.netSalesCents / aggregate.validOrders)
-    return aggregate
+    aggregate.netSalesCents += fact.totalCents
+    aggregate.validOrders += 1
+    const coverage = this.aggregateProducts(aggregate, fact)
+    this.aggregateCoverage(aggregate, coverage)
+    this.aggregateChannel(aggregate, fact)
   }
 
   private aggregateProducts(
@@ -451,7 +480,6 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
     return {
       netSalesCents: 0,
       validOrders: 0,
-      averageTicketCents: null,
       coveredNetSalesCents: 0,
       cogsCents: 0,
       uncoveredNetSalesCents: 0,
@@ -461,21 +489,13 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
     }
   }
 
-  private buildEvolution(
-    facts: readonly AnalyticsSalesFact[],
-    period: AnalyticsPeriod,
-    interval: AnalyticsInterval,
-  ): SalesAnalytics['evolution'] {
-    return this.buildEvolutionBuckets(period, interval).map((bucket) => {
-      const matchingFacts = facts.filter(
-        (fact) => fact.status !== 'canceled' && this.isInRange(fact.registeredAt, bucket),
-      )
-      return {
-        ...bucket,
-        netSalesCents: matchingFacts.reduce((sum, fact) => sum + fact.totalCents, 0),
-        validOrders: matchingFacts.length,
-      }
-    })
+  private addToEvolution(evolution: EvolutionTotals[], fact: AnalyticsSalesFact): void {
+    for (const bucket of evolution) {
+      if (!this.isInRange(fact.registeredAt, bucket)) continue
+
+      bucket.netSalesCents += fact.totalCents
+      bucket.validOrders += 1
+    }
   }
 
   private buildEvolutionBuckets(

@@ -535,12 +535,13 @@ describe('GetSalesAnalyticsController', () => {
           .set('Cookie', auth.cookieFor())
       }
 
-      const minutesBefore = (minutes: number) =>
-        new Date(now.getTime() - minutes * 60_000)
+      function minutesBefore(minutes: number) {
+        return new Date(now.getTime() - minutes * 60_000)
+      }
 
       it('projects the stored orders of each period and records nothing', async () => {
         const channelId = '60000000-0000-0000-0000-000000000031'
-        const lineOf = (allocatedNetSalesCents: number, cogsCents: number) => {
+        function lineOf(allocatedNetSalesCents: number, cogsCents: number) {
           const [line] = OrderFaker.fake().lines
           return [{ ...line, allocatedNetSalesCents, cogsCents }]
         }
@@ -585,14 +586,92 @@ describe('GetSalesAnalyticsController', () => {
         ).resolves.toEqual([])
       })
 
+      it('projects every line of a stored order with its product, cost and channel', async () => {
+        const channelId = '60000000-0000-0000-0000-000000000031'
+        const vanillaId = '60000000-0000-0000-0000-000000000041'
+        const mangoId = '60000000-0000-0000-0000-000000000042'
+        const [line] = OrderFaker.fake().lines
+        function lineOf(productId: string, name: string, overrides: object) {
+          return { ...line, product: { ...line.product, productId, name }, ...overrides }
+        }
+        await fixture.seedSales({
+          orders: [
+            fakeOrder(30, minutesBefore(10), {
+              channel: { channelId, name: 'Delivery', percentage: 10 },
+              lines: [
+                lineOf(vanillaId, 'Vanilla', {
+                  quantity: 2,
+                  allocatedNetSalesCents: 1800,
+                  cogsCents: 450,
+                }),
+                lineOf(mangoId, 'Mango', {
+                  quantity: 3,
+                  allocatedNetSalesCents: 1200,
+                  cogsCents: null,
+                }),
+              ],
+            }),
+            fakeOrder(10, minutesBefore(5), {
+              lines: [
+                lineOf(vanillaId, 'Vanilla', {
+                  quantity: 1,
+                  allocatedNetSalesCents: 1000,
+                  cogsCents: 250,
+                }),
+              ],
+            }),
+          ],
+        })
+
+        const { status, body } = await loadSales()
+
+        expect(status).toBe(200)
+        expect(body.products.byNetSales).toEqual([
+          {
+            productSnapshotId: vanillaId,
+            name: 'Vanilla',
+            currentProductId: null,
+            netSalesCents: 2800,
+            quantity: 3,
+            cogsCents: 700,
+            marginPercentage: 75,
+            coveragePercentage: 100,
+          },
+          {
+            productSnapshotId: mangoId,
+            name: 'Mango',
+            currentProductId: null,
+            netSalesCents: 1200,
+            quantity: 3,
+            cogsCents: 0,
+            marginPercentage: null,
+            coveragePercentage: 0,
+          },
+        ])
+        expect(body.margin.affectedProducts).toEqual([
+          { name: 'Mango', currentProductId: null },
+        ])
+        expect(body.channels).toEqual([
+          expect.objectContaining({
+            snapshotId: channelId,
+            name: 'Delivery',
+            netSalesCents: 3000,
+            validOrders: 1,
+          }),
+          expect.objectContaining({
+            snapshotId: null,
+            name: 'Sem canal',
+            netSalesCents: 1000,
+            validOrders: 1,
+          }),
+        ])
+      })
+
       it('records nothing for a shop without orders', async () => {
         const { status, body } = await loadSales()
 
         expect(status).toBe(200)
         expect(body.summary).toMatchObject({ netSalesCents: 0, validOrders: 0 })
-        await expect(fixture.reconciliationFailures.addOccurrences([])).resolves.toEqual(
-          [],
-        )
         await expect(
           fixture.reconciliationFailures.findMany(establishmentId),
         ).resolves.toEqual([])
@@ -614,11 +693,13 @@ describe('GetSalesAnalyticsController', () => {
         const [own] = await channels.findMany(establishmentId)
         const [foreign] = await channels.findMany(otherEstablishmentId)
         const [line] = OrderFaker.fake().lines
-        const orderFrom = (channel: typeof own, total: number) =>
-          fakeOrder(total, minutesBefore(5), {
+        function orderFrom(channel: typeof own, total: number) {
+          return fakeOrder(total, minutesBefore(5), {
             lines: [{ ...line, allocatedNetSalesCents: total * 100, cogsCents: 400 }],
             channel: { channelId: channel.id, name: channel.name, percentage: 10 },
           })
+        }
+
         await fixture.seedSales({
           orders: [
             fakeOrder(10, new Date('2026-09-12T12:00:00.000Z'), {

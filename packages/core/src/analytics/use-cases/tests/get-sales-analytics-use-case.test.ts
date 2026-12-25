@@ -528,8 +528,9 @@ describe('Get Sales Analytics Use Case', () => {
     )
 
     it('records nothing for a period without orders', async () => {
-      await load([], { netSalesCents: 0, validOrders: 0 })
+      const { summary } = await load([], { netSalesCents: 0, validOrders: 0 })
 
+      expect(summary).toMatchObject({ validOrders: 0, averageTicketCents: null })
       expect(failuresRepository.addOccurrences).not.toHaveBeenCalled()
     })
 
@@ -557,6 +558,59 @@ describe('Get Sales Analytics Use Case', () => {
       expect(failuresRepository.addOccurrences).toHaveBeenCalledTimes(2)
     })
   })
+
+  it.each<AnalyticsPeriod>(['today', 'last-7-days', 'last-30-days', 'last-90-days'])(
+    'returns the same analytics however the source splits its batches in %s',
+    async (period) => {
+      const actor: AnalyticsActor = {
+        userId: 'user-1',
+        establishmentId: 'shop-1',
+        profile: 'manager',
+      }
+      const startOfComparison = {
+        today: new Date('2026-09-12T12:00:00.000Z'),
+        'last-7-days': new Date('2026-09-05T12:00:00.000Z'),
+        'last-30-days': new Date('2026-08-10T12:00:00.000Z'),
+        'last-90-days': new Date('2026-06-10T12:00:00.000Z'),
+      }[period]
+      const [line] = AnalyticsSalesFactFaker.fake().lines
+      const website = { snapshotId: 'web', name: 'Website', currentId: 'web' }
+      const canceled = {
+        status: 'canceled',
+        canceledAt: new Date('2026-09-13T11:00:00.000Z'),
+      } as const
+      const facts = [
+        { totalCents: 1000, lines: [{ ...line, cogsCents: 400 }] },
+        { totalCents: 2000, channel: website, lines: [{ ...line, cogsCents: null }] },
+        { totalCents: 500, ...canceled },
+        { totalCents: 700, ...canceled },
+        { totalCents: 900, ...canceled, canceledAt: startOfComparison },
+        { totalCents: 3000, channel: website },
+        { totalCents: 1500, registeredAt: startOfComparison },
+        { totalCents: 2500, registeredAt: startOfComparison },
+      ].map((overrides) => AnalyticsSalesFactFaker.fake(overrides))
+      function load(batches: AnalyticsSalesFact[][]) {
+        salesFactsProvider.forEachBatch.mockImplementation(async (_input, consume) => {
+          for (const batch of batches) await consume(batch)
+          return { netSalesCents: 6000, validOrders: 3 }
+        })
+        return useCase.execute({ actor, period })
+      }
+
+      const whole = await load([facts])
+      const split = await load([facts.slice(0, 1), facts.slice(1, 4), [], facts.slice(4)])
+
+      expect(split).toEqual(whole)
+      expect(split.summary).toMatchObject({
+        netSalesCents: 6000,
+        validOrders: 3,
+        averageTicketCents: 2000,
+        comparison: { netSales: { absolute: 2000, percentage: 50 } },
+      })
+      expect(split.cancellations).toEqual({ count: 2, valueCents: 1200 })
+      expect(failuresRepository.addOccurrences).not.toHaveBeenCalled()
+    },
+  )
 
   it('fails closed before reading facts for an operator', async () => {
     const actor: AnalyticsActor = {

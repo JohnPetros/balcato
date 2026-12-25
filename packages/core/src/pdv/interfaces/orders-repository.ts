@@ -1,5 +1,6 @@
 import type { PaginationResponse } from '#shared/responses/pagination-response.ts'
 import type { Order, OrderCreate } from '#pdv/domain/entities/order.ts'
+import type { OrderActivity } from '#pdv/domain/structures/order-activity.ts'
 import type { OrderCancellation } from '#pdv/domain/structures/order-cancellation.ts'
 import type { OrderListParams } from '#pdv/domain/structures/order-list-params.ts'
 import type { OrderTotals } from '#pdv/domain/structures/order-totals.ts'
@@ -21,7 +22,7 @@ export interface OrdersRepository {
     cancellationEndAt: Date
     cursor?: string
     limit: number
-  }): Promise<{ orders: readonly Order[]; nextCursor?: string }>
+  }): Promise<{ activities: readonly OrderActivity[]; nextCursor?: string }>
   /**
    * Totals of the registered orders created in [startAt, endAt). A failure leaves the
    * surrounding snapshot usable, so the caller may keep reading it.
