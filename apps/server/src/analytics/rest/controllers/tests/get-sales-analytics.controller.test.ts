@@ -58,6 +58,24 @@ describe('GetSalesAnalyticsController', () => {
       forEachBatch: vi.fn(async (_input, consume) =>
         consume([
           {
+            orderId: 'preceding-order',
+            registeredAt: new Date('2026-09-12T12:00:00.000Z'),
+            status: 'registered',
+            canceledAt: null,
+            totalCents: 1000,
+            channel: { snapshotId: null, name: 'Sem canal', currentId: null },
+            lines: [
+              {
+                productSnapshotId: 'product-1',
+                productName: 'Chocolate',
+                currentProductId: 'product-1',
+                quantity: 1,
+                allocatedNetSalesCents: 1000,
+                cogsCents: 320,
+              },
+            ],
+          },
+          {
             orderId: 'order-1',
             registeredAt: new Date('2026-09-13T12:00:00.000Z'),
             status: 'registered',
@@ -94,6 +112,7 @@ describe('GetSalesAnalyticsController', () => {
     expect(response.summary.netSalesCents).toBe(1250)
     expect(response.summary.validOrders).toBe(1)
     expect(response.selected.timeZone).toBe('America/Sao_Paulo')
+    expect(response.margin.comparison).toEqual({ absolute: 170, percentage: 25 })
   })
 
   it('adapts the PDV snapshot into facts across paginated activity', async () => {

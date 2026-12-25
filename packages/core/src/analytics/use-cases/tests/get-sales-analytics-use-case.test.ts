@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { mock, type MockProxy } from 'vitest-mock-extended'
 
 import type { AnalyticsActor } from '#analytics/domain/structures/analytics-actor.ts'
+import type { AnalyticsSalesFact } from '#analytics/domain/structures/analytics-sales-fact.ts'
+import { AnalyticsSalesFactFaker } from '#analytics/domain/structures/fakers/index.ts'
 import type { AnalyticsContextProvider } from '#analytics/interfaces/analytics-context-provider.ts'
 import type { AnalyticsSalesFactsProvider } from '#analytics/interfaces/analytics-sales-facts-provider.ts'
 import { GetSalesAnalyticsUseCase } from '#analytics/use-cases/get-sales-analytics-use-case.ts'
@@ -255,6 +257,111 @@ describe('Get Sales Analytics Use Case', () => {
     })
     expect(result.evolution.reduce((sum, bucket) => sum + bucket.netSalesCents, 0)).toBe(
       3000,
+    )
+  })
+
+  describe('estimated margin', () => {
+    const actor: AnalyticsActor = {
+      userId: 'user-1',
+      establishmentId: 'shop-1',
+      profile: 'manager',
+    }
+    const comparisonDate = new Date('2026-09-12T14:00:00.000Z')
+
+    function fakeSale(
+      allocatedNetSalesCents: number,
+      cogsCents: number | null,
+      overrides: Partial<AnalyticsSalesFact> = {},
+    ) {
+      return AnalyticsSalesFactFaker.fake({
+        lines: [
+          AnalyticsSalesFactFaker.fakeLine({
+            productSnapshotId: 'product-1',
+            allocatedNetSalesCents,
+            cogsCents,
+          }),
+        ],
+        ...overrides,
+      })
+    }
+
+    async function analyze(facts: AnalyticsSalesFact[]) {
+      salesFactsProvider.forEachBatch.mockImplementation(async (_input, consume) => {
+        await consume(facts)
+      })
+
+      return useCase.execute({ actor, period: 'today' })
+    }
+
+    it('estimates a partially covered product only from its cost-covered sales', async () => {
+      const { products } = await analyze([
+        fakeSale(6000, 2400),
+        fakeSale(2000, null),
+        fakeSale(2000, 800),
+      ])
+
+      for (const [product] of [products.byNetSales, products.byQuantity]) {
+        expect(product).toMatchObject({
+          netSalesCents: 10000,
+          cogsCents: 3200,
+          coveragePercentage: 80,
+          marginPercentage: 60,
+        })
+      }
+    })
+
+    it('keeps an explicit zero cost as covered', async () => {
+      const { products } = await analyze([fakeSale(1000, 0), fakeSale(1000, null)])
+
+      expect(products.byNetSales[0]).toMatchObject({
+        coveragePercentage: 50,
+        marginPercentage: 100,
+      })
+    })
+
+    it('compares the margin of cost-covered sales with the preceding period', async () => {
+      const { margin } = await analyze([
+        fakeSale(6000, 2400),
+        fakeSale(9000, null),
+        fakeSale(5000, 2000, { registeredAt: comparisonDate }),
+        fakeSale(7000, null, { registeredAt: comparisonDate }),
+      ])
+
+      expect(margin.grossMarginCents).toBe(3600)
+      expect(margin.comparison).toEqual({ absolute: 600, percentage: 20 })
+    })
+
+    it('reports an improvement over a preceding loss as a positive variation', async () => {
+      const { margin } = await analyze([
+        fakeSale(1000, 900),
+        fakeSale(1000, 1200, { registeredAt: comparisonDate }),
+      ])
+
+      expect(margin.comparison).toEqual({ absolute: 300, percentage: 150 })
+    })
+
+    it('has no percentage variation over a preceding margin of zero', async () => {
+      const { margin } = await analyze([
+        fakeSale(1000, 400),
+        fakeSale(1000, 1000, { registeredAt: comparisonDate }),
+      ])
+
+      expect(margin.comparison).toEqual({ absolute: 600, percentage: null })
+    })
+
+    it.each([
+      { period: 'preceding', selectedCogsCents: 400, comparisonCogsCents: null },
+      { period: 'selected', selectedCogsCents: null, comparisonCogsCents: 400 },
+    ])(
+      'has no variation when the $period period has no cost-covered sales',
+      async ({ selectedCogsCents, comparisonCogsCents }) => {
+        const { margin } = await analyze([
+          fakeSale(1000, selectedCogsCents),
+          fakeSale(1000, comparisonCogsCents, { registeredAt: comparisonDate }),
+        ])
+
+        expect(margin.comparison).toBeNull()
+      },
     )
   })
 

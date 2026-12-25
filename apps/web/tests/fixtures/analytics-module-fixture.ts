@@ -1,5 +1,18 @@
 import type { Page } from '@playwright/test'
 
+const productsJson = [
+  {
+    productSnapshotId: 'product-1',
+    name: 'Milk-shake Morango',
+    currentProductId: 'product-1',
+    netSalesCents: 15625,
+    quantity: 8,
+    cogsCents: 4250,
+    marginPercentage: 60,
+    coveragePercentage: 68,
+  },
+]
+
 export const salesAnalyticsJson = () => ({
   period: 'last-30-days',
   selected: {
@@ -32,6 +45,7 @@ export const salesAnalyticsJson = () => ({
     cogsCents: 48000,
     grossMarginCents: 72000,
     grossMarginPercentage: 60,
+    comparison: { absolute: 6000, percentage: 9.1 },
     coveragePercentage: 96,
     uncoveredNetSalesCents: 5000,
     affectedProducts: [],
@@ -47,7 +61,7 @@ export const salesAnalyticsJson = () => ({
       validOrders: 42,
     },
   ],
-  products: { byNetSales: [], byQuantity: [] },
+  products: { byNetSales: productsJson, byQuantity: productsJson },
   channels: [
     {
       snapshotId: null,

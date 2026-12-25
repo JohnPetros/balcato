@@ -31,6 +31,15 @@ test.describe('DashboardPage', () => {
     await expect(page.getByText('R$ 1.250,00', { exact: true })).toBeVisible()
     await expect(page.getByRole('heading', { name: 'Estoque agora' })).toBeVisible()
     await expect(page.getByRole('listitem').locator('svg')).toHaveCount(1)
+    await expect(page.getByText('R$ 720,00', { exact: true })).toBeVisible()
+    await expect(page.getByText('60,0% de margem', { exact: true })).toBeVisible()
+    await expect(page.getByText('+9,1%', { exact: true })).toBeVisible()
+    await expect(page.getByText('Cobertura de custos 96%')).toBeVisible()
+    await expect(
+      page.getByText('8 unidades · margem 60% · cobertura de custos 68%', {
+        exact: true,
+      }),
+    ).toBeVisible()
     await page.getByRole('button', { name: 'Detalhes da cobertura' }).click()
     const coverageDialog = page.getByRole('dialog', {
       name: 'Detalhes da cobertura de custos',

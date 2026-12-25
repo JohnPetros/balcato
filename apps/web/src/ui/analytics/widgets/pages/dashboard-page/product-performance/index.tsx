@@ -66,8 +66,16 @@ export const ProductPerformance = ({ analytics }: { analytics: SalesAnalytics })
                 <p className='text-xs text-muted-foreground'>
                   {product.quantity} unidades ·{' '}
                   {product.marginPercentage === null
-                    ? `Cobertura ${product.coveragePercentage.toFixed(0)}% · margem indisponível`
+                    ? 'margem indisponível'
                     : `margem ${product.marginPercentage.toFixed(0)}%`}
+                  {product.coveragePercentage < 100 ? (
+                    <>
+                      {' · '}
+                      <span className='font-semibold text-warning'>
+                        cobertura de custos {product.coveragePercentage.toFixed(0)}%
+                      </span>
+                    </>
+                  ) : null}
                 </p>
               </div>
               <strong className='shrink-0 text-sm'>
