@@ -39,7 +39,7 @@ a temporary database.
 | `EV-009` | Core mutation | Mutation test of `get-sales-analytics-use-case.ts` | Score 80.95%, above the required 70%. | `passed` |
 | `EV-010` | Repository | `pnpm check:test-integrity` | Failed only for `apps/server/src/shared/database/tests/seed-env.test.ts`, which this branch does not change. | `failed` |
 | `EV-011` | Real screen, after the review | Same setup as `EV-006`, at 1481, 390 and 320 px | The values did not change. The coverage button has a 44 px tap area, a visible keyboard focus ring and no overlap, and Enter opens the dialog. | `passed` |
-| `EV-012` | Pull request CI | Head `f096a246`, before the review corrections | Every check passed. | `passed` |
+| `EV-012` | Pull request CI | Head `df0ad474`, with the review corrections | All 42 checks passed. | `passed` |
 
 Screenshots are local and ignored by Git, under `apps/web/.playwright-cli/screenshots/`
 with the prefix `issue-121-`.
@@ -54,7 +54,7 @@ with the prefix `issue-121-`.
 | `FND-04` | Design review | Doop frames | None | `accepted_non_blocking` | No P0 or P1 remains. Open P2: the mobile frames do not draw "Variação indisponível", and the 320 px frame is tight. |
 | `FND-05` | Evidence limit | `EV-006` | `AC-04` | `accepted_non_blocking` | A period with sales but no covered cost was checked only by automated tests, not on the real screen. |
 | `FND-06` | Review: defect | https://github.com/JohnPetros/balcato/pull/125#discussion_r5056903540 | `EV-004` | `resolved` | A partial coverage of 99.5% or more was displayed as 100%. One shared formatter now keeps partial coverage between 1% and 99% in the ranking, the card and the dialog. |
-| `FND-07` | Review: disputed | https://github.com/JohnPetros/balcato/pull/125#discussion_r5056903660 | `AC-02` | `open` | The request to show 100% coverage for a fully costed product with no revenue conflicts with `PRQ-03`: "Zero eligible net sales produces no margin amount or percentage and zero cost coverage". Changing it needs a PRD decision. |
+| `FND-07` | Review: disputed | https://github.com/JohnPetros/balcato/pull/125#discussion_r5056903660 | `AC-02` | `accepted_non_blocking` | The request to show 100% coverage for a fully costed product with no revenue conflicts with `PRQ-03`: "Zero eligible net sales produces no margin amount or percentage and zero cost coverage". The maintainer confirmed on 2026-12-25 that it stays at 0%, so the PRD and the code do not change. |
 | `FND-08` | Review: Rule violation | https://github.com/JohnPetros/balcato/pull/125#discussion_r5056903886 | `EV-004` | `resolved` | The `MetricComparison` test mocks its hook, and the values are covered by a hook test. |
 | `FND-09` | Review: Rule violation | https://github.com/JohnPetros/balcato/pull/125#discussion_r5056904007 | `EV-004` | `resolved` | The new tests assert the text content instead of `toBeTruthy()`. |
 | `FND-10` | Review: Rule violation | https://github.com/JohnPetros/balcato/pull/125#discussion_r5056904187 | `EV-004` | `resolved` | Both widgets use the shared `useFormatFixedPercentage`. |
