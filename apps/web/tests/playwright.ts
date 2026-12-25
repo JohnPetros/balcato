@@ -1,4 +1,5 @@
 import { test as playwrightTest } from '@playwright/test'
+import { AnalyticsModuleFixture } from './fixtures/analytics-module-fixture'
 import { BillingModuleFixture } from './fixtures/billing-module-fixture'
 import { IdentityModuleFixture } from './fixtures/identity-module-fixture'
 import { CommunicationModuleFixture } from './fixtures/communication-module-fixture'
@@ -10,6 +11,7 @@ import {
 } from './fixtures/analytics-transport-fixture'
 
 export const test = playwrightTest.extend<{
+  analyticsFixture: AnalyticsModuleFixture
   analyticsTransportFixture: AnalyticsTransportFixtureType
   billingFixture: BillingModuleFixture
   identityFixture: IdentityModuleFixture
@@ -49,6 +51,9 @@ export const test = playwrightTest.extend<{
     },
     { auto: true },
   ],
+  analyticsFixture: async ({ page }, use) => {
+    await use(AnalyticsModuleFixture(page))
+  },
   mrpFixture: async ({ page }, use) => {
     await use(MrpFixture(page))
   },

@@ -57,6 +57,7 @@ nothing is committed or published.
 | EV-26 | Running app, real server | Header height at 41 widths from 320 to 1481 px while loading, updated today and dated. The browser rewrote `updatedAt` for the dated state | Before: dated header 92 px against 68 px from 640 to 676 px. After: equal in all three states at every width, and the line never wraps | passed |
 | EV-27 | Checks after the correction | `check:types`; `vitest run` on `dashboard-page`; `biome check`; `check:test-integrity`; `check-spec-implementation.mjs --require-plan` | Types clean; 40 of 40 tests (FND-01 unchanged); 46 files without fixes; only the known `seed-env.test.ts` error; path check passed | passed |
 | EV-29 | Correction before publication (FND-05) | New component test, before and after; `check:types`; `biome check`; `check:complexity` | Failed before with `1 pedidos`; 5 of 5 after, both forms covered. Types and lint clean. Complexity passed with 3 warnings (FND-02) | passed |
+| EV-31 | Correction after PR review (FND-09 to FND-11), on top of `1b9f34fb` | Dashboard page unit folder; `playwright test` on the dashboard and route transition files; `check:types`; `biome check`; `check:complexity`; `check:test-integrity`; `check-spec-implementation --require-plan` | 41 of 41 unit tests (the 9 placeholder files of FND-01 still hold no suite); 31 of 31 route tests; types and lint clean; complexity unchanged; test integrity fails only on the server file not changed here; path check passed | passed |
 
 ## Manual evidence
 
@@ -121,6 +122,9 @@ as the product ranking links.
 | FND-06 | Defect of this change | Implementation review: from 640 to 676 px a dated update line pushed `Atualizar` to a second row, so the header was taller than while loading | EV-08, EV-24 | resolved | The header row starts at 768 px. New route test (EV-25, EV-26) |
 | FND-07 | Pre-existing | Visual review: channel names and amounts are 14 px and the frames use 12 px. At 320 px two names wrap, one in the middle of a word | EV-19, EV-20, EV-21 | accepted_non_blocking | The size is unchanged by this delivery. The amounts stay whole and inside the card |
 | FND-08 | Evaluation record | Both reviews: four wrong frame names, EV-21 marked passed despite a difference, empty compliance table, and no mention of the 640 to 767 px layout | EV-15 to EV-18, EV-21 | resolved | Records corrected, EV-28 added, one line added to the Spec |
+| FND-09 | PR review, rule | The route test imported the analytics fixture helpers instead of using the shared Playwright factory. [Comment](https://github.com/JohnPetros/balcato/pull/127#discussion_r5057285545) | EV-31 | resolved | `analyticsFixture` registered in `tests/playwright.ts` |
+| FND-10 | PR review, rule | Named helpers written as arrow functions in the analytics fixture and the route test. [Comment](https://github.com/JohnPetros/balcato/pull/127#discussion_r5057285658) | EV-31 | resolved | Function declarations, including two older helpers in the same file |
+| FND-11 | PR review, rule | `toBeTruthy()` as the assertion for a rendered element. [Comment](https://github.com/JohnPetros/balcato/pull/127#discussion_r5057285806) | EV-31 | resolved | The heading's `id` is asserted; two older redundant lines removed |
 
 ## Lessons learned
 
@@ -150,3 +154,4 @@ as the product ranking links.
 | 2026-12-25 | Branch fast-forwarded to `main` `a7163014`; T3 completed |
 | 2026-12-25 | Remaining checks and MV-01 to MV-03 run; test data removed and applications stopped |
 | 2026-12-25 | Implementation and visual reviews; FND-06 corrected and re-reviewed; Evaluation set to `ready`; applications stopped |
+| 2026-12-25 | PR opened; candidate CI passed on `1b9f34fb`. Automated review raised three rule findings (FND-09 to FND-11), corrected and re-verified. No rule or Spec behavior change: the existing rules are clear |

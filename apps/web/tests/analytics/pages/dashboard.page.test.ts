@@ -2,16 +2,6 @@ import type { Locator, Page } from '@playwright/test'
 
 import { ROUTES } from '../../../src/constants/routes'
 import { expect, test } from '../../playwright'
-import {
-  analyticsFailure,
-  analyticsReply,
-  holdAnalyticsReply,
-  LONG_CHANNEL_NAME,
-  mockAnalytics,
-  salesAnalyticsJson,
-  salesChannelRowsJson,
-  stockAttentionJson,
-} from '../../fixtures/analytics-module-fixture'
 import { establishmentSettingsJson } from '../../fixtures/identity-data-fixtures'
 
 const NOW = new Date('2026-09-13T13:00:00.000Z')
@@ -50,10 +40,11 @@ test.describe('DashboardPage', () => {
   test('renders the Manager dashboard and changes the period', async ({
     page,
     identityFixture,
+    analyticsFixture,
   }) => {
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
-    await mockAnalytics(page)
+    await analyticsFixture.mock()
     await page.clock.setFixedTime(NOW)
     await page.setViewportSize({ width: 1481, height: 1232 })
     await page.goto(ROUTES.app)
@@ -107,10 +98,11 @@ test.describe('DashboardPage', () => {
     page,
     identityFixture,
     billingFixture,
+    analyticsFixture,
   }) => {
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
-    await mockAnalytics(page)
+    await analyticsFixture.mock()
     await page.route(/\/establishments\/current(\?.*)?$/, async (route) => {
       if (!['fetch', 'xhr'].includes(route.request().resourceType())) {
         await route.fallback()
@@ -183,10 +175,11 @@ test.describe('DashboardPage', () => {
   test('keeps dashboard controls readable at a narrow viewport', async ({
     page,
     identityFixture,
+    analyticsFixture,
   }) => {
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
-    await mockAnalytics(page)
+    await analyticsFixture.mock()
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(ROUTES.app)
 
@@ -212,10 +205,11 @@ test.describe('DashboardPage', () => {
   test('refetches dashboard data after a page reload', async ({
     page,
     identityFixture,
+    analyticsFixture,
   }) => {
     await identityFixture.mockManagerSession()
     await identityFixture.mockManagerAccount()
-    await mockAnalytics(page)
+    await analyticsFixture.mock()
 
     let salesRequests = 0
     let stockRequests = 0
@@ -248,18 +242,21 @@ test.describe('DashboardPage', () => {
 
     test('claims no update until sales load, keeping the header height', async ({
       page,
+      analyticsFixture,
     }) => {
-      const firstLoad = holdAnalyticsReply()
-      const retry = holdAnalyticsReply()
+      const firstLoad = analyticsFixture.holdReply()
+      const retry = analyticsFixture.holdReply()
       let nextReply = firstLoad.reply
-      await mockAnalytics(page, { sales: () => nextReply })
+      await analyticsFixture.mock({ sales: () => nextReply })
       await page.goto(ROUTES.app)
 
       const header = dashboardHeader(page)
       const placeholder = header.locator('div[aria-hidden="true"]')
       const neverUpdated = header.getByText('Ainda não atualizado', { exact: true })
       const heights: number[] = []
-      const measure = async () => heights.push((await boxOf(header)).height)
+      async function measure() {
+        heights.push((await boxOf(header)).height)
+      }
 
       expect(
         await page.evaluate(() => Intl.DateTimeFormat().resolvedOptions().timeZone),
@@ -270,7 +267,7 @@ test.describe('DashboardPage', () => {
       await expect(header.locator('svg')).toHaveCount(0)
       await measure()
 
-      firstLoad.release(analyticsFailure())
+      firstLoad.release(analyticsFixture.failure())
       await expect(neverUpdated).toBeVisible()
       await expect(header.locator('svg')).toHaveCount(0)
       await expect(placeholder).toHaveCount(0)
@@ -286,7 +283,7 @@ test.describe('DashboardPage', () => {
       await expect(neverUpdated).toHaveCount(0)
       await measure()
 
-      retry.release(analyticsReply(salesAnalyticsJson()))
+      retry.release(analyticsFixture.reply(analyticsFixture.salesAnalyticsJson()))
       await expect(header.getByText(UPDATED_TODAY, { exact: true })).toBeVisible()
       await expect(header.locator('svg')).toHaveCount(1)
       await expect(placeholder).toHaveCount(0)
@@ -295,27 +292,33 @@ test.describe('DashboardPage', () => {
       expect(new Set(heights).size).toBe(1)
     })
 
-    test('keeps the last successful time when a refresh fails', async ({ page }) => {
-      let nextReply = analyticsReply(salesAnalyticsJson())
-      await mockAnalytics(page, { sales: () => nextReply })
+    test('keeps the last successful time when a refresh fails', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      let nextReply = analyticsFixture.reply(analyticsFixture.salesAnalyticsJson())
+      await analyticsFixture.mock({ sales: () => nextReply })
       await page.goto(ROUTES.app)
       const updatedToday = page.getByText(UPDATED_TODAY, { exact: true })
       await expect(updatedToday).toBeVisible()
 
-      nextReply = analyticsFailure()
+      nextReply = analyticsFixture.failure()
       await page.getByRole('button', { name: 'Atualizar', exact: true }).click()
 
       await expect(page.getByText('Dados de vendas desatualizados.')).toBeVisible()
       await expect(updatedToday).toBeVisible()
     })
 
-    test('hides the previous time while a new period loads', async ({ page }) => {
-      const lastSevenDays = holdAnalyticsReply()
-      await mockAnalytics(page, {
+    test('hides the previous time while a new period loads', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      const lastSevenDays = analyticsFixture.holdReply()
+      await analyticsFixture.mock({
         sales: (period) =>
           period === 'last-7-days'
             ? lastSevenDays.reply
-            : analyticsReply(salesAnalyticsJson()),
+            : analyticsFixture.reply(analyticsFixture.salesAnalyticsJson()),
       })
       await page.goto(ROUTES.app)
       const header = dashboardHeader(page)
@@ -326,20 +329,21 @@ test.describe('DashboardPage', () => {
       await expect(header.locator('div[aria-hidden="true"]')).toHaveCount(1)
       await expect(header.getByText(/^Atualizado/)).toHaveCount(0)
 
-      lastSevenDays.release(analyticsReply(salesAnalyticsJson()))
+      lastSevenDays.release(analyticsFixture.reply(analyticsFixture.salesAnalyticsJson()))
       await expect(header.getByText(UPDATED_TODAY, { exact: true })).toBeVisible()
     })
 
     test('keeps the header height when an older update loads from 640 px up', async ({
       page,
+      analyticsFixture,
     }) => {
-      const firstLoad = holdAnalyticsReply()
-      await mockAnalytics(page, { sales: () => firstLoad.reply })
+      const firstLoad = analyticsFixture.holdReply()
+      await analyticsFixture.mock({ sales: () => firstLoad.reply })
       await page.setViewportSize({ width: 640, height: 900 })
       await page.goto(ROUTES.app)
 
       const header = dashboardHeader(page)
-      const heightsByWidth = async () => {
+      async function heightsByWidth() {
         const heights: number[] = []
         for (const width of [640, 768]) {
           await page.setViewportSize({ width, height: 900 })
@@ -352,8 +356,8 @@ test.describe('DashboardPage', () => {
       const loadingHeights = await heightsByWidth()
 
       firstLoad.release(
-        analyticsReply({
-          ...salesAnalyticsJson(),
+        analyticsFixture.reply({
+          ...analyticsFixture.salesAnalyticsJson(),
           updatedAt: '2026-09-13T01:00:00.000Z',
         }),
       )
@@ -372,8 +376,11 @@ test.describe('DashboardPage', () => {
       await page.setViewportSize({ width: 390, height: 844 })
     })
 
-    test('shows stock before the sales chart only below 1024px', async ({ page }) => {
-      await mockAnalytics(page)
+    test('shows stock before the sales chart only below 1024px', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      await analyticsFixture.mock()
       await page.goto(ROUTES.app)
       const { summary, cancellations, stock, chart } = dashboardCards(page)
 
@@ -387,10 +394,13 @@ test.describe('DashboardPage', () => {
       }
     })
 
-    test('keeps the stock placeholder before the chart placeholder', async ({ page }) => {
-      const sales = holdAnalyticsReply()
-      const stock = holdAnalyticsReply()
-      await mockAnalytics(page, {
+    test('keeps the stock placeholder before the chart placeholder', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      const sales = analyticsFixture.holdReply()
+      const stock = analyticsFixture.holdReply()
+      await analyticsFixture.mock({
         sales: () => sales.reply,
         stock: () => stock.reply,
       })
@@ -401,12 +411,15 @@ test.describe('DashboardPage', () => {
         page.locator('section[aria-hidden="true"]').first(),
       )
 
-      sales.release(analyticsReply(salesAnalyticsJson()))
-      stock.release(analyticsReply(stockAttentionJson()))
+      sales.release(analyticsFixture.reply(analyticsFixture.salesAnalyticsJson()))
+      stock.release(analyticsFixture.reply(analyticsFixture.stockAttentionJson()))
     })
 
-    test('keeps a stock failure before the sales chart', async ({ page }) => {
-      await mockAnalytics(page, { stock: analyticsFailure })
+    test('keeps a stock failure before the sales chart', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      await analyticsFixture.mock({ stock: analyticsFixture.failure })
       await page.goto(ROUTES.app)
 
       await expectTopToBottom(
@@ -415,14 +428,17 @@ test.describe('DashboardPage', () => {
       )
     })
 
-    test('keeps outdated stock before the sales chart', async ({ page }) => {
-      let nextReply = analyticsReply(stockAttentionJson())
-      await mockAnalytics(page, { stock: () => nextReply })
+    test('keeps outdated stock before the sales chart', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      let nextReply = analyticsFixture.reply(analyticsFixture.stockAttentionJson())
+      await analyticsFixture.mock({ stock: () => nextReply })
       await page.goto(ROUTES.app)
       const { stock, chart } = dashboardCards(page)
       await expect(stock).toBeVisible()
 
-      nextReply = analyticsFailure()
+      nextReply = analyticsFixture.failure()
       await page.getByRole('button', { name: 'Atualizar', exact: true }).click()
 
       await expectTopToBottom(
@@ -432,10 +448,13 @@ test.describe('DashboardPage', () => {
       )
     })
 
-    test('keeps stock before the card of a period without sales', async ({ page }) => {
-      const withoutSales = salesAnalyticsJson()
+    test('keeps stock before the card of a period without sales', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      const withoutSales = analyticsFixture.salesAnalyticsJson()
       withoutSales.summary.validOrders = 0
-      await mockAnalytics(page, { sales: () => analyticsReply(withoutSales) })
+      await analyticsFixture.mock({ sales: () => analyticsFixture.reply(withoutSales) })
       await page.goto(ROUTES.app)
 
       await expectTopToBottom(
@@ -446,15 +465,15 @@ test.describe('DashboardPage', () => {
   })
 
   test.describe('sales channel links', () => {
-    test.beforeEach(async ({ page, identityFixture, pdvFixture }) => {
+    test.beforeEach(async ({ identityFixture, pdvFixture, analyticsFixture }) => {
       await identityFixture.mockManagerSession()
       await identityFixture.mockManagerAccount()
       await pdvFixture.mockSalesChannels()
-      await mockAnalytics(page, {
+      await analyticsFixture.mock({
         sales: () =>
-          analyticsReply({
-            ...salesAnalyticsJson(),
-            channels: salesChannelRowsJson(),
+          analyticsFixture.reply({
+            ...analyticsFixture.salesAnalyticsJson(),
+            channels: analyticsFixture.salesChannelRowsJson(),
           }),
       })
     })
@@ -475,11 +494,12 @@ test.describe('DashboardPage', () => {
 
     test('fits a long channel name at 320px with a visible focus outline', async ({
       page,
+      analyticsFixture,
     }) => {
       await page.setViewportSize({ width: 320, height: 720 })
       await page.goto(ROUTES.app)
       const card = page.getByRole('region', { name: 'Canais de venda' })
-      const link = card.getByRole('link', { name: LONG_CHANNEL_NAME })
+      const link = card.getByRole('link', { name: analyticsFixture.longChannelName })
 
       await card.getByRole('link', { name: 'Ver canais de venda' }).focus()
       await page.keyboard.press('Tab')

@@ -39,8 +39,6 @@ describe('DashboardPage', () => {
 
   it('renders independent loading status messages', () => {
     render(<DashboardPage />)
-    expect(screen.getByRole('status', { name: 'Carregando vendas' })).toBeTruthy()
-    expect(screen.getByRole('status', { name: 'Carregando estoque' })).toBeTruthy()
     expect(
       screen.getByRole('status', { name: 'Carregando vendas' }).getAttribute('aria-busy'),
     ).toBe('true')
@@ -55,7 +53,9 @@ describe('DashboardPage', () => {
   it('claims no update in the header during the first sales load', () => {
     render(<DashboardPage />)
 
-    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Dashboard' }).id).toBe(
+      'dashboard-heading',
+    )
     expect(screen.queryByText(/^Atualizado/)).toBeNull()
     expect(screen.queryByText('Ainda não atualizado')).toBeNull()
     expect(screen.getAllByRole('status', { name: 'Carregando vendas' })).toHaveLength(1)

@@ -216,6 +216,7 @@ Navigation uses the existing `ROUTES.salesChannels`. Its search contract does no
 | `apps/web/src/ui/analytics/widgets/pages/dashboard-page/tests/dashboard-page.test.tsx` | Modify | AC-03 | Header during the first load, in the page composition |
 | `apps/web/tests/analytics/pages/dashboard.page.test.ts` | Modify | AC-01, AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-09, AC-10, AC-12 | Route coverage; replaces the assertion that expects the device timezone |
 | `apps/web/tests/fixtures/analytics-module-fixture.ts` | Modify | AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-10, AC-12 | Existing, deleted and long-named channels; held and failing responses. The default response stays compatible with its other consumer, the route transition test |
+| `apps/web/tests/playwright.ts` | Modify | AC-03, AC-04, AC-05, AC-06, AC-07, AC-08, AC-10, AC-12 | Registers the analytics fixture, so the route test takes its helpers from the shared factory |
 
 The Doop frames listed in the Design Contract were drawn during authoring and are not repository
 files.
@@ -344,3 +345,4 @@ reset the database.
 | --- | --- | --- |
 | 1 | 2026-12-25 | Initial contract from issue 122 and the decisions confirmed by the user |
 | 1 | 2026-12-25 | Non-material correction after implementation review: states that the header stays stacked below `768px`, which the required header height needs |
+| 1 | 2026-12-25 | Non-material Path map correction after PR review: adds the shared Playwright factory |
