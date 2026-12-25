@@ -561,7 +561,7 @@ test.describe('ProductPortionsPage', () => {
       await expect(page.getByRole('heading', { name: 'Porções (23)' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Vincular porções' })).toBeVisible()
 
-      const readsBeforeClear = listQueries(portionRequests.requests).length
+      const readsBeforeClearCount = listQueries(portionRequests.requests).length
       await page.getByRole('button', { name: 'Limpar busca' }).click()
 
       await expect(page.getByRole('textbox', { name: 'Buscar porção' })).toBeFocused()
@@ -570,7 +570,7 @@ test.describe('ProductPortionsPage', () => {
       // The cached first page shows before its refresh is sent, so wait for the request.
       await expect
         .poll(() => listQueries(portionRequests.requests).length)
-        .toBeGreaterThan(readsBeforeClear)
+        .toBeGreaterThan(readsBeforeClearCount)
       expect(listQueries(portionRequests.requests).at(-1)).toBe('?page=1&pageSize=10')
     })
 
