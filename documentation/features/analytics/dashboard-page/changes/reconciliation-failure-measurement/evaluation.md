@@ -3,7 +3,7 @@ feature: "analytics/dashboard-page/changes/reconciliation-failure-measurement"
 spec: ./spec.md
 spec_revision: 2
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-25
 ---
 
@@ -13,7 +13,7 @@ Evaluation of Spec revision `2` against the current implementation.
 
 Current result: revision 1 was delivered in PR 128. The automated PR review then led to revision 2, which
 makes the read of many orders cheaper. Revision 2 is implemented, verified and independently
-reviewed; its PR CI is pending.
+reviewed, and its PR CI passed.
 
 ## Acceptance matrix
 
@@ -61,7 +61,8 @@ reviewed; its PR CI is pending.
 ## PR CI
 
 Pull Request: https://github.com/JohnPetros/balcato/pull/128. All 42 checks passed on the implementation
-candidate `5b75b085f8aca9d5f3c943f24d46fc4f1877980f`.
+candidate `5b75b085f8aca9d5f3c943f24d46fc4f1877980f` (revision 1) and again on
+`e7a08a159392406edea273cf603935c30833007a` (revision 2).
 
 | ID | Workflow | Result | Run |
 | --- | --- | --- | --- |
@@ -69,6 +70,10 @@ candidate `5b75b085f8aca9d5f3c943f24d46fc4f1877980f`.
 | CI-02 | Server CI | passed: 846 tests; lines 85.82% (floor 80%), branches 70.07% (floor 61.4%); changed lines 94.74%, changed branches 100% | [51856354486](https://github.com/JohnPetros/balcato/actions/runs/51856354486) |
 | CI-03 | Web CI | passed: 1662 widget tests and 590 route tests; lines 72.6% (floor 58.3%), branches 67.21% (floor 54.3%); no changed Web line | [51856354405](https://github.com/JohnPetros/balcato/actions/runs/51856354405) |
 | CI-04 | Validation CI | passed | [51856354470](https://github.com/JohnPetros/balcato/actions/runs/51856354470) |
+| CI-05 | Core CI, revision 2, head `e7a08a15` | passed: 1567 tests; lines 92.59%, branches 88.51%; changed lines and branches 100%. Mutation gate passed: Analytics 89.49% (target branch 82.06%), use case 89.18% (target branch 80.95%) | [51865688132](https://github.com/JohnPetros/balcato/actions/runs/51865688132) |
+| CI-06 | Server CI, revision 2, head `e7a08a15` | passed: 847 tests; lines 85.87%, branches 70.07%; changed lines 96.49%, changed branches 90.91% | [51865688106](https://github.com/JohnPetros/balcato/actions/runs/51865688106) |
+| CI-07 | Web CI, revision 2, head `e7a08a15` | passed: 1678 widget tests and 602 route tests; no changed Web line | [51865688050](https://github.com/JohnPetros/balcato/actions/runs/51865688050) |
+| CI-08 | Validation CI, revision 2, head `e7a08a15` | passed | [51865688030](https://github.com/JohnPetros/balcato/actions/runs/51865688030) |
 
 Email CI does not apply: no path in its filter changed. CD and release workflows are not PR checks.
 
@@ -113,9 +118,9 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 - **Progress:** T1 to T5 integrated and verified
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
-- **Blockers and stale evidence:** CI-01 to CI-04 prove revision 1 only
+- **Blockers and stale evidence:** none. CI-01 to CI-04 prove revision 1; CI-05 to CI-08 prove revision 2
 - **Latest checkers:** EV-02 to EV-04, EV-06, EV-07, EV-10 and EV-12
-- **Next useful action:** PR CI, then answer and resolve the three review threads
+- **Next useful action:** none; the user decides the merge
 
 ## History
 
@@ -128,3 +133,4 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 | 2026-12-25 | PR 128 opened; CI passed on the implementation candidate; delivery completed |
 | 2026-12-25 | Automated PR review: three findings (FND-07 to FND-09). Spec revision 2 reviewed by the Spec Reviewer, corrected and implemented |
 | 2026-12-25 | Independent review of revision 2: no blocker, three low findings (FND-10 record and FND-11), all corrected. PR candidate published |
+| 2026-12-25 | PR CI passed on revision 2 (CI-05 to CI-08); delivery completed |

@@ -1,6 +1,6 @@
 ---
 title: Dashboard Reconciliation Failure Measurement
-status: in_progress
+status: completed
 revision: 2
 source:
   type: issue
@@ -14,6 +14,10 @@ last_updated_at: 2026-12-25
 ---
 
 # Dashboard Reconciliation Failure Measurement
+
+**Outcome:** delivered in [Pull Request 128](https://github.com/JohnPetros/balcato/pull/128). Dashboard
+mismatches are recorded, and sales load for periods with more than 500 orders at less than half of the
+previous database connection time. Evidence: [Evaluation](./evaluation.md).
 
 ## 1. Context and scope
 
