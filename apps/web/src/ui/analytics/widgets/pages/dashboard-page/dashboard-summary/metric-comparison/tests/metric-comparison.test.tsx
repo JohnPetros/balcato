@@ -1,30 +1,36 @@
-import { cleanup, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { MetricComparison } from '../index'
+import { useMetricComparison } from '../use-metric-comparison'
+
+vi.mock('../use-metric-comparison', () => ({
+  useMetricComparison: vi.fn(),
+}))
+
+const useMetricComparisonMock = vi.mocked(useMetricComparison)
 
 afterEach(cleanup)
 
 describe('MetricComparison', () => {
-  it.each([
-    { absolute: 600, percentage: 20, variation: '+20,0%', difference: '+600' },
-    { absolute: -300, percentage: -12.34, variation: '-12,3%', difference: '-300' },
-    { absolute: 0, percentage: 0, variation: '+0,0%', difference: '0' },
-    {
-      absolute: 600,
-      percentage: null,
-      variation: 'Sem base de comparação',
-      difference: '+600',
-    },
-  ])('shows $variation for a difference of $absolute', (scenario) => {
-    render(
+  beforeEach(() => {
+    useMetricComparisonMock.mockReset()
+    useMetricComparisonMock.mockReturnValue({
+      icon: 'arrow-up',
+      tone: 'text-success',
+      variation: '+20,0%',
+      difference: '+R$ 6,00',
+    })
+  })
+
+  it('shows the variation followed by the absolute difference', () => {
+    const { container } = render(
       <MetricComparison
-        comparison={{ absolute: scenario.absolute, percentage: scenario.percentage }}
+        comparison={{ absolute: 600, percentage: 20 }}
         formatAbsolute={String}
       />,
     )
 
-    expect(screen.getByText(scenario.variation)).toBeTruthy()
-    expect(screen.getByText(`Diferença: ${scenario.difference}`)).toBeTruthy()
+    expect(container.textContent).toBe('+20,0%Diferença: +R$ 6,00')
   })
 })

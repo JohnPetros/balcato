@@ -29,6 +29,22 @@ describe('CostCoverageDialog', () => {
     expect(screen.getByText('R$ 92,76')).toBeTruthy()
   })
 
+  it('does not report a nearly complete coverage as complete', () => {
+    render(
+      <CostCoverageDialog
+        analytics={
+          {
+            margin: { ...analytics.margin, coveragePercentage: 99.6 },
+          } as unknown as SalesAnalytics
+        }
+        onClose={vi.fn()}
+        open
+      />,
+    )
+
+    expect(screen.getByText('Cobertura').nextSibling?.textContent).toBe('99%')
+  })
+
   it('closes through the localized close control', () => {
     const onClose = vi.fn()
 

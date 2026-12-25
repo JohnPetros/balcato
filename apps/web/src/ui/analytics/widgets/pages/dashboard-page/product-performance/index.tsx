@@ -1,6 +1,7 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 import { useState } from 'react'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
+import { ProductMargin } from './product-margin'
 
 const formatCurrency = (cents: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
@@ -63,20 +64,7 @@ export const ProductPerformance = ({ analytics }: { analytics: SalesAnalytics })
                 ) : (
                   <span className='block truncate text-sm font-bold'>{product.name}</span>
                 )}
-                <p className='text-xs text-muted-foreground'>
-                  {product.quantity} unidades ·{' '}
-                  {product.marginPercentage === null
-                    ? 'margem indisponível'
-                    : `margem ${product.marginPercentage.toFixed(0)}%`}
-                  {product.coveragePercentage < 100 ? (
-                    <>
-                      {' · '}
-                      <span className='font-semibold text-warning'>
-                        cobertura de custos {product.coveragePercentage.toFixed(0)}%
-                      </span>
-                    </>
-                  ) : null}
-                </p>
+                <ProductMargin product={product} />
               </div>
               <strong className='shrink-0 text-sm'>
                 <span className='block text-right'>

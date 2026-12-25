@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-const productsJson = [
+const PRODUCTS_JSON = [
   {
     productSnapshotId: 'product-1',
     name: 'Milk-shake Morango',
@@ -61,7 +61,7 @@ export const salesAnalyticsJson = () => ({
       validOrders: 42,
     },
   ],
-  products: { byNetSales: productsJson, byQuantity: productsJson },
+  products: { byNetSales: PRODUCTS_JSON, byQuantity: PRODUCTS_JSON },
   channels: [
     {
       snapshotId: null,
