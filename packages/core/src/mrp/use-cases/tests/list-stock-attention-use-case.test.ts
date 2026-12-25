@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest'
 import { mock } from 'vitest-mock-extended'
 
 import { ProductCategory } from '#mrp/domain/structures/product-category.ts'
+import { StockAttentionSourceFactFaker } from '#mrp/domain/structures/fakers/index.ts'
 import type { StockAttentionSourceFact } from '#mrp/domain/structures/stock-attention-source-fact.ts'
 import type {
   MrpDatabase,
   MrpDatabaseRepositories,
 } from '#mrp/interfaces/mrp-database.ts'
 import { ListStockAttentionUseCase } from '#mrp/use-cases/list-stock-attention-use-case.ts'
+
+const STOCKED_PRODUCT = { availableQuantity: 25, idealQuantity: 20 }
 
 describe('ListStockAttentionUseCase', () => {
   it('classifies, orders and caps the current tenant facts', async () => {
@@ -63,12 +66,36 @@ describe('ListStockAttentionUseCase', () => {
 
   it('ranks limited production by lowest capacity before capping the list', async () => {
     const facts = await listAttention([
-      fakeLimitedProduct('product-a', 15),
-      fakeLimitedProduct('product-b', 12),
-      fakeLimitedProduct('product-c', 10),
-      fakeLimitedProduct('product-d', 8),
-      fakeLimitedProduct('product-e', 0.5),
-      fakeLimitedProduct('product-f', 0),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-a',
+        recipe: createRecipe(15),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-b',
+        recipe: createRecipe(12),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-c',
+        recipe: createRecipe(10),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-d',
+        recipe: createRecipe(8),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-e',
+        recipe: createRecipe(0.5),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-f',
+        recipe: createRecipe(0),
+      }),
     ])
 
     expect(
@@ -108,8 +135,16 @@ describe('ListStockAttentionUseCase', () => {
 
   it('falls back to product ID when no limited product can be produced', async () => {
     const facts = await listAttention([
-      fakeLimitedProduct('product-b', -4),
-      fakeLimitedProduct('product-a', 0),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-b',
+        recipe: createRecipe(0),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-a',
+        recipe: createRecipe(-4),
+      }),
     ])
 
     expect(facts.map(({ productId }) => productId)).toEqual(['product-a', 'product-b'])
@@ -120,10 +155,29 @@ describe('ListStockAttentionUseCase', () => {
 
   it('keeps zero-stock and below-ideal products ahead of limited production', async () => {
     const facts = await listAttention([
-      fakeLimitedProduct('limited', 0),
-      { ...fakeLimitedProduct('below-small-gap', 50), availableQuantity: 19 },
-      { ...fakeLimitedProduct('below-large-gap', 50), availableQuantity: 5 },
-      { ...fakeLimitedProduct('zero', 50), availableQuantity: 0 },
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'limited',
+        recipe: createRecipe(0),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'below-small-gap',
+        recipe: createRecipe(50),
+        availableQuantity: 19,
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'below-large-gap',
+        recipe: createRecipe(50),
+        availableQuantity: 5,
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'zero',
+        recipe: createRecipe(50),
+        availableQuantity: 0,
+      }),
     ])
 
     expect(facts.map(({ productId }) => productId)).toEqual([
@@ -136,8 +190,9 @@ describe('ListStockAttentionUseCase', () => {
 
   it('derives capacity from the scarcest ingredient and the recipe yield', async () => {
     const facts = await listAttention([
-      {
-        ...fakeLimitedProduct('product-a', 0),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-a',
         recipe: {
           yieldQuantity: 4,
           ingredients: [
@@ -145,7 +200,7 @@ describe('ListStockAttentionUseCase', () => {
             { requiredQuantity: 2, availableQuantity: 6 },
           ],
         },
-      },
+      }),
     ])
 
     expect(facts).toEqual([
@@ -161,13 +216,29 @@ describe('ListStockAttentionUseCase', () => {
 
   it('reports limited production only when capacity cannot meet the target', async () => {
     const facts = await listAttention([
-      fakeLimitedProduct('meets-ideal', 20),
-      { ...fakeLimitedProduct('without-ideal', 3), idealQuantity: null },
-      { ...fakeLimitedProduct('without-ideal-or-capacity', 0), idealQuantity: null },
-      {
-        ...fakeLimitedProduct('not-manufacturable', 0),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'meets-ideal',
+        recipe: createRecipe(20),
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'without-ideal',
+        recipe: createRecipe(3),
+        idealQuantity: null,
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'without-ideal-or-capacity',
+        recipe: createRecipe(0),
+        idealQuantity: null,
+      }),
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'not-manufacturable',
+        recipe: createRecipe(0),
         categories: [ProductCategory.Resale],
-      },
+      }),
     ])
 
     expect(facts.map(({ productId }) => productId)).toEqual(['without-ideal-or-capacity'])
@@ -175,28 +246,22 @@ describe('ListStockAttentionUseCase', () => {
 
   it('does not report stock that matches the ideal quantity', async () => {
     const facts = await listAttention([
-      { ...fakeLimitedProduct('product-a', 50), availableQuantity: 20 },
+      StockAttentionSourceFactFaker.fake({
+        ...STOCKED_PRODUCT,
+        productId: 'product-a',
+        recipe: createRecipe(50),
+        availableQuantity: 20,
+      }),
     ])
 
     expect(facts).toEqual([])
   })
 })
 
-function fakeLimitedProduct(
-  productId: string,
-  capacity: number,
-): StockAttentionSourceFact {
+function createRecipe(capacity: number): StockAttentionSourceFact['recipe'] {
   return {
-    establishmentId: 'shop-1',
-    productId,
-    productName: productId,
-    categories: [ProductCategory.Manufacturable],
-    availableQuantity: 25,
-    idealQuantity: 20,
-    recipe: {
-      yieldQuantity: 1,
-      ingredients: [{ requiredQuantity: 1, availableQuantity: capacity }],
-    },
+    yieldQuantity: 1,
+    ingredients: [{ requiredQuantity: 1, availableQuantity: capacity }],
   }
 }
 

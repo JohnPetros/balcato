@@ -34,6 +34,7 @@ exercised in the browser or against a database.
 | `EV-005` | Core mutation | `pnpm --filter core test:mutation --files src/mrp/use-cases/list-stock-attention-use-case.ts` | Score 82.72%, above the required 70%. | `passed` |
 | `EV-006` | Server controller | `pnpm --filter server exec vitest run src/analytics/rest/controllers/tests/get-stock-attention.controller.test.ts` | 1 file and 2 tests passed. This confirms the response mapping, not ranking from persisted data. | `passed` |
 | `EV-007` | Repository | `pnpm check:test-integrity` | Failed only for `apps/server/src/shared/database/tests/seed-env.test.ts`, which this branch does not change. | `failed` |
+| `EV-008` | Core review correction | Tie test against a severity calculated from the raw negative capacity, then restored | The strengthened test fails with that fault. With the delivered code, all 10 focused tests, the static checks and the 82.72% mutation score still hold. | `passed` |
 
 ## Findings
 
@@ -41,3 +42,10 @@ exercised in the browser or against a database.
 | --- | --- | --- | --- | --- | --- |
 | `FND-01` | Pre-existing check failure | `EV-007` | None | `accepted_non_blocking` | The same error was recorded on `main` in pull request #118. |
 | `FND-02` | Evidence limit | Browser and database not exercised | None | `accepted_non_blocking` | The correction changes only a pure Core calculation; the query, REST contract and screen are unchanged. |
+| `FND-03` | Review: weak test | https://github.com/JohnPetros/balcato/pull/124#discussion_r5056622036 | `EV-002` | `resolved` | The tie test now gives the negative capacity to the product that must come first, so it fails if negative capacity is no longer treated as zero (`EV-008`). |
+| `FND-04` | Review: Rule violation | https://github.com/JohnPetros/balcato/pull/124#discussion_r5056622178 | `EV-002` | `resolved` | `StockAttentionSourceFactFaker` replaces the builder that was private to the test file. |
+
+## Lessons learned
+
+- Structure builders belong in the module's `fakers` directory. `documentation/rules/use-case-testing-rules.md` already states this, so no documentation change is needed.
+- A tie-break test must give the value that could sort differently to the item expected first. This is specific to this test; no documentation change is needed.
