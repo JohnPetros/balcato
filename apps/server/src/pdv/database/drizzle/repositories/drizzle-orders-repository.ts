@@ -340,18 +340,8 @@ export class DrizzleOrdersRepository
       sql<Date>`case when ${registration} then ${orderModel.createdAt} else ${orderModel.canceledAt} end`.mapWith(
         orderModel.createdAt,
       )
-    if (input.cursor) {
-      const [sortAt, id] = input.cursor.split('|')
-      // A raw expression has no column type, so the driver cannot encode a Date by itself.
-      const cursorSortAt = sql.param(new Date(sortAt), orderModel.createdAt)
-      if (sortAt && id)
-        filters.push(
-          or(
-            lt(activitySortAt, cursorSortAt),
-            and(eq(activitySortAt, cursorSortAt), lt(orderModel.id, id)),
-          ),
-        )
-    }
+    if (input.cursor)
+      filters.push(this.createActivityCursorFilter(input.cursor, activitySortAt))
     const records = await this.database
       .select({
         id: orderModel.id,
@@ -377,6 +367,18 @@ export class DrizzleOrdersRepository
         ? { nextCursor: `${last.activitySortAt.toISOString()}|${last.id}` }
         : {}),
     }
+  }
+
+  private createActivityCursorFilter(cursor: string, activitySortAt: SQL<Date>) {
+    const [sortAt, id] = cursor.split('|')
+    if (!sortAt || !id) return undefined
+
+    // A raw expression has no column type, so the driver cannot encode a Date by itself.
+    const cursorSortAt = sql.param(new Date(sortAt), orderModel.createdAt)
+    return or(
+      lt(activitySortAt, cursorSortAt),
+      and(eq(activitySortAt, cursorSortAt), lt(orderModel.id, id)),
+    )
   }
 
   private findActivityLines(orderIds: readonly string[]) {

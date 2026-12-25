@@ -4,7 +4,8 @@ import type { AnalyticsReconciliationFailureCreate } from '#analytics/domain/ent
 export interface AnalyticsReconciliationFailuresRepository {
   /**
    * Atomically adds one occurrence per input to its key (establishment, period, local date
-   * and kind). The first occurrence creates the record. Keys must not repeat in one call.
+   * and kind). The first occurrence creates the record. Requires at least one input, and keys
+   * must not repeat in one call.
    */
   addOccurrences(
     inputs: readonly AnalyticsReconciliationFailureCreate[],

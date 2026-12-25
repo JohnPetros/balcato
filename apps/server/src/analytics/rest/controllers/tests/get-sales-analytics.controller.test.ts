@@ -898,10 +898,18 @@ describe('GetSalesAnalyticsController', () => {
       })
 
       it('reads every order once when a period needs more than one batch', async () => {
+        const [line] = OrderFaker.fake().lines
+        const oldestLine = {
+          ...line,
+          quantity: 2,
+          allocatedNetSalesCents: 100,
+          cogsCents: 40,
+        }
         // Groups of 30 orders share an instant, so the 500th and 501st orders tie.
         const orders = Array.from({ length: 505 }, (_, index) =>
           fakeOrder(1, minutesBefore(1 + Math.floor(index / 30)), { lines: [] }),
         )
+        orders.push(fakeOrder(1, minutesBefore(30), { lines: [oldestLine] }))
         const canceled = fakeOrder(9, new Date('2026-08-01T12:00:00.000Z'))
         await fixture.seedSales({ orders: [...orders, canceled] })
         await cancelOrder(canceled, new Date('2026-09-13T03:30:00.000Z'))
@@ -909,8 +917,17 @@ describe('GetSalesAnalyticsController', () => {
         const { status, body } = await loadSales()
 
         expect(status).toBe(200)
-        expect(body.summary).toMatchObject({ netSalesCents: 50500, validOrders: 505 })
+        expect(body.summary).toMatchObject({ netSalesCents: 50600, validOrders: 506 })
         expect(body.cancellations).toEqual({ count: 1, valueCents: 900 })
+        expect(body.products.byNetSales).toEqual([
+          expect.objectContaining({
+            productSnapshotId: line.product.productId,
+            name: line.product.name,
+            netSalesCents: 100,
+            quantity: 2,
+            cogsCents: 40,
+          }),
+        ])
         await expect(
           fixture.reconciliationFailures.findMany(establishmentId),
         ).resolves.toEqual([])
