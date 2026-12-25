@@ -3,7 +3,7 @@ feature: "analytics/dashboard-page/changes/update-time-mobile-order-channel-link
 spec: ./spec.md
 spec_revision: 1
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-25
 ---
 
@@ -11,9 +11,8 @@ updated_at: 2026-12-25
 
 Evaluation of Spec revision `1` against the current implementation.
 
-Current result: ready. All twelve criteria have current evidence and both independent reviews are
-reconciled. The one code defect they found (FND-06) is corrected. PR CI has not run, because
-nothing is committed or published.
+Current result: completed. All twelve criteria have current evidence, both independent reviews and
+the PR review findings are resolved, and PR CI passed on the implementation candidate (CI-02).
 
 ## Acceptance matrix
 
@@ -134,16 +133,20 @@ as the product ranking links.
 
 | ID | Workflow | Head SHA | Result | Run |
 | --- | --- | --- | --- | --- |
+| CI-01 | Web CI | `1b9f34fb621a02b4551a0b49b6acc58236ca98e2` | passed; superseded by CI-02 | [Run](https://github.com/JohnPetros/balcato/actions/runs/51852085613) |
+| CI-02 | Web CI (code, types, architecture, build, widget tests with coverage, four route test shards) and Complexity | `08fc3928dfea3217557b2a5739e090d58335805e` | passed: 602 route tests, no flaky test, coverage floors met, changed lines 18 of 18 and branches 19 of 20 | [Run](https://github.com/JohnPetros/balcato/actions/runs/51853965422) |
+
+Core CI and Server CI are not applicable: no file under their path filters changed.
 
 ## Continuation handoff
 
-- **Branch/candidate:** `fix/dashboard-update-time-mobile-order-channel-links`, from `main` `a7163014`, committed
-- **Progress:** T1, T2 and T3 completed; reviews done; publication requested
+- **Branch/candidate:** `fix/dashboard-update-time-mobile-order-channel-links`, pull request [127](https://github.com/JohnPetros/balcato/pull/127)
+- **Progress:** delivery closed
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
-- **Blockers and stale evidence:** none. EV-08 is superseded by EV-25. The web build was not run: no shared runtime code changed
-- **Latest checkers:** EV-22, EV-23 and EV-25 to EV-28 passed; MV-01 to MV-03 passed
-- **Next useful action:** pull request, PR CI and closure through `conclude-spec`
+- **Blockers and stale evidence:** none
+- **Latest checkers:** EV-31; CI-02
+- **Next useful action:** human review and merge of the pull request
 
 ## History
 
@@ -155,3 +158,4 @@ as the product ranking links.
 | 2026-12-25 | Remaining checks and MV-01 to MV-03 run; test data removed and applications stopped |
 | 2026-12-25 | Implementation and visual reviews; FND-06 corrected and re-reviewed; Evaluation set to `ready`; applications stopped |
 | 2026-12-25 | PR opened; candidate CI passed on `1b9f34fb`. Automated review raised three rule findings (FND-09 to FND-11), corrected and re-verified. No rule or Spec behavior change: the existing rules are clear |
+| 2026-12-25 | CI passed on the corrected candidate `08fc3928`; Spec, Plan and Evaluation set to `completed` |

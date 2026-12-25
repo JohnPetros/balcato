@@ -1,6 +1,6 @@
 ---
 title: Dashboard update time, mobile order and channel links
-status: in_progress
+status: completed
 revision: 1
 source:
   type: issue
@@ -11,6 +11,11 @@ last_updated_at: 2026-12-25
 ---
 
 # Dashboard update time, mobile order and channel links
+
+**Outcome:** delivered in pull request [127](https://github.com/JohnPetros/balcato/pull/127). The
+header shows the last successful update in the establishment timezone, narrow screens show stock
+before the chart, and existing channels link to the sales-channel page. Evidence:
+[evaluation.md](./evaluation.md).
 
 ## 1. Context and scope
 
