@@ -3,7 +3,7 @@ feature: "analytics/dashboard-page/changes/reconciliation-failure-measurement"
 spec: ./spec.md
 spec_revision: 2
 plan: ./plan.md
-status: in_progress
+status: ready
 updated_at: 2026-12-25
 ---
 
@@ -12,8 +12,8 @@ updated_at: 2026-12-25
 Evaluation of Spec revision `2` against the current implementation.
 
 Current result: revision 1 was delivered in PR 128. The automated PR review then led to revision 2, which
-makes the read of many orders cheaper. Revision 2 is implemented and verified locally; its independent
-review and PR CI are pending.
+makes the read of many orders cheaper. Revision 2 is implemented, verified and independently
+reviewed; its PR CI is pending.
 
 ## Acceptance matrix
 
@@ -42,10 +42,10 @@ review and PR CI are pending.
 | EV-01 | Plan | `pnpm check:spec-implementation -- <spec> --plan-only --base origin/main` | 47 paths, 4 tasks, no error | passed |
 | EV-02 | Core tests | `pnpm --filter @balcato/core exec vitest run --coverage` | 1567 of 1567 tests; changed lines 100%, changed branches 100% (revision 1: 1563 tests) | passed |
 | EV-03 | Mutation | `pnpm --filter @balcato/core test:mutation --files src/analytics/use-cases/get-sales-analytics-use-case.ts` | 89.18% (base branch 80.95%, revision 1 87.34%): 271 killed, 1 timeout, 33 survived. No survivor in the comparison, recording or accumulation code, except one equivalent mutant: without the null check, a missing cancellation date still falls outside every period. The others are in presentation and calendar code whose logic did not change. Report: `packages/core/reports/mutation/index.html` | passed |
-| EV-04 | Route tests | `pnpm --filter server exec vitest run src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts --coverage` | 25 of 25 tests on PostgreSQL (Testcontainers); changed lines 96.15%, changed branches 93.75% | passed |
+| EV-04 | Route tests | `pnpm --filter server exec vitest run src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts --coverage` | 25 of 25 tests on PostgreSQL (Testcontainers); changed lines 96.49%, changed branches 90.91%; rerun after FND-10 and FND-11 | passed |
 | EV-05 | Regression proof | Route tests with the cursor encoding and the savepoint temporarily removed | Both target cases failed with 503 instead of 200; the file was restored and compared | passed |
 | EV-06 | Architecture | `pnpm --filter @balcato/core check:architecture` on the candidate and with one temporary import in each direction | Candidate: no violation. Temporary imports: `core-analytics-module-boundary` and `core-pdv-module-boundary` errors; files removed | passed |
-| EV-07 | Static checks | The steps of `pnpm check:changed`, run one by one: Biome, complexity, types of all four workspaces, architecture of Core and server | No error | passed |
+| EV-07 | Static checks | The steps of `pnpm check:changed`, run one by one: Biome, complexity, types of all four workspaces, architecture of Core and server | No error. On revision 2, complexity first failed (FND-10) and passed after the correction | passed |
 | EV-08 | Migration review | Generated `0039_analytics_reconciliation_failures.sql` read against section 3 | Two enums, one table with 14 columns, two checks and the unique index match; no order, product, channel, user or customer column | passed |
 | EV-09 | Test integrity | `pnpm check:test-integrity --base origin/main` | Only the existing error for `seed-env.test.ts`; see FND-02 | failed |
 | EV-10 | Consumers | Server route tests for cancel, get, list and register order, and stock attention | 70 of 70 tests in all order and stock-attention controllers, on revision 2 | passed |
@@ -85,6 +85,8 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 | FND-07 | Performance | [PR comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563548), P2: complete orders are loaded and kept in memory while a connection is held | AC-14, AC-15 | resolved | Confirmed by measurement. The user chose to fix it here: Spec revision 2, lean batches and running totals |
 | FND-08 | Rule violation | [PR comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563701), P3: the controller test calls the repository with an empty input | EV-04 | resolved | The assertion and the unreachable empty-input branch were removed; the contract no longer defines it |
 | FND-09 | Rule violation | [PR comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563839), P3: three test helpers are arrow constants | EV-04 | resolved | Declared with `function` |
+| FND-10 | Complexity | `findActivityBatch` grew above its allowed size (Halstead volume 1614, limit 1532) | EV-07, EV-04 | resolved | Cursor condition moved to a private method; complexity, types and route tests rerun |
+| FND-11 | Missing proof | Implementation Reviewer, not blocking: no route test proved lines of a second batch, and the `addOccurrences` comment omitted the minimum of one input | EV-04 | resolved | The case with more than 500 orders now asserts the product of its oldest order; comment completed |
 
 ## Rule and documentation compliance
 
@@ -113,7 +115,7 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** CI-01 to CI-04 prove revision 1 only
 - **Latest checkers:** EV-02 to EV-04, EV-06, EV-07, EV-10 and EV-12
-- **Next useful action:** independent review, then PR CI
+- **Next useful action:** PR CI, then answer and resolve the three review threads
 
 ## History
 
@@ -125,3 +127,4 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 | 2026-12-25 | Reviewer confirmed the correction; Evaluation set to `ready` |
 | 2026-12-25 | PR 128 opened; CI passed on the implementation candidate; delivery completed |
 | 2026-12-25 | Automated PR review: three findings (FND-07 to FND-09). Spec revision 2 reviewed by the Spec Reviewer, corrected and implemented |
+| 2026-12-25 | Independent review of revision 2: no blocker, three low findings (FND-10 record and FND-11), all corrected. PR candidate published |
