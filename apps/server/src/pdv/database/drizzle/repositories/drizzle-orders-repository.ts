@@ -5,6 +5,7 @@ import type {
   OrderCancellation,
   OrderLine,
   OrderListParams,
+  OrderTotals,
 } from '@balcato/core/pdv/domain/structures'
 import type { OrdersRepository } from '@balcato/core/pdv/interfaces'
 import { ConflictError } from '@balcato/core/shared/domain/errors'
@@ -335,14 +336,19 @@ export class DrizzleOrdersRepository
       eq(orderModel.establishmentId, input.establishmentId),
       or(registration, cancellation),
     ]
-    const activitySortAt = sql<Date>`case when ${registration} then ${orderModel.createdAt} else ${orderModel.canceledAt} end`
+    const activitySortAt =
+      sql<Date>`case when ${registration} then ${orderModel.createdAt} else ${orderModel.canceledAt} end`.mapWith(
+        orderModel.createdAt,
+      )
     if (input.cursor) {
       const [sortAt, id] = input.cursor.split('|')
+      // A raw expression has no column type, so the driver cannot encode a Date by itself.
+      const cursorSortAt = sql.param(new Date(sortAt), orderModel.createdAt)
       if (sortAt && id)
         filters.push(
           or(
-            lt(activitySortAt, new Date(sortAt)),
-            and(eq(activitySortAt, new Date(sortAt)), lt(orderModel.id, id)),
+            lt(activitySortAt, cursorSortAt),
+            and(eq(activitySortAt, cursorSortAt), lt(orderModel.id, id)),
           ),
         )
     }
@@ -368,6 +374,36 @@ export class DrizzleOrdersRepository
         ? { nextCursor: `${last.activitySortAt.toISOString()}|${last.id}` }
         : {}),
     }
+  }
+
+  async findRegisteredTotals(input: {
+    establishmentId: string
+    startAt: Date
+    endAt: Date
+  }): Promise<OrderTotals> {
+    // Nested in a snapshot, this is a savepoint: a failed aggregate leaves the snapshot usable.
+    const [record] = await this.database.transaction((transaction) =>
+      transaction
+        .select({
+          totalCents:
+            sql<number>`coalesce(sum(${orderModel.total}) * 100, 0)::bigint`.mapWith(
+              Number,
+            ),
+          count: count(),
+        })
+        .from(orderModel)
+        .where(
+          and(
+            eq(orderModel.establishmentId, input.establishmentId),
+            eq(orderModel.status, OrderStatus.Registered),
+            gte(orderModel.createdAt, input.startAt),
+            lt(orderModel.createdAt, input.endAt),
+          ),
+        ),
+    )
+
+    // An aggregate without grouping always returns one row.
+    return record
   }
 
   async cancel(

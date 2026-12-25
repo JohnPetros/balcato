@@ -9,12 +9,10 @@ import {
   ProductStockControl,
   ProductUnit,
 } from '@balcato/core/mrp/domain/structures'
-import type { Order } from '@balcato/core/pdv/domain/entities'
-import type {
-  AnalyticsContextProvider,
-  AnalyticsSalesFactsProvider,
-} from '@balcato/core/analytics/interfaces'
-import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
+import type { AnalyticsSalesFactsProvider } from '@balcato/core/analytics/interfaces'
+import { OrderFaker, SalesChannelFaker } from '@balcato/core/pdv/domain/entities/fakers'
+import { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
+import type { SalesChannelsRepository } from '@balcato/core/pdv/interfaces'
 import type { EstablishmentsRepository } from '@balcato/core/identity/interfaces'
 import type { ProductsRepository } from '@balcato/core/mrp/interfaces'
 import type {
@@ -22,7 +20,6 @@ import type {
   RecipesRepository,
   StockBalancesRepository,
 } from '@balcato/core/mrp/interfaces'
-import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
 import {
   EstablishmentFaker,
   UserFaker,
@@ -31,166 +28,31 @@ import {
   BillingPlanCode,
   SubscriptionStatus,
 } from '@balcato/core/billing/domain/structures'
+import { Logger } from '@nestjs/common'
 import request from 'supertest'
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { GetSalesAnalyticsController } from '@/analytics/rest/controllers/get-sales-analytics.controller'
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest'
 import { AnalyticsModule } from '@/analytics/analytics.module'
 import { ANALYTICS_PROVIDERS } from '@/analytics/constants'
 import { AnalyticsProvisionModule } from '@/shared/provision/analytics/analytics-provision.module'
 import { AnalyticsModuleFixture } from '@/analytics/fixtures/analytics-module-fixture'
 import { IDENTITY_REPOSITORIES } from '@/identity/constants'
 import { MRP_REPOSITORIES } from '@/mrp/constants'
+import { PDV_REPOSITORIES } from '@/pdv/constants'
 import { PdvAnalyticsSalesFactsProvider } from '@/shared/provision/analytics/pdv-analytics-sales-facts-provider'
 import { DatetimeProvider as ClockProvider } from '@/shared/provision/datetime/datetime-provider'
 import { BetterAuthFixture } from '@/identity/fixtures/better-auth-fixture'
 import { UserStatus } from '@balcato/core/identity/domain/structures'
 
 describe('GetSalesAnalyticsController', () => {
-  it('maps an authorized sales projection to the REST DTO', async () => {
-    const context: AnalyticsContextProvider = {
-      resolve: vi.fn().mockResolvedValue({
-        establishmentId: 'establishment-1',
-        establishmentIsActive: true,
-        timeZone: 'America/Sao_Paulo',
-      }),
-    }
-    const facts: AnalyticsSalesFactsProvider = {
-      forEachBatch: vi.fn(async (_input, consume) =>
-        consume([
-          {
-            orderId: 'preceding-order',
-            registeredAt: new Date('2026-09-12T12:00:00.000Z'),
-            status: 'registered',
-            canceledAt: null,
-            totalCents: 1000,
-            channel: { snapshotId: null, name: 'Sem canal', currentId: null },
-            lines: [
-              {
-                productSnapshotId: 'product-1',
-                productName: 'Chocolate',
-                currentProductId: 'product-1',
-                quantity: 1,
-                allocatedNetSalesCents: 1000,
-                cogsCents: 320,
-              },
-            ],
-          },
-          {
-            orderId: 'order-1',
-            registeredAt: new Date('2026-09-13T12:00:00.000Z'),
-            status: 'registered',
-            canceledAt: null,
-            totalCents: 1250,
-            channel: { snapshotId: null, name: 'Sem canal', currentId: null },
-            lines: [
-              {
-                productSnapshotId: 'product-1',
-                productName: 'Chocolate',
-                currentProductId: 'product-1',
-                quantity: 1,
-                allocatedNetSalesCents: 1250,
-                cogsCents: 400,
-              },
-            ],
-          },
-        ]),
-      ),
-    }
-    const datetimeProvider: DatetimeProvider = {
-      now: () => new Date('2026-09-13T13:00:00.000Z'),
-    }
-    const controller = new GetSalesAnalyticsController(context, facts, datetimeProvider)
-    const response = await controller.handle(
-      { period: 'today' },
-      AccountFaker.fake({
-        id: 'user-1',
-        establishmentId: 'establishment-1',
-        profile: UserProfile.Manager,
-      }),
-    )
-
-    expect(response.summary.netSalesCents).toBe(1250)
-    expect(response.summary.validOrders).toBe(1)
-    expect(response.selected.timeZone).toBe('America/Sao_Paulo')
-    expect(response.margin.comparison).toEqual({ absolute: 170, percentage: 25 })
-  })
-
-  it('adapts the PDV snapshot into facts across paginated activity', async () => {
-    const order = {
-      id: 'order-1',
-      establishmentId: 'establishment-1',
-      channel: { channelId: 'channel-1', name: 'Delivery', percentage: 10 },
-      status: 'registered',
-      lines: [
-        {
-          product: { productId: 'product-1', name: 'Chocolate', kind: 'resale' },
-          salePackaging: {
-            salePackagingId: 'packaging-1',
-            name: 'Unidade',
-            quantity: 1,
-          },
-          quantity: 1,
-          allocatedNetSalesCents: 1000,
-          cogsCents: 400,
-        },
-      ],
-      total: 10,
-      createdAt: new Date('2026-09-13T12:00:00.000Z'),
-    } as unknown as Order
-    const ordersRepository = {
-      findActivityBatch: vi
-        .fn()
-        .mockResolvedValueOnce({ orders: [order], nextCursor: 'next' })
-        .mockResolvedValueOnce({ orders: [], nextCursor: undefined }),
-    }
-    const salesChannelsRepository = {
-      findMany: vi.fn().mockResolvedValue([
-        { id: 'channel-1', establishmentId: 'establishment-1' },
-        { id: 'foreign-channel', establishmentId: 'other-establishment' },
-      ]),
-    }
-    const pdvDatabase = {
-      readSnapshot: vi.fn((operation) =>
-        operation({ ordersRepository, salesChannelsRepository }),
-      ),
-    }
-    const mrpDatabase = {
-      run: vi.fn((operation) =>
-        operation({
-          productsRepository: {
-            findManyByIds: vi.fn().mockResolvedValue([
-              {
-                id: order.lines[0].product.productId,
-                establishmentId: 'establishment-1',
-              },
-              { id: 'foreign-product', establishmentId: 'other-establishment' },
-            ]),
-          },
-        }),
-      ),
-    }
-    const consume = vi.fn()
-    const provider = new PdvAnalyticsSalesFactsProvider(pdvDatabase, mrpDatabase)
-
-    await provider.forEachBatch(
-      {
-        establishmentId: 'establishment-1',
-        comparison: { startAt: new Date('2026-09-01'), endAt: new Date('2026-09-07') },
-        selected: { startAt: new Date('2026-09-08'), endAt: new Date('2026-09-14') },
-      },
-      consume,
-    )
-
-    expect(ordersRepository.findActivityBatch).toHaveBeenCalledTimes(2)
-    expect(consume).toHaveBeenCalledWith([
-      expect.objectContaining({
-        orderId: order.id,
-        totalCents: 1000,
-        channel: expect.objectContaining({ currentId: 'channel-1' }),
-      }),
-    ])
-  })
-
   it('fails closed when the sales snapshot is unavailable', async () => {
     const provider = new PdvAnalyticsSalesFactsProvider(
       { run: vi.fn() },
@@ -560,6 +422,418 @@ describe('GetSalesAnalyticsController', () => {
 
       expect(sales.status).toBe(403)
       expect(stock.status).toBe(403)
+    })
+
+    describe('reconciliation', () => {
+      const otherEstablishmentId = '60000000-0000-0000-0000-000000000021'
+      const otherManagerId = '60000000-0000-0000-0000-000000000022'
+      const now = new Date('2026-09-13T12:00:00.000Z')
+      const lostTotal = 7
+      let cleanups: (() => unknown)[]
+
+      beforeEach(async () => {
+        cleanups = []
+        await fixture.seedAccounts({
+          establishments: [EstablishmentFaker.fake({ id: otherEstablishmentId })],
+          users: [
+            UserFaker.fake({
+              id: otherManagerId,
+              establishmentId: otherEstablishmentId,
+              email: 'analytics.other@example.com',
+              profile: UserProfile.Manager,
+              status: UserStatus.Active,
+            }),
+          ],
+          registrationAttempts: [],
+        })
+        setNow(now)
+        signInManager()
+      })
+
+      afterEach(async () => {
+        for (const cleanup of cleanups.reverse()) await cleanup()
+      })
+
+      function signInManager() {
+        auth.setUser(managerToken, {
+          id: managerId,
+          email: 'analytics.manager@example.com',
+        })
+      }
+
+      function signInOtherManager() {
+        auth.setUser('analytics-other-token', {
+          id: otherManagerId,
+          email: 'analytics.other@example.com',
+        })
+      }
+
+      function setNow(value: Date) {
+        const clock = vi
+          .spyOn(fixture.app.get(ClockProvider), 'now')
+          .mockReturnValue(value)
+        cleanups.push(() => clock.mockRestore())
+      }
+
+      function fakeOrder(
+        total: number,
+        createdAt: Date,
+        overrides: Partial<ReturnType<typeof OrderFaker.fake>> = {},
+      ) {
+        const order = OrderFaker.fake({
+          establishmentId,
+          subtotal: total,
+          total,
+          createdAt,
+          ...overrides,
+        })
+        return { ...order, paymentMethod: OrderPaymentMethod.Pix }
+      }
+
+      async function cancelOrder(
+        { idempotencyKey }: ReturnType<typeof fakeOrder>,
+        canceledAt: Date,
+      ) {
+        const stored = await fixture.orders.findByIdempotencyKey(
+          establishmentId,
+          idempotencyKey,
+        )
+        await fixture.orders.cancel(establishmentId, stored?.id ?? '', {
+          canceledAt,
+          canceledBy: managerId,
+          canceledByName: 'Manager',
+          outcomes: [],
+        })
+      }
+
+      // Correct code cannot produce a mismatch, so the real provider is wrapped to lose the
+      // orders of one known total on their way to the calculation. Everything else stays real.
+      function loseOrders() {
+        const provider = fixture.app.get<AnalyticsSalesFactsProvider>(
+          ANALYTICS_PROVIDERS.salesFacts,
+        )
+        const forEachBatch = provider.forEachBatch.bind(provider)
+        const wrapper = vi
+          .spyOn(provider, 'forEachBatch')
+          .mockImplementation((input, consume) =>
+            forEachBatch(input, (facts) =>
+              consume(facts.filter(({ totalCents }) => totalCents !== lostTotal * 100)),
+            ),
+          )
+        cleanups.push(() => wrapper.mockRestore())
+      }
+
+      function watchErrorLog() {
+        const log = vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {})
+        cleanups.push(() => log.mockRestore())
+        return log
+      }
+
+      function loadSales(period = 'today') {
+        return request(fixture.app.getHttpServer())
+          .get(`/analytics/sales?period=${period}`)
+          .set('Cookie', auth.cookieFor())
+      }
+
+      const minutesBefore = (minutes: number) =>
+        new Date(now.getTime() - minutes * 60_000)
+
+      it('projects the stored orders of each period and records nothing', async () => {
+        const channelId = '60000000-0000-0000-0000-000000000031'
+        const lineOf = (allocatedNetSalesCents: number, cogsCents: number) => {
+          const [line] = OrderFaker.fake().lines
+          return [{ ...line, allocatedNetSalesCents, cogsCents }]
+        }
+        const canceled = fakeOrder(9, minutesBefore(60))
+        await fixture.seedSales({
+          orders: [
+            canceled,
+            fakeOrder(10, new Date('2026-09-12T12:00:00.000Z'), {
+              lines: lineOf(1000, 320),
+            }),
+            fakeOrder(1, new Date('2026-09-13T02:59:59.999Z')),
+            fakeOrder(12.5, new Date('2026-09-13T03:00:00.000Z'), {
+              lines: lineOf(1250, 400),
+              channel: { channelId, name: 'Removed', percentage: 10 },
+            }),
+            fakeOrder(20.1, new Date('2026-09-14T02:59:59.999Z')),
+            fakeOrder(40, new Date('2026-09-14T03:00:00.000Z')),
+            fakeOrder(80, minutesBefore(1), { establishmentId: otherEstablishmentId }),
+          ],
+        })
+
+        await cancelOrder(canceled, minutesBefore(30))
+
+        const today = await loadSales()
+
+        expect(today.status).toBe(200)
+        expect(today.body.selected.timeZone).toBe('America/Sao_Paulo')
+        expect(today.body.summary).toMatchObject({ netSalesCents: 3260, validOrders: 2 })
+        expect(today.body.cancellations).toEqual({ count: 1, valueCents: 900 })
+        expect(today.body.channels).toEqual(
+          expect.arrayContaining([
+            expect.objectContaining({ snapshotId: channelId, currentId: null }),
+          ]),
+        )
+        for (const period of ['last-7-days', 'last-30-days', 'last-90-days']) {
+          const { status, body } = await loadSales(period)
+          expect(status).toBe(200)
+          expect(body.summary).toMatchObject({ netSalesCents: 4360, validOrders: 4 })
+        }
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([])
+      })
+
+      it('records nothing for a shop without orders', async () => {
+        const { status, body } = await loadSales()
+
+        expect(status).toBe(200)
+        expect(body.summary).toMatchObject({ netSalesCents: 0, validOrders: 0 })
+        await expect(fixture.reconciliationFailures.addOccurrences([])).resolves.toEqual(
+          [],
+        )
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([])
+      })
+
+      it('compares margins and resolves the current channel from stored orders', async () => {
+        const channels = fixture.app.get<SalesChannelsRepository>(
+          PDV_REPOSITORIES.salesChannels,
+        )
+        await fixture.seedSales({
+          salesChannels: [
+            SalesChannelFaker.fake({ establishmentId, name: 'Delivery' }),
+            SalesChannelFaker.fake({
+              establishmentId: otherEstablishmentId,
+              name: 'Foreign',
+            }),
+          ],
+        })
+        const [own] = await channels.findMany(establishmentId)
+        const [foreign] = await channels.findMany(otherEstablishmentId)
+        const [line] = OrderFaker.fake().lines
+        const orderFrom = (channel: typeof own, total: number) =>
+          fakeOrder(total, minutesBefore(5), {
+            lines: [{ ...line, allocatedNetSalesCents: total * 100, cogsCents: 400 }],
+            channel: { channelId: channel.id, name: channel.name, percentage: 10 },
+          })
+        await fixture.seedSales({
+          orders: [
+            fakeOrder(10, new Date('2026-09-12T12:00:00.000Z'), {
+              lines: [{ ...line, allocatedNetSalesCents: 1000, cogsCents: 320 }],
+            }),
+            orderFrom(own, 12),
+            orderFrom(foreign, 5),
+          ],
+        })
+
+        const { body } = await loadSales()
+
+        expect(body.margin.comparison).toEqual({
+          absolute: 220,
+          percentage: expect.closeTo((220 / 680) * 100),
+        })
+        expect(body.channels).toEqual([
+          expect.objectContaining({ snapshotId: own.id, currentId: own.id }),
+          expect.objectContaining({ snapshotId: foreign.id, currentId: null }),
+        ])
+      })
+
+      it('records a lost order once per period and local day, for its shop only', async () => {
+        await fixture.seedSales({
+          orders: [
+            fakeOrder(10, minutesBefore(30)),
+            fakeOrder(lostTotal, minutesBefore(20)),
+            fakeOrder(50, minutesBefore(20), { establishmentId: otherEstablishmentId }),
+          ],
+        })
+        loseOrders()
+        const later = new Date(now.getTime() + 60_000)
+        const nextDay = new Date(now.getTime() + 24 * 60 * 60_000)
+
+        const { status, body } = await loadSales()
+        const [first] = await fixture.reconciliationFailures.findMany(establishmentId)
+
+        expect(status).toBe(200)
+        expect(body.summary).toMatchObject({ netSalesCents: 1000, validOrders: 1 })
+        expect(first).toEqual({
+          id: expect.any(String),
+          establishmentId,
+          period: 'today',
+          localDate: '2026-09-13',
+          periodStartAt: new Date('2026-09-13T03:00:00.000Z'),
+          periodEndAt: new Date('2026-09-14T03:00:00.000Z'),
+          kind: 'summary',
+          expectedNetSalesCents: 1700,
+          actualNetSalesCents: 1000,
+          expectedValidOrders: 2,
+          actualValidOrders: 1,
+          occurrences: 1,
+          firstDetectedAt: now,
+          lastDetectedAt: now,
+        })
+
+        await fixture.seedSales({ orders: [fakeOrder(3, minutesBefore(1))] })
+        setNow(later)
+        await loadSales()
+        const repeated = await fixture.reconciliationFailures.findMany(establishmentId)
+
+        expect(repeated).toEqual([
+          {
+            ...first,
+            expectedNetSalesCents: 2000,
+            actualNetSalesCents: 1300,
+            expectedValidOrders: 3,
+            actualValidOrders: 2,
+            occurrences: 2,
+            lastDetectedAt: later,
+          },
+        ])
+
+        await loadSales('last-7-days')
+        setNow(nextDay)
+        await loadSales('last-7-days')
+        const failures = await fixture.reconciliationFailures.findMany(establishmentId)
+
+        expect(
+          failures.map(({ period, localDate, occurrences }) => [
+            period,
+            localDate,
+            occurrences,
+          ]),
+        ).toEqual([
+          ['today', '2026-09-13', 2],
+          ['last-7-days', '2026-09-13', 1],
+          ['last-7-days', '2026-09-14', 1],
+        ])
+
+        signInOtherManager()
+        const other = await loadSales('last-7-days')
+
+        expect(other.body.summary).toMatchObject({ netSalesCents: 5000, validOrders: 1 })
+        await expect(
+          fixture.reconciliationFailures.findMany(otherEstablishmentId),
+        ).resolves.toEqual([])
+      })
+
+      it('counts every occurrence of simultaneous loads', async () => {
+        await fixture.seedSales({ orders: [fakeOrder(lostTotal, minutesBefore(20))] })
+        loseOrders()
+
+        const responses = await Promise.all(Array.from({ length: 5 }, () => loadSales()))
+
+        expect(responses.map(({ status }) => status)).toEqual([200, 200, 200, 200, 200])
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([expect.objectContaining({ occurrences: 5 })])
+      })
+
+      it('answers the same body when PostgreSQL rejects the recording', async () => {
+        await fixture.seedSales({
+          orders: [
+            fakeOrder(10, minutesBefore(30)),
+            fakeOrder(lostTotal, minutesBefore(20)),
+          ],
+        })
+        loseOrders()
+        const restoreRecording = await fixture.rejectReconciliationFailures()
+        cleanups.push(restoreRecording)
+        const log = watchErrorLog()
+
+        const rejected = await loadSales()
+
+        expect(rejected.status).toBe(200)
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([])
+        expect(log.mock.calls).toEqual([
+          ['Analytics reconciliation recording failed: DrizzleQueryError'],
+        ])
+
+        await restoreRecording()
+        const recorded = await loadSales()
+
+        expect(rejected.body).toEqual(recorded.body)
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toHaveLength(1)
+      })
+
+      it('answers every section when PostgreSQL rejects the comparison', async () => {
+        // Each total fits numeric(18,2), but their sum in cents overflows bigint.
+        const total = 9_000_000_000_000_000
+        await fixture.seedSales({
+          orders: Array.from({ length: 11 }, () => fakeOrder(total, minutesBefore(5))),
+        })
+        const log = watchErrorLog()
+
+        const { status, body } = await loadSales()
+
+        expect(status).toBe(200)
+        expect(body.summary.validOrders).toBe(11)
+        expect(body.evolution).toHaveLength(24)
+        expect(body.channels).toHaveLength(1)
+        expect(body.products.byNetSales).not.toHaveLength(0)
+        expect(log.mock.calls).toEqual([
+          ['Analytics reconciliation comparison failed: DrizzleQueryError'],
+        ])
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([])
+      })
+
+      it('keeps the public contract and records nothing for an Operator', async () => {
+        await fixture.seedSales({ orders: [fakeOrder(lostTotal, minutesBefore(20))] })
+        loseOrders()
+        auth.setUser(operatorToken, {
+          id: operatorId,
+          email: 'analytics.operator@example.com',
+        })
+
+        const refused = await loadSales()
+
+        expect(refused.status).toBe(403)
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([])
+
+        signInManager()
+        const { body } = await loadSales()
+
+        expect(Object.keys(body).sort()).toEqual([
+          'cancellations',
+          'channels',
+          'comparison',
+          'evolution',
+          'margin',
+          'period',
+          'products',
+          'selected',
+          'summary',
+          'updatedAt',
+        ])
+      })
+
+      it('reads every order once when a period needs more than one batch', async () => {
+        // Groups of 30 orders share an instant, so the 500th and 501st orders tie.
+        const orders = Array.from({ length: 505 }, (_, index) =>
+          fakeOrder(1, minutesBefore(1 + Math.floor(index / 30)), { lines: [] }),
+        )
+        const canceled = fakeOrder(9, new Date('2026-08-01T12:00:00.000Z'))
+        await fixture.seedSales({ orders: [...orders, canceled] })
+        await cancelOrder(canceled, new Date('2026-09-13T03:30:00.000Z'))
+
+        const { status, body } = await loadSales()
+
+        expect(status).toBe(200)
+        expect(body.summary).toMatchObject({ netSalesCents: 50500, validOrders: 505 })
+        expect(body.cancellations).toEqual({ count: 1, valueCents: 900 })
+        await expect(
+          fixture.reconciliationFailures.findMany(establishmentId),
+        ).resolves.toEqual([])
+      })
     })
   })
 })

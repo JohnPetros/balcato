@@ -9,6 +9,7 @@ import { PDV_REPOSITORIES } from '@/pdv/constants'
 import { PdvDatabaseModule } from '@/pdv/database/pdv-database.module'
 import { AnalyticsProvisionModule } from '@/shared/provision/analytics/analytics-provision.module'
 import { ProvisionModule } from '@/shared/provision/provision.module'
+import { AnalyticsDatabaseModule } from '@/analytics/database/analytics-database.module'
 import {
   GetSalesAnalyticsController,
   GetStockAttentionController,
@@ -16,6 +17,7 @@ import {
 
 @Module({
   imports: [
+    AnalyticsDatabaseModule,
     AnalyticsProvisionModule.register({
       imports: [
         PdvDatabaseModule,

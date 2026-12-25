@@ -3,6 +3,7 @@ import type { Account } from '@balcato/core/identity/domain/entities'
 import { GetSalesAnalyticsUseCase } from '@balcato/core/analytics/use-cases'
 import type {
   AnalyticsContextProvider,
+  AnalyticsReconciliationFailuresRepository,
   AnalyticsSalesFactsProvider,
 } from '@balcato/core/analytics/interfaces'
 import type { DatetimeProvider } from '@balcato/core/shared/interfaces'
@@ -11,7 +12,7 @@ import {
   type AnalyticsPeriodQuery,
 } from '@balcato/validation'
 import { AnalyticsController } from '@/analytics/decorators/analytics-controller'
-import { ANALYTICS_PROVIDERS } from '@/analytics/constants'
+import { ANALYTICS_PROVIDERS, ANALYTICS_REPOSITORIES } from '@/analytics/constants'
 import { CurrentAccount, RequiredProfiles } from '@/identity/decorators'
 import { UserProfile } from '@balcato/core/identity/domain/structures'
 import { ZodValidationPipe } from '@/shared/rest/pipes'
@@ -25,8 +26,15 @@ export class GetSalesAnalyticsController {
     @Inject(ANALYTICS_PROVIDERS.context) context: AnalyticsContextProvider,
     @Inject(ANALYTICS_PROVIDERS.salesFacts) facts: AnalyticsSalesFactsProvider,
     @Inject(ANALYTICS_PROVIDERS.datetime) datetimeProvider: DatetimeProvider,
+    @Inject(ANALYTICS_REPOSITORIES.reconciliationFailures)
+    reconciliationFailuresRepository: AnalyticsReconciliationFailuresRepository,
   ) {
-    this.useCase = new GetSalesAnalyticsUseCase(context, facts, datetimeProvider)
+    this.useCase = new GetSalesAnalyticsUseCase(
+      context,
+      facts,
+      datetimeProvider,
+      reconciliationFailuresRepository,
+    )
   }
 
   @Get('sales')
