@@ -3,7 +3,7 @@ feature: "analytics/dashboard-page/changes/reconciliation-failure-measurement"
 spec: ./spec.md
 spec_revision: 1
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-25
 ---
 
@@ -12,7 +12,8 @@ updated_at: 2026-12-25
 Evaluation of Spec revision `1` against the current implementation.
 
 Current result: the four tasks are integrated and every criterion has current evidence. The independent
-implementation review has no open blocker. Ready for `conclude-spec`.
+implementation review has no open blocker. The implementation
+candidate passed the PR CI gate, so the delivery is completed.
 
 ## Acceptance matrix
 
@@ -38,7 +39,7 @@ implementation review has no open blocker. Ready for `conclude-spec`.
 | --- | --- | --- | --- | --- |
 | EV-01 | Plan | `pnpm check:spec-implementation -- <spec> --plan-only --base origin/main` | 47 paths, 4 tasks, no error | passed |
 | EV-02 | Core tests | `pnpm --filter @balcato/core exec vitest run --coverage` | 1563 of 1563 tests; changed lines 100%, changed branches 100% | passed |
-| EV-03 | Mutation | `pnpm --filter @balcato/core test:mutation --files src/analytics/use-cases/get-sales-analytics-use-case.ts` | 87.34% (previously 80.95%): 268 killed, 1 timeout, 39 survived. No survivor in the comparison or recording code. Report: `packages/core/reports/mutation/index.html` | passed |
+| EV-03 | Mutation | `pnpm --filter @balcato/core test:mutation --files src/analytics/use-cases/get-sales-analytics-use-case.ts` | 87.34% (previously 80.95%): 268 killed, 1 timeout, 39 survived. No survivor in the comparison or recording code. The one survivor in the edited region puts an invalid text value in the initial facts list, which was there before and is type-invalid. The other 38 are in aggregation code this delivery did not change. Report: `packages/core/reports/mutation/index.html` | passed |
 | EV-04 | Route tests | `pnpm --filter server exec vitest run src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts --coverage` | 24 of 24 tests on PostgreSQL (Testcontainers); changed lines 94.74%, changed branches 100% | passed |
 | EV-05 | Regression proof | Route tests with the cursor encoding and the savepoint temporarily removed | Both target cases failed with 503 instead of 200; the file was restored and compared | passed |
 | EV-06 | Architecture | `pnpm --filter @balcato/core check:architecture` on the candidate and with one temporary import in each direction | Candidate: no violation. Temporary imports: `core-analytics-module-boundary` and `core-pdv-module-boundary` errors; files removed | passed |
@@ -53,6 +54,20 @@ implementation review has no open blocker. Ready for `conclude-spec`.
 | ID | Scenario | Criteria | Expected | Observed | Status |
 | --- | --- | --- | --- | --- | --- |
 | MV-01 | Dashboard with a failing recording | AC-09 | See Spec section 4 | With the trigger: 200 in both loads, no record, one safe log line per load, refresh reached by keyboard, no console error. Without it: two refreshes left one summary record with 2 occurrences (205120 and 53 expected, 201380 and 52 actual). Same headings, controls and messages as the reference, which was captured on this candidate before the temporary edit (no web file changes in this delivery). Captures: `mv01-reference-desktop.png`, `mv01-trigger-desktop.png` and `mv01-trigger-narrow.png` in `apps/web/.playwright-cli/screenshots/`. Cleanup confirmed | passed |
+
+## PR CI
+
+Pull Request: https://github.com/JohnPetros/balcato/pull/128. All 42 checks passed on the implementation
+candidate `5b75b085f8aca9d5f3c943f24d46fc4f1877980f`.
+
+| ID | Workflow | Result | Run |
+| --- | --- | --- | --- |
+| CI-01 | Core CI | passed: 1563 tests; lines 92.59% (floor 83.9%), branches 88.5% (floor 79.8%); changed lines and branches 100%. Mutation gate passed: Analytics 87.80% (target branch 82.06%), use case 87.34% (target branch 80.95%) | [51856354410](https://github.com/JohnPetros/balcato/actions/runs/51856354410) |
+| CI-02 | Server CI | passed: 846 tests; lines 85.82% (floor 80%), branches 70.07% (floor 61.4%); changed lines 94.74%, changed branches 100% | [51856354486](https://github.com/JohnPetros/balcato/actions/runs/51856354486) |
+| CI-03 | Web CI | passed: 1662 widget tests and 590 route tests; lines 72.6% (floor 58.3%), branches 67.21% (floor 54.3%); no changed Web line | [51856354405](https://github.com/JohnPetros/balcato/actions/runs/51856354405) |
+| CI-04 | Validation CI | passed | [51856354470](https://github.com/JohnPetros/balcato/actions/runs/51856354470) |
+
+Email CI does not apply: no path in its filter changed. CD and release workflows are not PR checks.
 
 ## Findings
 
@@ -91,8 +106,8 @@ implementation review has no open blocker. Ready for `conclude-spec`.
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** none
-- **Latest checkers:** EV-02 to EV-11 and MV-01
-- **Next useful action:** PR CI gate
+- **Latest checkers:** EV-02 to EV-11, MV-01 and CI-01 to CI-04
+- **Next useful action:** none; merge is the user's decision
 
 ## History
 
@@ -102,3 +117,4 @@ implementation review has no open blocker. Ready for `conclude-spec`.
 | 2026-12-25 | T1 to T4 implemented, integrated and verified |
 | 2026-12-25 | Independent review: one blocker (FND-05), corrected and EV-04 rerun |
 | 2026-12-25 | Reviewer confirmed the correction; Evaluation set to `ready` |
+| 2026-12-25 | PR 128 opened; CI passed on the implementation candidate; delivery completed |

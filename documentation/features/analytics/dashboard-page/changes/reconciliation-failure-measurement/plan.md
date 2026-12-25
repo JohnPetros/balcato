@@ -3,7 +3,7 @@ title: Dashboard Reconciliation Failure Measurement — plan
 spec: ./spec.md
 spec_revision: 1
 evaluation: ./evaluation.md
-status: in_progress
+status: completed
 updated_at: 2026-12-25
 ---
 
