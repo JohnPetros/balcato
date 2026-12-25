@@ -1,19 +1,19 @@
 ---
 feature: "analytics/dashboard-page/changes/reconciliation-failure-measurement"
 spec: ./spec.md
-spec_revision: 1
+spec_revision: 2
 plan: ./plan.md
-status: completed
+status: in_progress
 updated_at: 2026-12-25
 ---
 
 # Evaluation
 
-Evaluation of Spec revision `1` against the current implementation.
+Evaluation of Spec revision `2` against the current implementation.
 
-Current result: the four tasks are integrated and every criterion has current evidence. The independent
-implementation review has no open blocker. The implementation
-candidate passed the PR CI gate, so the delivery is completed.
+Current result: revision 1 was delivered in PR 128. The automated PR review then led to revision 2, which
+makes the read of many orders cheaper. Revision 2 is implemented and verified locally; its independent
+review and PR CI are pending.
 
 ## Acceptance matrix
 
@@ -32,22 +32,25 @@ candidate passed the PR CI gate, so the delivery is completed.
 | AC-11 | EV-04 | passed |
 | AC-12 | EV-04, EV-05 | passed |
 | AC-13 | EV-06 | passed |
+| AC-14 | EV-02, EV-04 | passed |
+| AC-15 | EV-12 | passed |
 
 ## Automated and runtime evidence
 
 | ID | Layer | Command or scenario | Result | Status |
 | --- | --- | --- | --- | --- |
 | EV-01 | Plan | `pnpm check:spec-implementation -- <spec> --plan-only --base origin/main` | 47 paths, 4 tasks, no error | passed |
-| EV-02 | Core tests | `pnpm --filter @balcato/core exec vitest run --coverage` | 1563 of 1563 tests; changed lines 100%, changed branches 100% | passed |
-| EV-03 | Mutation | `pnpm --filter @balcato/core test:mutation --files src/analytics/use-cases/get-sales-analytics-use-case.ts` | 87.34% (previously 80.95%): 268 killed, 1 timeout, 39 survived. No survivor in the comparison or recording code. The one survivor in the edited region puts an invalid text value in the initial facts list, which was there before and is type-invalid. The other 38 are in aggregation code this delivery did not change. Report: `packages/core/reports/mutation/index.html` | passed |
-| EV-04 | Route tests | `pnpm --filter server exec vitest run src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts --coverage` | 24 of 24 tests on PostgreSQL (Testcontainers); changed lines 94.74%, changed branches 100% | passed |
+| EV-02 | Core tests | `pnpm --filter @balcato/core exec vitest run --coverage` | 1567 of 1567 tests; changed lines 100%, changed branches 100% (revision 1: 1563 tests) | passed |
+| EV-03 | Mutation | `pnpm --filter @balcato/core test:mutation --files src/analytics/use-cases/get-sales-analytics-use-case.ts` | 89.18% (base branch 80.95%, revision 1 87.34%): 271 killed, 1 timeout, 33 survived. No survivor in the comparison, recording or accumulation code, except one equivalent mutant: without the null check, a missing cancellation date still falls outside every period. The others are in presentation and calendar code whose logic did not change. Report: `packages/core/reports/mutation/index.html` | passed |
+| EV-04 | Route tests | `pnpm --filter server exec vitest run src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts --coverage` | 25 of 25 tests on PostgreSQL (Testcontainers); changed lines 96.15%, changed branches 93.75% | passed |
 | EV-05 | Regression proof | Route tests with the cursor encoding and the savepoint temporarily removed | Both target cases failed with 503 instead of 200; the file was restored and compared | passed |
 | EV-06 | Architecture | `pnpm --filter @balcato/core check:architecture` on the candidate and with one temporary import in each direction | Candidate: no violation. Temporary imports: `core-analytics-module-boundary` and `core-pdv-module-boundary` errors; files removed | passed |
 | EV-07 | Static checks | The steps of `pnpm check:changed`, run one by one: Biome, complexity, types of all four workspaces, architecture of Core and server | No error | passed |
 | EV-08 | Migration review | Generated `0039_analytics_reconciliation_failures.sql` read against section 3 | Two enums, one table with 14 columns, two checks and the unique index match; no order, product, channel, user or customer column | passed |
 | EV-09 | Test integrity | `pnpm check:test-integrity --base origin/main` | Only the existing error for `seed-env.test.ts`; see FND-02 | failed |
-| EV-10 | Consumers | Server route tests for cancel, get, list and register order, and stock attention | 48 of 48 tests | passed |
+| EV-10 | Consumers | Server route tests for cancel, get, list and register order, and stock attention | 70 of 70 tests in all order and stock-attention controllers, on revision 2 | passed |
 | EV-11 | Seed | Migrations and `db:seed` on a disposable PostgreSQL container holding one failure record | Seed finished; 62 orders, 0 failure records | passed |
+| EV-12 | Read cost | Temporary route measurement on a disposable PostgreSQL: 2,000 orders in 90 days, fixed clock, same seeded data on `9789cb5a` and on revision 2, median of 3 loads after a warm-up; measurement file removed | Connection held 282 ms before and 129 ms after; response bodies have the same SHA-256. A light request during four heavy loads went from 748 ms to 385 ms. Every order had a different product, which is the worst case for the product lookup | passed |
 
 ## Manual evidence
 
@@ -79,6 +82,9 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 | FND-04 | Pre-existing | MV-01 server log: `EventValidationError: establishmentId: Invalid UUID` at startup | none | accepted_non_blocking | An older event in the local Inngest queue; no Analytics function exists |
 | FND-05 | Missing proof | Implementation Reviewer: no route test covered canceled orders in the stored totals | EV-04, AC-05 | resolved | An order canceled inside the period was added to the route case. The case fails without the status filter; 24 of 24 pass with it |
 | FND-06 | Pre-existing | Implementation Reviewer: the top-level `describe` of the controller test uses the class identifier | none | accepted_non_blocking | Same line on the base; wider cleanup of the file is excluded |
+| FND-07 | Performance | [PR comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563548), P2: complete orders are loaded and kept in memory while a connection is held | AC-14, AC-15 | resolved | Confirmed by measurement. The user chose to fix it here: Spec revision 2, lean batches and running totals |
+| FND-08 | Rule violation | [PR comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563701), P3: the controller test calls the repository with an empty input | EV-04 | resolved | The assertion and the unreachable empty-input branch were removed; the contract no longer defines it |
+| FND-09 | Rule violation | [PR comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563839), P3: three test helpers are arrow constants | EV-04 | resolved | Declared with `function` |
 
 ## Rule and documentation compliance
 
@@ -92,7 +98,7 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 | Requirement | Disposition | Reason |
 | --- | --- | --- |
 | PRQ-09 | partially delivered | FR-01 to FR-07 deliver the reconciliation failure measurement; its other measurements belong to other issues |
-| PRQ-02 | contribution delivered | FR-08 corrects periods with more than 500 orders (user-absorbed); no other part changed |
+| PRQ-02 | contribution delivered | FR-08 and FR-10 correct periods with more than 500 orders and their reading cost (user-absorbed); no other part changed |
 | PRQ-04, PRQ-06 | unchanged | FR-02 only compares their totals; their behavior did not change |
 
 ## Lessons learned
@@ -102,12 +108,12 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 ## Continuation handoff
 
 - **Branch/candidate:** `feat/dashboard-reconciliation-failures`, over `a7163014`
-- **Progress:** T1 to T4 integrated and verified
+- **Progress:** T1 to T5 integrated and verified
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
-- **Blockers and stale evidence:** none
-- **Latest checkers:** EV-02 to EV-11, MV-01 and CI-01 to CI-04
-- **Next useful action:** none; merge is the user's decision
+- **Blockers and stale evidence:** CI-01 to CI-04 prove revision 1 only
+- **Latest checkers:** EV-02 to EV-04, EV-06, EV-07, EV-10 and EV-12
+- **Next useful action:** independent review, then PR CI
 
 ## History
 
@@ -118,3 +124,4 @@ Email CI does not apply: no path in its filter changed. CD and release workflows
 | 2026-12-25 | Independent review: one blocker (FND-05), corrected and EV-04 rerun |
 | 2026-12-25 | Reviewer confirmed the correction; Evaluation set to `ready` |
 | 2026-12-25 | PR 128 opened; CI passed on the implementation candidate; delivery completed |
+| 2026-12-25 | Automated PR review: three findings (FND-07 to FND-09). Spec revision 2 reviewed by the Spec Reviewer, corrected and implemented |

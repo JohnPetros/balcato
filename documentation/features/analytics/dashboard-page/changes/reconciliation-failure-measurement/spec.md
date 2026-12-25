@@ -1,7 +1,7 @@
 ---
 title: Dashboard Reconciliation Failure Measurement
-status: completed
-revision: 1
+status: in_progress
+revision: 2
 source:
   type: issue
   ref: https://github.com/JohnPetros/balcato/issues/126
@@ -14,10 +14,6 @@ last_updated_at: 2026-12-25
 ---
 
 # Dashboard Reconciliation Failure Measurement
-
-**Outcome:** delivered in [Pull Request 128](https://github.com/JohnPetros/balcato/pull/128). Dashboard
-mismatches are recorded, and sales load for periods with more than 500 orders. Evidence:
-[Evaluation](./evaluation.md).
 
 ## 1. Context and scope
 
@@ -46,6 +42,10 @@ changes a transaction-sensitive read.
   evolution and channel groups with the summary, and record each mismatch.
 - Absorbed by user decision: the batch reading defect above 500 orders.
 - Absorbed by user decision: Analytics joins the Core module boundary check.
+- Absorbed by user decision after the PR review (revision 2): the cost of reading many orders. Each
+  batch loaded complete orders and the use case kept all of them in memory, while the read held one of
+  the server's 3 database connections. On a disposable PostgreSQL, 2,000 simple orders held it for
+  about 200 ms, growing in proportion to the orders.
 
 **Exclusions:**
 
@@ -93,6 +93,7 @@ changes a transaction-sensitive read.
 | FR-07 | PRQ-09 | When the comparison query or the recording fails, the server writes one log line per failure. The line identifies the failed operation and the error class. It contains no establishment, period, value, SQL text or query parameter. |
 | FR-08 | PRQ-02 (absorbed) | Dashboard sales work for any number of orders in the selected and preceding periods. Every order is read exactly once. |
 | FR-09 | User decision 11B (absorbed) | The Core architecture check rejects an import between Analytics and another business module, in either direction, unless it targets that module's domain structures. |
+| FR-10 | PRQ-02 (absorbed) | Reading many orders stays economical. Each batch reads only the facts the calculation uses, and the calculation keeps accumulated totals instead of the orders. The sales response stays the same. |
 
 | ID | FR coverage | Requirement | Given | When | Then | Expected evidence |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -109,6 +110,8 @@ changes a transaction-sensitive read.
 | AC-11 | FR-06 | Public behavior does not change | A Manager and an Operator | Each requests sales, with a mismatch forced | The Manager's body has no reconciliation field. The Operator gets 403 and nothing is recorded | Controller test |
 | AC-12 | FR-08, FR-04 | More than 500 orders work | At least 501 matching orders, several sharing the same registration instant across the batch boundary, plus a canceled order | The Manager loads sales | Status 200, exact value and count, and no record | Controller test |
 | AC-13 | FR-09 | The boundary check covers Analytics | The delivered Core package, and a temporary forbidden import in each direction | The architecture check runs | It passes for the delivered code and fails for each temporary import | Command output recorded in Evaluation |
+| AC-14 | FR-10 | The lean, batched read does not change the result | The same facts in one batch and split across several; and a stored order with several lines, one without cost | Sales are loaded | Both results are identical in every section. The stored order gives exact product rows, affected products and channel | Core use-case test and controller test |
+| AC-15 | FR-10 | The read costs less | The same 2,000 stored orders, on commit `9789cb5a` and on the revised code, with the same fixed clock | Sales are loaded for 90 days | The connection is held for less than half of the previous time, and both response bodies are equal | Measurement on a disposable PostgreSQL recorded in Evaluation |
 
 There is no Design Contract: no screen, text or state changes.
 
@@ -165,6 +168,29 @@ the summary.
 PDV gains a structure `OrderTotals` with `totalCents` and `count`. Analytics does not import it; the
 server adapter translates it.
 
+PDV also gains `OrderActivity`, the lean read of one order for period activity:
+
+```ts
+// domain/structures/order-activity.ts
+export type OrderActivity = {
+  readonly orderId: string
+  readonly createdAt: Date
+  readonly status: OrderStatus
+  readonly canceledAt: Date | null
+  readonly total: number
+  readonly channel: Pick<SalesChannelSnapshot, 'channelId' | 'name'> | null
+  readonly lines: readonly {
+    readonly productId: string
+    readonly productName: string
+    readonly quantity: number
+    readonly allocatedNetSalesCents: number
+    readonly cogsCents: number | null
+  }[]
+}
+```
+
+It is a view of an existing order, so it names the identifier `orderId` and is not an entity.
+
 #### Use cases
 
 `GetSalesAnalyticsUseCase` receives `AnalyticsReconciliationFailuresRepository` as a new constructor
@@ -173,7 +199,10 @@ case, because no other use case shares it.
 
 1. Authorization, the current instant, the intervals and the facts are resolved as today. The facts
    provider now also resolves with the source totals of the selected period, or `null`.
-2. The use case builds the `SalesAnalytics` result.
+   Inside `consume`, each fact is added to running totals: the selected and preceding aggregates, the
+   cancellations and the evolution buckets, whose limits are computed before the read. No fact is kept
+   after its batch, so memory depends on distinct products, channels and buckets, not on orders.
+2. The use case builds the `SalesAnalytics` result from those totals.
 3. It compares net sales and valid orders for each kind, in the fixed order summary, evolution,
    channels. A `null` source total skips only the summary kind.
 4. With no mismatch it calls no repository method. Otherwise it calls `addOccurrences` once with all
@@ -190,12 +219,12 @@ resolved, never inside its `consume` callback.
 | --- | --- |
 | `AnalyticsSalesFactsProvider.forEachBatch` | Resolves with `AnalyticsSalesSourceTotals \| null` for `selected`, taken from the same snapshot as the batches. `null` means the comparison query failed. Errors of the batches still reject. |
 | `AnalyticsReconciliationFailuresRepository` (new) | `addOccurrences(inputs)`, `findMany(establishmentId)` and `removeAll()`. |
-| `OrdersRepository` | New read `findRegisteredTotals({ establishmentId, startAt, endAt })` returning `OrderTotals` for registered orders in `[startAt, endAt)`. If it fails, the surrounding snapshot stays usable and the caller may continue reading or finish it. `findActivityBatch` keeps its signature and opaque cursor. |
+| `OrdersRepository` | New read `findRegisteredTotals({ establishmentId, startAt, endAt })` returning `OrderTotals` for registered orders in `[startAt, endAt)`. If it fails, the surrounding snapshot stays usable and the caller may continue reading or finish it. `findActivityBatch` keeps its input and opaque cursor, and resolves with `{ activities, nextCursor }`, where `activities` are `OrderActivity` values instead of complete `Order` entities. Analytics is its only consumer. |
 
 `addOccurrences` is an accumulator, not an insert, so it does not use the name `addMany`. Each input
 atomically adds one occurrence to its key: establishment, period, local day and kind. The first
-occurrence creates the record. The call runs one statement and returns the resulting entities, or
-returns an empty array without a query for an empty input. One call never contains the same key twice. `findMany` supports the persistence
+occurrence creates the record. The call runs one statement and returns the resulting entities. Callers
+send at least one input; the use case never calls it without a mismatch. One call never contains the same key twice. `findMany` supports the persistence
 proof of the route tests; no product surface consumes it.
 
 New package exports: `./analytics/domain/entities` for the server persistence layer and
@@ -259,6 +288,12 @@ PDV changes in `DrizzleOrdersRepository`:
   `orders.created_at` column type. Order, filters, tie-break by `id` and page size stay the same. The
   cursor has millisecond precision, which matches every application write to `created_at` and
   `canceled_at`.
+- `findActivityBatch` reads each batch with two queries: the needed columns of `orders`, then the needed
+  columns of `order_lines` for those orders, ordered by `position`. It no longer reads
+  accompaniments, consumptions, cost components, discounts or restorations. `DrizzleOrderMapper` maps
+  the rows. Filters, order, tie-break and page size stay the same. The consistency of cancellation
+  fields now relies on the table's check constraint, and stray restoration rows, which affect no sales
+  figure, no longer make sales unavailable.
 - `findRegisteredTotals` runs one aggregate over `orders`, filtered by establishment, registered status
   and `[startAt, endAt)`. It converts the `numeric(18,2)` sum to cents in SQL and casts it to `bigint`, so the
   conversion is exact before any JavaScript number exists. The index `pdv_orders_establishment_status_created_page_idx` serves it.
@@ -300,11 +335,12 @@ logged: it contains the query and its parameters.
 | `packages/core/src/analytics/interfaces/analytics-reconciliation-failures-repository.ts` | Create | FR-03 | Persistence contract |
 | `packages/core/src/analytics/interfaces/analytics-sales-facts-provider.ts` | Modify | FR-01, FR-06 | Resolve with the source totals or null |
 | `packages/core/src/analytics/interfaces/index.ts` | Modify | FR-03 | Export the repository contract |
-| `packages/core/src/analytics/use-cases/get-sales-analytics-use-case.ts` | Modify | FR-01, FR-02, FR-03, FR-04, FR-06 | Compare, record and ignore a failed recording |
-| `packages/core/src/analytics/use-cases/tests/get-sales-analytics-use-case.test.ts` | Modify | AC-01, AC-02, AC-03, AC-04, AC-05, AC-09, AC-10 | Behavior of the comparison |
+| `packages/core/src/analytics/use-cases/get-sales-analytics-use-case.ts` | Modify | FR-01, FR-02, FR-03, FR-04, FR-06, FR-10, AC-14 | Accumulate per batch, compare, record and ignore a failed recording |
+| `packages/core/src/analytics/use-cases/tests/get-sales-analytics-use-case.test.ts` | Modify | AC-01, AC-02, AC-03, AC-04, AC-05, AC-09, AC-10, AC-14 | Behavior of the comparison and of the batches |
+| `packages/core/src/pdv/domain/structures/order-activity.ts` | Create | FR-10 | Lean read of one order |
 | `packages/core/src/pdv/domain/structures/order-totals.ts` | Create | FR-01 | Aggregate returned by PDV |
-| `packages/core/src/pdv/domain/structures/index.ts` | Modify | FR-01 | Export the aggregate |
-| `packages/core/src/pdv/interfaces/orders-repository.ts` | Modify | FR-01 | New aggregate read |
+| `packages/core/src/pdv/domain/structures/index.ts` | Modify | FR-01, FR-10 | Export the aggregate and the lean read |
+| `packages/core/src/pdv/interfaces/orders-repository.ts` | Modify | FR-01, FR-10 | New aggregate read and lean batches |
 
 #### apps/server
 
@@ -330,9 +366,12 @@ logged: it contains the query and its parameters.
 | `apps/server/src/analytics/database/drizzle/repositories/index.ts` | Create | FR-03 | Barrel |
 | `apps/server/src/analytics/fixtures/analytics-module-fixture.ts` | Modify | AC-01, AC-06, AC-12 | Seed orders and read the recorded failures |
 | `apps/server/src/analytics/rest/controllers/get-sales-analytics.controller.ts` | Modify | FR-03 | Inject the repository |
-| `apps/server/src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts` | Modify | AC-01, AC-05, AC-06, AC-07, AC-09, AC-10, AC-11, AC-12 | Database-backed route proof |
-| `apps/server/src/pdv/database/drizzle/repositories/drizzle-orders-repository.ts` | Modify | FR-01, FR-06, FR-08 | Cursor correction and isolated aggregate |
-| `apps/server/src/shared/provision/analytics/pdv-analytics-sales-facts-provider.ts` | Modify | FR-01, FR-06, FR-07 | Return the source totals |
+| `apps/server/src/analytics/rest/controllers/tests/get-sales-analytics.controller.test.ts` | Modify | AC-01, AC-05, AC-06, AC-07, AC-09, AC-10, AC-11, AC-12, AC-14 | Database-backed route proof |
+| `apps/server/src/pdv/database/drizzle/types/entities/order-activity.ts` | Create | FR-10 | Row types of the lean read |
+| `apps/server/src/pdv/database/drizzle/types/entities/index.ts` | Modify | FR-10 | Barrel |
+| `apps/server/src/pdv/database/drizzle/mappers/drizzle-order-mapper.ts` | Modify | FR-10 | Rows to the lean read |
+| `apps/server/src/pdv/database/drizzle/repositories/drizzle-orders-repository.ts` | Modify | FR-01, FR-06, FR-08, FR-10, AC-15 | Cursor correction, isolated aggregate and lean batches |
+| `apps/server/src/shared/provision/analytics/pdv-analytics-sales-facts-provider.ts` | Modify | FR-01, FR-06, FR-07, FR-10 | Return the source totals and map the lean read |
 | `apps/server/src/shared/database/seed.ts` | Modify | FR-03 | Clear the new table |
 | `apps/server/src/shared/database/drizzle/schema.ts` | Modify | FR-03 | Re-export the Analytics models |
 | `apps/server/src/shared/database/drizzle/migrations/0039_analytics_reconciliation_failures.sql` | Generate | FR-03, AC-08 | Table and enums; the number follows the journal at generation |
@@ -358,6 +397,7 @@ respond. PDV stays the only owner of orders. Analytics decides what a mismatch i
 | What totals are compared with | Aggregate computed by PostgreSQL in the same snapshot | Recalculation over the loaded orders | Detects lost, duplicated or wrongly converted orders, at the cost of one more query per load. |
 | How the aggregate reaches Core | `forEachBatch` resolves with it | Separate provider method | A separate method would use another snapshot and report false mismatches. |
 | Repetition | One record with occurrences | One record per load | The Dashboard reloads stale data when the page regains focus, so records per load would count visits. The previous compared values are overwritten. |
+| Cost of reading many orders | Lean batches and running totals in the use case | Group in SQL, or keep complete orders | SQL grouping would move the product, margin and time-zone rules out of the Core use case. The connection is still held in proportion to the orders, but for a fraction of the time. |
 | Recording and the response | Await and ignore the error | Do not await, or limit the wait | Nothing is lost on shutdown and tests stay deterministic. A slow database delays only responses with a mismatch. |
 
 ## 4. Verification Contract
@@ -377,6 +417,8 @@ respond. PDV stays the only owner of orders. Analytics decides what a mismatch i
 | AC-11 | Controller test | Unchanged body keys; 403 and no record for the Operator | evaluation.md |
 | AC-12 | Controller test over HTTP and PostgreSQL | Status 200, exact totals, no record | evaluation.md |
 | AC-13 | `check:architecture` of Core on the candidate and on two temporary imports | Pass, then one violation per import; the imports are removed | evaluation.md |
+| AC-14 | Use-case test with the same facts in one batch and in several; controller test over HTTP and PostgreSQL | Equal results; exact product names, quantities, values, costs, affected products and channel | evaluation.md |
+| AC-15 | Temporary measurement over the real route and PostgreSQL, before and after; removed afterwards, because a time limit in the suite would be unstable | Time inside the snapshot, median of 3 loads after a warm-up | evaluation.md |
 
 Test boundary constraints:
 
@@ -395,7 +437,7 @@ Test boundary constraints:
   replaced by route cases: the one that builds the controller directly and the one that mocks
   `findActivityBatch` pages. The file keeps at least its current number of cases and assertions.
 
-Mutation scope is `get-sales-analytics-use-case.ts`, mapped to AC-01 through AC-05, AC-09 and AC-10.
+Mutation scope is `get-sales-analytics-use-case.ts`, mapped to AC-01 through AC-05, AC-09, AC-10 and AC-14.
 The file scored 80.95% in its last recorded run and must stay at or above 70%. No mutant may survive in
 the choice of expected and actual values, the mismatch condition, the skipped summary comparison, the
 ignored recording error or the condition that avoids an empty recording. Any other survivor in changed
@@ -444,7 +486,7 @@ function, remove the records created here, and stop the processes started for th
 | Authority | Applies to | Alignment |
 | --- | --- | --- |
 | [Analytics PRD](../../../../../prds/analytics.md) | PRQ-02, PRQ-04, PRQ-06, PRQ-09 | PRQ-09 gained two user-approved statements: a failure is internal, and repeated detections count as one failure with occurrences. |
-| [Original Dashboard Spec](../../spec.md) | Measurement without stored records | Concluded and unchanged. This Spec replaces that decision for reconciliation failures only. |
+| [Original Dashboard Spec](../../spec.md) | Measurement without stored records | Concluded and unchanged. This Spec replaces that decision for reconciliation failures only. Revision 2 also replaces the `findActivityBatch` result and its loading of complete orders. |
 | [Architecture](../../../../../architecture.md) and [Modules](../../../../../modules.md) | Ownership and boundaries | Confirmed. PDV facts reach Analytics through the shared provision adapter. |
 | [Core Package](../../../../../rules/core-package-rules.md) and [Use Case Testing](../../../../../rules/use-case-testing-rules.md) | Entities, contracts, use case and tests | Confirmed |
 | [Database Layer](../../../../../rules/database-layer-rules.md) | Table, repository, seeder and migration | Confirmed |
@@ -457,3 +499,4 @@ function, remove the records created here, and stop the processes started for th
 | Revision | Date | Material change and reason |
 | --- | --- | --- |
 | 1 | 2026-12-25 | Initial contract from Issue 126, with the batch reading correction and the Analytics boundary check absorbed by user decision. |
+| 2 | 2026-12-25 | [PR review comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563548): loading complete orders held a connection for too long. The user chose to fix it in this delivery: FR-10, AC-14 and AC-15. `addOccurrences` no longer defines an empty input, after [another comment](https://github.com/JohnPetros/balcato/pull/128#discussion_r5057563701): no flow sends one, and only a direct repository test could prove it. |
