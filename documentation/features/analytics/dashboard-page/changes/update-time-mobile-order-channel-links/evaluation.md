@@ -80,9 +80,11 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 | EV-20 | visual | Loaded Dashboard | 390 x 844 | `Analytics / Dashboard / Mobile` | `apps/web/.playwright-cli/screenshots/issue122-mv02-full-390.png` | Order matches. Other page parts differ (allowed); no cancellations in the data. Channel rows are larger than the frame (FND-07) | passed_with_authorized_difference |
 | EV-21 | visual | Loaded Dashboard | 320 x 720 | `Analytics / Dashboard / 320 px / Mobile` | `apps/web/.playwright-cli/screenshots/issue122-mv02-full-320.png` | Order matches. `Delivery próprio` wraps onto two lines beside its amount; the frame shows one line with shorter amounts, without cents. The Spec keeps the cents; the text size is FND-07 | passed_with_authorized_difference |
 | EV-28 | visual | Header with a dated update | 640 x 900 | Spec, Design Contract, responsive behavior (no frame) | `apps/web/.playwright-cli/screenshots/issue122-rev-dated-640-after.png` | Title and controls stacked; the line is on one row | passed |
+| EV-30 | visual | Sales failure with stock visible | 1481 x 1232 | `Analytics / Dashboard / States / Desktop` | `apps/web/.playwright-cli/screenshots/issue122-mv02-never-page-1481.png` | A failure of sales leaves stock visible. The card styling and copy differ; this delivery does not change those cards (allowed). The other states of the catalog were not captured | passed_with_authorized_difference |
 
-The `updatedAt` of all eight frames still matches the Spec. `Dashboard / States / Desktop` was not
-compared: this change does not alter those cards, and EV-25 covers their order and header. The
+The `updatedAt` of all eight frames still matches the Spec. `Dashboard / States / Desktop` is compared only
+for the source failure (EV-30): this change does not alter those cards, and EV-25 covers their order
+and header. The
 captures at 320, 390 and 1481 px stay current, because the FND-06 correction changes the layout only
 from 640 to 767 px. No capture shows the hover color of a channel link; the code uses the same class
 as the product ranking links.
@@ -131,13 +133,13 @@ as the product ranking links.
 
 ## Continuation handoff
 
-- **Branch/candidate:** `claude/balcato-issue-122-spec-7b30b8`, fast-forwarded to `main` `a7163014`, nothing committed
-- **Progress:** T1, T2 and T3 completed; reviews done. The user asked to stop here
-- **Interrupted/uncommitted paths:** the 10 Path map files and `spec.md`, `plan.md`, `evaluation.md`
+- **Branch/candidate:** `fix/dashboard-update-time-mobile-order-channel-links`, from `main` `a7163014`, committed
+- **Progress:** T1, T2 and T3 completed; reviews done; publication requested
+- **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** none. EV-08 is superseded by EV-25. The web build was not run: no shared runtime code changed
 - **Latest checkers:** EV-22, EV-23 and EV-25 to EV-28 passed; MV-01 to MV-03 passed
-- **Next useful action:** `conclude-spec` (commit, pull request and PR CI) once the user asks for publication
+- **Next useful action:** pull request, PR CI and closure through `conclude-spec`
 
 ## History
 
