@@ -19,8 +19,8 @@ type AggregatedProduct = {
   currentProductId: string | null
   netSalesCents: number
   quantity: number
+  coveredNetSalesCents: number
   cogsCents: number
-  isCovered: boolean
 }
 type AggregatedChannel = {
   snapshotId: string | null
@@ -125,7 +125,7 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
       comparison: input.comparison,
       updatedAt: input.updatedAt,
       summary: this.buildSummary(input.selectedAggregate, input.comparisonAggregate),
-      margin: this.buildMargin(input.selectedAggregate),
+      margin: this.buildMargin(input.selectedAggregate, input.comparisonAggregate),
       cancellations: this.buildCancellations(input.facts, input.selected),
       evolution: this.buildEvolution(input.facts, input.period, input.selected),
       products: {
@@ -155,19 +155,44 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
     }
   }
 
-  private buildMargin(aggregate: SalesAggregate): SalesAnalytics['margin'] {
-    const covered = aggregate.coveredNetSalesCents
-    const cogs = aggregate.cogsCents
+  private buildMargin(
+    selected: SalesAggregate,
+    comparison: SalesAggregate,
+  ): SalesAnalytics['margin'] {
+    const covered = selected.coveredNetSalesCents
+    const cogs = selected.cogsCents
     return {
       coveredNetSalesCents: covered,
       cogsCents: cogs,
-      grossMarginCents: covered === 0 ? null : covered - cogs,
-      grossMarginPercentage:
-        covered === 0 ? null : this.calculatePercentage(covered - cogs, covered),
-      coveragePercentage: this.calculatePercentage(covered, aggregate.netSalesCents) ?? 0,
-      uncoveredNetSalesCents: aggregate.uncoveredNetSalesCents,
-      affectedProducts: [...aggregate.affectedProducts.values()],
+      grossMarginCents: this.calculateGrossMargin(selected),
+      grossMarginPercentage: this.calculatePercentage(covered - cogs, covered),
+      comparison: this.buildMarginComparison(selected, comparison),
+      coveragePercentage: this.calculatePercentage(covered, selected.netSalesCents) ?? 0,
+      uncoveredNetSalesCents: selected.uncoveredNetSalesCents,
+      affectedProducts: [...selected.affectedProducts.values()],
     }
+  }
+
+  private buildMarginComparison(
+    selected: SalesAggregate,
+    comparison: SalesAggregate,
+  ): SalesAnalytics['margin']['comparison'] {
+    const selectedMargin = this.calculateGrossMargin(selected)
+    const comparisonMargin = this.calculateGrossMargin(comparison)
+    if (selectedMargin === null || comparisonMargin === null) return null
+
+    const absolute = selectedMargin - comparisonMargin
+    return {
+      absolute,
+      // The preceding margin can be a loss, so its sign must not invert the variation.
+      percentage: this.calculatePercentage(absolute, Math.abs(comparisonMargin)),
+    }
+  }
+
+  private calculateGrossMargin(aggregate: SalesAggregate): number | null {
+    return aggregate.coveredNetSalesCents === 0
+      ? null
+      : aggregate.coveredNetSalesCents - aggregate.cogsCents
   }
 
   private buildCancellations(
@@ -220,13 +245,13 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
         netSalesCents: product.netSalesCents,
         quantity: product.quantity,
         cogsCents: product.cogsCents,
-        marginPercentage: product.isCovered
-          ? this.calculatePercentage(
-              product.netSalesCents - product.cogsCents,
-              product.netSalesCents,
-            )
-          : null,
-        coveragePercentage: product.isCovered ? 100 : 0,
+        marginPercentage: this.calculatePercentage(
+          product.coveredNetSalesCents - product.cogsCents,
+          product.coveredNetSalesCents,
+        ),
+        coveragePercentage:
+          this.calculatePercentage(product.coveredNetSalesCents, product.netSalesCents) ??
+          0,
       }))
   }
 
@@ -266,18 +291,18 @@ export class GetSalesAnalyticsUseCase implements UseCase<Request, SalesAnalytics
         currentProductId: line.currentProductId,
         netSalesCents: 0,
         quantity: 0,
+        coveredNetSalesCents: 0,
         cogsCents: 0,
-        isCovered: true,
       }
       product.netSalesCents += line.allocatedNetSalesCents
       product.quantity += line.quantity
       if (line.cogsCents === null) {
-        product.isCovered = false
         aggregate.affectedProducts.set(line.productSnapshotId, {
           name: line.productName,
           currentProductId: line.currentProductId,
         })
       } else {
+        product.coveredNetSalesCents += line.allocatedNetSalesCents
         product.cogsCents += line.cogsCents
         cogsCents += line.cogsCents
         coveredNetSalesCents += line.allocatedNetSalesCents

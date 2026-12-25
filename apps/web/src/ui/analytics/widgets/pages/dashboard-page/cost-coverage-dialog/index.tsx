@@ -8,6 +8,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/ui/shadcn/dialog'
+import { formatCoverage } from '@/ui/shared/hooks/use-format-coverage'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 
@@ -60,7 +61,7 @@ export const CostCoverageDialog = ({
           />
           <Metric
             label='Cobertura'
-            value={analytics ? `${analytics.margin.coveragePercentage.toFixed(0)}%` : '—'}
+            value={analytics ? formatCoverage(analytics.margin.coveragePercentage) : '—'}
           />
           <Metric
             label='Custo dos produtos vendidos (CMV)'
