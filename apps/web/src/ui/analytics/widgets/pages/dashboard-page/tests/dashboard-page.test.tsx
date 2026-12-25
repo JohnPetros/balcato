@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { cleanup, render, screen } from '@testing-library/react'
 import { DashboardPage } from '../index'
 import { useDashboardPage } from '../use-dashboard-page'
 
@@ -35,6 +35,8 @@ describe('DashboardPage', () => {
     })
   })
 
+  afterEach(cleanup)
+
   it('renders independent loading status messages', () => {
     render(<DashboardPage />)
     expect(screen.getByRole('status', { name: 'Carregando vendas' })).toBeTruthy()
@@ -48,5 +50,15 @@ describe('DashboardPage', () => {
         .getAttribute('aria-busy'),
     ).toBe('true')
     expect(document.querySelectorAll('section[aria-hidden="true"]').length).toBe(3)
+  })
+
+  it('claims no update in the header during the first sales load', () => {
+    render(<DashboardPage />)
+
+    expect(screen.getByRole('heading', { name: 'Dashboard' })).toBeTruthy()
+    expect(screen.queryByText(/^Atualizado/)).toBeNull()
+    expect(screen.queryByText('Ainda não atualizado')).toBeNull()
+    expect(screen.getAllByRole('status', { name: 'Carregando vendas' })).toHaveLength(1)
+    expect(screen.getAllByRole('status')).toHaveLength(2)
   })
 })

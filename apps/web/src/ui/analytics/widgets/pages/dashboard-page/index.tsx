@@ -1,6 +1,7 @@
 import { DashboardPeriodControl } from './dashboard-period-control'
 import { DashboardSummary } from './dashboard-summary'
 import { DashboardSalesStatus } from './dashboard-sales-status'
+import { DashboardUpdateStatus } from './dashboard-update-status'
 import { StockAttentionWidget } from './stock-attention'
 import { SalesEvolution } from './sales-evolution'
 import { ProductPerformance } from './product-performance'
@@ -37,7 +38,7 @@ export const DashboardPage = () => {
       className='flex w-full min-w-0 flex-1 flex-col space-y-5 px-4'
       aria-labelledby='dashboard-heading'
     >
-      <header className='flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end sm:justify-between'>
+      <header className='flex min-w-0 flex-col gap-4 md:flex-row md:items-end md:justify-between'>
         <div>
           <h1
             id='dashboard-heading'
@@ -45,12 +46,7 @@ export const DashboardPage = () => {
           >
             Dashboard
           </h1>
-          <p className='mt-2 flex items-center gap-1.5 text-xs text-muted-foreground'>
-            <Icon name='circle-check' className='size-3.5 text-success' /> Atualizado{' '}
-            {sales.data
-              ? `em ${formatDate(sales.data.updatedAt, { hour: '2-digit', minute: '2-digit' })}`
-              : 'agora'}
-          </p>
+          <DashboardUpdateStatus analytics={sales.data} isLoading={sales.isLoading} />
         </div>
         <DashboardPeriodControl
           period={period}
@@ -160,7 +156,7 @@ export const DashboardPage = () => {
         {salesLoading ? (
           <section
             aria-hidden='true'
-            className='order-1 rounded-2xl border bg-card p-5 shadow-card lg:order-none lg:col-span-2'
+            className='order-2 rounded-2xl border bg-card p-5 shadow-card lg:order-none lg:col-span-2'
           >
             <div className='flex items-start justify-between gap-4'>
               <div className='space-y-2'>
@@ -198,7 +194,7 @@ export const DashboardPage = () => {
             <Skeleton className='mt-5 h-4 w-32' />
           </section>
         ) : sales.data ? (
-          <div className='order-1 min-w-0 lg:order-none lg:col-span-2'>
+          <div className='order-2 min-w-0 lg:order-none lg:col-span-2'>
             <DashboardSalesStatus hasSalesData={sales.data.summary.validOrders > 0}>
               <section className='rounded-2xl border bg-card p-5 shadow-card'>
                 <SalesEvolution analytics={sales.data} />
@@ -211,7 +207,7 @@ export const DashboardPage = () => {
             role='status'
             aria-label='Carregando estoque'
             aria-busy='true'
-            className='order-2 rounded-2xl border bg-card p-5 shadow-card lg:order-none lg:col-span-2'
+            className='order-1 rounded-2xl border bg-card p-5 shadow-card lg:order-none lg:col-span-2'
           >
             <div className='flex items-start justify-between gap-4'>
               <div className='space-y-2'>
@@ -250,7 +246,7 @@ export const DashboardPage = () => {
         ) : stock.error && !stock.data ? (
           <section
             role='alert'
-            className='order-2 rounded-2xl border border-danger/20 bg-card p-5 text-sm text-danger lg:order-none lg:col-span-2'
+            className='order-1 rounded-2xl border border-danger/20 bg-card p-5 text-sm text-danger lg:order-none lg:col-span-2'
           >
             Não foi possível carregar estoque.{' '}
             <button
@@ -262,7 +258,7 @@ export const DashboardPage = () => {
             </button>
           </section>
         ) : stock.data ? (
-          <div className='order-2 min-w-0 lg:order-none lg:col-span-2'>
+          <div className='order-1 min-w-0 lg:order-none lg:col-span-2'>
             {stock.isStale ? (
               <div
                 role='status'
