@@ -1,3 +1,4 @@
+export * from '@/analytics/database/drizzle/models'
 export * from '@/identity/database/drizzle/models'
 export * from '@/billing/database/drizzle/models'
 export * from '@/communication/database/drizzle/models'

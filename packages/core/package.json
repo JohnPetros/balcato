@@ -14,6 +14,7 @@
     "test:coverage": "vitest run --coverage"
   },
   "exports": {
+    "./analytics/domain/entities": "./src/analytics/domain/entities/index.ts",
     "./analytics/domain/structures": "./src/analytics/domain/structures/index.ts",
     "./analytics/interfaces": "./src/analytics/interfaces/index.ts",
     "./analytics/use-cases": "./src/analytics/use-cases/index.ts",
@@ -45,6 +46,7 @@
     "./mrp/interfaces": "./src/mrp/interfaces/index.ts",
     "./mrp/use-cases": "./src/mrp/use-cases/index.ts",
     "./pdv/domain/entities": "./src/pdv/domain/entities/index.ts",
+    "./pdv/domain/entities/fakers": "./src/pdv/domain/entities/fakers/index.ts",
     "./pdv/domain/events": "./src/pdv/domain/events/index.ts",
     "./pdv/domain/structures": "./src/pdv/domain/structures/index.ts",
     "./pdv/domain/structures/fakers": "./src/pdv/domain/structures/fakers/index.ts",
