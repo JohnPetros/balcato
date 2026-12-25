@@ -561,11 +561,16 @@ test.describe('ProductPortionsPage', () => {
       await expect(page.getByRole('heading', { name: 'Porções (23)' })).toBeVisible()
       await expect(page.getByRole('button', { name: 'Vincular porções' })).toBeVisible()
 
+      const readsBeforeClear = listQueries(portionRequests.requests).length
       await page.getByRole('button', { name: 'Limpar busca' }).click()
 
       await expect(page.getByRole('textbox', { name: 'Buscar porção' })).toBeFocused()
       await expect(page.getByRole('textbox', { name: 'Buscar porção' })).toHaveValue('')
       await expect(page.getByText('Mostrando 1-10 de 23 porções')).toBeVisible()
+      // The cached first page shows before its refresh is sent, so wait for the request.
+      await expect
+        .poll(() => listQueries(portionRequests.requests).length)
+        .toBeGreaterThan(readsBeforeClear)
       expect(listQueries(portionRequests.requests).at(-1)).toBe('?page=1&pageSize=10')
     })
 
@@ -892,6 +897,8 @@ test.describe('ProductPortionsPage', () => {
       const dialog = page.getByRole('dialog', { name: 'Vincular porções' })
       const picker = dialog.getByRole('group', { name: 'Porções' })
       await expect(picker).toBeVisible()
+      // The picker shows while its Portions load, so wait for the request.
+      await expect.poll(() => candidateRequests.requests.length).toBeGreaterThan(0)
       expect(candidateRequests.requests.map((request) => request.method)).toEqual(['GET'])
       expect(candidateRequests.requests[0]?.url.pathname).toBe(
         `/products/${ACCOMPANIMENT_ID}/portions/candidates`,
@@ -1263,10 +1270,13 @@ test.describe('ProductPortionsPage', () => {
         quantityPerPortion: 25,
         accompanimentPrice: 3,
       })
-      expect(globalRequests.requests.length).toBeGreaterThan(globalReadsBefore)
-      expect(listQueries(portionRequests.requests).length).toBeGreaterThan(
-        listReadsBefore,
-      )
+      // The tab changes before both refreshes are sent, so wait for the requests.
+      await expect(() => {
+        expect(globalRequests.requests.length).toBeGreaterThan(globalReadsBefore)
+        expect(listQueries(portionRequests.requests).length).toBeGreaterThan(
+          listReadsBefore,
+        )
+      }).toPass({ timeout: 15_000 })
     })
 
     test('does not offer Link Portions on a global Accompaniment', async ({
@@ -1561,9 +1571,10 @@ test.describe('ProductPortionsPage', () => {
       await expect(
         editDialog.getByText('Atualize como Granola aparece em todas as porções no PDV.'),
       ).toBeVisible()
-      await expect(editDialog.getByRole('status')).toHaveText(
-        'Acompanhamento global: as alterações valem para todas as porções.',
-      )
+      // The price has its own status while it loads, so select the scope notice by its text.
+      await expect(
+        editDialog.getByRole('status').filter({ hasText: 'Acompanhamento global' }),
+      ).toHaveText('Acompanhamento global: as alterações valem para todas as porções.')
       await expect(editDialog.getByRole('switch')).toHaveCount(0)
       await expect(
         editDialog.getByText('Este preço vale para todas as porções.'),
