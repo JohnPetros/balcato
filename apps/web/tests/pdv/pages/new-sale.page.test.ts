@@ -906,6 +906,8 @@ test.describe('NewSalePage', () => {
       await searchInput.fill('')
       await expect(page.getByText('1 produtos elegíveis · 0 adicionados')).toBeVisible()
       await expect(page.getByText('Sem estoque')).toHaveCount(0)
+      // The cached default list shows before its refresh is sent, so wait for the request.
+      await expect.poll(() => catalogQueries.length).toBeGreaterThan(requestsBeforeClear)
       expect(
         catalogQueries.slice(requestsBeforeClear).map((query) => query.get('search')),
       ).toEqual([null])
