@@ -309,6 +309,74 @@ test.describe('DashboardPage', () => {
       await expect(updatedToday).toBeVisible()
     })
 
+    test('gives each outdated warning the time of its own source', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      let nextSales = analyticsFixture.reply(analyticsFixture.salesAnalyticsJson())
+      let nextStock = analyticsFixture.reply({
+        ...analyticsFixture.stockAttentionJson(),
+        updatedAt: '2026-09-13T01:00:00.000Z',
+      })
+      await analyticsFixture.mock({ sales: () => nextSales, stock: () => nextStock })
+      await page.setViewportSize({ width: 320, height: 720 })
+      await page.goto(ROUTES.app)
+      await expect(dashboardCards(page).stock).toBeVisible()
+
+      nextSales = analyticsFixture.failure()
+      nextStock = analyticsFixture.failure()
+      await page.getByRole('button', { name: 'Atualizar', exact: true }).click()
+
+      const warnings = page.getByRole('status').filter({ hasText: 'desatualizados' })
+      await expect(warnings.getByRole('paragraph')).toHaveText([
+        'Dados de vendas desatualizados. Última atualização bem-sucedida hoje às 10:00.',
+        'Dados de estoque desatualizados. Última atualização bem-sucedida em 12 de set. às 22:00.',
+      ])
+      for (const retry of await warnings.getByRole('button').all()) {
+        expect((await retry.boundingBox())?.height).toBeGreaterThanOrEqual(44)
+      }
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(320)
+    })
+
+    test('reads the stock time from the settings when sales never loaded', async ({
+      page,
+      analyticsFixture,
+    }) => {
+      await page.route(/\/establishments\/current(\?.*)?$/, async (route) => {
+        if (!['fetch', 'xhr'].includes(route.request().resourceType())) {
+          await route.fallback()
+          return
+        }
+
+        await route.fulfill({
+          contentType: 'application/json',
+          status: 200,
+          body: JSON.stringify(establishmentSettingsJson({ timeZone: 'America/Manaus' })),
+        })
+      })
+      let nextStock = analyticsFixture.reply(analyticsFixture.stockAttentionJson())
+      await analyticsFixture.mock({
+        sales: analyticsFixture.failure,
+        stock: () => nextStock,
+      })
+      await page.goto(ROUTES.app)
+      await expect(dashboardCards(page).stock).toBeVisible()
+
+      nextStock = analyticsFixture.failure()
+      await page.getByRole('button', { name: 'Atualizar', exact: true }).click()
+
+      await expect(
+        page
+          .getByRole('status')
+          .filter({ hasText: 'Dados de estoque' })
+          .getByRole('paragraph'),
+      ).toHaveText(
+        'Dados de estoque desatualizados. Última atualização bem-sucedida hoje às 09:00.',
+      )
+    })
+
     test('hides the previous time while a new period loads', async ({
       page,
       analyticsFixture,

@@ -1,6 +1,6 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 
-import { useFormatDate } from '@/ui/shared/hooks/use-format-date'
+import { useFormatUpdateMoment } from '@/ui/shared/hooks/use-format-update-moment'
 
 export type UseDashboardUpdateStatusProps = {
   analytics: SalesAnalytics | undefined
@@ -11,7 +11,7 @@ export function useDashboardUpdateStatus({
   analytics,
   isLoading,
 }: UseDashboardUpdateStatusProps) {
-  const formatDate = useFormatDate()
+  const formatUpdateMoment = useFormatUpdateMoment()
 
   if (!analytics) {
     return {
@@ -20,24 +20,7 @@ export function useDashboardUpdateStatus({
     }
   }
 
-  const { timeZone } = analytics.selected
-  const calendarDayOptions = {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    timeZone,
-  } as const
-  const isToday =
-    formatDate(analytics.updatedAt, calendarDayOptions) ===
-    formatDate(new Date(), calendarDayOptions)
-  const day = isToday
-    ? 'hoje'
-    : `em ${formatDate(analytics.updatedAt, { day: '2-digit', month: 'short', timeZone })}`
-  const time = formatDate(analytics.updatedAt, {
-    hour: '2-digit',
-    minute: '2-digit',
-    timeZone,
-  })
+  const moment = formatUpdateMoment(analytics.updatedAt, analytics.selected.timeZone)
 
-  return { status: 'updated' as const, label: `Atualizado ${day} às ${time}` }
+  return { status: 'updated' as const, label: `Atualizado ${moment}` }
 }
