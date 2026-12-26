@@ -24,6 +24,7 @@ function renderWarning() {
 describe('OutdatedDataWarning', () => {
   beforeEach(() => {
     onRetry.mockReset()
+    useOutdatedDataWarningMock.mockReset()
     useOutdatedDataWarningMock.mockReturnValue({ lastUpdate: 'hoje às 10:00' })
   })
 

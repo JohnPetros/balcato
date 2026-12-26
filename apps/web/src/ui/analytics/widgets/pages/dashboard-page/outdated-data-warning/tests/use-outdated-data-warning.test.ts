@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react'
+import { cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useEstablishmentSettingsQuery } from '@/ui/identity/hooks/use-establishment-settings-query'
@@ -29,10 +29,12 @@ describe('useOutdatedDataWarning', () => {
     vi.stubEnv('TZ', 'Asia/Tokyo')
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-09-13T13:00:00Z'))
+    useEstablishmentSettingsQueryMock.mockReset()
     mockSettings(undefined)
   })
 
   afterEach(() => {
+    cleanup()
     vi.useRealTimers()
     vi.unstubAllEnvs()
   })
