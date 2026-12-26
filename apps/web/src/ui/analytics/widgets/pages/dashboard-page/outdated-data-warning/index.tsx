@@ -5,7 +5,7 @@ import {
   type UseOutdatedDataWarningProps,
 } from './use-outdated-data-warning'
 
-type OutdatedDataWarningProps = UseOutdatedDataWarningProps & {
+export type OutdatedDataWarningProps = UseOutdatedDataWarningProps & {
   message: string
   onRetry: () => void
 }
@@ -29,7 +29,11 @@ export const OutdatedDataWarning = ({
           {message}
           {lastUpdate ? ` Última atualização bem-sucedida ${lastUpdate}.` : null}
         </p>
-        <Button variant='outline' className='h-11 bg-card font-bold md:h-8' onClick={onRetry}>
+        <Button
+          variant='outline'
+          className='h-11 bg-card font-bold md:h-8'
+          onClick={onRetry}
+        >
           Tentar novamente
         </Button>
       </div>
