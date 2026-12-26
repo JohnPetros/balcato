@@ -7,6 +7,7 @@ import { SalesEvolution } from './sales-evolution'
 import { ProductPerformance } from './product-performance'
 import { ChannelPerformance } from './channel-performance'
 import { CostCoverageDialog } from './cost-coverage-dialog'
+import { OutdatedDataWarning } from './outdated-data-warning'
 import { useDashboardPage } from './use-dashboard-page'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import { Skeleton } from '@/ui/shadcn/skeleton'
@@ -115,27 +116,20 @@ export const DashboardPage = () => {
           </button>
         </section>
       ) : sales.data ? (
-        <>
+        <div className='flex flex-col gap-3'>
           {sales.isStale ? (
-            <div
-              role='status'
-              className='rounded-xl border border-warning/30 bg-warning-soft px-4 py-2 text-sm text-warning'
-            >
-              Dados de vendas desatualizados.{' '}
-              <button
-                type='button'
-                className='font-bold underline'
-                onClick={() => void sales.refetch()}
-              >
-                Tentar novamente
-              </button>
-            </div>
+            <OutdatedDataWarning
+              message='Dados de vendas desatualizados.'
+              updatedAt={sales.data.updatedAt}
+              timeZone={sales.data.selected.timeZone}
+              onRetry={() => void sales.refetch()}
+            />
           ) : null}
           <DashboardSummary
             analytics={sales.data}
             onCoverageDetails={() => handleCoverageOpenChange(true)}
           />
-        </>
+        </div>
       ) : null}
       {sales.data && sales.data.cancellations.count > 0 ? (
         <section className='flex items-start gap-3 rounded-xl border bg-card px-4 py-3 text-sm'>
@@ -258,21 +252,14 @@ export const DashboardPage = () => {
             </button>
           </section>
         ) : stock.data ? (
-          <div className='order-1 min-w-0 lg:order-none lg:col-span-2'>
+          <div className='order-1 flex min-w-0 flex-col gap-3 lg:order-none lg:col-span-2'>
             {stock.isStale ? (
-              <div
-                role='status'
-                className='mb-3 rounded-xl border border-warning/30 bg-warning-soft px-4 py-2 text-sm text-warning'
-              >
-                Dados de estoque desatualizados.{' '}
-                <button
-                  type='button'
-                  className='font-bold underline'
-                  onClick={() => void stock.refetch()}
-                >
-                  Tentar novamente
-                </button>
-              </div>
+              <OutdatedDataWarning
+                message='Dados de estoque desatualizados.'
+                updatedAt={stock.data.updatedAt}
+                timeZone={sales.data?.selected.timeZone}
+                onRetry={() => void stock.refetch()}
+              />
             ) : null}
             <StockAttentionWidget stock={stock.data} />
           </div>
