@@ -1,4 +1,5 @@
 export * from '#analytics/interfaces/analytics-context-provider.ts'
+export * from '#analytics/interfaces/analytics-reconciliation-failures-repository.ts'
 export * from '#analytics/interfaces/analytics-sales-facts-provider.ts'
 export * from '#analytics/interfaces/analytics-service.ts'
 export * from '#analytics/interfaces/analytics-stock-facts-provider.ts'
