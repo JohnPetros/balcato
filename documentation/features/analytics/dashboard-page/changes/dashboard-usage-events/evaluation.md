@@ -93,7 +93,7 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 
 ## Continuation handoff
 
-- **Branch/candidate:** `claude/balcato-issue-123-spec-a2e7b2`, committed, includes `origin/main` `7bc28ed2`
+- **Branch/candidate:** `fix/dashboard-usage-events`, committed, includes `origin/main` `7bc28ed2`
 - **Progress:** T1 to T6 completed, verified and reviewed
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
