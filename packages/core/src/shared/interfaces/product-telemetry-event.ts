@@ -1,4 +1,6 @@
+import type { AnalyticsPeriod } from '#analytics/domain/structures/analytics-period.ts'
 import type { UserProfile } from '#identity/domain/structures/user-profile.ts'
+import type { ProductTelemetryDashboardDrillDown } from '#shared/interfaces/product-telemetry-dashboard-drill-down.ts'
 import type { ProductTelemetryEnvironment } from '#shared/interfaces/product-telemetry-environment.ts'
 import type { ProductTelemetryEventName } from '#shared/interfaces/product-telemetry-event-name.ts'
 import type { ProductTelemetryFailureCode } from '#shared/interfaces/product-telemetry-failure-code.ts'
@@ -44,6 +46,20 @@ type AccountActivationFailureCode =
 export type ProductTelemetryEvent =
   | (EventBase<'feature_visited'> & {
       feature: ProductTelemetryFeature
+    } & IdentityContext)
+  | (EventBase<
+      | 'dashboard_period_changed'
+      | 'dashboard_refreshed'
+      | 'dashboard_cost_coverage_opened'
+      | 'dashboard_cost_coverage_missing'
+    > & {
+      period: AnalyticsPeriod
+    } & IdentityContext)
+  | (EventBase<'dashboard_drill_down_selected'> &
+      ProductTelemetryDashboardDrillDown &
+      IdentityContext)
+  | (EventBase<'dashboard_source_unavailable' | 'dashboard_stale_data_presented'> & {
+      source: 'sales' | 'stock'
     } & IdentityContext)
   | (EventBase<'onboarding_started'> & {
       workflow: 'onboarding'

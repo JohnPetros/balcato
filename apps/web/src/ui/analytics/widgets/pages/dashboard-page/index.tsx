@@ -28,6 +28,7 @@ export const DashboardPage = () => {
     setPeriod,
     refresh,
     handleCoverageOpenChange,
+    handleDrillDown,
   } = useDashboardPage()
   const formatDate = useFormatDate()
   const salesLoading = sales.isLoading && !sales.data
@@ -278,7 +279,7 @@ export const DashboardPage = () => {
                 </button>
               </div>
             ) : null}
-            <StockAttentionWidget stock={stock.data} />
+            <StockAttentionWidget stock={stock.data} onDrillDown={handleDrillDown} />
           </div>
         ) : null}
         {salesLoading ? (
@@ -296,7 +297,7 @@ export const DashboardPage = () => {
           </section>
         ) : sales.data && sales.data.summary.validOrders > 0 ? (
           <section className='order-3 rounded-2xl border bg-card p-5 shadow-card lg:order-none lg:col-span-2'>
-            <ProductPerformance analytics={sales.data} />
+            <ProductPerformance analytics={sales.data} onDrillDown={handleDrillDown} />
           </section>
         ) : null}
         {salesLoading ? (
@@ -319,7 +320,7 @@ export const DashboardPage = () => {
           </section>
         ) : sales.data && sales.data.summary.validOrders > 0 ? (
           <section className='order-4 rounded-2xl border bg-card p-5 shadow-card lg:order-none lg:col-span-2'>
-            <ChannelPerformance analytics={sales.data} />
+            <ChannelPerformance analytics={sales.data} onDrillDown={handleDrillDown} />
           </section>
         ) : null}
       </div>
@@ -327,6 +328,7 @@ export const DashboardPage = () => {
         open={coverageOpen}
         onClose={() => handleCoverageOpenChange(false)}
         analytics={sales.data}
+        onDrillDown={handleDrillDown}
       />
     </section>
   )

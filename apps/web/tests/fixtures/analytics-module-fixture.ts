@@ -77,19 +77,116 @@ export const stockAttentionJson = () => ({
   ],
 })
 
-export async function mockAnalytics(page: Page) {
+/** A ranked, a deleted and affected products with values no event may carry. */
+export const linkedSalesAnalyticsJson = () => {
+  const analytics = salesAnalyticsJson()
+  const ranked = {
+    productSnapshotId: 'snapshot-secret',
+    name: 'Café secreto',
+    currentProductId: 'product-secret',
+    netSalesCents: 987654,
+    quantity: 7,
+    cogsCents: 123456,
+    marginPercentage: 60,
+    coveragePercentage: 100,
+  }
+
+  return {
+    ...analytics,
+    margin: {
+      ...analytics.margin,
+      affectedProducts: [
+        { name: 'Bolo secreto', currentProductId: 'product-uncovered' },
+        { name: 'Torta removida', currentProductId: null },
+      ],
+    },
+    products: {
+      byNetSales: [
+        ranked,
+        {
+          ...ranked,
+          productSnapshotId: 'snapshot-removed',
+          name: 'Item removido',
+          currentProductId: null,
+        },
+      ],
+      byQuantity: [ranked],
+    },
+  }
+}
+
+export const coveredSalesAnalyticsJson = () => {
+  const analytics = salesAnalyticsJson()
+
+  return {
+    ...analytics,
+    margin: { ...analytics.margin, coveragePercentage: 100, uncoveredNetSalesCents: 0 },
+  }
+}
+
+export const emptySalesAnalyticsJson = () => {
+  const analytics = coveredSalesAnalyticsJson()
+
+  return {
+    ...analytics,
+    summary: { ...analytics.summary, netSalesCents: 0, validOrders: 0 },
+    margin: { ...analytics.margin, coveragePercentage: 0 },
+    channels: [],
+  }
+}
+
+export const linkedStockAttentionJson = () => {
+  const attention = stockAttentionJson()
+
+  return {
+    ...attention,
+    items: [
+      ...attention.items,
+      {
+        ...attention.items[0],
+        productId: 'product-2',
+        productName: 'Brigadeiro',
+        kind: 'limited-production',
+        maximumProducibleQuantity: 3,
+        destination: 'recipe',
+      },
+    ],
+  }
+}
+
+/** Read on every request, so a test can change what the next one returns. */
+export type AnalyticsScenario = {
+  isSalesFailing?: boolean
+  isStockFailing?: boolean
+  salesByPeriod?: Record<string, object>
+  sales?: object
+  stock?: object
+}
+
+const FAILURE_RESPONSE = {
+  contentType: 'application/json',
+  status: 500,
+  body: JSON.stringify({ title: 'Erro', message: 'Falha secreta' }),
+}
+
+export async function mockAnalytics(page: Page, scenario: AnalyticsScenario = {}) {
   await page.route('**/analytics/sales?period=*', async (route) => {
+    if (scenario.isSalesFailing) return route.fulfill(FAILURE_RESPONSE)
+    const period = new URL(route.request().url()).searchParams.get('period') ?? ''
     await route.fulfill({
       contentType: 'application/json',
       status: 200,
-      body: JSON.stringify(salesAnalyticsJson()),
+      body: JSON.stringify(
+        scenario.salesByPeriod?.[period] ?? scenario.sales ?? salesAnalyticsJson(),
+      ),
     })
   })
   await page.route('**/analytics/stock-attention', async (route) => {
+    if (scenario.isStockFailing) return route.fulfill(FAILURE_RESPONSE)
     await route.fulfill({
       contentType: 'application/json',
       status: 200,
-      body: JSON.stringify(stockAttentionJson()),
+      body: JSON.stringify(scenario.stock ?? stockAttentionJson()),
     })
   })
 }

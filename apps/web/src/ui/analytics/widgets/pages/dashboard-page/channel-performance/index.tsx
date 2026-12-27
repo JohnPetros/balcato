@@ -1,4 +1,5 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
+import type { ProductTelemetryDashboardDrillDown } from '@balcato/core/shared/interfaces'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 
 const formatCurrency = (cents: number) =>
@@ -6,7 +7,15 @@ const formatCurrency = (cents: number) =>
     cents / 100,
   )
 
-export const ChannelPerformance = ({ analytics }: { analytics: SalesAnalytics }) => (
+export type ChannelPerformanceProps = {
+  analytics: SalesAnalytics
+  onDrillDown: (drillDown: ProductTelemetryDashboardDrillDown) => void
+}
+
+export const ChannelPerformance = ({
+  analytics,
+  onDrillDown,
+}: ChannelPerformanceProps) => (
   <section aria-labelledby='channel-performance-heading'>
     <div className='flex items-start justify-between gap-3'>
       <div>
@@ -21,6 +30,9 @@ export const ChannelPerformance = ({ analytics }: { analytics: SalesAnalytics })
         route='salesChannels'
         aria-label='Ver canais de venda'
         className='text-primary'
+        onClick={() =>
+          onDrillDown({ section: 'sales_channels', destination: 'sales_channels' })
+        }
       >
         ↗
       </Anchor>

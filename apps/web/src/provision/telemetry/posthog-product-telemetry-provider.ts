@@ -4,6 +4,7 @@ import type { Account } from '@balcato/core/identity/domain/entities'
 import { UserProfile } from '@balcato/core/identity/domain/structures'
 import type {
   AttemptHandle,
+  ProductTelemetryDashboardObservation,
   ProductTelemetryEvent,
   ProductTelemetryFeature,
   ProductTelemetryProvider,
@@ -12,6 +13,7 @@ import type {
   WorkflowHandle,
 } from '@balcato/core/shared/interfaces'
 import {
+  dashboardTelemetryPayloadSchema,
   featureVisitedTelemetrySchema,
   productTelemetryIdentityLinkSchema,
   productTelemetryWorkflowPayloadSchema,
@@ -53,6 +55,10 @@ const EVENT_APPLICATION_PROPERTY_KEYS = [
   'feature',
   'establishment_id',
   'role',
+  'period',
+  'section',
+  'destination',
+  'source',
 ] as const
 const POSTHOG_CAPTURE_OPTIONS = {
   autocapture: false,
@@ -91,6 +97,13 @@ const SUPPORTED_PRODUCT_EVENTS = new Set<ProductTelemetryEvent['event']>([
   'workflow_validation_failed',
   'workflow_blocked',
   'workflow_failed',
+  'dashboard_period_changed',
+  'dashboard_refreshed',
+  'dashboard_cost_coverage_opened',
+  'dashboard_cost_coverage_missing',
+  'dashboard_drill_down_selected',
+  'dashboard_source_unavailable',
+  'dashboard_stale_data_presented',
 ])
 const SUPPORTED_FEATURES = new Set<ProductTelemetryFeature>([
   'dashboard',
@@ -1864,6 +1877,18 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
       feature,
     })
   }
+  recordDashboardObservation(input: ProductTelemetryDashboardObservation): void {
+    try {
+      this.emitDashboardObservation(input)
+    } catch {
+      // Invalid telemetry candidates are dropped without surfacing their values.
+    }
+  }
+  private emitDashboardObservation(input: ProductTelemetryDashboardObservation): void {
+    if (!this.hasAuthenticatedIdentity()) return
+    const { event, ...properties } = input
+    this.emitEvent(event, properties)
+  }
   activate() {
     if (this.disposeTimer) {
       clearTimeout(this.disposeTimer)
@@ -1956,9 +1981,14 @@ function parseProductEvent(event: CaptureResult): ProductTelemetryEvent | undefi
 }
 
 function getProductEventSchema(eventName: unknown) {
-  return eventName === 'feature_visited'
-    ? featureVisitedTelemetrySchema
+  if (eventName === 'feature_visited') return featureVisitedTelemetrySchema
+  return isDashboardEventName(eventName)
+    ? dashboardTelemetryPayloadSchema
     : productTelemetryWorkflowPayloadSchema
+}
+
+function isDashboardEventName(eventName: unknown): boolean {
+  return typeof eventName === 'string' && eventName.startsWith('dashboard_')
 }
 
 function createSanitizedCaptureResult(

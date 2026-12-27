@@ -147,12 +147,9 @@ export {
   analyticsPeriodQuerySchema,
   type AnalyticsPeriodQuery,
 } from './analytics/analytics-period-query-schema.ts'
-export {
-  analyticsInteractionSchema,
-  type AnalyticsInteraction,
-} from './analytics/analytics-interaction-schema.ts'
 export { establishmentTimezoneSchema } from './identity/establishment-timezone-schema.ts'
 export { shopTimezoneFormSchema } from './web/shop-timezone-form-schema.ts'
+export { dashboardTelemetryPayloadSchema } from './web/dashboard-telemetry-payload-schema.ts'
 export { featureVisitedTelemetrySchema } from './web/feature-visited-telemetry-schema.ts'
 export { onboardingTelemetryPayloadSchema } from './web/onboarding-telemetry-payload-schema.ts'
 export { productCreationTelemetryPayloadSchema } from './web/product-creation-telemetry-payload-schema.ts'
