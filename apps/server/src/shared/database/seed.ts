@@ -39,6 +39,7 @@ import {
 } from '@balcato/core/billing/domain/structures'
 import type { TrialEmailHashProvider } from '@balcato/core/billing/interfaces'
 import { BILLING_PROVIDERS } from '@/billing/constants'
+import { AnalyticsSeeder } from '@/analytics/database/analytics-seeder'
 import { BillingSeeder, type BillingSeed } from '@/billing/database/billing-seeder'
 import { IDENTITY_PROVIDERS } from '@/identity/constants'
 import type { BetterAuthInstance } from '@/identity/provision/auth'
@@ -915,6 +916,7 @@ async function seedDatabase() {
     const mrpSeeder = app.get(MrpSeeder)
     const pdvSeeder = app.get(PdvSeeder)
     const communicationSeeder = app.get(CommunicationSeeder)
+    const analyticsSeeder = app.get(AnalyticsSeeder)
 
     await resetSeedUsers(auth, seedUserPassword)
     await communicationSeeder.clear()
@@ -922,6 +924,7 @@ async function seedDatabase() {
     await identitySeeder.clear()
     await mrpSeeder.clear()
     await pdvSeeder.clear()
+    await analyticsSeeder.clear()
     await identitySeeder.run({
       establishments: [
         {
