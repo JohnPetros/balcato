@@ -456,11 +456,11 @@ test.describe('DashboardPage', () => {
       }) => {
         const pageErrors: string[] = []
         page.on('pageerror', (error) => pageErrors.push(error.message))
-        let abortedRequests = 0
+        let abortedRequestCount = 0
         await page.route(
           (url) => url.hostname === 'posthog.invalid',
           (route) => {
-            abortedRequests += 1
+            abortedRequestCount += 1
             return route.abort()
           },
         )
@@ -470,7 +470,7 @@ test.describe('DashboardPage', () => {
         })
         await openDashboard(page)
         await page.waitForLoadState('networkidle')
-        const attemptsBeforeInteractions = abortedRequests
+        const attemptCountBeforeInteractions = abortedRequestCount
 
         await page.getByRole('button', { name: '7 dias' }).click()
         await page.getByRole('button', { name: 'Atualizar' }).click()
@@ -480,7 +480,7 @@ test.describe('DashboardPage', () => {
         await page.getByRole('link', { name: 'Brigadeiro' }).click()
 
         await expect(page).toHaveURL(/\/products\/product-2\/recipe/)
-        expect(abortedRequests).toBeGreaterThan(attemptsBeforeInteractions)
+        expect(abortedRequestCount).toBeGreaterThan(attemptCountBeforeInteractions)
         expect(pageErrors).toEqual([])
       })
     })
@@ -603,11 +603,11 @@ test.describe('DashboardPage', () => {
     await identityFixture.mockManagerAccount()
     await analyticsFixture.mock()
 
-    let salesRequests = 0
-    let stockRequests = 0
+    let salesRequestCount = 0
+    let stockRequestCount = 0
     page.on('request', (request) => {
-      if (request.url().includes('/analytics/sales?period=')) salesRequests += 1
-      if (request.url().endsWith('/analytics/stock-attention')) stockRequests += 1
+      if (request.url().includes('/analytics/sales?period=')) salesRequestCount += 1
+      if (request.url().endsWith('/analytics/stock-attention')) stockRequestCount += 1
     })
 
     await page.goto(ROUTES.app)
@@ -619,8 +619,8 @@ test.describe('DashboardPage', () => {
       page.getByRole('heading', { name: 'Dashboard', exact: true }),
     ).toBeVisible()
 
-    expect(salesRequests).toBeGreaterThanOrEqual(1)
-    expect(stockRequests).toBeGreaterThanOrEqual(1)
+    expect(salesRequestCount).toBeGreaterThanOrEqual(1)
+    expect(stockRequestCount).toBeGreaterThanOrEqual(1)
   })
 
   test.describe('update time', () => {

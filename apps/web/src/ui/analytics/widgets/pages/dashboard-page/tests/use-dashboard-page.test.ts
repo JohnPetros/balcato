@@ -1,9 +1,13 @@
-import { act, cleanup, renderHook } from '@testing-library/react'
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { createElement, type ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useSalesAnalyticsQuery } from '@/ui/analytics/hooks/use-sales-analytics-query'
 import { useStockAttentionQuery } from '@/ui/analytics/hooks/use-stock-attention-query'
 import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
+import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { useDashboardPage } from '../use-dashboard-page'
 
@@ -16,10 +20,21 @@ vi.mock('@/ui/analytics/hooks/use-stock-attention-query', () => ({
 vi.mock('@/ui/shared/hooks/use-analytics-context', () => ({
   useAnalyticsContext: vi.fn(),
 }))
+vi.mock('@/ui/shared/hooks/use-rest-context', () => ({
+  useRestContext: vi.fn(),
+}))
+
+const { useSalesAnalyticsQuery: useActualSalesAnalyticsQuery } = await vi.importActual<
+  typeof import('@/ui/analytics/hooks/use-sales-analytics-query')
+>('@/ui/analytics/hooks/use-sales-analytics-query')
+const { useStockAttentionQuery: useActualStockAttentionQuery } = await vi.importActual<
+  typeof import('@/ui/analytics/hooks/use-stock-attention-query')
+>('@/ui/analytics/hooks/use-stock-attention-query')
 
 const useSalesAnalyticsQueryMock = vi.mocked(useSalesAnalyticsQuery)
 const useStockAttentionQueryMock = vi.mocked(useStockAttentionQuery)
 const useAnalyticsContextMock = vi.mocked(useAnalyticsContext)
+const useRestContextMock = vi.mocked(useRestContext)
 
 type SalesQuery = ReturnType<typeof useSalesAnalyticsQuery>
 type StockQuery = ReturnType<typeof useStockAttentionQuery>
@@ -267,5 +282,92 @@ describe('useDashboardPage', () => {
     renderHook(() => useDashboardPage(), { reactStrictMode: true })
 
     expect(recordDashboardObservation).toHaveBeenCalledTimes(2)
+  })
+  // The real query hooks, so the time they report for a source is exercised too.
+  describe('with the real query hooks', () => {
+    const getSales = vi.fn()
+    const getStockAttention = vi.fn()
+    let queryClient: QueryClient
+
+    const succeeded = (body: unknown) => new RestResponse({ body })
+    const failed = () => new RestResponse({ statusCode: 500 })
+
+    function renderDashboardPage() {
+      return renderHook(() => useDashboardPage(), {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(QueryClientProvider, { client: queryClient }, children),
+      })
+    }
+
+    beforeEach(() => {
+      vi.useRealTimers()
+      queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+      useSalesAnalyticsQueryMock.mockImplementation(useActualSalesAnalyticsQuery)
+      useStockAttentionQueryMock.mockImplementation(useActualStockAttentionQuery)
+      useRestContextMock.mockReturnValue({
+        analyticsService: { getSales, getStockAttention },
+      } as unknown as ReturnType<typeof useRestContext>)
+      getSales.mockResolvedValue(succeeded(salesData()))
+      getStockAttention.mockResolvedValue(succeeded({ items: [] }))
+    })
+
+    afterEach(() => {
+      queryClient.clear()
+      vi.restoreAllMocks()
+    })
+
+    it('counts a sales failure again once another period shows the source recovered', async () => {
+      let answerLastSevenDays = (_response: unknown) => {}
+      const lastSevenDays = new Promise((resolve) => {
+        answerLastSevenDays = resolve
+      })
+      getSales.mockImplementation((period) =>
+        period === 'last-7-days' ? lastSevenDays : Promise.resolve(failed()),
+      )
+      const nowMock = vi.spyOn(Date, 'now').mockReturnValue(1000)
+      const { result } = renderDashboardPage()
+      await waitFor(() =>
+        expect(recorded('dashboard_source_unavailable')).toHaveLength(1),
+      )
+
+      act(() => result.current.setPeriod('last-7-days'))
+      act(() => result.current.setPeriod('last-30-days'))
+      nowMock.mockReturnValue(2000)
+      answerLastSevenDays(succeeded(salesData()))
+      await waitFor(() =>
+        expect(
+          queryClient.getQueryData(['analytics', 'sales', 'last-7-days']),
+        ).toBeDefined(),
+      )
+      await act(() => result.current.refresh())
+
+      await waitFor(() =>
+        expect(recorded('dashboard_source_unavailable')).toHaveLength(2),
+      )
+    })
+
+    it('counts stale stock again only after a successful response', async () => {
+      const nowMock = vi.spyOn(Date, 'now').mockReturnValue(1000)
+      const { result } = renderDashboardPage()
+      await waitFor(() => expect(result.current.stock.data).toBeDefined())
+
+      async function update(time: number, response: unknown) {
+        nowMock.mockReturnValue(time)
+        getStockAttention.mockResolvedValue(response)
+        await act(() => result.current.refresh())
+      }
+      await update(2000, failed())
+      await waitFor(() => expect(result.current.stock.isStale).toBe(true))
+      await update(3000, failed())
+      expect(recorded('dashboard_stale_data_presented')).toHaveLength(1)
+
+      await update(4000, succeeded({ items: [] }))
+      await waitFor(() => expect(result.current.stock.isStale).toBe(false))
+      await update(5000, failed())
+
+      await waitFor(() =>
+        expect(recorded('dashboard_stale_data_presented')).toHaveLength(2),
+      )
+    })
   })
 })

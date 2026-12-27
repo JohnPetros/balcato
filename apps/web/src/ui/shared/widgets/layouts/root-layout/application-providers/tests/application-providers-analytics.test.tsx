@@ -246,28 +246,37 @@ describe('ApplicationProviders analytics', () => {
     expect(posthog.sentEvents[1]).toMatchObject({ properties: { feature: 'orders' } })
   })
 
-  it('sends a Dashboard observation with the resolved account context', async () => {
-    renderProductsPage()
-    await waitFor(() => expect(posthog.sentEvents).toHaveLength(1))
-
-    fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
-
-    await waitFor(() => expect(posthog.sentEvents).toHaveLength(2))
-    expect(posthog.sentEvents[1]?.event).toBe('dashboard_drill_down_selected')
-    expect(posthog.sentEvents[1]?.properties).toEqual({
+  it.each([
+    {
       event: 'dashboard_drill_down_selected',
-      schema_version: 1,
-      environment: 'prod',
       section: 'stock_attention',
       destination: 'product_recipe',
-      establishment_id: 'establishment-id',
-      role: 'manager',
-      token: 'phc_fixture',
-      distinct_id: ACCOUNT_ID,
-      $is_identified: true,
-      $process_person_profile: true,
-    })
-  })
+    },
+    { event: 'dashboard_period_changed', period: 'last-7-days' },
+    { event: 'dashboard_source_unavailable', source: 'sales' },
+  ] satisfies ProductTelemetryDashboardObservation[])(
+    'sends $event with the resolved account context',
+    async (observation) => {
+      renderProductsPage(observation)
+      await waitFor(() => expect(posthog.sentEvents).toHaveLength(1))
+
+      fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
+
+      await waitFor(() => expect(posthog.sentEvents).toHaveLength(2))
+      expect(posthog.sentEvents[1]?.event).toBe(observation.event)
+      expect(posthog.sentEvents[1]?.properties).toEqual({
+        ...observation,
+        schema_version: 1,
+        environment: 'prod',
+        establishment_id: 'establishment-id',
+        role: 'manager',
+        token: 'phc_fixture',
+        distinct_id: ACCOUNT_ID,
+        $is_identified: true,
+        $process_person_profile: true,
+      })
+    },
+  )
 
   it.each([
     {

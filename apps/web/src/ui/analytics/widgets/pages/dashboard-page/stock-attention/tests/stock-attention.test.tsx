@@ -3,29 +3,30 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { StockAttention } from '@balcato/core/analytics/domain/structures'
 
+import { ROUTES, productRecipeRoute, productStockRoute } from '@/constants/routes'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 
 import { StockAttentionWidget } from '..'
 
 vi.mock('@/ui/shared/widgets/components/anchor', () => ({
   Anchor: ({ children, params, route, search: _search, ...props }: AnchorProps) => (
-    <a href={`#${route}/${params?.productId ?? ''}`} {...props}>
+    <a href={ROUTES[route].replace('$productId', params?.productId ?? '')} {...props}>
       {children}
     </a>
   ),
 }))
 
-const item = {
+const ITEM = {
   kind: 'below-ideal',
   severity: 2,
   availableQuantity: 1,
   idealQuantity: 5,
   maximumProducibleQuantity: null,
 }
-const stock = {
+const STOCK = {
   items: [
-    { ...item, productId: 'product-1', productName: 'Leite', destination: 'stock' },
-    { ...item, productId: 'product-2', productName: 'Bolo', destination: 'recipe' },
+    { ...ITEM, productId: 'product-1', productName: 'Leite', destination: 'stock' },
+    { ...ITEM, productId: 'product-2', productName: 'Bolo', destination: 'recipe' },
   ],
 } as unknown as StockAttention
 
@@ -35,17 +36,17 @@ describe('StockAttentionWidget', () => {
   it.each([
     {
       name: 'Leite',
-      href: '#productDetailsStock/product-1',
+      href: productStockRoute('product-1'),
       destination: 'product_stock',
     },
     {
       name: 'Bolo',
-      href: '#productDetailsRecipe/product-2',
+      href: productRecipeRoute('product-2'),
       destination: 'product_recipe',
     },
   ])('reports the $destination link of $name', ({ name, href, destination }) => {
     const onDrillDown = vi.fn()
-    render(<StockAttentionWidget stock={stock} onDrillDown={onDrillDown} />)
+    render(<StockAttentionWidget stock={STOCK} onDrillDown={onDrillDown} />)
 
     const link = screen.getByRole('link', { name })
     fireEvent.click(link)

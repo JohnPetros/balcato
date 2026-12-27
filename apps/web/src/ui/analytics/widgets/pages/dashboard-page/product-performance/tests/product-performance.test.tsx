@@ -2,13 +2,14 @@ import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { ROUTES, productDetailsRoute } from '@/constants/routes'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 
 import { ProductPerformance } from '../index'
 
 vi.mock('@/ui/shared/widgets/components/anchor', () => ({
   Anchor: ({ children, params, route, search: _search, ...props }: AnchorProps) => (
-    <a href={`#${route}/${params?.productId ?? ''}`} {...props}>
+    <a href={ROUTES[route].replace('$productId', params?.productId ?? '')} {...props}>
       {children}
     </a>
   ),
@@ -93,7 +94,7 @@ describe('ProductPerformance', () => {
     const link = screen.getByRole('link', { name: 'Milk-shake Morango' })
     fireEvent.click(link)
 
-    expect(link.getAttribute('href')).toBe('#productDetails/product-1')
+    expect(link.getAttribute('href')).toBe(productDetailsRoute('product-1'))
     expect(onDrillDown.mock.calls).toEqual([
       [{ section: 'product_ranking', destination: 'product_details' }],
     ])

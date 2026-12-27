@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 
 import { useEstablishmentSettingsQuery } from '@/ui/identity/hooks/use-establishment-settings-query'
+import { ROUTES } from '@/constants/routes'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 
 import { DashboardPage } from '../index'
@@ -13,7 +14,7 @@ vi.mock('@/ui/identity/hooks/use-establishment-settings-query', () => ({
 }))
 vi.mock('@/ui/shared/widgets/components/anchor', () => ({
   Anchor: ({ children, params, route, search: _search, ...props }: AnchorProps) => (
-    <a href={`#${route}/${params?.productId ?? ''}`} {...props}>
+    <a href={ROUTES[route].replace('$productId', params?.productId ?? '')} {...props}>
       {children}
     </a>
   ),

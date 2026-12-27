@@ -3,13 +3,14 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
 
+import { ROUTES } from '@/constants/routes'
 import type { AnchorProps } from '@/ui/shared/widgets/components/anchor'
 
 import { CostCoverageDialog } from '../index'
 
 vi.mock('@/ui/shared/widgets/components/anchor', () => ({
   Anchor: ({ children, params, route, search: _search, ...props }: AnchorProps) => (
-    <a href={`#${route}/${params?.productId ?? ''}`} {...props}>
+    <a href={ROUTES[route].replace('$productId', params?.productId ?? '')} {...props}>
       {children}
     </a>
   ),
