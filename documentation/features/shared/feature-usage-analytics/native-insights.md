@@ -93,6 +93,42 @@ retention interval. Choose a useful lookback for the question being reviewed;
 do not interpret a shorter display range as changing the seven-day funnel or
 calendar-week retention definition.
 
+## Dashboard usage and data quality
+
+The Manager Dashboard sends seven events. Each carries the event-time
+`establishment_id` and `role`, and only the properties below.
+
+| Event | Properties | Counted |
+| --- | --- | --- |
+| `dashboard_period_changed` | `period` (the new one) | Each selection of a different period. |
+| `dashboard_refreshed` | `period` | Each update started by the manual refresh control. |
+| `dashboard_cost_coverage_opened` | `period` | Each opening of the coverage details. |
+| `dashboard_drill_down_selected` | `section`, `destination` | Each activation of an analysis link. |
+| `dashboard_cost_coverage_missing` | `period` | Once per period in a Dashboard visit whose shown sales lack complete cost. |
+| `dashboard_source_unavailable` | `source` (`sales` or `stock`) | Once per source in a visit, until it recovers, when it failed with nothing to show. |
+| `dashboard_stale_data_presented` | `source` | Once per source in a visit, until it recovers, when it failed and earlier data stayed visible. |
+
+A visit starts when the Dashboard page opens and ends when the Manager leaves it.
+A source recovers when it next answers successfully.
+
+For use, trend each action event, or break `dashboard_drill_down_selected` down by
+`section` and `destination`. For data quality, trend unique establishments for the
+last three events and split them by `source` or `period`. Compare against
+`feature_visited` filtered to `feature` equals `dashboard` to see how many visits
+met a problem; a count of events is not a count of visits.
+
+Known gaps:
+
+- the cause of a failed source is not recorded;
+- section retry buttons, automatic refreshes, middle clicks and links opened
+  from the browser menu are not counted;
+- reconciliation failures are not measured
+  ([Issue 126](https://github.com/JohnPetros/balcato/issues/126));
+- an environment has no records until analytics is enabled there;
+- opening, reloading or signing in to Balcato in another tab, or changing account
+  there, pauses events in this tab until access is resolved again. What the
+  Dashboard already shows at that moment can be missed.
+
 ## Limits
 
 Collection can be delayed or blocked, creating gaps. Cross-device confirmation
