@@ -151,16 +151,19 @@ describe('ChannelPerformance', () => {
     expect(screen.getByRole('link', { name })).toBeDefined()
   })
   it('reports the sales channels link and keeps its destination', () => {
-    const onDrillDown = vi.fn()
+    const onDrillDownMock = vi.fn()
     render(
-      <ChannelPerformance analytics={createAnalytics([])} onDrillDown={onDrillDown} />,
+      <ChannelPerformance
+        analytics={createAnalytics([])}
+        onDrillDown={onDrillDownMock}
+      />,
     )
 
     const link = screen.getByRole('link', { name: 'Ver canais de venda' })
     fireEvent.click(link)
 
     expect(link.getAttribute('href')).toBe(ROUTES.salesChannels)
-    expect(onDrillDown.mock.calls).toEqual([
+    expect(onDrillDownMock.mock.calls).toEqual([
       [{ section: 'sales_channels', destination: 'sales_channels' }],
     ])
   })

@@ -254,6 +254,10 @@ describe('ApplicationProviders analytics', () => {
     },
     { event: 'dashboard_period_changed', period: 'last-7-days' },
     { event: 'dashboard_source_unavailable', source: 'sales' },
+    { event: 'dashboard_stale_data_presented', source: 'stock' },
+    { event: 'dashboard_refreshed', period: 'today' },
+    { event: 'dashboard_cost_coverage_opened', period: 'last-30-days' },
+    { event: 'dashboard_cost_coverage_missing', period: 'last-90-days' },
   ] satisfies ProductTelemetryDashboardObservation[])(
     'sends $event with the resolved account context',
     async (observation) => {

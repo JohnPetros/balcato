@@ -164,8 +164,8 @@ describe('DashboardPage', () => {
   })
 
   it('passes the drill-down handler to the four analysis sections', () => {
-    const handleDrillDown = vi.fn()
-    const page = { ...useDashboardPageMock(), handleDrillDown }
+    const handleDrillDownMock = vi.fn()
+    const page = { ...useDashboardPageMock(), handleDrillDown: handleDrillDownMock }
     const loaded = {
       ...page,
       sales: { ...page.sales, isLoading: false, data: SALES_DATA },
@@ -181,20 +181,17 @@ describe('DashboardPage', () => {
     rerender(<DashboardPage />)
     fireEvent.click(screen.getByRole('link', { name: 'Bolo' }))
 
-    expect(handleDrillDown.mock.calls.map(([{ section }]) => section).sort()).toEqual([
-      'cost_coverage',
-      'product_ranking',
-      'sales_channels',
-      'stock_attention',
-    ])
+    expect(handleDrillDownMock.mock.calls.map(([{ section }]) => section).sort()).toEqual(
+      ['cost_coverage', 'product_ranking', 'sales_channels', 'stock_attention'],
+    )
   })
 
   it('retries a section without starting a manual refresh', () => {
     const page = useDashboardPageMock()
-    const salesRefetch = vi.fn()
-    const stockRefetch = vi.fn()
-    const sales = { ...page.sales, isLoading: false, refetch: salesRefetch }
-    const stock = { ...page.stock, isLoading: false, refetch: stockRefetch }
+    const salesRefetchMock = vi.fn()
+    const stockRefetchMock = vi.fn()
+    const sales = { ...page.sales, isLoading: false, refetch: salesRefetchMock }
+    const stock = { ...page.stock, isLoading: false, refetch: stockRefetchMock }
     const error = new Error('Falha')
     const clickRetries = () => {
       for (const button of screen.getAllByRole('button', {
@@ -219,8 +216,8 @@ describe('DashboardPage', () => {
     rerender(<DashboardPage />)
     clickRetries()
 
-    expect(salesRefetch).toHaveBeenCalledTimes(2)
-    expect(stockRefetch).toHaveBeenCalledTimes(2)
+    expect(salesRefetchMock).toHaveBeenCalledTimes(2)
+    expect(stockRefetchMock).toHaveBeenCalledTimes(2)
     expect(page.refresh).not.toHaveBeenCalled()
   })
 
@@ -237,14 +234,14 @@ describe('DashboardPage', () => {
   })
 
   describe('outdated data', () => {
-    const salesRefetch = vi.fn()
-    const stockRefetch = vi.fn()
+    const salesRefetchMock = vi.fn()
+    const stockRefetchMock = vi.fn()
 
     beforeEach(() => {
       vi.useFakeTimers()
       vi.setSystemTime(new Date('2026-09-13T13:00:00Z'))
-      salesRefetch.mockReset()
-      stockRefetch.mockReset()
+      salesRefetchMock.mockReset()
+      stockRefetchMock.mockReset()
       useEstablishmentSettingsQueryMock.mockReturnValue({
         settings: undefined,
       } as unknown as ReturnType<typeof useEstablishmentSettingsQuery>)
@@ -256,14 +253,14 @@ describe('DashboardPage', () => {
           data: createSales(new Date('2026-09-13T13:00:00Z')),
           isLoading: false,
           isStale: true,
-          refetch: salesRefetch,
+          refetch: salesRefetchMock,
         },
         stock: {
           ...page.stock,
           data: { updatedAt: new Date('2026-09-13T01:00:00Z'), items: [] },
           isLoading: false,
           isStale: true,
-          refetch: stockRefetch,
+          refetch: stockRefetchMock,
         },
       } as unknown as ReturnType<typeof useDashboardPage>)
     })
@@ -296,15 +293,15 @@ describe('DashboardPage', () => {
         outdatedWarning(SALES_WARNING).getByRole('button', { name: 'Tentar novamente' }),
       )
 
-      expect(salesRefetch).toHaveBeenCalledOnce()
-      expect(stockRefetch).not.toHaveBeenCalled()
+      expect(salesRefetchMock).toHaveBeenCalledOnce()
+      expect(stockRefetchMock).not.toHaveBeenCalled()
 
       fireEvent.click(
         outdatedWarning(STOCK_WARNING).getByRole('button', { name: 'Tentar novamente' }),
       )
 
-      expect(stockRefetch).toHaveBeenCalledOnce()
-      expect(salesRefetch).toHaveBeenCalledOnce()
+      expect(stockRefetchMock).toHaveBeenCalledOnce()
+      expect(salesRefetchMock).toHaveBeenCalledOnce()
     })
   })
 })

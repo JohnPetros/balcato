@@ -45,14 +45,14 @@ describe('StockAttentionWidget', () => {
       destination: 'product_recipe',
     },
   ])('reports the $destination link of $name', ({ name, href, destination }) => {
-    const onDrillDown = vi.fn()
-    render(<StockAttentionWidget stock={STOCK} onDrillDown={onDrillDown} />)
+    const onDrillDownMock = vi.fn()
+    render(<StockAttentionWidget stock={STOCK} onDrillDown={onDrillDownMock} />)
 
     const link = screen.getByRole('link', { name })
     fireEvent.click(link)
 
     expect(link.getAttribute('href')).toBe(href)
-    expect(onDrillDown.mock.calls).toEqual([
+    expect(onDrillDownMock.mock.calls).toEqual([
       [{ section: 'stock_attention', destination }],
     ])
   })

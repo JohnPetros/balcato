@@ -37,10 +37,10 @@ function getRowText() {
   return screen.getByRole('listitem').textContent
 }
 
-function renderRanking(row: ProductRow, onDrillDown = vi.fn()) {
+function renderRanking(row: ProductRow, onDrillDownMock = vi.fn()) {
   return render(
     <ProductPerformance
-      onDrillDown={onDrillDown}
+      onDrillDown={onDrillDownMock}
       analytics={
         {
           products: { byNetSales: [row], byQuantity: [row] },
@@ -88,25 +88,25 @@ describe('ProductPerformance', () => {
     )
   })
   it('reports a ranked product link and keeps its destination', () => {
-    const onDrillDown = vi.fn()
-    renderRanking(buildRow({ currentProductId: 'product-1' }), onDrillDown)
+    const onDrillDownMock = vi.fn()
+    renderRanking(buildRow({ currentProductId: 'product-1' }), onDrillDownMock)
 
     const link = screen.getByRole('link', { name: 'Milk-shake Morango' })
     fireEvent.click(link)
 
     expect(link.getAttribute('href')).toBe(productDetailsRoute('product-1'))
-    expect(onDrillDown.mock.calls).toEqual([
+    expect(onDrillDownMock.mock.calls).toEqual([
       [{ section: 'product_ranking', destination: 'product_details' }],
     ])
   })
 
   it('offers no link for a deleted product', () => {
-    const onDrillDown = vi.fn()
-    renderRanking(buildRow({}), onDrillDown)
+    const onDrillDownMock = vi.fn()
+    renderRanking(buildRow({}), onDrillDownMock)
 
     fireEvent.click(screen.getByText('Milk-shake Morango'))
 
     expect(screen.queryByRole('link')).toBeNull()
-    expect(onDrillDown).not.toHaveBeenCalled()
+    expect(onDrillDownMock).not.toHaveBeenCalled()
   })
 })

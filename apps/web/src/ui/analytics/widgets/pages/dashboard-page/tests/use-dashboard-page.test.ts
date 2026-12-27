@@ -39,9 +39,9 @@ const useRestContextMock = vi.mocked(useRestContext)
 type SalesQuery = ReturnType<typeof useSalesAnalyticsQuery>
 type StockQuery = ReturnType<typeof useStockAttentionQuery>
 
-const recordDashboardObservation = vi.fn()
-const salesRefetch = vi.fn()
-const stockRefetch = vi.fn()
+const recordDashboardObservationMock = vi.fn()
+const salesRefetchMock = vi.fn()
+const stockRefetchMock = vi.fn()
 
 const IDLE_QUERY = {
   data: undefined,
@@ -64,15 +64,15 @@ let salesQuery: SalesQuery
 let stockQuery: StockQuery
 
 function setSales(overrides: Partial<SalesQuery> = {}) {
-  salesQuery = { ...IDLE_QUERY, refetch: salesRefetch, ...overrides }
+  salesQuery = { ...IDLE_QUERY, refetch: salesRefetchMock, ...overrides }
 }
 
 function setStock(overrides: Partial<StockQuery> = {}) {
-  stockQuery = { ...IDLE_QUERY, refetch: stockRefetch, ...overrides }
+  stockQuery = { ...IDLE_QUERY, refetch: stockRefetchMock, ...overrides }
 }
 
 function recorded(event: string) {
-  return recordDashboardObservation.mock.calls
+  return recordDashboardObservationMock.mock.calls
     .map(([observation]) => observation)
     .filter((observation) => observation.event === event)
 }
@@ -83,12 +83,12 @@ describe('useDashboardPage', () => {
     vi.setSystemTime(1000)
     setSales()
     setStock()
-    salesRefetch.mockResolvedValue(undefined)
-    stockRefetch.mockResolvedValue(undefined)
+    salesRefetchMock.mockResolvedValue(undefined)
+    stockRefetchMock.mockResolvedValue(undefined)
     useSalesAnalyticsQueryMock.mockImplementation(() => salesQuery)
     useStockAttentionQueryMock.mockImplementation(() => stockQuery)
     useAnalyticsContextMock.mockReturnValue({
-      recordDashboardObservation,
+      recordDashboardObservation: recordDashboardObservationMock,
     } as unknown as ReturnType<typeof useAnalyticsContext>)
   })
 
@@ -108,7 +108,7 @@ describe('useDashboardPage', () => {
 
     expect(result.current.period).toBe('last-7-days')
     expect(useSalesAnalyticsQueryMock).toHaveBeenLastCalledWith('last-7-days')
-    expect(recordDashboardObservation.mock.calls).toEqual([
+    expect(recordDashboardObservationMock.mock.calls).toEqual([
       [{ event: 'dashboard_period_changed', period: 'last-7-days' }],
     ])
   })
@@ -117,7 +117,7 @@ describe('useDashboardPage', () => {
     const { result } = renderHook(() => useDashboardPage())
 
     let finishUpdate = () => {}
-    salesRefetch.mockReturnValueOnce(
+    salesRefetchMock.mockReturnValueOnce(
       new Promise<void>((resolve) => {
         finishUpdate = resolve
       }),
@@ -134,9 +134,9 @@ describe('useDashboardPage', () => {
     })
     expect(result.current.isRefreshing).toBe(false)
 
-    expect(salesRefetch).toHaveBeenCalledOnce()
-    expect(stockRefetch).toHaveBeenCalledOnce()
-    expect(recordDashboardObservation.mock.calls).toEqual([
+    expect(salesRefetchMock).toHaveBeenCalledOnce()
+    expect(stockRefetchMock).toHaveBeenCalledOnce()
+    expect(recordDashboardObservationMock.mock.calls).toEqual([
       [{ event: 'dashboard_refreshed', period: 'last-30-days' }],
     ])
 
@@ -157,7 +157,7 @@ describe('useDashboardPage', () => {
     act(() => result.current.handleCoverageOpenChange(true))
 
     const opening = [{ event: 'dashboard_cost_coverage_opened', period: 'last-30-days' }]
-    expect(recordDashboardObservation.mock.calls).toEqual([opening, opening])
+    expect(recordDashboardObservationMock.mock.calls).toEqual([opening, opening])
   })
 
   it('records the section and destination of a selected analysis link', () => {
@@ -170,7 +170,7 @@ describe('useDashboardPage', () => {
       }),
     )
 
-    expect(recordDashboardObservation.mock.calls).toEqual([
+    expect(recordDashboardObservationMock.mock.calls).toEqual([
       [
         {
           event: 'dashboard_drill_down_selected',
@@ -191,7 +191,7 @@ describe('useDashboardPage', () => {
 
     renderHook(() => useDashboardPage())
 
-    expect(recordDashboardObservation.mock.calls).toEqual([
+    expect(recordDashboardObservationMock.mock.calls).toEqual([
       [{ event: 'dashboard_source_unavailable', source: 'sales' }],
       [{ event: 'dashboard_stale_data_presented', source: 'stock' }],
     ])
@@ -261,7 +261,7 @@ describe('useDashboardPage', () => {
 
     renderHook(() => useDashboardPage())
 
-    expect(recordDashboardObservation).not.toHaveBeenCalled()
+    expect(recordDashboardObservationMock).not.toHaveBeenCalled()
   })
 
   it('records a lasting condition again in a new Dashboard visit', () => {
@@ -281,12 +281,12 @@ describe('useDashboardPage', () => {
 
     renderHook(() => useDashboardPage(), { reactStrictMode: true })
 
-    expect(recordDashboardObservation).toHaveBeenCalledTimes(2)
+    expect(recordDashboardObservationMock).toHaveBeenCalledTimes(2)
   })
   // The real query hooks, so the time they report for a source is exercised too.
   describe('with the real query hooks', () => {
-    const getSales = vi.fn()
-    const getStockAttention = vi.fn()
+    const getSalesMock = vi.fn()
+    const getStockAttentionMock = vi.fn()
     let queryClient: QueryClient
 
     const succeeded = (body: unknown) => new RestResponse({ body })
@@ -305,10 +305,13 @@ describe('useDashboardPage', () => {
       useSalesAnalyticsQueryMock.mockImplementation(useActualSalesAnalyticsQuery)
       useStockAttentionQueryMock.mockImplementation(useActualStockAttentionQuery)
       useRestContextMock.mockReturnValue({
-        analyticsService: { getSales, getStockAttention },
+        analyticsService: {
+          getSales: getSalesMock,
+          getStockAttention: getStockAttentionMock,
+        },
       } as unknown as ReturnType<typeof useRestContext>)
-      getSales.mockResolvedValue(succeeded(salesData()))
-      getStockAttention.mockResolvedValue(succeeded({ items: [] }))
+      getSalesMock.mockResolvedValue(succeeded(salesData()))
+      getStockAttentionMock.mockResolvedValue(succeeded({ items: [] }))
     })
 
     afterEach(() => {
@@ -321,7 +324,7 @@ describe('useDashboardPage', () => {
       const lastSevenDays = new Promise((resolve) => {
         answerLastSevenDays = resolve
       })
-      getSales.mockImplementation((period) =>
+      getSalesMock.mockImplementation((period) =>
         period === 'last-7-days' ? lastSevenDays : Promise.resolve(failed()),
       )
       const nowMock = vi.spyOn(Date, 'now').mockReturnValue(1000)
@@ -353,7 +356,7 @@ describe('useDashboardPage', () => {
 
       async function update(time: number, response: unknown) {
         nowMock.mockReturnValue(time)
-        getStockAttention.mockResolvedValue(response)
+        getStockAttentionMock.mockResolvedValue(response)
         await act(() => result.current.refresh())
       }
       await update(2000, failed())

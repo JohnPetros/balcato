@@ -75,7 +75,7 @@ describe('CostCoverageDialog', () => {
   })
 
   it('reports an affected product link and none for a deleted product', () => {
-    const onDrillDown = vi.fn()
+    const onDrillDownMock = vi.fn()
     const affected = {
       margin: {
         ...analytics.margin,
@@ -89,7 +89,7 @@ describe('CostCoverageDialog', () => {
       <CostCoverageDialog
         analytics={affected}
         onClose={vi.fn()}
-        onDrillDown={onDrillDown}
+        onDrillDown={onDrillDownMock}
         open
       />,
     )
@@ -98,7 +98,7 @@ describe('CostCoverageDialog', () => {
     fireEvent.click(screen.getByText('Bolo'))
 
     expect(screen.queryByRole('link', { name: 'Bolo' })).toBeNull()
-    expect(onDrillDown.mock.calls).toEqual([
+    expect(onDrillDownMock.mock.calls).toEqual([
       [{ section: 'cost_coverage', destination: 'product_details' }],
     ])
   })
