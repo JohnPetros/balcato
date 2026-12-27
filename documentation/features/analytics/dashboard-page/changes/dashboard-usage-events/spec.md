@@ -1,6 +1,6 @@
 ---
 title: Dashboard usage and data-quality events
-status: in_progress
+status: completed
 revision: 1
 source:
   type: issue
@@ -15,10 +15,12 @@ scope:
   - apps/web/tests
   - documentation/architecture.md
   - documentation/features/shared/feature-usage-analytics/native-insights.md
-last_updated_at: 2026-12-25
+last_updated_at: 2026-12-27
 ---
 
 # Dashboard usage and data-quality events
+
+**Outcome:** delivered in [pull request 131](https://github.com/JohnPetros/balcato/pull/131). The seven Dashboard events are recorded where PostHog collection is enabled. Results are in the [Evaluation](./evaluation.md).
 
 ## 1. Context and scope
 

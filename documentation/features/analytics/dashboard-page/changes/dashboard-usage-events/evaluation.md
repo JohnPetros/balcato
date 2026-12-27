@@ -3,7 +3,7 @@ feature: "analytics/dashboard-page/changes/dashboard-usage-events"
 spec: ./spec.md
 spec_revision: 1
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-27
 ---
 
@@ -11,7 +11,7 @@ updated_at: 2026-12-27
 
 Evaluation of Spec revision `1` against the current implementation.
 
-Current result: ready. All criteria pass after merging `origin/main` (`7bc28ed2`) in `11c41803`, and no blocking finding remains.
+Current result: completed. All criteria pass after merging `origin/main` (`7bc28ed2`) in `11c41803`, and no blocking finding remains.
 
 ## Acceptance matrix
 
@@ -113,16 +113,22 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 
 | ID | Workflow | Head SHA | Result | Run |
 | --- | --- | --- | --- | --- |
+| CI-01 | Core CI: architecture, code, types, tests and coverage, complexity, mutation (4 shards, target and candidate) and score | `aeefa0cbcf11ce1cffae7a7dd82059b12986097e` | passed | [run](https://github.com/JohnPetros/balcato/actions/runs/52181011468) |
+| CI-02 | Server CI: architecture, code, types, build, controller and job tests, coverage, complexity | `aeefa0cbcf11ce1cffae7a7dd82059b12986097e` | passed | [run](https://github.com/JohnPetros/balcato/actions/runs/52181011475) |
+| CI-03 | Web CI: architecture, code, types, build, widget tests with coverage (1717 passed), route tests (4 shards, 605 passed, no retry), complexity | `aeefa0cbcf11ce1cffae7a7dd82059b12986097e` | passed | [run](https://github.com/JohnPetros/balcato/actions/runs/52181011473) |
+| CI-04 | Validation CI: architecture, code, types, complexity | `aeefa0cbcf11ce1cffae7a7dd82059b12986097e` | passed | [run](https://github.com/JohnPetros/balcato/actions/runs/52181011470) |
+
+All 42 checks passed. Email package CI did not apply: `packages/email` is unchanged.
 
 ## Continuation handoff
 
-- **Branch/candidate:** `fix/dashboard-usage-events`, committed, includes `origin/main` `7bc28ed2`
-- **Progress:** T1 to T6 completed, verified and reviewed
+- **Branch/candidate:** `fix/dashboard-usage-events`, pull request 131, includes `origin/main` `7bc28ed2`
+- **Progress:** delivery completed; not merged
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** none
-- **Latest checkers:** EV-04 to EV-11
-- **Next useful action:** record the final CI of pull request 131 and close through `conclude-spec`; FND-09 needs a product decision
+- **Latest checkers:** EV-04 to EV-11 and CI-01 to CI-04
+- **Next useful action:** review and merge the pull request; decide FND-09 (count channel name links or not)
 
 ## History
 
@@ -135,3 +141,4 @@ Visual evidence uses `EV-*` identifiers with `Type = visual`.
 | 2026-12-27 | Merged `origin/main`; EV-04 to EV-11 rerun and passed |
 | 2026-12-27 | Review cycle 1 of pull request 131: FND-10 to FND-14 reopened the delivery |
 | 2026-12-27 | FND-10 to FND-14 corrected, re-reviewed and checks rerun; Evaluation set to `ready` |
+| 2026-12-27 | CI passed on `aeefa0cb`; Spec, Plan and Evaluation set to `completed` |
