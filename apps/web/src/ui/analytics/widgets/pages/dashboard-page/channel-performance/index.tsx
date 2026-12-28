@@ -1,12 +1,17 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
+import type { ProductTelemetryDashboardDrillDown } from '@balcato/core/shared/interfaces'
 import { useFormatCurrency } from '@/ui/shared/hooks/use-format-currency'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 
 export type ChannelPerformanceProps = {
   analytics: SalesAnalytics
+  onDrillDown: (drillDown: ProductTelemetryDashboardDrillDown) => void
 }
 
-export const ChannelPerformance = ({ analytics }: ChannelPerformanceProps) => {
+export const ChannelPerformance = ({
+  analytics,
+  onDrillDown,
+}: ChannelPerformanceProps) => {
   const formatCurrency = useFormatCurrency()
 
   return (
@@ -24,6 +29,9 @@ export const ChannelPerformance = ({ analytics }: ChannelPerformanceProps) => {
           route='salesChannels'
           aria-label='Ver canais de venda'
           className='text-primary'
+          onClick={() =>
+            onDrillDown({ section: 'sales_channels', destination: 'sales_channels' })
+          }
         >
           ↗
         </Anchor>

@@ -148,6 +148,83 @@ export function stockAttentionJson() {
   }
 }
 
+/** A ranked, a deleted and affected products with values no event may carry. */
+export const linkedSalesAnalyticsJson = () => {
+  const analytics = salesAnalyticsJson()
+  const ranked = {
+    productSnapshotId: 'snapshot-secret',
+    name: 'Café secreto',
+    currentProductId: 'product-secret',
+    netSalesCents: 987654,
+    quantity: 7,
+    cogsCents: 123456,
+    marginPercentage: 60,
+    coveragePercentage: 100,
+  }
+
+  return {
+    ...analytics,
+    margin: {
+      ...analytics.margin,
+      affectedProducts: [
+        { name: 'Bolo secreto', currentProductId: 'product-uncovered' },
+        { name: 'Torta removida', currentProductId: null },
+      ],
+    },
+    products: {
+      byNetSales: [
+        ranked,
+        {
+          ...ranked,
+          productSnapshotId: 'snapshot-removed',
+          name: 'Item removido',
+          currentProductId: null,
+        },
+      ],
+      byQuantity: [ranked],
+    },
+  }
+}
+
+export const coveredSalesAnalyticsJson = () => {
+  const analytics = salesAnalyticsJson()
+
+  return {
+    ...analytics,
+    margin: { ...analytics.margin, coveragePercentage: 100, uncoveredNetSalesCents: 0 },
+  }
+}
+
+export const emptySalesAnalyticsJson = () => {
+  const analytics = coveredSalesAnalyticsJson()
+
+  return {
+    ...analytics,
+    summary: { ...analytics.summary, netSalesCents: 0, validOrders: 0 },
+    margin: { ...analytics.margin, coveragePercentage: 0 },
+    channels: [],
+  }
+}
+
+export const linkedStockAttentionJson = () => {
+  const attention = stockAttentionJson()
+
+  return {
+    ...attention,
+    items: [
+      ...attention.items,
+      {
+        ...attention.items[0],
+        productId: 'product-2',
+        productName: 'Brigadeiro',
+        kind: 'limited-production',
+        maximumProducibleQuantity: 3,
+        destination: 'recipe',
+      },
+    ],
+  }
+}
+
 export type AnalyticsReply = { status: number; body: unknown }
 
 export type AnalyticsMockOptions = {
@@ -202,6 +279,10 @@ export const AnalyticsModuleFixture = (page: Page) => ({
   salesAnalyticsJson,
   salesChannelRowsJson,
   stockAttentionJson,
+  linkedSalesAnalyticsJson,
+  coveredSalesAnalyticsJson,
+  emptySalesAnalyticsJson,
+  linkedStockAttentionJson,
   reply: analyticsReply,
   failure: analyticsFailure,
   holdReply: holdAnalyticsReply,

@@ -1,5 +1,5 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import { ROUTES } from '@/constants/routes'
@@ -74,7 +74,9 @@ function createAnalytics(channels: SalesAnalytics['channels']): SalesAnalytics {
 }
 
 function renderChannels(...channels: Channel[]) {
-  render(<ChannelPerformance analytics={createAnalytics(channels)} />)
+  render(
+    <ChannelPerformance analytics={createAnalytics(channels)} onDrillDown={vi.fn()} />,
+  )
 }
 
 describe('ChannelPerformance', () => {
@@ -147,5 +149,22 @@ describe('ChannelPerformance', () => {
 
     expect(name).toHaveLength(120)
     expect(screen.getByRole('link', { name })).toBeDefined()
+  })
+  it('reports the sales channels link and keeps its destination', () => {
+    const onDrillDownMock = vi.fn()
+    render(
+      <ChannelPerformance
+        analytics={createAnalytics([])}
+        onDrillDown={onDrillDownMock}
+      />,
+    )
+
+    const link = screen.getByRole('link', { name: 'Ver canais de venda' })
+    fireEvent.click(link)
+
+    expect(link.getAttribute('href')).toBe(ROUTES.salesChannels)
+    expect(onDrillDownMock.mock.calls).toEqual([
+      [{ section: 'sales_channels', destination: 'sales_channels' }],
+    ])
   })
 })

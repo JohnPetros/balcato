@@ -94,6 +94,7 @@ function useAnalyticsContextValue(
       recordAccountActivationFailure:
         runtime.recordAccountActivationFailure.bind(runtime),
       recordFeatureVisit: runtime.recordFeatureVisit.bind(runtime),
+      recordDashboardObservation: runtime.recordDashboardObservation.bind(runtime),
     }),
     [runtime],
   )

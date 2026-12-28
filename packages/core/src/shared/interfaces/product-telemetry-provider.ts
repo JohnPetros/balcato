@@ -1,4 +1,5 @@
 import type { AttemptHandle } from '#shared/interfaces/attempt-handle.ts'
+import type { ProductTelemetryDashboardObservation } from '#shared/interfaces/product-telemetry-dashboard-observation.ts'
 import type { ProductTelemetryFailureCode } from '#shared/interfaces/product-telemetry-failure-code.ts'
 import type { ProductTelemetryFieldName } from '#shared/interfaces/product-telemetry-field-name.ts'
 import type { ProductTelemetryFeature } from '#shared/interfaces/product-telemetry-feature.ts'
@@ -126,4 +127,5 @@ export interface ProductTelemetryProvider {
   recordEmailConfirmation(input: ConfirmationInput): void
   recordAccountActivationFailure(input: AccountActivationFailureInput): void
   recordFeatureVisit(input: { feature: ProductTelemetryFeature; entryKey: string }): void
+  recordDashboardObservation(input: ProductTelemetryDashboardObservation): void
 }

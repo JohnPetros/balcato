@@ -467,7 +467,7 @@ the technical capability is intentionally shared by several modules.
 | MinIO/S3 | Shared provision or owning module | Deferred object storage without provider-specific types. |
 | Inngest | Shared messaging plus feature jobs | Event publication and durable function execution. |
 | Sentry | Shared Web/Server telemetry provision | Environment-specific errors, sanitized logs, traces, metrics and browser replay. |
-| PostHog | Shared Web product-telemetry provision | Explicit browser feature visits and workflow observations behind a provider-neutral contract; independent of customer-facing Analytics reporting. |
+| PostHog | Shared Web product-telemetry provision | Explicit browser feature visits, workflow observations, and Dashboard usage and data-quality observations behind a provider-neutral contract; independent of customer-facing Analytics reporting. |
 
 Adapters translate provider responses and errors into core contracts. Webhooks
 require authenticity verification (a provider signature, or a shared token
@@ -510,7 +510,8 @@ account setup and alert delivery remain operator responsibilities.
 
 Product-usage telemetry uses a separate browser-only PostHog adapter behind the
 shared provision boundary. Owning UI consumers observe workflow and navigation
-occurrences; successful mutations are observed only after successful API responses.
+occurrences and Dashboard usage and data quality; successful mutations are observed
+only after successful API responses.
 Anonymous onboarding may be associated with the internal user identifier only
 after authenticated account resolution. Establishment and role context comes from
 that account and is cleared when authentication ends. Approved persistent browser

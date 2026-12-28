@@ -20,6 +20,7 @@ export const useStockAttentionQuery = () => {
     isLoading: query.isLoading,
     isRefreshing: query.isFetching && Boolean(query.data),
     isStale: Boolean(query.error && query.data),
+    lastResponseAt: query.dataUpdatedAt,
     refetch: query.refetch,
   }
 }

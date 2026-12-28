@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -11,10 +11,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { AccountFaker } from '@balcato/core/identity/domain/entities/fakers'
 import type { AuthSession } from '@balcato/core/identity/domain/structures'
+import type { ProductTelemetryDashboardObservation } from '@balcato/core/shared/interfaces'
 import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 
 import { ROUTES } from '@/constants/routes'
 import { AUTH_IDENTITY_SERVICE, AUTH_PROVIDER } from '@/provision/auth/auth-composition'
+import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
 
 import { ApplicationProviders } from '..'
 
@@ -131,11 +133,34 @@ const SESSION: AuthSession = {
   absoluteExpiresAt: new Date('2099-01-08T00:00:00.000Z'),
 }
 
-function renderProductsPage() {
+const RECORD_BUTTON = { name: 'Registrar observação' }
+
+function ObservationRecorder({
+  observation,
+}: {
+  observation: ProductTelemetryDashboardObservation
+}) {
+  const { recordDashboardObservation } = useAnalyticsContext()
+
+  return (
+    <button type='button' onClick={() => recordDashboardObservation(observation)}>
+      {RECORD_BUTTON.name}
+    </button>
+  )
+}
+
+function renderProductsPage(
+  observation: ProductTelemetryDashboardObservation = {
+    event: 'dashboard_drill_down_selected',
+    section: 'stock_attention',
+    destination: 'product_recipe',
+  },
+) {
   const rootRoute = createRootRoute({
     component: () => (
       <ApplicationProviders>
         <Outlet />
+        <ObservationRecorder observation={observation} />
       </ApplicationProviders>
     ),
   })
@@ -170,7 +195,11 @@ describe('ApplicationProviders analytics', () => {
     getSessionMock.mockResolvedValue(SESSION)
     getAccountMock.mockResolvedValue(
       new RestResponse({
-        body: AccountFaker.fake({ id: ACCOUNT_ID, profile: 'manager' }),
+        body: AccountFaker.fake({
+          id: ACCOUNT_ID,
+          establishmentId: 'establishment-id',
+          profile: 'manager',
+        }),
       }),
     )
   })
@@ -186,8 +215,10 @@ describe('ApplicationProviders analytics', () => {
     renderProductsPage()
     await waitFor(() => expect(getAccountMock).toHaveBeenCalled())
     await act(async () => undefined)
+    fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
 
     expect(posthog.createdClients).toBe(0)
+    expect(posthog.sentEvents).toEqual([])
   })
 
   it('sends the visit recorded during the PostHog download after identifying the account', async () => {
@@ -215,6 +246,76 @@ describe('ApplicationProviders analytics', () => {
     expect(posthog.sentEvents[1]).toMatchObject({ properties: { feature: 'orders' } })
   })
 
+  it.each([
+    {
+      event: 'dashboard_drill_down_selected',
+      section: 'stock_attention',
+      destination: 'product_recipe',
+    },
+    { event: 'dashboard_period_changed', period: 'last-7-days' },
+    { event: 'dashboard_source_unavailable', source: 'sales' },
+    { event: 'dashboard_stale_data_presented', source: 'stock' },
+    { event: 'dashboard_refreshed', period: 'today' },
+    { event: 'dashboard_cost_coverage_opened', period: 'last-30-days' },
+    { event: 'dashboard_cost_coverage_missing', period: 'last-90-days' },
+  ] satisfies ProductTelemetryDashboardObservation[])(
+    'sends $event with the resolved account context',
+    async (observation) => {
+      renderProductsPage(observation)
+      await waitFor(() => expect(posthog.sentEvents).toHaveLength(1))
+
+      fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
+
+      await waitFor(() => expect(posthog.sentEvents).toHaveLength(2))
+      expect(posthog.sentEvents[1]?.event).toBe(observation.event)
+      expect(posthog.sentEvents[1]?.properties).toEqual({
+        ...observation,
+        schema_version: 1,
+        environment: 'prod',
+        establishment_id: 'establishment-id',
+        role: 'manager',
+        token: 'phc_fixture',
+        distinct_id: ACCOUNT_ID,
+        $is_identified: true,
+        $process_person_profile: true,
+      })
+    },
+  )
+
+  it.each([
+    {
+      reason: 'an unknown property',
+      observation: {
+        event: 'dashboard_refreshed',
+        period: 'today',
+        productName: 'Café secreto',
+      },
+    },
+    {
+      reason: 'a mixed section and destination pair',
+      observation: {
+        event: 'dashboard_drill_down_selected',
+        section: 'product_ranking',
+        destination: 'sales_channels',
+      },
+    },
+    {
+      reason: 'a missing period',
+      observation: { event: 'dashboard_refreshed' },
+    },
+  ])('never captures a Dashboard observation with $reason', async ({ observation }) => {
+    renderProductsPage(observation as ProductTelemetryDashboardObservation)
+    await waitFor(() => expect(posthog.sentEvents).toHaveLength(1))
+
+    fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
+    await act(async () => undefined)
+
+    expect(posthog.operations.filter((operation) => operation === 'capture')).toEqual([
+      'capture',
+    ])
+    expect(posthog.sentEvents).toHaveLength(1)
+  })
+
   it('resets PostHog when the session ends', async () => {
     renderProductsPage()
     await waitFor(() => expect(posthog.sentEvents).toHaveLength(1))
@@ -233,6 +334,8 @@ describe('ApplicationProviders analytics', () => {
     await waitFor(() => expect(posthog.createdClients).toBe(1))
     await act(async () => undefined)
 
+    fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
+
     expect(screen.getByRole('heading', PRODUCTS_HEADING).textContent).toBe('Produtos')
     expect(posthog.sentEvents).toEqual([])
   })
@@ -242,6 +345,7 @@ describe('ApplicationProviders analytics', () => {
     renderProductsPage()
     await waitFor(() => expect(posthog.operations).toContain('identify'))
     await act(async () => undefined)
+    fireEvent.click(screen.getByRole('button', RECORD_BUTTON))
 
     expect(posthog.operations).toEqual(['init', 'identify'])
     expect(posthog.sentEvents).toEqual([])
