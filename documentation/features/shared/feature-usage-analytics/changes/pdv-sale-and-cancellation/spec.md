@@ -1,6 +1,6 @@
 ---
 title: PDV sale and order cancellation usage analytics
-status: in_progress
+status: completed
 revision: 2
 source:
   type: issue
@@ -11,10 +11,13 @@ scope:
   - apps/web shared PostHog provision
   - apps/web PDV New sale page and order cancellation dialog
   - documentation/prds/pdv.md success metric
-last_updated_at: 2026-12-28
+last_updated_at: 2026-12-29
 ---
 
 # PDV sale and order cancellation usage analytics
+
+**Outcome:** delivered in [pull request 135](https://github.com/JohnPetros/balcato/pull/135). Every acceptance criterion passed; the PRD requirements
+are covered partially, as scoped. Evidence: [Evaluation](./evaluation.md).
 
 ## 1. Context and scope
 

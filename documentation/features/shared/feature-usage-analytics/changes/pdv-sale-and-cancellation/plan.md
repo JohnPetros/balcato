@@ -3,7 +3,7 @@ title: PDV sale and order cancellation usage analytics — plan
 spec: ./spec.md
 spec_revision: 2
 evaluation: ./evaluation.md
-status: in_progress
+status: completed
 updated_at: 2026-12-29
 ---
 

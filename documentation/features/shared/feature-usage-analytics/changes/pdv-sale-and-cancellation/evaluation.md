@@ -3,7 +3,7 @@ feature: "shared/feature-usage-analytics/changes/pdv-sale-and-cancellation"
 spec: ./spec.md
 spec_revision: 2
 plan: ./plan.md
-status: ready
+status: completed
 updated_at: 2026-12-29
 ---
 
@@ -11,7 +11,7 @@ updated_at: 2026-12-29
 
 Evaluation of Spec revision `2` against the current implementation.
 
-Current result: every criterion has passing evidence. The first candidate passed PR CI. The five comments of the automated review are corrected and verified locally; PR CI on the corrected head is pending.
+Current result: every criterion has passing evidence. PR CI passed on the first candidate and on the corrected one. The five comments of the automated review are corrected, answered and resolved.
 
 ## Acceptance matrix
 
@@ -119,16 +119,20 @@ Each PRD requirement below is delivered partially: this change only observes the
 | CI-02 | Validation CI | `15b3e8b5` | passed | [Run](https://github.com/JohnPetros/balcato/actions/runs/52537803803) |
 | CI-03 | Web CI | `15b3e8b5` | passed, including coverage | [Run](https://github.com/JohnPetros/balcato/actions/runs/52537803760) |
 | CI-04 | Server CI | `15b3e8b5` | passed, including coverage | [Run](https://github.com/JohnPetros/balcato/actions/runs/52537803744) |
+| CI-05 | Core CI | `be089723` | passed, including coverage and mutation score | [Run](https://github.com/JohnPetros/balcato/actions/runs/52593657857) |
+| CI-06 | Validation CI | `be089723` | passed | [Run](https://github.com/JohnPetros/balcato/actions/runs/52593658091) |
+| CI-07 | Web CI | `be089723` | passed, including coverage | [Run](https://github.com/JohnPetros/balcato/actions/runs/52593657809) |
+| CI-08 | Server CI | `be089723` | passed, including coverage | [Run](https://github.com/JohnPetros/balcato/actions/runs/52593657967) |
 
 ## Continuation handoff
 
 - **Branch/candidate:** `feat/pdv-sale-cancellation-analytics`, [pull request 135](https://github.com/JohnPetros/balcato/pull/135)
-- **Progress:** first candidate published; pull request corrections applied
+- **Progress:** delivery closed; the corrected candidate passed PR CI
 - **Interrupted/uncommitted paths:** none
 - **Unfinished criteria:** none
 - **Blockers and stale evidence:** none
-- **Latest checkers:** EV-01 to EV-15, MV-01 and MV-02 passed
-- **Next useful action:** PR CI on the corrected head, then `conclude-spec` closure and thread replies
+- **Latest checkers:** EV-01 to EV-15, MV-01, MV-02 and CI-01 to CI-08 passed
+- **Next useful action:** review and merge of the pull request
 
 ## History
 
@@ -137,3 +141,4 @@ Each PRD requirement below is delivered partially: this change only observes the
 | 2026-12-28 | Implementation integrated, checks and manual scenarios executed |
 | 2026-12-28 | Independent review completed, findings corrected and affected checks rerun |
 | 2026-12-29 | Review cycle 1: the automated pull request review left five comments, recorded as FND-12 to FND-16 and corrected |
+| 2026-12-29 | The corrected candidate passed PR CI, the five review threads were resolved and the delivery was closed |
