@@ -6,4 +6,6 @@ export const productTelemetryWorkflowSchema = z.enum([
   'stock_entry',
   'stock_write_off',
   'production',
+  'sale',
+  'order_cancellation',
 ])

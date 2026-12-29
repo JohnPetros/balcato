@@ -149,6 +149,12 @@ export function AnalyticsConsumerFixture() {
       <button onClick={emitPostCompletionRetry} type='button'>
         Emit completion retry analytics
       </button>
+      <button onClick={() => emitPdvEvents(analytics)} type='button'>
+        Emit PDV analytics events
+      </button>
+      <button onClick={() => emitMalformedPdvEvents(analytics)} type='button'>
+        Emit malformed PDV analytics candidates
+      </button>
     </section>
   )
 }
@@ -226,4 +232,88 @@ function emitStockWriteOffEvents(analytics: ReturnType<typeof useAnalyticsContex
     statusClass: '5xx',
   })
   analytics.completeWorkflow({ attempt })
+}
+
+const SALE_DETAILS = {
+  paymentMethod: 'cash',
+  itemsCount: 3,
+  hasChannel: false,
+  hasCombo: true,
+} as const
+
+function emitPdvEvents(analytics: ReturnType<typeof useAnalyticsContext>) {
+  const sale = analytics.startWorkflow({
+    workflow: 'sale',
+    entryKey: 'fixture-sale-entry',
+  })
+  analytics.recordBlock({
+    attempt: analytics.startAttempt({ workflow: sale }),
+    reasons: ['order_outdated'],
+  })
+  analytics.recordFailure({
+    attempt: analytics.startAttempt({ workflow: sale }),
+    phase: 'submission',
+    failureCode: 'conflict',
+    statusClass: '4xx',
+  })
+  analytics.completeWorkflow({
+    attempt: analytics.startAttempt({ workflow: sale }),
+    ...SALE_DETAILS,
+  })
+
+  const cancellation = analytics.startWorkflow({
+    workflow: 'order_cancellation',
+    entryKey: 'fixture-cancellation-entry',
+  })
+  analytics.recordValidationFailure({
+    attempt: analytics.startAttempt({ workflow: cancellation }),
+    fields: ['reason'],
+  })
+  analytics.completeWorkflow({
+    attempt: analytics.startAttempt({ workflow: cancellation }),
+    stockOutcome: 'all_loss',
+  })
+}
+
+/** Only the two starts and the last completion, without its sentinel, may be sent. */
+function emitMalformedPdvEvents(analytics: ReturnType<typeof useAnalyticsContext>) {
+  const complete = analytics.completeWorkflow as (input: unknown) => void
+  const recordBlock = analytics.recordBlock as (input: unknown) => void
+  const recordFailure = analytics.recordFailure as (input: unknown) => void
+  const recordValidationFailure = analytics.recordValidationFailure as (
+    input: unknown,
+  ) => void
+  const sale = analytics.startWorkflow({
+    workflow: 'sale',
+    entryKey: 'fixture-malformed-sale',
+  })
+  const cancellation = analytics.startWorkflow({
+    workflow: 'order_cancellation',
+    entryKey: 'fixture-malformed-cancellation',
+  })
+  const saleAttempt = () => analytics.startAttempt({ workflow: sale })
+  const cancellationAttempt = () => analytics.startAttempt({ workflow: cancellation })
+
+  complete({
+    attempt: saleAttempt(),
+    ...SALE_DETAILS,
+    paymentMethod: 'PRIVATE_SENTINEL',
+  })
+  recordBlock({ attempt: saleAttempt(), reasons: ['PRIVATE_SENTINEL'] })
+  recordFailure({
+    attempt: saleAttempt(),
+    phase: 'submission',
+    failureCode: 'insufficient_stock',
+  })
+  complete({ attempt: cancellationAttempt(), stockOutcome: 'PRIVATE_SENTINEL' })
+  recordValidationFailure({
+    attempt: cancellationAttempt(),
+    fields: ['PRIVATE_SENTINEL'],
+  })
+  complete({
+    attempt: saleAttempt(),
+    ...SALE_DETAILS,
+    productName: 'PRIVATE_SENTINEL',
+    total: 'PRIVATE_SENTINEL',
+  })
 }

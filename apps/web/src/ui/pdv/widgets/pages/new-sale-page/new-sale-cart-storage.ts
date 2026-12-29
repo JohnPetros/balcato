@@ -12,6 +12,8 @@ import { showWarningToast } from '@/ui/shared/notifications'
 
 const STORAGE_KEY_PREFIX = 'balcato.pdv.new-sale-cart'
 const STORAGE_VERSION = 3
+const SALE_ID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/iu
 
 export type StoredNewSaleCart = {
   version: typeof STORAGE_VERSION
@@ -19,6 +21,8 @@ export type StoredNewSaleCart = {
   products: readonly SalesCatalogProduct[]
   channelId?: string
   paymentMethod?: OrderPaymentMethod
+  /** Random analytics identifier, never an order identifier or idempotency key. */
+  saleId?: string
 }
 
 function isOrderPaymentMethod(value: unknown): value is OrderPaymentMethod {
@@ -31,6 +35,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function isNonEmptyString(value: unknown): value is string {
   return typeof value === 'string' && value.trim().length > 0
+}
+
+function isSaleId(value: unknown): value is string {
+  return typeof value === 'string' && SALE_ID_PATTERN.test(value)
 }
 
 function isOptionalNumber(value: unknown): value is number | undefined {
@@ -182,6 +190,7 @@ function parseStoredCart(value: unknown): StoredNewSaleCart | undefined {
     products: value.products as readonly SalesCatalogProduct[],
     ...(value.channelId ? { channelId: value.channelId as string } : {}),
     ...(paymentMethod ? { paymentMethod } : {}),
+    ...(isSaleId(value.saleId) ? { saleId: value.saleId } : {}),
   }
 }
 

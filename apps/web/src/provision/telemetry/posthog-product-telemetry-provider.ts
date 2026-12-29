@@ -2,6 +2,7 @@ import type { CaptureResult, Properties } from 'posthog-js'
 
 import type { Account } from '@balcato/core/identity/domain/entities'
 import { UserProfile } from '@balcato/core/identity/domain/structures'
+import type { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
 import type {
   AttemptHandle,
   ProductTelemetryDashboardObservation,
@@ -9,6 +10,7 @@ import type {
   ProductTelemetryFeature,
   ProductTelemetryProvider,
   ProductTelemetryStatusClass,
+  ProductTelemetryStockOutcome,
   ProductTelemetryWorkflow,
   WorkflowHandle,
 } from '@balcato/core/shared/interfaces'
@@ -59,6 +61,12 @@ const EVENT_APPLICATION_PROPERTY_KEYS = [
   'section',
   'destination',
   'source',
+  'payment_method',
+  'item_count',
+  'channel_used',
+  'combo_applied',
+  'block_reasons',
+  'stock_outcome',
 ] as const
 const POSTHOG_CAPTURE_OPTIONS = {
   autocapture: false,
@@ -105,6 +113,15 @@ const SUPPORTED_PRODUCT_EVENTS = new Set<ProductTelemetryEvent['event']>([
   'dashboard_source_unavailable',
   'dashboard_stale_data_presented',
 ])
+const SUPPORTED_WORKFLOWS = new Set<ProductTelemetryWorkflow>([
+  'onboarding',
+  'product_creation',
+  'stock_entry',
+  'stock_write_off',
+  'production',
+  'sale',
+  'order_cancellation',
+])
 const SUPPORTED_FEATURES = new Set<ProductTelemetryFeature>([
   'dashboard',
   'products',
@@ -149,26 +166,42 @@ type AuthObservation = {
   account: Account | null
 }
 
-type WorkflowStartInput<TWorkflow extends ProductTelemetryWorkflow> =
-  TWorkflow extends 'onboarding'
-    ? {
-        workflow: TWorkflow
-        entryKey: string
-        restoredOccurrenceId?: string
-      }
-    : {
-        workflow: TWorkflow
-        entryKey: string
-        restoredOccurrenceId?: never
-      }
+type WorkflowStartInput<TWorkflow extends ProductTelemetryWorkflow> = TWorkflow extends
+  | 'onboarding'
+  | 'sale'
+  ? {
+      workflow: TWorkflow
+      entryKey: string
+      restoredOccurrenceId?: string
+    }
+  : {
+      workflow: TWorkflow
+      entryKey: string
+      restoredOccurrenceId?: never
+    }
 type OperationalWorkflow = Exclude<ProductTelemetryWorkflow, 'onboarding'>
+type PdvWorkflow = 'sale' | 'order_cancellation'
+type SaleCompletionInput = {
+  attempt: AttemptHandle<'sale'>
+  paymentMethod: OrderPaymentMethod
+  itemsCount: number
+  hasChannel: boolean
+  hasCombo: boolean
+}
+type OrderCancellationCompletionInput = {
+  attempt: AttemptHandle<'order_cancellation'>
+  stockOutcome: ProductTelemetryStockOutcome
+}
 type CompletionInput =
-  | { attempt: AttemptHandle<OperationalWorkflow> }
+  | { attempt: AttemptHandle<Exclude<OperationalWorkflow, PdvWorkflow>> }
+  | SaleCompletionInput
+  | OrderCancellationCompletionInput
   | { attempt: AttemptHandle<'onboarding'>; onboardingExpiresAt: number }
 type OnboardingCompletionInput = Extract<CompletionInput, { onboardingExpiresAt: number }>
-type WorkflowBlock = NonNullable<
-  Parameters<ProductTelemetryProvider['recordBlock']>[0]['block']
->
+type BlockInput = Parameters<ProductTelemetryProvider['recordBlock']>[0]
+type SaleBlockInput = Extract<BlockInput, { attempt: unknown }>
+type FieldBlockInput = Exclude<BlockInput, { attempt: unknown }>
+type WorkflowBlock = NonNullable<FieldBlockInput['block']>
 type WorkflowFailureInput = Parameters<ProductTelemetryProvider['recordFailure']>[0]
 type AttemptFailureInput = Extract<WorkflowFailureInput, { attempt: unknown }>
 type PreviewFailureInput = Exclude<WorkflowFailureInput, { attempt: unknown }>
@@ -205,7 +238,7 @@ type WorkflowRecord = {
   pendingEndTimer: ReturnType<typeof setTimeout> | undefined
   nextAttempt: number
   blockSignature: string | null
-  onboardingRestored: boolean
+  isRestored: boolean
   attempts: Map<object, AttemptRecord>
 }
 
@@ -214,6 +247,7 @@ type AttemptRecord = {
   number: number
   identityGeneration: number
   validationRecorded: boolean
+  blockRecorded: boolean
   failureRecorded: boolean
   completionRecorded: boolean
 }
@@ -1043,7 +1077,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     | 'pendingEndTimer'
     | 'nextAttempt'
     | 'blockSignature'
-    | 'onboardingRestored'
+    | 'isRestored'
     | 'attempts'
   > {
     return Object.assign(
@@ -1072,14 +1106,11 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   }
   private createWorkflowObservationState(
     restored: boolean,
-  ): Pick<
-    WorkflowRecord,
-    'nextAttempt' | 'blockSignature' | 'onboardingRestored' | 'attempts'
-  > {
+  ): Pick<WorkflowRecord, 'nextAttempt' | 'blockSignature' | 'isRestored' | 'attempts'> {
     return {
       nextAttempt: 0,
       blockSignature: null,
-      onboardingRestored: restored,
+      isRestored: restored,
       attempts: new Map(),
     }
   }
@@ -1094,10 +1125,17 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     generation: number,
   ): boolean {
     if (!this.hasReportableWorkflowStart(record)) return false
+    if (!this.isWorkflowAllowedForRole(record.workflow)) return false
     if (this.isUnavailableOnboardingObservation(record)) {
       return this.isGenerationCurrent(generation) && !this.peerSuspended
     }
     return this.isRequestCurrent(generation, record.workflow !== 'onboarding')
+  }
+  private isWorkflowAllowedForRole(workflow: ProductTelemetryWorkflow): boolean {
+    return (
+      workflow !== 'order_cancellation' ||
+      this.identityContext?.role === UserProfile.Manager
+    )
   }
   private hasReportableWorkflowStart(record: WorkflowRecord): boolean {
     return Boolean(
@@ -1267,6 +1305,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     return (
       this.findActiveWorkflowHandle(input) ??
       this.restoreOnboardingWorkflow(input) ??
+      this.restoreSaleWorkflow(input) ??
       undefined
     )
   }
@@ -1329,10 +1368,27 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     )
   }
 
+  /** The page restores its cart before the account resolves, so no identity is needed yet. */
+  private restoreSaleWorkflow<TWorkflow extends ProductTelemetryWorkflow>(
+    input: WorkflowStartInput<TWorkflow>,
+  ): WorkflowHandle<TWorkflow> | null {
+    const { entryKey, restoredOccurrenceId } = input
+    if (input.workflow !== 'sale' || restoredOccurrenceId === undefined) return null
+    return isOpaqueId(restoredOccurrenceId)
+      ? this.createWorkflowHandle<TWorkflow>(
+          input.workflow as TWorkflow,
+          entryKey,
+          restoredOccurrenceId,
+          this.now(),
+          true,
+        )
+      : this.createInertWorkflowHandle<TWorkflow>()
+  }
+
   private canStartWorkflow(workflow: ProductTelemetryWorkflow): boolean {
     return workflow === 'onboarding'
       ? this.canStartOnboarding()
-      : this.canStartAuthenticatedWorkflow()
+      : this.canStartAuthenticatedWorkflow() && this.isWorkflowAllowedForRole(workflow)
   }
   private canStartOnboarding(): boolean {
     return this.identityReady || this.identityStatus === 'unresolved'
@@ -1417,10 +1473,11 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   }
   private createAttemptStatus(): Pick<
     AttemptRecord,
-    'validationRecorded' | 'failureRecorded' | 'completionRecorded'
+    'validationRecorded' | 'blockRecorded' | 'failureRecorded' | 'completionRecorded'
   > {
     return {
       validationRecorded: false,
+      blockRecorded: false,
       failureRecorded: false,
       completionRecorded: false,
     }
@@ -1481,16 +1538,29 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
       fields,
     })
   }
-  recordBlock(input: Parameters<ProductTelemetryProvider['recordBlock']>[0]): void {
+  recordBlock(input: BlockInput): void {
     try {
-      this.recordBlockObservation(input)
+      this.dispatchBlock(input)
     } catch {
       // Invalid telemetry candidates are dropped without surfacing their values.
     }
   }
-  private recordBlockObservation(
-    input: Parameters<ProductTelemetryProvider['recordBlock']>[0],
-  ): void {
+  private dispatchBlock(input: BlockInput): void {
+    if ('attempt' in input) this.recordSaleBlock(input)
+    else this.recordBlockObservation(input)
+  }
+  private recordSaleBlock({ attempt, reasons }: SaleBlockInput): void {
+    const attemptRecord = this.getAttemptRecord(attempt)
+    if (!this.canReportAttemptObservation(attemptRecord, 'blockRecorded')) return
+    this.emitEvent('workflow_blocked', {
+      ...this.createWorkflowEventProperties(attemptRecord.workflow),
+      ...this.createAttemptEventProperties(attemptRecord),
+      phase: 'submission',
+      block_reasons: [...new Set(reasons)],
+    })
+    attemptRecord.blockRecorded = true
+  }
+  private recordBlockObservation(input: FieldBlockInput): void {
     const record = this.getWorkflowRecord(input?.workflow)
     if (!this.canReportBlock(record)) return
     this.updateBlockObservation(record, input.block)
@@ -1570,7 +1640,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   }
   private canReportAttemptObservation(
     attemptRecord: AttemptRecord | undefined,
-    reportedField: 'failureRecorded' | 'completionRecorded',
+    reportedField: 'blockRecorded' | 'failureRecorded' | 'completionRecorded',
   ): attemptRecord is AttemptRecord {
     return Boolean(
       attemptRecord &&
@@ -1656,9 +1726,14 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   private completeWorkflowAttempt(input: CompletionInput): void {
     const attemptRecord = this.getCompletableAttempt(input)
     if (!attemptRecord) return
-    const duration = this.elapsedSince(attemptRecord.workflow.startedAt)
+    const duration = this.getWorkflowDuration(attemptRecord.workflow)
     if (!this.completeWorkflowOutcome(attemptRecord, input, duration)) return
     attemptRecord.completionRecorded = true
+  }
+  /** Idle time between visits would distort a restored sale, so it reports no duration. */
+  private getWorkflowDuration(record: WorkflowRecord): number | undefined {
+    if (record.workflow === 'sale' && record.isRestored) return undefined
+    return this.elapsedSince(record.startedAt)
   }
   private getCompletableAttempt(input: CompletionInput): AttemptRecord | undefined {
     const attemptRecord = this.getAttemptRecord(input?.attempt)
@@ -1673,7 +1748,7 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   ): boolean {
     return attemptRecord.workflow.workflow === 'onboarding'
       ? this.completeOnboardingOutcome(attemptRecord, input, duration)
-      : this.completeOperationalOutcome(attemptRecord, duration)
+      : this.completeOperationalOutcome(attemptRecord, input, duration)
   }
   private completeOnboardingOutcome(
     attemptRecord: AttemptRecord,
@@ -1686,9 +1761,10 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
   }
   private completeOperationalOutcome(
     attemptRecord: AttemptRecord,
+    input: CompletionInput,
     duration: number | undefined,
   ): boolean {
-    this.completeOperationalWorkflow(attemptRecord, duration)
+    this.completeOperationalWorkflow(attemptRecord, input, duration)
     return true
   }
 
@@ -1709,8 +1785,10 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
     event: 'onboarding_registration_completed' | 'workflow_completed',
     attemptRecord: AttemptRecord,
     duration: number | undefined,
+    details: Record<string, unknown> = {},
   ): void {
     this.emitEvent(event, {
+      ...details,
       ...this.createWorkflowEventProperties(attemptRecord.workflow),
       ...this.createAttemptEventProperties(attemptRecord),
       ...this.createDurationEventProperties(duration),
@@ -1730,9 +1808,15 @@ class PostHogProductTelemetryProvider implements ProductTelemetryRuntime {
 
   private completeOperationalWorkflow(
     attemptRecord: AttemptRecord,
+    input: CompletionInput,
     duration: number | undefined,
   ): void {
-    this.emitWorkflowCompletionEvent('workflow_completed', attemptRecord, duration)
+    this.emitWorkflowCompletionEvent(
+      'workflow_completed',
+      attemptRecord,
+      duration,
+      createCompletionDetails(input),
+    )
   }
   endWorkflow(input: Parameters<ProductTelemetryProvider['endWorkflow']>[0]): void {
     try {
@@ -2087,6 +2171,16 @@ function isEligibleTelemetryProfile(
   return profile === UserProfile.Manager || profile === UserProfile.Operator
 }
 
+function createCompletionDetails(input: CompletionInput): Record<string, unknown> {
+  if ('stockOutcome' in input) return { stock_outcome: input.stockOutcome }
+  if (!('paymentMethod' in input)) return {}
+  return {
+    payment_method: input.paymentMethod,
+    item_count: input.itemsCount,
+    channel_used: input.hasChannel,
+    combo_applied: input.hasCombo,
+  }
+}
 function normalizeFields(fields: readonly unknown[]): readonly string[] {
   return [...new Set(fields.map(normalizeField).filter(isPresentString))]
 }
@@ -2169,13 +2263,7 @@ function isValidEntryKey(value: unknown): value is string {
 }
 
 function isValidWorkflow(value: unknown): value is ProductTelemetryWorkflow {
-  return (
-    value === 'onboarding' ||
-    value === 'product_creation' ||
-    value === 'stock_entry' ||
-    value === 'stock_write_off' ||
-    value === 'production'
-  )
+  return (SUPPORTED_WORKFLOWS as ReadonlySet<unknown>).has(value)
 }
 
 function isValidFeature(value: unknown): value is ProductTelemetryFeature {

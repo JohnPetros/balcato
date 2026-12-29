@@ -19,6 +19,8 @@ import { useRegisterOrderAction } from '@/ui/pdv/hooks/use-register-order-action
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 
 import { newSaleCartStorage } from './new-sale-cart-storage'
+import { useSaleTelemetry } from './use-sale-telemetry'
+
 type RegistrationFeedback = 'invalid-token' | 'rollback' | 'verification' | undefined
 
 export function useNewSalePage() {
@@ -55,6 +57,15 @@ export function useNewSalePage() {
   } = useActiveSalesChannelsQuery()
   const previewAction = usePreviewOrderAction()
   const registrationAction = useRegisterOrderAction()
+  const {
+    endSale,
+    getSaleId,
+    recordLineAdded,
+    recordRegistration,
+    recordRequestException,
+    resumeSale,
+    startAttempt,
+  } = useSaleTelemetry()
   const catalogProducts = useMemo(() => Object.values(productsById), [productsById])
   const previewRequest = useMemo(
     () => ({
@@ -77,10 +88,12 @@ export function useNewSalePage() {
       products: Object.values(productsById),
       ...(channelId ? { channelId } : {}),
       ...(paymentMethod ? { paymentMethod } : {}),
+      saleId: getSaleId(),
     })
-  }, [channelId, establishmentId, lineInputs, paymentMethod, productsById])
+  }, [channelId, establishmentId, getSaleId, lineInputs, paymentMethod, productsById])
 
   useEffect(() => {
+    endSale()
     if (!establishmentId) {
       restoredCartEstablishmentRef.current = undefined
       setLineInputs([])
@@ -100,7 +113,8 @@ export function useNewSalePage() {
     )
     setChannelId(storedCart?.channelId)
     setPaymentMethod(storedCart?.paymentMethod)
-  }, [establishmentId])
+    resumeSale(storedCart)
+  }, [endSale, establishmentId, resumeSale])
 
   useEffect(() => {
     if (repricedLineInputsRef.current === JSON.stringify(lineInputs)) {
@@ -186,6 +200,7 @@ export function useNewSalePage() {
   }
 
   function handleSaveLine(line: CartLineInput) {
+    recordLineAdded(lineInputs.length)
     setLineInputs((currentLines) => {
       if (editingLineIndex === undefined) return [...currentLines, line]
       return currentLines.map((currentLine, index) =>
@@ -201,6 +216,7 @@ export function useNewSalePage() {
   function handleRemoveLine(lineIndex: number) {
     if (lineInputs.length === 1 && lineIndex === 0) {
       newSaleCartStorage.clear(establishmentId)
+      endSale()
     }
     setLineInputs((currentLines) =>
       currentLines.filter((_, index) => index !== lineIndex),
@@ -222,6 +238,7 @@ export function useNewSalePage() {
 
   function handleClear() {
     newSaleCartStorage.clear(establishmentId)
+    endSale()
     setLineInputs([])
     setPreviewCart(undefined)
     setPreviewToken(undefined)
@@ -255,10 +272,12 @@ export function useNewSalePage() {
     registrationRequestRef.current = request
     replayAttemptedRef.current = false
     setRegistrationError(undefined)
+    startAttempt()
     try {
       const result = await registrationAction.registerOrder(request)
       await handleRegistrationResponse(result.response, request)
     } catch (caught) {
+      recordRequestException(request)
       setIsRegistrationOpen(false)
       setRegistrationError(
         caught instanceof Error
@@ -273,6 +292,7 @@ export function useNewSalePage() {
       const result = await registrationAction.registerOrder(request)
       await handleRegistrationResponse(result.response, request)
     } catch (caught) {
+      recordRequestException(request)
       setRegistrationFeedback(undefined)
       setRegistrationError(
         caught instanceof Error
@@ -292,9 +312,12 @@ export function useNewSalePage() {
       if (!replayAttemptedRef.current) {
         replayAttemptedRef.current = true
         await replayRegistration(request)
+        return
       }
+      observeRegistration(response, request)
       return
     }
+    observeRegistration(response, request)
 
     if (
       response.statusCode >= HTTP_STATUS_CODE.internalServerError &&
@@ -351,8 +374,20 @@ export function useNewSalePage() {
     setRegistrationFeedback(undefined)
   }
 
+  function observeRegistration(
+    response: RestResponse<OrderRegistrationResult>,
+    request: OrderRegistrationInput,
+  ) {
+    recordRegistration(request, () => ({
+      isFailure: response.isFailure,
+      result: readResponseBody(response),
+      statusCode: response.statusCode,
+    }))
+  }
+
   function clearRegisteredCart() {
     newSaleCartStorage.clear(establishmentId)
+    endSale()
     setLineInputs([])
     setChannelId(undefined)
     setPaymentMethod(undefined)
@@ -404,6 +439,7 @@ export function useNewSalePage() {
     if (!request) return
     setRegistrationError(undefined)
     setRegistrationFeedback('verification')
+    startAttempt()
     void replayRegistration(request)
   }
 

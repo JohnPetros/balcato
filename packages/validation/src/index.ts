@@ -156,6 +156,8 @@ export { productCreationTelemetryPayloadSchema } from './web/product-creation-te
 export { stockEntryTelemetryPayloadSchema } from './web/stock-entry-telemetry-payload-schema.ts'
 export { stockWriteOffTelemetryPayloadSchema } from './web/stock-write-off-telemetry-payload-schema.ts'
 export { productionTelemetryPayloadSchema } from './web/production-telemetry-payload-schema.ts'
+export { saleTelemetryPayloadSchema } from './web/sale-telemetry-payload-schema.ts'
+export { orderCancellationTelemetryPayloadSchema } from './web/order-cancellation-telemetry-payload-schema.ts'
 export { productTelemetryWorkflowPayloadSchema } from './web/product-telemetry-workflow-payload-schema.ts'
 export { productTelemetryIdentityLinkSchema } from './web/product-telemetry-identity-link-schema.ts'
 export {

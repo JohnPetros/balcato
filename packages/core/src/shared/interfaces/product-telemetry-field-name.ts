@@ -32,4 +32,8 @@ export type ProductTelemetryFieldName<TWorkflow extends ProductTelemetryWorkflow
           | 'sizes.*.price'
       : TWorkflow extends 'stock_entry' | 'stock_write_off'
         ? 'inputMode' | 'quantity' | 'justification' | 'packageQuantity'
-        : 'batches' | 'quantity'
+        : TWorkflow extends 'production'
+          ? 'batches' | 'quantity'
+          : TWorkflow extends 'order_cancellation'
+            ? 'reason' | 'lineDispositions'
+            : never

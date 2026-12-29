@@ -120,6 +120,24 @@ export function countFeatureVisits(
     ).length
 }
 
+/** Reads workflow events with only the properties that Balcato adds. */
+export function readWorkflowEvents(
+  fixture: AnalyticsTransportFixture,
+  workflows: readonly string[],
+): { event: string; properties: Record<string, unknown> }[] {
+  return fixture
+    .events()
+    .map(({ event, properties }) => ({
+      event: String(event),
+      properties: Object.fromEntries(
+        Object.entries(properties as Record<string, unknown>).filter(
+          ([name]) => !name.startsWith('$') && !['token', 'distinct_id'].includes(name),
+        ),
+      ),
+    }))
+    .filter(({ properties }) => workflows.includes(String(properties.workflow)))
+}
+
 export function readIdentifyAnonymousId(
   fixture: AnalyticsTransportFixture,
   distinctId: string,
