@@ -496,6 +496,7 @@ test.describe('ProductPricesPage', () => {
     await dialog.getByRole('button', { name: 'Adicionar tamanho' }).click()
     await expect(dialog.getByRole('button', { name: 'Salvando…' })).toBeVisible()
 
+    await expect.poll(() => finishPending).toBeDefined()
     finishPending?.()
     await expect(dialog).toBeHidden()
     await page.getByRole('button', { name: 'Adicionar tamanho' }).click()
@@ -664,6 +665,8 @@ test.describe('ProductPricesPage', () => {
     await expect(toggle).not.toBeChecked()
     await expect(page.getByText('Inativa · fora do PDV')).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
+    // The switch changes before its request is sent, so wait for the request.
+    await expect.poll(() => patchCalls).toBe(1)
     const request = requests.find(({ method }) => method === 'PATCH')
     expect(request?.url.pathname).toBe(
       `/products/${PRODUCT_ID}/sale-packagings/packaging-unit`,
@@ -702,6 +705,10 @@ test.describe('ProductPricesPage', () => {
     await expect(page.getByRole('table')).toHaveCount(0)
     await toggle.click()
     await expect(toggle).toBeChecked()
+    // The switch changes before its request is sent, so wait for the request.
+    await expect
+      .poll(() => requests.filter(({ method }) => method === 'PATCH').length)
+      .toBe(2)
     expect(
       requests.filter(({ method }) => method === 'PATCH').map(({ body }) => body),
     ).toEqual([{ isActive: false }, { isActive: true }])

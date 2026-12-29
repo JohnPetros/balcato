@@ -514,6 +514,8 @@ for (const viewport of [
     const requestsBeforeClear = catalogQueries.length
     await productDialog.getByRole('textbox', { name: 'Buscar produtos' }).fill('')
     await expect(outOfStockRow).toHaveCount(0)
+    // The cached default list shows before its background refetch reaches the route.
+    await expect.poll(() => catalogQueries.length).toBeGreaterThan(requestsBeforeClear)
     expect(
       catalogQueries.slice(requestsBeforeClear).map((query) => query.get('search')),
     ).toEqual([null])

@@ -1,13 +1,23 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
+import type { ProductTelemetryDashboardDrillDown } from '@balcato/core/shared/interfaces'
 import { useState } from 'react'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
+import { ProductMargin } from './product-margin'
 
 const formatCurrency = (cents: number) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(
     cents / 100,
   )
 
-export const ProductPerformance = ({ analytics }: { analytics: SalesAnalytics }) => {
+export type ProductPerformanceProps = {
+  analytics: SalesAnalytics
+  onDrillDown: (drillDown: ProductTelemetryDashboardDrillDown) => void
+}
+
+export const ProductPerformance = ({
+  analytics,
+  onDrillDown,
+}: ProductPerformanceProps) => {
   const [mode, setMode] = useState<'net-sales' | 'quantity'>('net-sales')
   const products =
     mode === 'net-sales' ? analytics.products.byNetSales : analytics.products.byQuantity
@@ -57,18 +67,19 @@ export const ProductPerformance = ({ analytics }: { analytics: SalesAnalytics })
                     route='productDetails'
                     params={{ productId: product.currentProductId }}
                     className='block truncate text-sm font-bold hover:text-primary'
+                    onClick={() =>
+                      onDrillDown({
+                        section: 'product_ranking',
+                        destination: 'product_details',
+                      })
+                    }
                   >
                     {product.name}
                   </Anchor>
                 ) : (
                   <span className='block truncate text-sm font-bold'>{product.name}</span>
                 )}
-                <p className='text-xs text-muted-foreground'>
-                  {product.quantity} unidades ·{' '}
-                  {product.marginPercentage === null
-                    ? `Cobertura ${product.coveragePercentage.toFixed(0)}% · margem indisponível`
-                    : `margem ${product.marginPercentage.toFixed(0)}%`}
-                </p>
+                <ProductMargin product={product} />
               </div>
               <strong className='shrink-0 text-sm'>
                 <span className='block text-right'>

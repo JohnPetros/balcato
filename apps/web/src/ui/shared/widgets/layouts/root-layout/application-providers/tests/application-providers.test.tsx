@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import {
   createMemoryHistory,
   createRootRoute,
@@ -16,6 +16,7 @@ import { RestResponse } from '@balcato/core/shared/responses/rest-response'
 import { ROUTES } from '@/constants/routes'
 import { AUTH_IDENTITY_SERVICE, AUTH_PROVIDER } from '@/provision/auth/auth-composition'
 import { createPostHogProductTelemetryProvider } from '@/provision/telemetry/posthog-product-telemetry-provider'
+import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
 
 import { ApplicationProviders } from '..'
 
@@ -71,6 +72,7 @@ function createTelemetryRuntime(): ReturnType<
     recordEmailConfirmation: vi.fn(),
     recordAccountActivationFailure: vi.fn(),
     recordFeatureVisit: vi.fn(),
+    recordDashboardObservation: vi.fn(),
   }
 }
 
@@ -82,11 +84,30 @@ function createDeferred() {
   return { promise, resolve }
 }
 
+function RefreshRecorder() {
+  const { recordDashboardObservation } = useAnalyticsContext()
+
+  return (
+    <button
+      type='button'
+      onClick={() =>
+        recordDashboardObservation({
+          event: 'dashboard_refreshed',
+          period: 'last-7-days',
+        })
+      }
+    >
+      Registrar atualização
+    </button>
+  )
+}
+
 function renderApplication(initialPath: string, productsGuard?: Promise<void>) {
   const rootRoute = createRootRoute({
     component: () => (
       <ApplicationProviders>
         <Outlet />
+        <RefreshRecorder />
       </ApplicationProviders>
     ),
   })
@@ -193,6 +214,19 @@ describe('ApplicationProviders', () => {
     await act(async () => undefined)
 
     expect(getFeatureVisitMock()).not.toHaveBeenCalled()
+  })
+
+  it('delivers a Dashboard observation from a consumer to the runtime', async () => {
+    renderApplication(ROUTES.products)
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Registrar atualização' }))
+
+    const runtime = createPostHogProductTelemetryProviderMock.mock.results[0]
+      ?.value as ReturnType<typeof createPostHogProductTelemetryProvider>
+    expect(runtime.recordDashboardObservation).toHaveBeenCalledWith({
+      event: 'dashboard_refreshed',
+      period: 'last-7-days',
+    })
   })
 
   it('records no visit for an anonymous visitor on a feature destination', async () => {

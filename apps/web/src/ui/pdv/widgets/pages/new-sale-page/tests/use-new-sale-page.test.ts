@@ -1,10 +1,11 @@
 import { OrderPaymentMethod } from '@balcato/core/pdv/domain/structures'
-import { act, renderHook, waitFor } from '@testing-library/react'
+import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useActiveSalesChannelsQuery } from '@/ui/pdv/hooks/use-active-sales-channels-query'
 import { usePreviewOrderAction } from '@/ui/pdv/hooks/use-preview-order-action'
 import { useRegisterOrderAction } from '@/ui/pdv/hooks/use-register-order-action'
+import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
 
 import { getNewSaleCartStorageKey } from '../new-sale-cart-storage'
@@ -20,11 +21,42 @@ vi.mock('@/ui/pdv/hooks/use-register-order-action', () => ({
   useRegisterOrderAction: vi.fn(),
 }))
 vi.mock('@/ui/shared/hooks/use-auth-context', () => ({ useAuthContext: vi.fn() }))
+vi.mock('@/ui/shared/hooks/use-analytics-context', () => ({
+  useAnalyticsContext: vi.fn(),
+}))
 
 const useActiveSalesChannelsQueryMock = vi.mocked(useActiveSalesChannelsQuery)
 const usePreviewOrderActionMock = vi.mocked(usePreviewOrderAction)
 const useRegisterOrderActionMock = vi.mocked(useRegisterOrderAction)
 const useAuthContextMock = vi.mocked(useAuthContext)
+const useAnalyticsContextMock = vi.mocked(useAnalyticsContext)
+
+const SALE_IDS = [
+  '5b0e8c1a-7a52-4c8e-9a55-0c8f1f5d2a11',
+  '5b0e8c1a-7a52-4c8e-9a55-0c8f1f5d2a12',
+] as const
+
+function mockAnalytics() {
+  let salesCount = 0
+  let attemptsCount = 0
+  const analytics = {
+    completeWorkflow: vi.fn(),
+    endWorkflow: vi.fn(),
+    recordBlock: vi.fn(),
+    recordFailure: vi.fn(),
+    startAttempt: vi.fn(() => {
+      attemptsCount += 1
+      return { attempt: attemptsCount }
+    }),
+    startWorkflow: vi.fn((input: { restoredOccurrenceId?: string }) => {
+      if (input.restoredOccurrenceId) return { occurrenceId: input.restoredOccurrenceId }
+      salesCount += 1
+      return { occurrenceId: SALE_IDS[salesCount - 1] }
+    }),
+  }
+  useAnalyticsContextMock.mockReturnValue(analytics as never)
+  return analytics
+}
 
 const account = { establishmentId: 'establishment-1' }
 
@@ -53,9 +85,11 @@ describe('useNewSalePage', () => {
   beforeEach(() => {
     window.localStorage.clear()
     useAuthContextMock.mockReturnValue({ account } as never)
+    mockAnalytics()
   })
 
   afterEach(() => {
+    cleanup()
     window.localStorage.clear()
     vi.clearAllMocks()
   })
@@ -753,9 +787,11 @@ describe('useNewSalePage payment method', () => {
   beforeEach(() => {
     window.localStorage.clear()
     useAuthContextMock.mockReturnValue({ account } as never)
+    mockAnalytics()
   })
 
   afterEach(() => {
+    cleanup()
     window.localStorage.clear()
     vi.clearAllMocks()
   })
@@ -1045,5 +1081,253 @@ describe('useNewSalePage payment method', () => {
 
     expect(result.current.registrationSummary.channel).toEqual(channel)
     expect(result.current.registrationSummary.isChannelUnresolved).toBe(false)
+  })
+})
+
+describe('useNewSalePage usage analytics', () => {
+  let analytics: ReturnType<typeof mockAnalytics>
+
+  beforeEach(() => {
+    window.localStorage.clear()
+    useAuthContextMock.mockReturnValue({ account } as never)
+    analytics = mockAnalytics()
+  })
+
+  afterEach(() => {
+    cleanup()
+    window.localStorage.clear()
+    vi.clearAllMocks()
+  })
+
+  const completeOrder = {
+    response: {
+      body: {
+        kind: 'registered',
+        order: { id: 'order-1', discounts: [], lines: [{ quantity: 4 }] },
+        replayed: true,
+      },
+      isFailure: false,
+      statusCode: 201,
+    },
+  }
+  const lostConnection = { response: { isFailure: true, statusCode: 0 } }
+
+  type Page = ReturnType<typeof setupPaymentMethodHook>
+
+  async function confirmOrder({ result }: Page) {
+    await waitFor(() => expect(result.current.previewToken).toBe('preview-token'))
+    act(() => result.current.handlePaymentMethodChange(OrderPaymentMethod.Pix))
+    act(() => result.current.handleRegister())
+    await act(async () => result.current.handleConfirmRegistration())
+  }
+
+  function saveCart(cart: Record<string, unknown> = {}) {
+    window.localStorage.setItem(
+      getNewSaleCartStorageKey(account.establishmentId),
+      JSON.stringify({
+        version: 3,
+        lineInputs: [resaleLine],
+        products: [product],
+        ...cart,
+      }),
+    )
+  }
+
+  it('starts one sale with the first line and saves its ID with the cart', async () => {
+    const { result } = setupPaymentMethodHook()
+    act(() => result.current.handleSelectProduct(product))
+    act(() => result.current.handleDialogOpenChange(false))
+    expect(analytics.startWorkflow).not.toHaveBeenCalled()
+
+    act(() => result.current.handleSaveLine(resaleLine))
+    act(() => result.current.handleSaveLine(resaleLine))
+    act(() => result.current.handleQuantityChange(0, 3))
+    act(() => result.current.handleChannelChange('channel-1'))
+
+    expect(analytics.startWorkflow).toHaveBeenCalledTimes(1)
+    await waitFor(() => expect(readStoredCart()?.saleId).toBe(SALE_IDS[0]))
+  })
+
+  it.each([
+    ['clearing the order', (page: Page) => page.result.current.handleClear()],
+    ['removing the last line', (page: Page) => page.result.current.handleRemoveLine(0)],
+  ])('ends the sale after %s and gives the next one a new ID', async (_name, empty) => {
+    const page = setupPaymentMethodHook()
+    act(() => page.result.current.handleSaveLine(resaleLine))
+
+    act(() => empty(page))
+    expect(analytics.endWorkflow).toHaveBeenCalledTimes(1)
+    act(() => page.result.current.handleSaveLine(resaleLine))
+
+    expect(analytics.startWorkflow).toHaveBeenCalledTimes(2)
+    expect(analytics.completeWorkflow).not.toHaveBeenCalled()
+    await waitFor(() => expect(readStoredCart()?.saleId).toBe(SALE_IDS[1]))
+  })
+
+  it('continues the saved sale after leaving and returning', async () => {
+    const first = setupPaymentMethodHook()
+    act(() => first.result.current.handleSelectProduct(product))
+    act(() => first.result.current.handleSaveLine(resaleLine))
+    await waitFor(() => expect(readStoredCart()?.saleId).toBe(SALE_IDS[0]))
+    first.unmount()
+    expect(analytics.endWorkflow).toHaveBeenCalledTimes(1)
+
+    const returned = setupPaymentMethodHook()
+    await waitFor(() => expect(returned.result.current.lineInputs).toEqual([resaleLine]))
+
+    expect(analytics.startWorkflow).toHaveBeenCalledTimes(2)
+    expect(analytics.startWorkflow).toHaveBeenLastCalledWith(
+      expect.objectContaining({ restoredOccurrenceId: SALE_IDS[0] }),
+    )
+    expect(readStoredCart()?.saleId).toBe(SALE_IDS[0])
+  })
+
+  it.each([
+    ['no sale ID', {}],
+    ['a malformed sale ID', { saleId: 'order-1' }],
+    ['a sale ID of another type', { saleId: 42 }],
+  ])('restores a cart with %s in full without recording it', async (_name, cart) => {
+    saveCart({ ...cart, channelId: 'channel-1', paymentMethod: 'pix' })
+    const page = setupPaymentMethodHook(vi.fn().mockResolvedValue(completeOrder))
+
+    await waitFor(() => expect(page.result.current.lineInputs).toEqual([resaleLine]))
+    expect(page.result.current.channelId).toBe('channel-1')
+    expect(page.result.current.paymentMethod).toBe(OrderPaymentMethod.Pix)
+    expect(readStoredCart()).not.toHaveProperty('saleId')
+    await confirmOrder(page)
+    expect(page.result.current.registeredOrder?.id).toBe('order-1')
+    expect(analytics.startWorkflow).not.toHaveBeenCalled()
+    expect(analytics.completeWorkflow).not.toHaveBeenCalled()
+
+    act(() => page.result.current.handleNewSale())
+    act(() => page.result.current.handleSaveLine(resaleLine))
+    expect(analytics.startWorkflow).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends the sale and loads the other cart when the establishment changes', async () => {
+    const page = setupPaymentMethodHook()
+    act(() => page.result.current.handleSaveLine(resaleLine))
+    useAuthContextMock.mockReturnValue({
+      account: { establishmentId: 'establishment-2' },
+    } as never)
+
+    page.rerender()
+
+    await waitFor(() => expect(page.result.current.lineInputs).toEqual([]))
+    expect(analytics.endWorkflow).toHaveBeenCalledTimes(1)
+    expect(readStoredCart()?.saleId).toBe(SALE_IDS[0])
+  })
+
+  it('continues the saved sale of the establishment it changes to', async () => {
+    const page = setupPaymentMethodHook()
+    act(() => page.result.current.handleSaveLine(resaleLine))
+    const otherCart = JSON.stringify({
+      version: 3,
+      lineInputs: [resaleLine],
+      products: [product],
+      saleId: SALE_IDS[1],
+    })
+    const otherKey = getNewSaleCartStorageKey('establishment-2')
+    window.localStorage.setItem(otherKey, otherCart)
+    useAuthContextMock.mockReturnValue({
+      account: { establishmentId: 'establishment-2' },
+    } as never)
+
+    page.rerender()
+
+    await waitFor(() =>
+      expect(analytics.startWorkflow).toHaveBeenLastCalledWith(
+        expect.objectContaining({ restoredOccurrenceId: SALE_IDS[1] }),
+      ),
+    )
+    expect(analytics.endWorkflow).toHaveBeenCalledTimes(1)
+    expect(readStoredCart()?.saleId).toBe(SALE_IDS[0])
+    expect(JSON.parse(window.localStorage.getItem(otherKey) ?? '{}').saleId).toBe(
+      SALE_IDS[1],
+    )
+  })
+
+  it.each([
+    ['directly', [completeOrder], 1],
+    ['on the automatic retry', [lostConnection, completeOrder], 2],
+  ])(
+    'records one completion when the server confirms %s',
+    async (_name, results, calls) => {
+      const registerOrder = vi.fn()
+      for (const result of results) registerOrder.mockResolvedValueOnce(result)
+      const page = setupPaymentMethodHook(registerOrder)
+      act(() => page.result.current.handleSaveLine(resaleLine))
+
+      await confirmOrder(page)
+
+      expect(registerOrder).toHaveBeenCalledTimes(calls)
+      expect(analytics.startAttempt).toHaveBeenCalledTimes(1)
+      expect(analytics.completeWorkflow).toHaveBeenCalledExactlyOnceWith({
+        attempt: { attempt: 1 },
+        paymentMethod: OrderPaymentMethod.Pix,
+        itemsCount: 1,
+        hasChannel: false,
+        hasCombo: false,
+      })
+      expect(analytics.recordFailure).not.toHaveBeenCalled()
+    },
+  )
+
+  it('records the final failure once and a manual retry as the next attempt', async () => {
+    const registerOrder = vi
+      .fn()
+      .mockResolvedValueOnce(lostConnection)
+      .mockResolvedValueOnce(lostConnection)
+      .mockResolvedValueOnce({ response: { isFailure: true, statusCode: 503 } })
+    const page = setupPaymentMethodHook(registerOrder)
+    act(() => page.result.current.handleSaveLine(resaleLine))
+
+    await confirmOrder(page)
+    expect(analytics.recordFailure).toHaveBeenCalledExactlyOnceWith({
+      attempt: { attempt: 1 },
+      phase: 'submission',
+      failureCode: 'network_error',
+    })
+
+    await act(async () => page.result.current.handleRetryRegistration())
+    expect(analytics.recordFailure).toHaveBeenCalledTimes(2)
+    expect(analytics.recordFailure).toHaveBeenLastCalledWith({
+      attempt: { attempt: 2 },
+      phase: 'submission',
+      failureCode: 'server_error',
+      statusClass: '5xx',
+    })
+  })
+
+  it('records one unknown failure when the first request or its retry throws', async () => {
+    const registerOrder = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('Falha inesperada'))
+      .mockResolvedValueOnce(lostConnection)
+      .mockRejectedValueOnce(new Error('Falha na repetição'))
+    const page = setupPaymentMethodHook(registerOrder)
+    act(() => page.result.current.handleSaveLine(resaleLine))
+
+    await confirmOrder(page)
+    expect(page.result.current.registrationError).toBe('Falha inesperada')
+    await confirmOrder(page)
+    expect(page.result.current.registrationError).toBe('Falha na repetição')
+
+    expect(analytics.recordFailure.mock.calls).toEqual([
+      [{ attempt: { attempt: 1 }, phase: 'submission', failureCode: 'unknown' }],
+      [{ attempt: { attempt: 2 }, phase: 'submission', failureCode: 'unknown' }],
+    ])
+  })
+
+  it('still shows the registered order when analytics cannot read it', async () => {
+    const page = setupPaymentMethodHook()
+    act(() => page.result.current.handleSaveLine(resaleLine))
+
+    await confirmOrder(page)
+
+    expect(page.result.current.registeredOrder).toEqual({ id: 'order-1' })
+    expect(page.result.current.registrationError).toBeUndefined()
+    expect(analytics.completeWorkflow).not.toHaveBeenCalled()
+    expect(analytics.recordFailure).not.toHaveBeenCalled()
   })
 })

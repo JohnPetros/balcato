@@ -1,6 +1,11 @@
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '../../playwright'
+import {
+  type AnalyticsTransportFixture,
+  hideBrowserAutomationSignals,
+  readWorkflowEvents,
+} from '../../fixtures/analytics-transport-fixture'
 import type { IdentityModuleFixture } from '../../fixtures/identity-module-fixture'
 import {
   type PdvFixture,
@@ -906,6 +911,8 @@ test.describe('NewSalePage', () => {
       await searchInput.fill('')
       await expect(page.getByText('1 produtos elegíveis · 0 adicionados')).toBeVisible()
       await expect(page.getByText('Sem estoque')).toHaveCount(0)
+      // The cached default list shows before its refresh is sent, so wait for the request.
+      await expect.poll(() => catalogQueries.length).toBeGreaterThan(requestsBeforeClear)
       expect(
         catalogQueries.slice(requestsBeforeClear).map((query) => query.get('search')),
       ).toEqual([null])
@@ -1839,6 +1846,460 @@ test.describe('NewSalePage', () => {
   }
 })
 
+if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE !== '1') {
+  test('NewSalePage sends no product analytics while collection is off', async ({
+    page,
+    identityFixture,
+    pdvFixture,
+  }) => {
+    const analyticsRequests: string[] = []
+    page.on('request', (request) => {
+      if (/posthog/i.test(new URL(request.url()).hostname)) {
+        analyticsRequests.push(request.url())
+      }
+    })
+    await prepareSale(
+      page,
+      identityFixture,
+      pdvFixture,
+      undefined,
+      REGISTERED_PIX_RESPONSE,
+    )
+    await confirmSale(page)
+
+    await expect(page.getByRole('heading', { name: 'Pedido registrado' })).toBeVisible()
+    await page.waitForTimeout(500)
+    expect(analyticsRequests).toEqual([])
+  })
+}
+
+if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+  test.describe('NewSalePage analytics', () => {
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    })
+
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(hideBrowserAutomationSignals)
+    })
+
+    test('records one start with the first item and one completion with safe details', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      const [line] = REGISTERED_PIX_RESPONSE.body.order.lines
+      await prepareSale(
+        page,
+        identityFixture,
+        pdvFixture,
+        undefined,
+        {
+          ...REGISTERED_PIX_RESPONSE,
+          body: {
+            ...REGISTERED_PIX_RESPONSE.body,
+            order: {
+              ...REGISTERED_PIX_RESPONSE.body.order,
+              lines: [line, { ...line, quantity: 5 }],
+            },
+          },
+        },
+        false,
+      )
+      await expectVisitSent(analyticsTransportFixture)
+      await page.getByRole('button', { name: 'Adicionar Taça de morango' }).click()
+      await page.keyboard.press('Escape')
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await page.waitForTimeout(500)
+      expect(saleEvents(analyticsTransportFixture)).toEqual([])
+
+      await addItem(page)
+      await addItem(page)
+      await page.getByRole('radio', { name: 'Pix' }).click()
+      await confirmSale(page)
+      await expect(page.getByRole('heading', { name: 'Pedido registrado' })).toBeVisible()
+      await expectSaleEvents(analyticsTransportFixture, [
+        'workflow_started',
+        'workflow_completed',
+      ])
+
+      const [started, completed] = saleEvents(analyticsTransportFixture)
+      const context = {
+        schema_version: 1,
+        environment: 'stg',
+        workflow: 'sale',
+        workflow_id: started?.properties.workflow_id,
+        establishment_id: 'browser-establishment-id',
+        role: 'manager',
+      }
+      expect(started?.properties).toEqual({
+        ...context,
+        event: 'workflow_started',
+        workflow_id: expect.any(String),
+      })
+      expect(completed?.properties).toEqual({
+        ...context,
+        event: 'workflow_completed',
+        attempt: 1,
+        payment_method: 'pix',
+        item_count: 2,
+        channel_used: true,
+        combo_applied: false,
+        duration_ms: expect.any(Number),
+      })
+      const sent = JSON.stringify(analyticsTransportFixture.events())
+      for (const privateValue of [
+        'Taça de morango',
+        PRODUCT_ID,
+        'Balcão',
+        'order-registered-1',
+        'registration-key-1',
+        'Maria Manager',
+      ]) {
+        expect(sent).not.toContain(privateValue)
+      }
+    })
+
+    test('continues the same sale after leaving and reloading, without duration', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await prepareSale(
+        page,
+        identityFixture,
+        pdvFixture,
+        { width: 1481, height: 1050 },
+        REGISTERED_PIX_RESPONSE,
+      )
+      await expectSaleEvents(analyticsTransportFixture, ['workflow_started'])
+
+      await page.getByRole('link', { name: 'Canais de venda' }).click()
+      await expect(page).toHaveURL(/\/sales-channels/)
+      await page.getByRole('link', { name: 'Nova venda' }).click()
+      await expect(page.getByRole('radio', { name: 'Pix' })).toBeChecked()
+      await page.reload()
+      await expect(page.getByRole('radio', { name: 'Pix' })).toBeChecked({
+        timeout: INITIAL_PAGE_READY_TIMEOUT_MS,
+      })
+      await confirmSale(page)
+      await expectSaleEvents(analyticsTransportFixture, [
+        'workflow_started',
+        'workflow_completed',
+      ])
+
+      const [started, completed] = saleEvents(analyticsTransportFixture)
+      expect(completed?.properties.workflow_id).toBe(started?.properties.workflow_id)
+      expect(completed?.properties).not.toHaveProperty('duration_ms')
+    })
+
+    test('gives the sale after an emptied cart a new ID', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await prepareSale(page, identityFixture, pdvFixture, { width: 1481, height: 1050 })
+      await page.getByRole('button', { name: 'Limpar pedido' }).click()
+      await page
+        .getByRole('alertdialog')
+        .getByRole('button', { name: 'Limpar pedido' })
+        .click()
+      await expect(page.getByText('Nenhum item adicionado')).toBeVisible()
+      await addItem(page)
+
+      await expectSaleEvents(analyticsTransportFixture, [
+        'workflow_started',
+        'workflow_started',
+      ])
+      const [first, second] = saleEvents(analyticsTransportFixture)
+      expect(first?.properties.workflow_id).not.toBe(second?.properties.workflow_id)
+    })
+
+    test('separates repeated blocks from server and connection failures', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      const review = {
+        kind: 'correction-required',
+        invalidConfigurations: [
+          {
+            productId: PRODUCT_ID,
+            productName: 'Taça de morango',
+            selectedKind: 'portion',
+            selectedId: SIZE_ID,
+            reason: 'unavailable',
+            correctiveMessage: 'Escolha um tamanho disponível.',
+          },
+        ],
+        shortages: [
+          {
+            productId: PRODUCT_ID,
+            productName: 'Taça de morango',
+            requiredQuantity: 2,
+            availableQuantity: 1,
+            unit: 'un.',
+          },
+        ],
+        changes: [
+          {
+            kind: 'catalog',
+            previous: { label: 'Granola', amount: 3 },
+            current: { label: 'Granola', amount: 4 },
+          },
+        ],
+      }
+      let requestsCount = 0
+      await page.route('**/orders', async (route) => {
+        requestsCount += 1
+        if (requestsCount > 3) {
+          await route.abort()
+          return
+        }
+        await route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify(requestsCount < 3 ? review : { message: 'Falha' }),
+          status: requestsCount < 3 ? 409 : 503,
+        })
+      })
+      await prepareSale(page, identityFixture, pdvFixture)
+
+      for (const [heading, action] of [
+        ['Corrija o pedido', 'Revisar itens'],
+        ['Corrija o pedido', 'Revisar itens'],
+        ['Não foi possível registrar', 'Voltar ao pedido'],
+      ]) {
+        await confirmSale(page)
+        const dialog = page.getByRole('dialog', { name: heading })
+        await dialog.getByRole('button', { name: action }).click()
+        await expect(dialog).toBeHidden()
+      }
+      await confirmSale(page)
+      await expect.poll(() => requestsCount).toBe(5)
+      await expectSaleEvents(analyticsTransportFixture, [
+        'workflow_started',
+        'workflow_blocked',
+        'workflow_blocked',
+        'workflow_failed',
+        'workflow_failed',
+      ])
+
+      const [, ...results] = saleEvents(analyticsTransportFixture)
+      const reasons = ['prices_changed', 'insufficient_stock', 'invalid_configuration']
+      expect(results.map(({ properties }) => properties)).toEqual([
+        expect.objectContaining({ attempt: 1, block_reasons: reasons }),
+        expect.objectContaining({ attempt: 2, block_reasons: reasons }),
+        expect.objectContaining({
+          attempt: 3,
+          failure_code: 'server_error',
+          status_class: '5xx',
+        }),
+        expect.objectContaining({ attempt: 4, failure_code: 'network_error' }),
+      ])
+      expect(JSON.stringify(results)).not.toContain('Granola')
+    })
+
+    test('records one completion when the automatic retry confirms the order', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      let requestsCount = 0
+      await page.route('**/orders', async (route) => {
+        requestsCount += 1
+        if (requestsCount === 1) {
+          await route.abort()
+          return
+        }
+        await route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify({ ...REGISTERED_PIX_RESPONSE.body, replayed: true }),
+          status: 200,
+        })
+      })
+      await prepareSale(page, identityFixture, pdvFixture)
+      await confirmSale(page)
+
+      await expect(page.getByRole('heading', { name: 'Pedido registrado' })).toBeVisible()
+      await expectSaleEvents(analyticsTransportFixture, [
+        'workflow_started',
+        'workflow_completed',
+      ])
+      expect(saleEvents(analyticsTransportFixture)[1]?.properties.attempt).toBe(1)
+    })
+
+    test('restores carts saved without a valid sale ID and records only the next sale', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await prepareSale(page, identityFixture, pdvFixture, { width: 1481, height: 1050 })
+      await expectSaleEvents(analyticsTransportFixture, ['workflow_started'])
+
+      for (const saleId of [undefined, 'order-registered-1']) {
+        await page.evaluate(
+          ([key, id]) => {
+            const cart = JSON.parse(window.localStorage.getItem(key as string) ?? '{}')
+            window.localStorage.setItem(
+              key as string,
+              JSON.stringify({ ...cart, saleId: id }),
+            )
+          },
+          [CART_STORAGE_KEY, saleId],
+        )
+        await page.reload()
+        await expect(page.getByRole('radio', { name: 'Pix' })).toBeChecked({
+          timeout: INITIAL_PAGE_READY_TIMEOUT_MS,
+        })
+        await expect(page.getByRole('button', { name: 'Registrar pedido' })).toBeEnabled()
+      }
+      await page.route('**/orders', async (route) => {
+        await route.fulfill({
+          contentType: 'application/json',
+          body: JSON.stringify(REGISTERED_PIX_RESPONSE.body),
+          status: 201,
+        })
+      })
+      await confirmSale(page)
+      await page.getByRole('button', { name: 'Iniciar nova venda' }).click()
+      await addItem(page)
+
+      await expectSaleEvents(analyticsTransportFixture, [
+        'workflow_started',
+        'workflow_started',
+      ])
+    })
+
+    test('records an Operator sale and keeps the page unchanged when PostHog rejects it', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      const registrations: string[] = []
+      page.on('request', (request) => {
+        if (request.method() === 'POST' && request.url().endsWith('/orders')) {
+          registrations.push(request.url())
+        }
+      })
+      analyticsTransportFixture.failOnceForEvent('workflow_completed')
+      await prepareSale(
+        page,
+        identityFixture,
+        pdvFixture,
+        undefined,
+        REGISTERED_PIX_RESPONSE,
+        true,
+        undefined,
+        'Pix',
+        'operator',
+      )
+      await confirmSale(page)
+
+      await expect(page.getByRole('heading', { name: 'Pedido registrado' })).toBeVisible()
+      await expect
+        .poll(() => saleEvents(analyticsTransportFixture).at(1)?.event)
+        .toBe('workflow_completed')
+      expect(saleEvents(analyticsTransportFixture)[1]?.properties).toMatchObject({
+        role: 'operator',
+        establishment_id: 'browser-establishment-id',
+      })
+      expect(registrations).toHaveLength(1)
+      await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+    })
+
+    test('filters valid and malformed PDV candidates from a direct consumer', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await prepareSale(page, identityFixture, pdvFixture, undefined, undefined, false)
+      await expectVisitSent(analyticsTransportFixture)
+
+      await page.getByRole('button', { name: 'Emit PDV analytics events' }).click()
+      await expect
+        .poll(() => pdvEvents(analyticsTransportFixture).map(({ event }) => event))
+        .toEqual([
+          'workflow_started',
+          'workflow_blocked',
+          'workflow_failed',
+          'workflow_completed',
+          'workflow_started',
+          'workflow_validation_failed',
+          'workflow_completed',
+        ])
+
+      await page
+        .getByRole('button', { name: 'Emit malformed PDV analytics candidates' })
+        .click()
+      await expect
+        .poll(() =>
+          pdvEvents(analyticsTransportFixture)
+            .slice(7)
+            .map(({ event }) => event),
+        )
+        .toEqual(['workflow_started', 'workflow_started', 'workflow_completed'])
+      await page.waitForTimeout(500)
+      expect(pdvEvents(analyticsTransportFixture)).toHaveLength(10)
+      expect(JSON.stringify(analyticsTransportFixture.events())).not.toContain(
+        'PRIVATE_SENTINEL',
+      )
+    })
+  })
+}
+
+async function addItem(page: Page) {
+  await page
+    .getByRole('button', {
+      name: /^Adicionar (outra configuração de )?Taça de morango$/,
+    })
+    .click()
+  const dialog = page.getByRole('dialog', { name: 'Taça de morango' })
+  await dialog.getByRole('button', { name: 'Adicionar ao carrinho' }).click()
+  await expect(dialog).toBeHidden()
+}
+
+async function confirmSale(page: Page) {
+  const registerButton = page.getByRole('button', { name: 'Registrar pedido' })
+  await expect(registerButton).toBeEnabled({ timeout: INITIAL_PAGE_READY_TIMEOUT_MS })
+  await registerButton.click()
+  await page
+    .getByRole('dialog', { name: 'Registrar pedido?' })
+    .getByRole('button', { name: 'Registrar pedido' })
+    .click()
+}
+
+function pdvEvents(fixture: AnalyticsTransportFixture) {
+  return readWorkflowEvents(fixture, ['sale', 'order_cancellation'])
+}
+
+function saleEvents(fixture: AnalyticsTransportFixture) {
+  return readWorkflowEvents(fixture, ['sale'])
+}
+
+async function expectSaleEvents(
+  fixture: AnalyticsTransportFixture,
+  expectedEvents: readonly string[],
+) {
+  await expect
+    .poll(() => saleEvents(fixture).map(({ event }) => event))
+    .toEqual(expectedEvents)
+}
+
+async function expectVisitSent(fixture: AnalyticsTransportFixture) {
+  await expect
+    .poll(() => fixture.eventAttempts('feature_visited').length)
+    .toBeGreaterThan(0)
+}
+
 type RegistrationMock = {
   actionName?: string
   body: unknown
@@ -1857,9 +2318,15 @@ async function prepareSale(
   addToCart = true,
   previewResponse?: (requestNumber: number) => unknown,
   paymentMethodLabel: string | null = 'Pix',
+  role: 'manager' | 'operator' = 'manager',
 ) {
-  await identityFixture.mockManagerSession()
-  await identityFixture.mockManagerAccount()
+  if (role === 'manager') {
+    await identityFixture.mockManagerSession()
+    await identityFixture.mockManagerAccount()
+  } else {
+    await identityFixture.mockOperatorSession()
+    await identityFixture.mockOperatorAccount()
+  }
   await pdvFixture.mockSalesChannels()
   if (viewport) await page.setViewportSize(viewport)
   await page.route('**/orders/catalog*', async (route) => {

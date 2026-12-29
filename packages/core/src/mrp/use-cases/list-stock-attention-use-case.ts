@@ -66,19 +66,26 @@ export class ListStockAttentionUseCase {
       if (
         maximum <= 0 ||
         (source.idealQuantity !== null && maximum < source.idealQuantity)
-      )
+      ) {
+        const maximumProducibleQuantity = Math.max(0, maximum)
         return {
           establishmentId: source.establishmentId,
           productId: source.productId,
           productName: source.productName,
           kind: 'limited-production',
-          severity: maximum === Number.POSITIVE_INFINITY ? 0 : Math.max(0, -maximum),
+          severity: this.calculateLimitedProductionSeverity(maximumProducibleQuantity),
           availableQuantity: source.availableQuantity,
-          maximumProducibleQuantity: Math.max(0, maximum),
+          maximumProducibleQuantity,
           destination: 'recipe',
         }
+      }
     }
     return undefined
+  }
+
+  // Severity sorts in descending order, so a lower capacity must produce a higher value.
+  private calculateLimitedProductionSeverity(maximumProducibleQuantity: number): number {
+    return 1 / (1 + maximumProducibleQuantity)
   }
 }
 

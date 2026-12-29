@@ -1,8 +1,17 @@
 import type { StockAttention } from '@balcato/core/analytics/domain/structures'
+import type { ProductTelemetryDashboardDrillDown } from '@balcato/core/shared/interfaces'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 
-export const StockAttentionWidget = ({ stock }: { stock: StockAttention }) => (
+export type StockAttentionWidgetProps = {
+  stock: StockAttention
+  onDrillDown: (drillDown: ProductTelemetryDashboardDrillDown) => void
+}
+
+export const StockAttentionWidget = ({
+  stock,
+  onDrillDown,
+}: StockAttentionWidgetProps) => (
   <section
     aria-labelledby='stock-attention-heading'
     className='rounded-xl border bg-card p-5 shadow-card'
@@ -47,6 +56,13 @@ export const StockAttentionWidget = ({ stock }: { stock: StockAttention }) => (
                 }
                 params={{ productId: item.productId }}
                 className='block truncate text-sm font-bold hover:text-primary'
+                onClick={() =>
+                  onDrillDown({
+                    section: 'stock_attention',
+                    destination:
+                      item.destination === 'recipe' ? 'product_recipe' : 'product_stock',
+                  })
+                }
               >
                 {item.productName}
               </Anchor>

@@ -180,9 +180,13 @@ PRQ-02, PRQ-03, PRQ-04, PRQ-05, PRQ-06, PRQ-07, PRQ-08, PRQ-09, PRQ-10, PRQ-11, 
   disappears as the category and stock-control selections change, without discarding other
   entered values. It starts empty; registration does not copy or propose a sale-packaging price
   for it, and later changes to either price never change the other.
-- When Resale is selected with Single stock, a `Sale packagings and prices` section appears
-  between the Catalog and Stock sections. It starts with one row suggesting the Name `Unit` and
-  the quantity `1`, with an empty price, and an `Add sale packaging` action. Each row captures
+- When Resale is selected with Single stock, a sale price section appears after the Stock section.
+  It starts as the single price view: one optional `Resale price` field, which stands for a sale
+  packaging named `Unit` with quantity `1`, and an `Also sell in packs or boxes` action. The
+  action adds a row and turns the section into `Sale packagings and prices`, with the `Unit` row
+  included and an `Add sale packaging` action. The view follows rows being added or removed, never
+  the values being typed: it returns to the single price when only the `Unit` row with quantity
+  `1` is left, or when every row is removed. Each row captures
   Name, quantity (with the product unit shown) and price, and can be removed; the number of rows
   is not limited. A completely empty row, or the suggested row left with an empty price and its
   suggested values unchanged, is ignored on submit. Any other partly filled row requires Name,
@@ -797,10 +801,18 @@ operating-cost facts for PRQ-10, PRQ-11, PDV, and Analytics.
   Portion size's sale price.
 - The Accompaniments table displays each link's own sale price. That price applies to every size
   of that Portion and may differ from the same Accompaniment's price in other Portions.
-- Prices—Resale displays the `Sale packagings` table with Name, Quantity, Price, Status and
+- For a Manager, Prices—Resale displays a list that has no sale packaging, or only `Unit` with
+  quantity `1`, as the single price view instead of the table and its empty state. It has one
+  price field, without Edit or Remove, and the `Also sell in packs or boxes` action, which opens
+  the Add dialog. Leaving the field saves the price and creates the `Unit` sale packaging when
+  there is none; leaving it empty changes nothing. A saved price has its status switch beside it,
+  and an inactive one stays in this view. By-brand Resales apply this to each brand. Removing the
+  other sale packagings returns to this view. It changes only the presentation: the stored sale
+  packaging and PDV behave the same.
+- Any other list displays the `Sale packagings` table with Name, Quantity, Price, Status and
   Actions, plus `Add sale packaging`. A By-brand Resale shows one table per brand, identified by
-  the brand name; a brand without sale packagings shows an empty state offering
-  `Add sale packaging`. The brand's purchase packaging is neither displayed nor edited in the
+  the brand name; for an Operator, a brand without sale packagings shows an empty state without
+  actions. The brand's purchase packaging is neither displayed nor edited in the
   pricing surface.
 - Add and Edit open a dialog with Name, quantity (with the product unit shown) and price.
   Invalid values preserve the editing context and show validation beside the field.
@@ -1148,8 +1160,10 @@ Tax profiles, bulk classification and the other fiscal journeys are in the [Tax 
 ### Journey L — Manager configures sale packagings
 
 1. The Manager opens a Resale product and selects Prices.
-2. The system shows the `Sale packagings` table, one per brand for a By-brand Resale.
-3. The Manager selects `Add sale packaging` and enters Name, quantity and price, such as
+2. The system shows the `Sale packagings` table, or a single price field when the product is sold
+   only by the unit. A By-brand Resale shows one of them per brand.
+3. The Manager selects `Add sale packaging`, or `Also sell in packs or boxes` beside the single
+   price, and enters Name, quantity and price, such as
    `Pack of 6`, `6` and its price.
 4. The system validates:
    - **Success:** creates the active sale packaging, which becomes available to future PDV

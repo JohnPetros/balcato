@@ -2,9 +2,11 @@ import type { Order, OrderCreate } from '@balcato/core/pdv/domain/entities'
 import { OrderStatus } from '@balcato/core/pdv/domain/structures'
 import type {
   DiscountComponent,
+  OrderActivity,
   OrderCancellation,
   OrderLine,
   OrderListParams,
+  OrderTotals,
 } from '@balcato/core/pdv/domain/structures'
 import type { OrdersRepository } from '@balcato/core/pdv/interfaces'
 import { ConflictError } from '@balcato/core/shared/domain/errors'
@@ -16,7 +18,6 @@ import {
   desc,
   eq,
   exists,
-  getTableColumns,
   gte,
   ilike,
   inArray,
@@ -321,7 +322,7 @@ export class DrizzleOrdersRepository
     cancellationEndAt: Date
     cursor?: string
     limit: number
-  }): Promise<{ orders: readonly Order[]; nextCursor?: string }> {
+  }): Promise<{ activities: readonly OrderActivity[]; nextCursor?: string }> {
     const registration = and(
       gte(orderModel.createdAt, input.registrationStartAt),
       lt(orderModel.createdAt, input.registrationEndAt),
@@ -335,20 +336,21 @@ export class DrizzleOrdersRepository
       eq(orderModel.establishmentId, input.establishmentId),
       or(registration, cancellation),
     ]
-    const activitySortAt = sql<Date>`case when ${registration} then ${orderModel.createdAt} else ${orderModel.canceledAt} end`
-    if (input.cursor) {
-      const [sortAt, id] = input.cursor.split('|')
-      if (sortAt && id)
-        filters.push(
-          or(
-            lt(activitySortAt, new Date(sortAt)),
-            and(eq(activitySortAt, new Date(sortAt)), lt(orderModel.id, id)),
-          ),
-        )
-    }
+    const activitySortAt =
+      sql<Date>`case when ${registration} then ${orderModel.createdAt} else ${orderModel.canceledAt} end`.mapWith(
+        orderModel.createdAt,
+      )
+    if (input.cursor)
+      filters.push(this.createActivityCursorFilter(input.cursor, activitySortAt))
     const records = await this.database
       .select({
-        ...getTableColumns(orderModel),
+        id: orderModel.id,
+        createdAt: orderModel.createdAt,
+        status: orderModel.status,
+        canceledAt: orderModel.canceledAt,
+        total: orderModel.total,
+        channelId: orderModel.channelId,
+        channelName: orderModel.channelName,
         activitySortAt,
       })
       .from(orderModel)
@@ -357,17 +359,73 @@ export class DrizzleOrdersRepository
       .limit(Math.min(input.limit, 500) + 1)
     const hasNext = records.length > Math.min(input.limit, 500)
     const page = hasNext ? records.slice(0, -1) : records
-    const aggregates = await this.findAggregateRows(page.map((record) => record.id))
-    const orders = await Promise.all(
-      page.map((record) => this.toDomain(record, aggregates.get(record.id))),
-    )
+    const lines = await this.findActivityLines(page.map((record) => record.id))
     const last = page.at(-1)
     return {
-      orders,
+      activities: DrizzleOrderMapper.toActivities(page, lines),
       ...(hasNext && last
         ? { nextCursor: `${last.activitySortAt.toISOString()}|${last.id}` }
         : {}),
     }
+  }
+
+  private createActivityCursorFilter(cursor: string, activitySortAt: SQL<Date>) {
+    const [sortAt, id] = cursor.split('|')
+    if (!sortAt || !id) return undefined
+
+    // A raw expression has no column type, so the driver cannot encode a Date by itself.
+    const cursorSortAt = sql.param(new Date(sortAt), orderModel.createdAt)
+    return or(
+      lt(activitySortAt, cursorSortAt),
+      and(eq(activitySortAt, cursorSortAt), lt(orderModel.id, id)),
+    )
+  }
+
+  private findActivityLines(orderIds: readonly string[]) {
+    return this.findRowsForIds(orderIds, (ids) =>
+      this.database
+        .select({
+          orderId: orderLineModel.orderId,
+          productId: orderLineModel.productId,
+          productName: orderLineModel.productName,
+          quantity: orderLineModel.quantity,
+          allocatedNetSalesCents: orderLineModel.allocatedNetSalesCents,
+          cogsCents: orderLineModel.cogsCents,
+        })
+        .from(orderLineModel)
+        .where(inArray(orderLineModel.orderId, ids))
+        .orderBy(asc(orderLineModel.orderId), asc(orderLineModel.position)),
+    )
+  }
+
+  async findRegisteredTotals(input: {
+    establishmentId: string
+    startAt: Date
+    endAt: Date
+  }): Promise<OrderTotals> {
+    // Nested in a snapshot, this is a savepoint: a failed aggregate leaves the snapshot usable.
+    const [record] = await this.database.transaction((transaction) =>
+      transaction
+        .select({
+          totalCents:
+            sql<number>`coalesce(sum(${orderModel.total}) * 100, 0)::bigint`.mapWith(
+              Number,
+            ),
+          count: count(),
+        })
+        .from(orderModel)
+        .where(
+          and(
+            eq(orderModel.establishmentId, input.establishmentId),
+            eq(orderModel.status, OrderStatus.Registered),
+            gte(orderModel.createdAt, input.startAt),
+            lt(orderModel.createdAt, input.endAt),
+          ),
+        ),
+    )
+
+    // An aggregate without grouping always returns one row.
+    return record
   }
 
   async cancel(

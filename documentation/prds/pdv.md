@@ -150,6 +150,9 @@ who need to assemble and record orders during service.
 ### Success metrics
 
 - A trained Operator can assemble and register an ordinary order in up to 60 seconds.
+  Usage analytics measures this time from the first item added to the cart until the server
+  confirms the order, so the measured time is slightly shorter than the full goal. Sales
+  continued from a restored cart report no duration.
 - Search results and price or Combo recalculation are presented within 1 second under normal
   conditions.
 - Order registration completes within 3 seconds under normal conditions.

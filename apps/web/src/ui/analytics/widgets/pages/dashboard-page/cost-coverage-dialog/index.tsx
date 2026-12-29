@@ -1,4 +1,5 @@
 import type { SalesAnalytics } from '@balcato/core/analytics/domain/structures'
+import type { ProductTelemetryDashboardDrillDown } from '@balcato/core/shared/interfaces'
 import { Button } from '@/ui/shadcn/button'
 import {
   Dialog,
@@ -8,20 +9,25 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/ui/shadcn/dialog'
+import { formatCoverage } from '@/ui/shared/hooks/use-format-coverage'
 import { Icon } from '@/ui/shared/widgets/components/icon'
 import { Anchor } from '@/ui/shared/widgets/components/anchor'
 
+export type CostCoverageDialogProps = {
+  open: boolean
+  onClose: () => void
+  onDrillDown: (drillDown: ProductTelemetryDashboardDrillDown) => void
+  analytics?: SalesAnalytics
+  children?: React.ReactNode
+}
+
 export const CostCoverageDialog = ({
   onClose,
+  onDrillDown,
   open,
   analytics,
   children,
-}: {
-  open: boolean
-  onClose: () => void
-  analytics?: SalesAnalytics
-  children?: React.ReactNode
-}) => (
+}: CostCoverageDialogProps) => (
   <Dialog
     open={open}
     onOpenChange={(nextOpen) => {
@@ -60,7 +66,7 @@ export const CostCoverageDialog = ({
           />
           <Metric
             label='Cobertura'
-            value={analytics ? `${analytics.margin.coveragePercentage.toFixed(0)}%` : '—'}
+            value={analytics ? formatCoverage(analytics.margin.coveragePercentage) : '—'}
           />
           <Metric
             label='Custo dos produtos vendidos (CMV)'
@@ -92,6 +98,12 @@ export const CostCoverageDialog = ({
                     route='productDetails'
                     params={{ productId: product.currentProductId }}
                     className='font-bold text-primary hover:underline'
+                    onClick={() =>
+                      onDrillDown({
+                        section: 'cost_coverage',
+                        destination: 'product_details',
+                      })
+                    }
                   >
                     {product.name}
                   </Anchor>

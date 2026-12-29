@@ -476,6 +476,11 @@ PRQ-04 through PRQ-07; navigation and source-state facts from PRQ-08.
 - Data-quality measurement distinguishes missing cost coverage, source unavailability, stale-data
   presentation, and reconciliation failure.
 - Measurement must not expose another establishment's facts or add steps to the Manager's workflow.
+- A reconciliation failure is internal to Balcato operations. The Manager sees the same dashboard,
+  without a warning, a blocked section, or an extra step, including when the check or its recording
+  fails.
+- Repeated detections of the same kind of mismatch for one establishment, period, and local day
+  count as one reconciliation failure with its number of occurrences.
 - Usability timing is evaluated through explicit validation rather than inferred solely from page
   duration analytics.
 

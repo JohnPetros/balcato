@@ -367,7 +367,7 @@ describe('ProductRegistrationPage', () => {
       )
       render(<ProductRegistrationPage />)
 
-      expect(screen.queryByRole('textbox', { name: 'Preço da embalagem 1' })).toBeNull()
+      expect(screen.queryByRole('textbox', { name: 'Preço de revenda' })).toBeNull()
       expect(
         screen.queryByRole('textbox', { name: 'Preço como acompanhamento' }),
       ).toBeNull()
@@ -424,9 +424,7 @@ describe('ProductRegistrationPage', () => {
       )
       render(<ProductRegistrationPage />)
 
-      expect(
-        screen.queryByRole('heading', { name: 'Embalagens de venda e preços' }),
-      ).toBeNull()
+      expect(screen.queryByRole('heading', { name: 'Preço de revenda' })).toBeNull()
       const accompanimentPrice = screen.getByRole('textbox', {
         name: 'Preço como acompanhamento',
       })

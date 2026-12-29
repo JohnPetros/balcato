@@ -20,6 +20,10 @@ export type SalesAnalytics = {
     readonly cogsCents: number
     readonly grossMarginCents: number | null
     readonly grossMarginPercentage: number | null
+    readonly comparison: {
+      readonly absolute: number
+      readonly percentage: number | null
+    } | null
     readonly coveragePercentage: number
     readonly uncoveredNetSalesCents: number
     readonly affectedProducts: readonly {
