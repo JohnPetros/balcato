@@ -426,14 +426,16 @@ test.describe('ProductsPage', () => {
         const completedRetry = analyticsTransportFixture
           .eventAttempts('workflow_completed')
           .slice(completedAttemptsBefore)
-        const firstCompletionProperties = completedRetry[0]?.properties
-        const retryCompletionProperties = completedRetry[1]?.properties
-        expect(firstCompletionProperties).toMatchObject({ attempt: 1 })
-        expect(retryCompletionProperties).toMatchObject({ attempt: 2 })
-        expect(retryCompletionProperties).toHaveProperty(
-          'workflow_id',
-          (firstCompletionProperties as Record<string, unknown> | undefined)?.workflow_id,
-        )
+          .map(({ properties }) => properties as Record<string, unknown>)
+        const retryWorkflowId = completedRetry.find(
+          ({ attempt }) => attempt === 2,
+        )?.workflow_id
+        // Completions of the earlier step may still arrive here, under other IDs.
+        expect(
+          completedRetry
+            .filter(({ workflow_id: workflowId }) => workflowId === retryWorkflowId)
+            .map(({ attempt }) => attempt),
+        ).toEqual([1, 2])
 
         await page
           .getByRole('button', { name: 'Emit malformed analytics candidates' })

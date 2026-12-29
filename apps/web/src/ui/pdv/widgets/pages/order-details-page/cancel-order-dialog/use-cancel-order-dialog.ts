@@ -7,20 +7,27 @@ import { cancelOrderSchema, type CancelOrderInput } from '@balcato/validation'
 
 import { useCancelOrderAction } from '@/ui/pdv/hooks/use-cancel-order-action'
 
+import { useCancelOrderTelemetry } from './use-cancel-order-telemetry'
+
 export type CancelOrderDialogProps = {
   onOpenChange: (open: boolean) => void
   onSuccess: () => void
   open: boolean
   order: OrderDetails
 }
+type CancelOrderAction = ReturnType<typeof useCancelOrderAction>
 type CancelOrderDisposition = CancelOrderInput['lineDispositions'][number]
 
 export function useCancelOrderDialog({
   onOpenChange,
   onSuccess,
+  open,
   order,
 }: CancelOrderDialogProps) {
-  const { cancelOrder, cancelOrderError, isCancelingOrder } = useCancelOrderAction()
+  const { cancelOrder, cancelOrderError, failureStatusCodeRef, isCancelingOrder } =
+    useCancelOrderAction()
+  const { recordCompletion, recordFailure, recordInvalidSubmit, startAttempt } =
+    useCancelOrderTelemetry(open)
   const [submitError, setSubmitError] = useState<string | null>(null)
   const form = useForm<CancelOrderInput>({
     defaultValues: createCancelOrderDefaults(order),
@@ -29,11 +36,15 @@ export function useCancelOrderDialog({
 
   const handleSubmit = createCancelOrderSubmitHandler({
     cancelOrder,
+    failureStatusCodeRef,
     onOpenChange,
     onSuccess,
     orderId: order.id,
     reset: form.reset,
+    recordCompletion,
+    recordFailure,
     setSubmitError,
+    startAttempt,
   })
 
   function handleClose() {
@@ -48,7 +59,7 @@ export function useCancelOrderDialog({
     errorMessage: submitError,
     fieldError: form.formState.errors.reason?.message,
     handleClose,
-    handleSubmit: form.handleSubmit(handleSubmit),
+    handleSubmit: form.handleSubmit(handleSubmit, recordInvalidSubmit),
     isCancelingOrder,
     register: form.register,
     watch: form.watch,
@@ -69,23 +80,42 @@ function createCancelOrderDefaults(order: OrderDetails): CancelOrderInput {
 
 function createCancelOrderSubmitHandler({
   cancelOrder,
+  failureStatusCodeRef,
   onOpenChange,
   onSuccess,
   orderId,
   reset,
+  recordCompletion,
+  recordFailure,
   setSubmitError,
+  startAttempt,
 }: {
-  cancelOrder: ReturnType<typeof useCancelOrderAction>['cancelOrder']
+  cancelOrder: CancelOrderAction['cancelOrder']
+  failureStatusCodeRef: CancelOrderAction['failureStatusCodeRef']
   onOpenChange: (open: boolean) => void
   onSuccess: () => void
   orderId: string
   reset: () => void
   setSubmitError: (error: string | null) => void
-}) {
+} & Pick<
+  ReturnType<typeof useCancelOrderTelemetry>,
+  'recordCompletion' | 'recordFailure' | 'startAttempt'
+>) {
+  async function requestCancellation(input: CancelOrderInput) {
+    const attempt = startAttempt()
+    try {
+      await cancelOrder(createCancelOrderRequest(orderId, input))
+    } catch (caught) {
+      recordFailure(attempt, failureStatusCodeRef.current)
+      throw caught
+    }
+    recordCompletion(attempt, input.lineDispositions)
+  }
+
   return async (input: CancelOrderInput) => {
     setSubmitError(null)
     try {
-      await cancelOrder(createCancelOrderRequest(orderId, input))
+      await requestCancellation(input)
       completeCancelOrder(onSuccess, onOpenChange, reset)
     } catch (caught) {
       setSubmitError(getCancelOrderErrorMessage(caught))

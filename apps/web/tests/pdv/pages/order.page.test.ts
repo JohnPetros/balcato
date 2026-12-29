@@ -1,3 +1,7 @@
+import {
+  hideBrowserAutomationSignals,
+  readWorkflowEvents,
+} from '../../fixtures/analytics-transport-fixture'
 import { expect, test } from '../../playwright'
 
 const ORDER_ID = '00000000-0000-4000-8000-000000000010'
@@ -961,3 +965,165 @@ test.describe('Order printing', () => {
     await expect(page.locator('body > .order-print-document')).toHaveCount(0)
   })
 })
+
+if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
+  test.describe('OrderPage analytics', () => {
+    test.use({
+      userAgent:
+        'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/149.0.0.0 Safari/537.36',
+    })
+
+    test.beforeEach(async ({ page }) => {
+      await page.addInitScript(hideBrowserAutomationSignals)
+    })
+
+    test('records each opening, one failure and one completion with safe details', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      let currentOrder = orderResponse()
+      let cancelAttemptsCount = 0
+      await pdvFixture.mockOrders({
+        detail: () => ({ body: currentOrder }),
+        cancel: () => {
+          cancelAttemptsCount += 1
+          if (cancelAttemptsCount === 1) {
+            return { body: { message: 'temporary failure' }, status: 503 }
+          }
+          currentOrder = orderResponse('canceled')
+          return { body: currentOrder }
+        },
+      })
+      await page.goto(`/orders/${ORDER_ID}`)
+      const openButton = page
+        .getByRole('main')
+        .getByRole('button', { name: 'Cancelar pedido' })
+      const dialog = page.getByRole('dialog', { name: 'Cancelar pedido?' })
+      const events = () =>
+        readWorkflowEvents(analyticsTransportFixture, ['order_cancellation'])
+
+      await openButton.click()
+      await dialog.getByRole('button', { name: 'Fechar cancelamento' }).click()
+      await expect(dialog).toBeHidden()
+      await openButton.click()
+      await dialog.getByRole('radio', { name: 'Registrar como perda' }).first().click()
+      await dialog
+        .getByRole('textbox', { name: 'Motivo do cancelamento (opcional)' })
+        .fill('Motivo confidencial')
+      await dialog.getByRole('button', { name: 'Cancelar pedido' }).click()
+      await expect(
+        dialog.getByRole('alert').filter({ hasText: 'temporary failure' }),
+      ).toBeVisible()
+      await dialog.getByRole('button', { name: 'Cancelar pedido' }).click()
+      await expect(page.getByRole('main').getByText('Cancelado por')).toBeVisible()
+
+      await expect
+        .poll(() => events().map(({ event }) => event))
+        .toEqual([
+          'workflow_started',
+          'workflow_started',
+          'workflow_failed',
+          'workflow_completed',
+        ])
+      const [closed, reopened, failed, completed] = events()
+      expect(closed?.properties.workflow_id).not.toBe(reopened?.properties.workflow_id)
+      const context = {
+        schema_version: 1,
+        environment: 'stg',
+        workflow: 'order_cancellation',
+        workflow_id: reopened?.properties.workflow_id,
+        establishment_id: 'browser-establishment-id',
+        role: 'manager',
+      }
+      expect(failed?.properties).toEqual({
+        ...context,
+        event: 'workflow_failed',
+        attempt: 1,
+        phase: 'submission',
+        failure_code: 'server_error',
+        status_class: '5xx',
+      })
+      expect(completed?.properties).toEqual({
+        ...context,
+        event: 'workflow_completed',
+        attempt: 2,
+        stock_outcome: 'mixed',
+        duration_ms: expect.any(Number),
+      })
+      const sent = JSON.stringify(events())
+      for (const privateValue of ['Motivo confidencial', ORDER_ID, 'Açaí', '00124']) {
+        expect(sent).not.toContain(privateValue)
+      }
+    })
+
+    test('cancels normally when PostHog rejects the events', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await identityFixture.mockManagerSession()
+      await identityFixture.mockManagerAccount()
+      let currentOrder = orderResponse()
+      const orders = await pdvFixture.mockOrders({
+        detail: () => ({ body: currentOrder }),
+        cancel: () => {
+          currentOrder = orderResponse('canceled')
+          return { body: currentOrder }
+        },
+      })
+      analyticsTransportFixture.failOnceForEvent('workflow_completed')
+      await page.goto(`/orders/${ORDER_ID}`)
+      await page
+        .getByRole('main')
+        .getByRole('button', { name: 'Cancelar pedido' })
+        .click()
+      await page
+        .getByRole('dialog', { name: 'Cancelar pedido?' })
+        .getByRole('button', { name: 'Cancelar pedido' })
+        .click()
+
+      await expect(page.getByRole('main').getByText('Cancelado por')).toBeVisible()
+      await expect(page.getByRole('dialog')).toHaveCount(0)
+      await expect(page.locator('[data-sonner-toast]')).toHaveCount(0)
+      await expect
+        .poll(() => analyticsTransportFixture.eventAttempts('workflow_completed').length)
+        .toBeGreaterThan(0)
+      expect(orders.requests.filter(({ method }) => method === 'PATCH')).toHaveLength(1)
+    })
+
+    test('never records a cancellation for an Operator', async ({
+      page,
+      identityFixture,
+      pdvFixture,
+      analyticsTransportFixture,
+    }) => {
+      await identityFixture.mockOperatorSession()
+      await identityFixture.mockOperatorAccount()
+      await pdvFixture.mockOrders({ detail: { body: orderResponse() } })
+      await page.goto(`/orders/${ORDER_ID}`)
+      await expect(page.getByRole('heading', { name: 'Pedido #00124' })).toBeVisible()
+      await expect
+        .poll(() => analyticsTransportFixture.eventAttempts('$identify').length)
+        .toBeGreaterThan(0)
+
+      await page.getByRole('button', { name: 'Emit PDV analytics events' }).click()
+
+      await expect
+        .poll(() => readWorkflowEvents(analyticsTransportFixture, ['sale']).length)
+        .toBe(4)
+      expect(
+        readWorkflowEvents(analyticsTransportFixture, ['sale']).every(
+          ({ properties }) => properties.role === 'operator',
+        ),
+      ).toBe(true)
+      expect(
+        readWorkflowEvents(analyticsTransportFixture, ['order_cancellation']),
+      ).toEqual([])
+    })
+  })
+}

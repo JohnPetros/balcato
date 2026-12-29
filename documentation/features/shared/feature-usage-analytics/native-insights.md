@@ -33,8 +33,8 @@ funnel or infer cross-device confirmation linkage.
 
 ## Workflow conversion and friction
 
-For `product_creation`, `stock_entry`, `stock_write_off`, and `production`, inspect
-`workflow_started` against `workflow_completed`, filtered to the same `workflow`.
+For `product_creation`, `stock_entry`, `stock_write_off`, `production`, `sale`, and
+`order_cancellation`, inspect `workflow_started` against `workflow_completed`, filtered to the same `workflow`.
 Match the same `workflow_id` when interpreting an individual occurrence. Native
 event inspection can show that pairing; independent aggregate counts are not a
 matched-attempt conversion rate.
@@ -42,7 +42,8 @@ matched-attempt conversion rate.
 Review friction separately by event family:
 
 - `workflow_validation_failed`, broken down by `fields`;
-- `workflow_blocked`, broken down by `phase`, `failure_code`, and `fields`;
+- `workflow_blocked`, broken down by `phase`, `failure_code`, and `fields`, or by
+  `block_reasons` for `sale`;
 - `workflow_failed`, broken down by `phase`, `failure_code`, and optional
   `status_class`.
 
@@ -56,8 +57,36 @@ Create trends for numeric `duration_ms` on
 `onboarding_registration_completed`, `email_confirmation_completed` when the
 browser has safe timing continuity, and `workflow_completed`. Select the mean
 statistic initially and label the chosen statistic in the insight description.
-Unknown durations are omitted. The activation funnel's elapsed conversion time
+Unknown durations are omitted, and so are those of restored sales. The activation funnel's elapsed conversion time
 is different from one workflow's elapsed completion time.
+
+## PDV sales and order cancellations
+
+`sale` starts when the first item enters an empty cart. `order_cancellation` starts
+each time a Manager opens the cancellation dialog; Operators never produce it. Both
+use the generic workflow events with these details:
+
+| Workflow | Event | Details |
+| --- | --- | --- |
+| `sale` | `workflow_completed` | `payment_method`, `item_count` (cart lines, not units), `channel_used`, `combo_applied`, optional `duration_ms` |
+| `sale` | `workflow_blocked` | `block_reasons`: `prices_changed`, `combos_changed`, `insufficient_stock`, `invalid_configuration`, `order_outdated` |
+| `sale` | `workflow_failed` | `failure_code`, optional `status_class` |
+| `order_cancellation` | `workflow_completed` | `stock_outcome` (`all_returned`, `all_loss` or `mixed`), optional `duration_ms` |
+| `order_cancellation` | `workflow_validation_failed` | `fields`: `reason`, `lineDispositions` |
+| `order_cancellation` | `workflow_failed` | `failure_code`, optional `status_class` |
+
+Every result carries `attempt`. Each confirmation or manual retry is one attempt with
+one result. The automatic retry after a lost connection adds no attempt of its own.
+
+For the 60-second goal, filter `workflow_completed` to `workflow` equals `sale` and
+to a known `duration_ms`, then compare the sales at or below 60000 with that total.
+A sale continued after a reload or a later visit keeps its `workflow_id` but has **no
+duration**, because the idle time would distort the result. Report how many completed
+sales lack a duration beside the metric.
+
+A block with several reasons is one event with a list. A breakdown by `block_reasons`
+can count it under each reason, so do not add those rows to get the number of blocked
+confirmations. An emptied cart has a start and no completion.
 
 ## Weekly feature adoption
 
@@ -82,8 +111,8 @@ one week.
 
 Use recurring retention with `workflow_completed` as the initial and return
 event, holding one operational `workflow` constant. Use separate insights for
-`product_creation`, `stock_entry`, `stock_write_off`, and `production` so one
-workflow cannot satisfy another workflow's return. Keep the same project
+`product_creation`, `stock_entry`, `stock_write_off`, `production`, `sale`, and
+`order_cancellation` so one workflow cannot satisfy another workflow's return. Keep the same project
 timezone, Monday week start, Week period, strict calendar intervals, and **On**
 return mode. Onboarding activation is a one-time funnel, not an operational
 repeat-use cohort.
