@@ -1,9 +1,13 @@
+import { RestResponse } from '@balcato/core/shared/responses/rest-response'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { renderHook, act } from '@testing-library/react'
+import { createElement, type ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { useCancelOrderAction } from '@/ui/pdv/hooks/use-cancel-order-action'
 import { useAnalyticsContext } from '@/ui/shared/hooks/use-analytics-context'
 import { useAuthContext } from '@/ui/shared/hooks/use-auth-context'
+import { useRestContext } from '@/ui/shared/hooks/use-rest-context'
 
 import { useCancelOrderDialog } from '../use-cancel-order-dialog'
 
@@ -14,10 +18,12 @@ vi.mock('@/ui/shared/hooks/use-analytics-context', () => ({
   useAnalyticsContext: vi.fn(),
 }))
 vi.mock('@/ui/shared/hooks/use-auth-context', () => ({ useAuthContext: vi.fn() }))
+vi.mock('@/ui/shared/hooks/use-rest-context', () => ({ useRestContext: vi.fn() }))
 
 const useAnalyticsContextMock = vi.mocked(useAnalyticsContext)
 const useAuthContextMock = vi.mocked(useAuthContext)
 const useCancelOrderActionMock = vi.mocked(useCancelOrderAction)
+const useRestContextMock = vi.mocked(useRestContext)
 
 const order = {
   id: 'order-1',
@@ -177,6 +183,46 @@ describe('useCancelOrderDialog', () => {
       onOpenChange.mock.invocationCallOrder[0] ?? 0,
     )
     expect(analytics.recordFailure).toHaveBeenCalledTimes(1)
+  })
+
+  it('records the status of a failed request made by the real cancel action', async () => {
+    const { useCancelOrderAction: useRealCancelOrderAction } = await vi.importActual<
+      typeof import('@/ui/pdv/hooks/use-cancel-order-action')
+    >('@/ui/pdv/hooks/use-cancel-order-action')
+    useCancelOrderActionMock.mockImplementation(useRealCancelOrderAction)
+    const cancelOrder = vi
+      .fn()
+      .mockResolvedValue(
+        new RestResponse({ errorMessage: 'Serviço indisponível', statusCode: 503 }),
+      )
+    useRestContextMock.mockReturnValue({ pdvService: { cancelOrder } } as never)
+    const queryClient = new QueryClient()
+    const { result } = renderHook(
+      () =>
+        useCancelOrderDialog({
+          onOpenChange: vi.fn(),
+          onSuccess: vi.fn(),
+          open: true,
+          order,
+        }),
+      {
+        wrapper: ({ children }: { children: ReactNode }) =>
+          createElement(QueryClientProvider, { client: queryClient }, children),
+      },
+    )
+
+    await act(async () => {
+      await result.current.handleSubmit({ preventDefault: vi.fn() } as never)
+    })
+
+    expect(cancelOrder).toHaveBeenCalledOnce()
+    expect(analytics.recordFailure).toHaveBeenCalledExactlyOnceWith({
+      attempt: { attempt: 1 },
+      phase: 'submission',
+      failureCode: 'server_error',
+      statusClass: '5xx',
+    })
+    expect(analytics.completeWorkflow).not.toHaveBeenCalled()
   })
 
   it('records the invalid field of a rejected submission without its value', async () => {

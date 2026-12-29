@@ -1,6 +1,8 @@
 import { orderPaymentMethodSchema } from '../pdv/order-payment-method-schema.ts'
 import { productTelemetryContextSchema } from './product-telemetry-context-schema.ts'
 import { createProductTelemetryEventSchema } from './product-telemetry-event-schema-helpers.ts'
+import { productTelemetryFailureCodeSchema } from './product-telemetry-failure-code-schema.ts'
+import { productTelemetryStatusClassSchema } from './product-telemetry-status-class-schema.ts'
 import { z } from 'zod'
 
 const saleBlockReasonsSchema = z
@@ -16,16 +18,8 @@ const saleBlockReasonsSchema = z
   .min(1)
   .refine((reasons) => new Set(reasons).size === reasons.length)
 
-const saleFailureCodeSchema = z.enum([
-  'invalid_input',
-  'dependency_unavailable',
-  'unauthorized',
-  'forbidden',
-  'conflict',
-  'rate_limited',
-  'network_error',
-  'server_error',
-  'unknown',
+const saleFailureCodeSchema = productTelemetryFailureCodeSchema.exclude([
+  'insufficient_stock',
 ])
 
 const saleContext = productTelemetryContextSchema.shape
@@ -65,7 +59,7 @@ export const saleTelemetryPayloadSchema = z.union([
     attempt: z.number().int().positive(),
     phase: z.literal('submission'),
     failure_code: saleFailureCodeSchema,
-    status_class: z.enum(['4xx', '5xx']).optional(),
+    status_class: productTelemetryStatusClassSchema.optional(),
     ...saleContext,
   }),
 ])

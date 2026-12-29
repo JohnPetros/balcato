@@ -1,5 +1,7 @@
 import { productTelemetryContextSchema } from './product-telemetry-context-schema.ts'
 import { createProductTelemetryEventSchema } from './product-telemetry-event-schema-helpers.ts'
+import { productTelemetryFailureCodeSchema } from './product-telemetry-failure-code-schema.ts'
+import { productTelemetryStatusClassSchema } from './product-telemetry-status-class-schema.ts'
 import { z } from 'zod'
 
 const orderCancellationFieldsSchema = z
@@ -7,16 +9,8 @@ const orderCancellationFieldsSchema = z
   .min(1)
   .refine((fields) => new Set(fields).size === fields.length)
 
-const orderCancellationFailureCodeSchema = z.enum([
-  'invalid_input',
-  'dependency_unavailable',
-  'unauthorized',
-  'forbidden',
-  'conflict',
-  'rate_limited',
-  'network_error',
-  'server_error',
-  'unknown',
+const orderCancellationFailureCodeSchema = productTelemetryFailureCodeSchema.exclude([
+  'insufficient_stock',
 ])
 
 const orderCancellationContext = productTelemetryContextSchema.shape
@@ -52,7 +46,7 @@ export const orderCancellationTelemetryPayloadSchema = z.union([
     attempt: z.number().int().positive(),
     phase: z.literal('submission'),
     failure_code: orderCancellationFailureCodeSchema,
-    status_class: z.enum(['4xx', '5xx']).optional(),
+    status_class: productTelemetryStatusClassSchema.optional(),
     ...orderCancellationContext,
   }),
 ])

@@ -44,8 +44,8 @@ unassigned or a kebab-case <responsibility>-builder name. -->
 
 | Path | Change | Task | FR/AC | Status | Notes |
 | --- | --- | --- | --- | --- | --- |
-| `packages/validation/src/web/sale-telemetry-payload-schema.ts` | Create | T2 | FR-03, FR-04, FR-05, FR-08, AC-03, AC-11 | completed | none |
-| `packages/validation/src/web/order-cancellation-telemetry-payload-schema.ts` | Create | T2 | FR-06, FR-07, FR-08, AC-10, AC-11 | completed | none |
+| `packages/validation/src/web/sale-telemetry-payload-schema.ts` | Create | T2 | FR-03, FR-04, FR-05, FR-08, AC-03, AC-11 | completed | FND-14 |
+| `packages/validation/src/web/order-cancellation-telemetry-payload-schema.ts` | Create | T2 | FR-06, FR-07, FR-08, AC-10, AC-11 | completed | FND-14 |
 | `packages/validation/src/web/product-telemetry-workflow-schema.ts` | Modify | T2 | FR-08, AC-11 | completed | none |
 | `packages/validation/src/web/product-telemetry-workflow-payload-schema.ts` | Modify | T2 | FR-08, AC-11 | completed | none |
 | `packages/validation/src/index.ts` | Modify | T2 | FR-08, AC-11 | completed | none |
@@ -60,18 +60,18 @@ unassigned or a kebab-case <responsibility>-builder name. -->
 | `apps/web/src/ui/pdv/widgets/pages/new-sale-page/use-sale-telemetry.ts` | Create | T4 | FR-01, FR-02, FR-03, FR-04, FR-05, AC-01, AC-02, AC-06, AC-07 | completed | none |
 | `apps/web/src/ui/pdv/widgets/pages/new-sale-page/use-new-sale-page.ts` | Modify | T4 | FR-01, FR-02, FR-03, FR-04, FR-05, FR-09, AC-05, AC-12 | completed | none |
 | `apps/web/src/ui/pdv/widgets/pages/new-sale-page/new-sale-cart-storage.ts` | Modify | T4 | FR-02, AC-04, AC-13 | completed | none |
-| `apps/web/src/ui/pdv/widgets/pages/new-sale-page/tests/use-sale-telemetry.test.ts` | Create | T4 | AC-01, AC-03, AC-06, AC-07 | completed | none |
+| `apps/web/src/ui/pdv/widgets/pages/new-sale-page/tests/use-sale-telemetry.test.ts` | Create | T4 | AC-01, AC-03, AC-06, AC-07 | completed | FND-15 |
 | `apps/web/src/ui/pdv/widgets/pages/new-sale-page/tests/use-new-sale-page.test.ts` | Modify | T4 | AC-02, AC-04, AC-05, AC-12, AC-13 | completed | none |
 | `apps/web/src/ui/pdv/widgets/pages/order-details-page/cancel-order-dialog/use-cancel-order-telemetry.ts` | Create | T5 | FR-06, FR-07, AC-08, AC-09, AC-10 | completed | none |
 | `apps/web/src/ui/pdv/widgets/pages/order-details-page/cancel-order-dialog/use-cancel-order-dialog.ts` | Modify | T5 | FR-06, FR-07, FR-09, AC-08, AC-09, AC-12 | completed | none |
-| `apps/web/src/ui/pdv/widgets/pages/order-details-page/cancel-order-dialog/tests/use-cancel-order-telemetry.test.ts` | Create | T5 | AC-08, AC-09, AC-10 | completed | none |
-| `apps/web/src/ui/pdv/widgets/pages/order-details-page/cancel-order-dialog/tests/use-cancel-order-dialog.test.ts` | Modify | T5 | AC-08, AC-09, AC-12 | completed | none |
-| `apps/web/src/ui/shared/widgets/layouts/root-layout/application-providers/tests/application-providers-analytics.test.tsx` | Modify | T3 | AC-04, AC-06, AC-08, AC-10, AC-11, AC-12 | completed | none |
+| `apps/web/src/ui/pdv/widgets/pages/order-details-page/cancel-order-dialog/tests/use-cancel-order-telemetry.test.ts` | Create | T5 | AC-08, AC-09, AC-10 | completed | FND-15 |
+| `apps/web/src/ui/pdv/widgets/pages/order-details-page/cancel-order-dialog/tests/use-cancel-order-dialog.test.ts` | Modify | T5 | AC-08, AC-09, AC-12 | completed | FND-12 |
+| `apps/web/src/ui/shared/widgets/layouts/root-layout/application-providers/tests/application-providers-analytics.test.tsx` | Modify | T3 | AC-04, AC-06, AC-08, AC-10, AC-11, AC-12 | completed | FND-13 |
 | `apps/web/tests/fixtures/analytics-consumer-fixture.tsx` | Modify | T3 | AC-10, AC-11 | completed | none |
 | `apps/web/tests/fixtures/analytics-transport-fixture.ts` | Modify | T3 | AC-03, AC-08, AC-11 | completed | none |
 | `apps/web/tests/mrp/pages/products.page.test.ts` | Modify | T3 | FR-08, AC-11 | completed | FND-03 |
 | `apps/web/tests/pdv/pages/new-sale.page.test.ts` | Modify | T4 | AC-01, AC-02, AC-03, AC-04, AC-05, AC-06, AC-07, AC-10, AC-11, AC-12, AC-13 | completed | none |
-| `apps/web/tests/pdv/pages/order.page.test.ts` | Modify | T5 | AC-08, AC-09, AC-10, AC-11, AC-12 | completed | none |
+| `apps/web/tests/pdv/pages/order.page.test.ts` | Modify | T5 | AC-08, AC-09, AC-10, AC-11, AC-12 | completed | FND-16 |
 
 ### documentation
 

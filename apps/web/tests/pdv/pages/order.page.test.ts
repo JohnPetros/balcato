@@ -986,12 +986,12 @@ if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
       await identityFixture.mockManagerSession()
       await identityFixture.mockManagerAccount()
       let currentOrder = orderResponse()
-      let cancelAttempts = 0
+      let cancelAttemptsCount = 0
       await pdvFixture.mockOrders({
         detail: () => ({ body: currentOrder }),
         cancel: () => {
-          cancelAttempts += 1
-          if (cancelAttempts === 1) {
+          cancelAttemptsCount += 1
+          if (cancelAttemptsCount === 1) {
             return { body: { message: 'temporary failure' }, status: 503 }
           }
           currentOrder = orderResponse('canceled')

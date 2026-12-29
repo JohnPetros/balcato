@@ -593,6 +593,41 @@ describe('ApplicationProviders PDV analytics', () => {
     })
   })
 
+  it('sends a failed cancellation with its failure code and status class', async () => {
+    await renderRecorder({
+      steps: {
+        fail: (analytics) => {
+          const workflow = analytics.startWorkflow({
+            workflow: 'order_cancellation',
+            entryKey: 'failed-cancellation',
+          })
+          analytics.recordFailure({
+            attempt: analytics.startAttempt({ workflow }),
+            phase: 'submission',
+            failureCode: 'server_error',
+            statusClass: '5xx',
+          })
+        },
+      },
+    })
+
+    await clickStep('fail')
+
+    const [started, failed] = workflowEvents()
+    expect(workflowEvents()).toHaveLength(2)
+    expect(failed?.event).toBe('workflow_failed')
+    expect(failed?.properties).toEqual({
+      ...CONTEXT,
+      event: 'workflow_failed',
+      workflow: 'order_cancellation',
+      workflow_id: started?.properties.workflow_id,
+      attempt: 1,
+      phase: 'submission',
+      failure_code: 'server_error',
+      status_class: '5xx',
+    })
+  })
+
   it('never sends a cancellation of an Operator, but sends their sale', async () => {
     mockAccount('operator')
     await renderRecorder({

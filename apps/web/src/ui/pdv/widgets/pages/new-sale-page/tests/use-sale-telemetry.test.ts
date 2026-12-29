@@ -13,15 +13,15 @@ vi.mock('@/ui/shared/hooks/use-analytics-context', () => ({
 const useAnalyticsContextMock = vi.mocked(useAnalyticsContext)
 
 const SALE_ID = '5b0e8c1a-7a52-4c8e-9a55-0c8f1f5d2a11'
-const request = {
+const REQUEST = {
   idempotencyKey: 'key-1',
   lines: [],
   paymentMethod: OrderPaymentMethod.CreditCard,
   previewToken: 'preview-token',
 }
-const catalogChange = { kind: 'catalog' }
-const channelChange = { kind: 'channel' }
-const comboChange = { kind: 'combo' }
+const CATALOG_CHANGE = { kind: 'catalog' }
+const CHANNEL_CHANGE = { kind: 'channel' }
+const COMBO_CHANGE = { kind: 'combo' }
 
 function createAnalytics() {
   let salesCount = 0
@@ -57,7 +57,7 @@ function recordResponse(
   result?: unknown,
 ) {
   hook.result.current.startAttempt()
-  hook.result.current.recordRegistration(request, () => ({
+  hook.result.current.recordRegistration(REQUEST, () => ({
     isFailure: statusCode === 0 || statusCode >= 400,
     result: result as never,
     statusCode,
@@ -84,7 +84,7 @@ describe('useSaleTelemetry', () => {
 
     act(() => {
       result.current.startAttempt()
-      result.current.recordRequestException(request)
+      result.current.recordRequestException(REQUEST)
     })
 
     expect(analytics.startWorkflow).not.toHaveBeenCalled()
@@ -162,9 +162,9 @@ describe('useSaleTelemetry', () => {
   })
 
   it.each([
-    [200, { kind: 'repriced', changes: [catalogChange] }, ['prices_changed']],
-    [409, { kind: 'repriced', changes: [channelChange] }, ['prices_changed']],
-    [409, { kind: 'repriced', changes: [comboChange] }, ['combos_changed']],
+    [200, { kind: 'repriced', changes: [CATALOG_CHANGE] }, ['prices_changed']],
+    [409, { kind: 'repriced', changes: [CHANNEL_CHANGE] }, ['prices_changed']],
+    [409, { kind: 'repriced', changes: [COMBO_CHANGE] }, ['combos_changed']],
     [
       409,
       { kind: 'review-required', changes: [], shortages: [{}] },
@@ -184,7 +184,7 @@ describe('useSaleTelemetry', () => {
       409,
       {
         kind: 'correction-required',
-        changes: [catalogChange, channelChange, comboChange],
+        changes: [CATALOG_CHANGE, CHANNEL_CHANGE, COMBO_CHANGE],
         shortages: [{}, {}],
         invalidConfigurations: [{}],
       },
@@ -232,8 +232,8 @@ describe('useSaleTelemetry', () => {
     const { result } = renderStartedSale()
 
     result.current.startAttempt()
-    result.current.recordRequestException(request)
-    result.current.recordRequestException(request)
+    result.current.recordRequestException(REQUEST)
+    result.current.recordRequestException(REQUEST)
 
     expect(analytics.recordFailure).toHaveBeenCalledExactlyOnceWith({
       attempt: { attempt: 1 },
@@ -247,11 +247,11 @@ describe('useSaleTelemetry', () => {
 
     result.current.startAttempt()
     expect(() =>
-      result.current.recordRegistration(request, () => {
+      result.current.recordRegistration(REQUEST, () => {
         throw new Error('unreadable')
       }),
     ).not.toThrow()
-    result.current.recordRequestException(request)
+    result.current.recordRequestException(REQUEST)
 
     expect(countResults()).toBe(0)
   })

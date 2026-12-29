@@ -2054,17 +2054,17 @@ if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
           },
         ],
       }
-      let requestNumber = 0
+      let requestsCount = 0
       await page.route('**/orders', async (route) => {
-        requestNumber += 1
-        if (requestNumber > 3) {
+        requestsCount += 1
+        if (requestsCount > 3) {
           await route.abort()
           return
         }
         await route.fulfill({
           contentType: 'application/json',
-          body: JSON.stringify(requestNumber < 3 ? review : { message: 'Falha' }),
-          status: requestNumber < 3 ? 409 : 503,
+          body: JSON.stringify(requestsCount < 3 ? review : { message: 'Falha' }),
+          status: requestsCount < 3 ? 409 : 503,
         })
       })
       await prepareSale(page, identityFixture, pdvFixture)
@@ -2080,7 +2080,7 @@ if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
         await expect(dialog).toBeHidden()
       }
       await confirmSale(page)
-      await expect.poll(() => requestNumber).toBe(5)
+      await expect.poll(() => requestsCount).toBe(5)
       await expectSaleEvents(analyticsTransportFixture, [
         'workflow_started',
         'workflow_blocked',
@@ -2110,10 +2110,10 @@ if (process.env.BALCATO_PLAYWRIGHT_ANALYTICS_FIXTURE === '1') {
       pdvFixture,
       analyticsTransportFixture,
     }) => {
-      let requestNumber = 0
+      let requestsCount = 0
       await page.route('**/orders', async (route) => {
-        requestNumber += 1
-        if (requestNumber === 1) {
+        requestsCount += 1
+        if (requestsCount === 1) {
           await route.abort()
           return
         }

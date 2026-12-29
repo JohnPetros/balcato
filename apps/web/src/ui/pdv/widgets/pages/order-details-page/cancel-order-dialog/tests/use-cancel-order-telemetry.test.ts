@@ -14,9 +14,9 @@ vi.mock('@/ui/shared/hooks/use-auth-context', () => ({ useAuthContext: vi.fn() }
 const useAnalyticsContextMock = vi.mocked(useAnalyticsContext)
 const useAuthContextMock = vi.mocked(useAuthContext)
 
-const attempt = { attempt: 1 }
-const returned = { linePosition: 0, disposition: 'return' } as const
-const lost = { linePosition: 1, disposition: 'loss' } as const
+const ATTEMPT = { attempt: 1 }
+const RETURNED_LINE = { linePosition: 0, disposition: 'return' } as const
+const LOST_LINE = { linePosition: 1, disposition: 'loss' } as const
 
 function createAnalytics() {
   return {
@@ -24,7 +24,7 @@ function createAnalytics() {
     endWorkflow: vi.fn(),
     recordFailure: vi.fn(),
     recordValidationFailure: vi.fn(),
-    startAttempt: vi.fn(() => attempt),
+    startAttempt: vi.fn(() => ATTEMPT),
     startWorkflow: vi.fn((_input: { entryKey: string }) => ({ occurrenceId: 'id' })),
   }
 }
@@ -69,7 +69,7 @@ describe('useCancelOrderTelemetry', () => {
       const { result } = renderTelemetry()
 
       const operatorAttempt = result.current.startAttempt()
-      result.current.recordCompletion(operatorAttempt, [returned])
+      result.current.recordCompletion(operatorAttempt, [RETURNED_LINE])
       result.current.recordFailure(operatorAttempt, 503)
       result.current.recordInvalidSubmit({ reason: { type: 'too_big' } })
 
@@ -79,16 +79,16 @@ describe('useCancelOrderTelemetry', () => {
   )
 
   it.each([
-    ['all_returned', [returned]],
-    ['all_loss', [lost]],
-    ['mixed', [returned, lost]],
+    ['all_returned', [RETURNED_LINE]],
+    ['all_loss', [LOST_LINE]],
+    ['mixed', [RETURNED_LINE, LOST_LINE]],
   ] as const)('completes with the stock outcome %s', (stockOutcome, dispositions) => {
     const { result } = renderTelemetry()
 
     result.current.recordCompletion(result.current.startAttempt(), [...dispositions])
 
     expect(analytics.completeWorkflow).toHaveBeenCalledExactlyOnceWith({
-      attempt,
+      attempt: ATTEMPT,
       stockOutcome,
     })
   })
@@ -103,7 +103,7 @@ describe('useCancelOrderTelemetry', () => {
     result.current.recordInvalidSubmit({})
 
     expect(analytics.recordValidationFailure).toHaveBeenCalledExactlyOnceWith({
-      attempt,
+      attempt: ATTEMPT,
       fields: ['reason', 'lineDispositions'],
     })
   })
@@ -122,7 +122,7 @@ describe('useCancelOrderTelemetry', () => {
     result.current.recordFailure(result.current.startAttempt(), statusCode)
 
     expect(analytics.recordFailure).toHaveBeenCalledExactlyOnceWith({
-      attempt,
+      attempt: ATTEMPT,
       phase: 'submission',
       ...failure,
     })
@@ -135,8 +135,8 @@ describe('useCancelOrderTelemetry', () => {
     })
 
     expect(() => {
-      result.current.recordCompletion(attempt as never, undefined as never)
-      result.current.recordFailure(attempt as never, 503)
+      result.current.recordCompletion(ATTEMPT as never, undefined as never)
+      result.current.recordFailure(ATTEMPT as never, 503)
     }).not.toThrow()
     expect(analytics.completeWorkflow).not.toHaveBeenCalled()
   })
